@@ -16,11 +16,17 @@ with sync_playwright() as p:
     d = pg.evaluate("""() => {
       const E = __erg, B = E.BANK, out = {};
       out.theme = Object.fromEntries(E.THEMES.map(t => [t[0], B.filter(t[3]).length]));
-      out.year0NotKids = B.filter(s => !s.year && !s.kids).length;
-      out.kidsInLang = E.poolSel({ by: 'lang', cats: ['zh','tw','yue','en','kr','jp','ot'] }, 1900, 2100).filter(s => s.kids).length;
+      out.year0 = B.filter(s => !s.year).length;
+      const langAll = E.poolSel({ by: 'lang', cats: ['zh','tw','yue','en','kr','jp','ot'] }, 1900, 2100);
+      out.kidsInLang = langAll.filter(s => s.kids).length;
+      out.extraInLang = langAll.filter(s => s.extra).length;
+      out.extra = B.filter(s => s.extra).length;
+      out.extraInThemes = E.poolSel({ by: 'theme', themes: E.THEMES.map(t => t[0]) }, 1900, 2100).filter(s => s.extra).length;
+      out.kids = B.filter(s => s.kids).map(s => s.cat + '|' + s.artist);
       out.singers = E.SINGERS.map(s => s[0]);
-      out.kids90s = E.poolSel({ by: 'theme', themes: ['kids'] }, 1990, 1999).filter(s => !s.year).length;
-      out.kidsYear0 = B.filter(s => !s.year).length;
+      out.singerMin = Math.min(...E.SINGERS.map(s => s[1]));
+      out.lee = E.poolSel({ by: 'singer', singers: ['李聖傑'] }, 1900, 2100).length;
+      out.leeExtra = E.poolSel({ by: 'singer', singers: ['李聖傑'] }, 1900, 2100).filter(s => s.extra).length;
       out.jay = E.poolSel({ by: 'singer', singers: ['周杰倫'] }, 1900, 2100).length;
       out.jayAll = B.filter(s => s.artists.includes('周杰倫')).length;
       // choices come from the songs being played
@@ -42,7 +48,7 @@ with sync_playwright() as p:
       }
       Object.assign(out, { jayBad, animeBad, kidsBad, zhKids, full: full === n });
       // daily picks: no kids or anime songs, no singer twice in a row of five, stable when songs are added
-      const dpool = B.filter(s => s.cat === 'zh' && !s.kids && !s.tags.includes('anime'));
+      const dpool = B.filter(s => s.cat === 'zh' && !s.kids && !s.extra && !s.tags.includes('anime'));
       let stable = 0, spread = 0, days = 0;
       for (let k = 1; k <= 30; k++){
         const day = '2026-12-' + String(k).padStart(2, '0'), a = E.dailyOrder(dpool, day).slice(0, 5);
@@ -54,11 +60,13 @@ with sync_playwright() as p:
       Object.assign(out, { stable, spread, days });
       return out;
     }""")
-    check("themes: every theme has enough songs", all(v >= 50 for v in d["theme"].values()) and d["theme"]["pop"] > 1000, d["theme"])
-    check("nursery songs: only nursery songs have no year", d["year0NotKids"] == 0)
-    check("nursery songs never mix into the language categories", d["kidsInLang"] == 0)
-    check("nursery songs are in every year range", d["kids90s"] == d["kidsYear0"] > 20, f'{d["kids90s"]}/{d["kidsYear0"]}')
-    check("singers: 周杰倫 first, 20+ singers with their own category", d["singers"][0] == "周杰倫" and len(d["singers"]) >= 20 and "兒歌" not in d["singers"], d["singers"][:6])
+    check("themes: ten themes, each with enough songs", len(d["theme"]) == 10 and all(v >= 30 for v in d["theme"].values()) and d["theme"]["pop"] > 1000, d["theme"])
+    check("kids songs: Taiwanese only (YOYO and friends), every song has a year", d["year0"] == 0 and len(d["kids"]) >= 35 and all(k.startswith("zh|") for k in d["kids"]) and sum("YOYO" in k for k in d["kids"]) >= 35, d["kids"][:3])
+    check("kids songs never mix into the language categories", d["kidsInLang"] == 0)
+    check("special songs stay out of the language categories", d["extra"] > 150 and d["extraInLang"] == 0, f'{d["extra"]} special, {d["extraInLang"]} leaked')
+    check("special songs do come up in themes", d["extraInThemes"] > 30, d["extraInThemes"])
+    check("singers: 周杰倫 first, only singers with 20+ songs", d["singers"][0] == "周杰倫" and len(d["singers"]) >= 20 and d["singerMin"] >= 20, (len(d["singers"]), d["singerMin"]))
+    check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
     check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
     check("choices: a 周杰倫 game only offers 周杰倫 songs", d["jayBad"] == 0, d["jayBad"])
     check("choices: an anime game only offers anime songs", d["animeBad"] == 0, d["animeBad"])
@@ -74,7 +82,7 @@ with sync_playwright() as p:
     check("home: difficulty etc. folded into one line", "普通" in pg.inner_text("#more-sum") and "9 選 1" in pg.inner_text("#more-sum") and pg.locator("#seg-diff").is_hidden(), pg.inner_text("#more-sum"))
     pg.click("#more-opts summary"); check("home: the fold opens", pg.locator("#seg-diff").is_visible())
     pg.click('#tabs-by button[data-by="theme"]')
-    check("home: 依主題 shows 5 theme cards", pg.locator("#chips-cat.themes button").count() == 5 and "流行金曲" in pg.inner_text("#pick-sum"))
+    check("home: 依主題 shows 10 theme cards", pg.locator("#chips-cat.themes button").count() == 10 and "流行金曲" in pg.inner_text("#pick-sum"))
     pg.click('#chips-cat button[data-theme="kids"]'); pg.click('#chips-cat button[data-theme="pop"]')
     check("home: kids-only count", re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")) and int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1)) == d["theme"]["kids"], pg.inner_text("#pick-sum"))
     pg.click('#chips-cat button[data-theme="kids"]')
@@ -108,11 +116,12 @@ with sync_playwright() as p:
 
     # ================= PLAYING NURSERY SONGS =================
     pg.click('#tabs-by button[data-by="theme"]')
-    for k in ["pop", "anime", "rap", "rock", "kids"]:
+    themes = pg.evaluate("__erg.THEMES.map(t => t[0])")
+    for k in themes:
         if (k == "kids") != ("on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or "")): pg.click(f'#chips-cat button[data-theme="{k}"]')
-    for k in ["pop", "anime", "rap", "rock"]:
+    for k in [t for t in themes if t != "kids"]:
         if "on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or ""): pg.click(f'#chips-cat button[data-theme="{k}"]')
-    check("home: kids only", pg.locator("#chips-cat button.on").count() == 1 and "兒歌童謠" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
+    check("home: kids only", pg.locator("#chips-cat button.on").count() == 1 and "YOYO 兒歌" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
     kids = {x["title"] for x in bank if x["year"] == 0} | {"Baby Shark", "パプリカ", "ドラえもんのうた"}
     pg.click("#btn-start"); pg.wait_for_selector("#game.active")
     ready(pg); close_modal(pg); ready(pg)

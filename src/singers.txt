@@ -706,9 +706,6 @@ Miguel|m
 Natalia Lafourcade|f
 Counting Crows|M
 Jessica Darrow|f
-兒歌|x
-Nursery Rhyme|x
-Pinkfong|x
 Coolio|m
 MC Hammer|m
 Vanilla Ice|m
@@ -744,3 +741,18 @@ KICK THE CAN CREW|M
 Dragon Ash|M
 Def Tech|M
 DAY6|M
+Anderson .Paak|m
+Christina Perri|f
+Daniel Powter|m
+Eric Clapton|m
+Frankie Valli|m
+James Blunt|m
+Rachel Platten|f
+Shane Filan|m
+The Righteous Brothers|M
+The Script|M
+YOYO家族藝人|x
+will.i.am|m
+朱主愛|f
+湯寶如|f
+陳柏霖|m

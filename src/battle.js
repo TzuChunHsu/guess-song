@@ -176,8 +176,17 @@ function mpCfgFromSettings(){
   const r = +(old.r || store.get('mpRounds', 10)) || 10;
   const diff = DIFF[settings.diff] ? settings.diff : 'normal';
   const sel = selNow();
-  return { by: sel.by, cats: sel.cats, themes: sel.themes, singers: sel.singers, y0: settings.y0, y1: settings.y1, diff, n: settings.nopt, t: MP_TIMES.includes(settings.tlimit) ? settings.tlimit : 20, clip: settings.clip, r };
+  return { by: sel.by, cats: sel.cats, themes: sel.themes, singers: sel.singers, y0: settings.y0, y1: settings.y1, diff, n: settings.nopt, t: MP_TIMES.includes(settings.tlimit) ? settings.tlimit : 20, clip: settings.clip, r,
+    m: settings.mpm === 'tv' ? 'tv' : 'online', ans: settings.answer === 'type' ? 'type' : 'choice', hp: settings.hostPlays === false ? 0 : 1 };
 }
+/* 主持模式: the host's screen goes on the TV and is the only one that plays music; everyone answers on a phone.
+   The host may play along (choices only: a title typed on the TV would be seen by all). */
+const mpTv = c => !!c && c.m === 'tv';
+const mpTyping = c => !!c && c.ans === 'type';
+function mpWatcher(room, id){ const c = (room && room.cfg) || {}; return mpTv(c) && !!room && id === room.host && (!+c.hp || mpTyping(c)); }
+function mpWatching(){ return !!mp.code && !!mp.room && mpWatcher(mp.room, mp.pid); }
+function mpTvGuest(){ return !!mp.code && !!mp.room && mpTv(mp.room.cfg) && !mp.isHost; }
+function mpPlaying(room, list){ return list.filter(p => !mpWatcher(room, p.id)); }
 function mpCfgN(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return [4, 6, 9].includes(+c.n) ? +c.n : MP_DIFF[d].n; }
 function mpCfgT(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return MP_TIMES.includes(+c.t) ? +c.t : MP_DIFF[d].t; }
 function mpCfgCats(c){ const a = mpArr(c.cats).filter(k => CATS.some(x => x[0] === k)); return a.length ? a : ['zh']; }
@@ -185,7 +194,7 @@ function mpCfgCats(c){ const a = mpArr(c.cats).filter(k => CATS.some(x => x[0] =
 function mpCfgSel(c){ return cleanSel({ by: c.by, cats: mpCfgCats(c), themes: mpArr(c.themes), singers: mpArr(c.singers) }); }
 function mpCfgText(c){
   const sel = mpCfgSel(c), d = MP_DIFF[c.diff] ? c.diff : 'normal';
-  return `${selLabel(sel)} · ${rangeLabel(+c.y0 || MINY, +c.y1 || MAXY)} · ${c.clip === 'chorus' ? '只出副歌' : '隨機片段'} · ${MP_DIFF[d].name}${MP_DIFF[d].wrong ? `（答錯倒扣 ${MP_DIFF[d].wrong}）` : ''} · ${mpCfgN(c)} 選 1 · 限時 ${mpCfgT(c)} 秒 · ${+c.r || 10} 首 · 共 ${poolSel(sel, +c.y0 || MINY, +c.y1 || MAXY).length} 首可抽`;
+  return `${mpTv(c) ? '📺 主持模式' : '📱 線上對戰'} · ${selLabel(sel)} · ${rangeLabel(+c.y0 || MINY, +c.y1 || MAXY)} · ${c.clip === 'chorus' ? '只出副歌' : '隨機片段'} · ${MP_DIFF[d].name}${MP_DIFF[d].wrong ? `（答錯倒扣 ${MP_DIFF[d].wrong}）` : ''} · ${mpTyping(c) ? '打字輸入' : mpCfgN(c) + ' 選 1'} · 限時 ${mpCfgT(c)} 秒 · ${+c.r || 10} 首 · 共 ${poolSel(sel, +c.y0 || MINY, +c.y1 || MAXY).length} 首可抽`;
 }
 /* the host's settings panel sits in the room; everyone else sees the summary */
 function mpPlaceOpts(){
@@ -207,6 +216,9 @@ function mpAdoptCfg(){
   settings.nopt = mpCfgN(c);
   settings.tlimit = mpCfgT(c);
   settings.clip = c.clip === 'chorus' ? 'chorus' : 'random';
+  settings.mpm = mpTv(c) ? 'tv' : 'online';
+  settings.answer = mpTyping(c) ? 'type' : 'choice';
+  settings.hostPlays = c.hp == null ? true : !!+c.hp;
   settings.mode = 'battle';
   store.set('settings', settings);
   renderHome();
@@ -227,6 +239,22 @@ function mpStartLabel(){
 function mpBusy(on){ mp.busy = on; $('#mp-join').disabled = on || !FB; $('#btn-start').disabled = on || $('#btn-start').disabled; if (!on) renderHome(); }
 function mpPlayers(room){ return Object.entries((room && room.p) || {}).filter(([, p]) => p && typeof p === 'object').map(([id, p]) => Object.assign({ id }, p)); }
 function mpActive(room, now){ return mpPlayers(room).filter(p => now - (+p.hb || 0) < MP_STALE); }
+/* the TV host's screen stays on during a party */
+let mpWake = null;
+async function mpKeepAwake(on){
+  try {
+    if (on && !mpWake && navigator.wakeLock && document.visibilityState === 'visible'){ mpWake = await navigator.wakeLock.request('screen'); mpWake.addEventListener('release', () => { mpWake = null; }); }
+    else if (!on && mpWake){ const w = mpWake; mpWake = null; await w.release(); }
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.classList.contains('tv-host')) mpKeepAwake(true); });
+function mpBodyClass(room){
+  const tv = !!room && mpTv(room.cfg);
+  document.body.classList.toggle('tv-host', tv && mp.isHost);
+  document.body.classList.toggle('tv-guest', tv && !mp.isHost);
+  document.body.classList.toggle('tv-watch', tv && mpWatcher(room, mp.pid));
+  mpKeepAwake(tv && mp.isHost);
+}
 function mpT(room){ return mpCfgT((room && room.cfg) || {}); }
 
 /* ---- create / join / leave ---- */
@@ -313,6 +341,7 @@ function mpStop(clearUrl){
   Object.values(mp.aud).forEach(a => audioPool.release(a.audio));
   Object.values(mp.local).forEach(it => audioPool.release(it.audio));
   Object.assign(mp, { code: null, room: null, sub: null, isHost: false, gameKey: null, roundIdx: -1, aud: {}, local: {}, overAt: {} });
+  mpBodyClass(null);
   $('#mp-net').hidden = true;
   if (clearUrl){
     try { sessionStorage.removeItem('erg_mp_room'); } catch(e){}
@@ -359,6 +388,7 @@ function mpOnRoom(room){
   const me = room.p && room.p[mp.pid];
   if (me && typeof me.hb === 'number' && me.hb !== mp.hbSeen && mp.hbSent){ mp.hbSeen = me.hb; clockSample(mp.hbSent, Date.now(), me.hb); }
   mp.isHost = room.host === mp.pid;
+  mpBodyClass(room);
   mpRender();
 }
 /* write to the room and apply it locally right away, so the next tick doesn't repeat it */
@@ -407,12 +437,25 @@ function mpRenderLobby(now){
   const room = mp.room;
   const act = new Set(mpActive(room, now).map(p => p.id));
   const ps = mpPlayers(room).filter(p => act.has(p.id) || p.id === mp.pid).sort((a, b) => (+a.j || 0) - (+b.j || 0));
-  const html = ps.map(p => `<li class="pl${p.id === mp.pid ? ' me' : ''}"><span class="pl-rank">${p.id === room.host ? '👑' : '🎧'}</span><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span>${p.id === room.host ? '<span class="pl-round">房主</span>' : ''}</li>`).join('');
+  const tv = mpTv(room.cfg);
+  const html = ps.map(p => `<li class="pl${p.id === mp.pid ? ' me' : ''}"><span class="pl-rank">${p.id === room.host ? (tv ? '📺' : '👑') : '🎧'}</span><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span>${p.id === room.host ? `<span class="pl-round">${tv ? (mpWatcher(room, p.id) ? '主持（不計分）' : '主持＋一起玩') : '房主'}</span>` : ''}</li>`).join('');
   if (html !== mp.lobbyHtml){ mp.lobbyHtml = html; $('#lb-players').innerHTML = html; }
   $('#lb-code').textContent = mp.code;
   $('#lb-name').hidden = !room.nm;
   $('#lb-name').textContent = room.nm ? `房間名稱「${room.nm}」· 朋友輸入名稱或房號都能加入` : '';
-  $('#lb-count').textContent = `玩家 · ${ps.length} 人`;
+  $('#lb-count').textContent = `玩家 · ${mpPlaying(room, ps).length} 人${tv && mpWatcher(room, room.host) ? ' ＋ 主持人' : ''}`;
+  // TV host: a big code and a QR code the others scan from the couch
+  $('#lb-tv').hidden = !(tv && mp.isHost);
+  if (tv && mp.isHost){
+    const link = mpLink(mp.code);
+    $('#lb-code2').textContent = mp.code;
+    if (mp.qrFor !== link){ mp.qrFor = link; drawQr($('#lb-qr'), link); }
+  }
+  $$('#lb-mpm button').forEach(b => b.classList.toggle('on', b.dataset.m === (tv ? 'tv' : 'online')));
+  $('#lb-hp-wrap').hidden = !tv;
+  $('#lb-hp').checked = !!+(room.cfg || {}).hp && !mpTyping(room.cfg);
+  $('#lb-hp').disabled = mpTyping(room.cfg);
+  $('#lb-hp-note').textContent = mpTyping(room.cfg) ? '打字模式時房主只主持（在電視上打字大家都看得到）' : '在大螢幕上點選項，畫面不會標出你選哪個';
   const c = room.cfg || {};
   const d = MP_DIFF[c.diff] ? c.diff : 'normal';
   $('#lb-cfg').textContent = mpCfgText(c);
@@ -425,13 +468,16 @@ function mpRenderLobby(now){
   $$('#lb-rounds button').forEach(b => b.classList.toggle('on', +b.dataset.r === (+c.r || 10)));
   const pool = poolSel(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY).length;
   $('#lb-start').disabled = pool < MIN_POOL;
-  $('#lb-start').textContent = pool < MIN_POOL ? `題目太少（${pool} 首），放寬類別或年代` : ps.length > 1 ? `開始對戰 · ${ps.length} 人` : '開始（朋友還沒進來，也可以先自己試玩）';
+  const np = mpPlaying(room, ps).length;
+  $('#lb-start').textContent = pool < MIN_POOL ? `題目太少（${pool} 首），放寬類別或年代` : tv && !np ? '等玩家用手機加入…' : np > 1 || (tv && np) ? `開始對戰 · ${np} 人` : '開始（朋友還沒進來，也可以先自己試玩）';
+  if (tv && !np) $('#lb-start').disabled = true;
 }
 function mpRankText(){
   const room = mp.room;
   if (!room || !G) return '';
   const now = srvNow();
-  const ps = mpPlayers(room).filter(p => p.id === mp.pid || now - (+p.hb || 0) < MP_STALE || +p.s > 0);
+  const ps = mpPlaying(room, mpPlayers(room).filter(p => p.id === mp.pid || now - (+p.hb || 0) < MP_STALE || +p.s > 0));
+  if (mpWatching()) return `${ps.length} 人作答中`;
   const rank = 1 + ps.filter(p => p.id !== mp.pid && (+p.s || 0) > G.score).length;
   return ps.length > 1 ? `第 ${rank} 名 · ${ps.length} 人` : '';
 }
@@ -443,7 +489,7 @@ function mpNewG(c){
   const y0 = +c.y0 || MINY, y1 = +c.y1 || MAXY;
   const poolArr = poolSel(sel, y0, y1);
   return {
-    mode: 'battle', diff, nopt: mpCfgN(c), y0, y1, cats, sel, poolArr, daily: false, tlimit: mpCfgT(c), mpWrong: MP_DIFF[diff].wrong, mpTime: 0, chorus: c.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
+    mode: 'battle', diff, nopt: mpCfgN(c), y0, y1, cats, sel, poolArr, daily: false, typing: mpTyping(c), tv: mpTv(c), tlimit: mpCfgT(c), mpWrong: MP_DIFF[diff].wrong, mpTime: 0, chorus: c.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
     rounds: Math.max(1, Math.min(30, +c.r || 10)), roundNo: 0, score: 0, combo: 0, maxCombo: 0, lives: 0, level: 0, correct: 0,
     items: { cut: 0, free: 0, skip: 0 },
     history: [], played: new Set(), failed: new Set(), retry: new Map(), optSeen: { ids: new Set(), artists: new Map() }, bag: [], poolIds: new Set(poolArr.map(s => s.id)),
@@ -471,14 +517,15 @@ function mpStartLocal(room){
   Object.values(mp.local).forEach(it => audioPool.release(it.audio));
   if (reuse){                                      // keep the songs found in the lobby, take the latest difficulty, choices, time
     const f = mpNewG(c);
-    Object.assign(G, { mpPre: null, rounds: f.rounds, diff: f.diff, nopt: f.nopt, tlimit: f.tlimit, mpWrong: f.mpWrong, cfg: f.cfg });
+    Object.assign(G, { mpPre: null, rounds: f.rounds, diff: f.diff, nopt: f.nopt, tlimit: f.tlimit, mpWrong: f.mpWrong, cfg: f.cfg, typing: f.typing, tv: f.tv });
   }
   else G = mpNewG(c);
   const me = room.p && room.p[mp.pid];
   if (me){ G.score = +me.s || 0; G.correct = +me.c || 0; G.mpTime = +me.tt || 0; }       // back in after a reload
   Object.assign(mp, { gameKey: room.gk, roundIdx: -1, aud: {}, local: {}, overAt: {}, preparing: false, noMore: false, producer: reuse, finalShown: false, boardHtml: '', cd: 0, netRetry: 0, waitSince: 0, swaps: {} });
   R = null;
-  $('#game').classList.toggle('n9', G.nopt === 9);
+  $('#game').classList.toggle('n9', G.nopt === 9 && !G.typing);
+  $('#game').classList.toggle('typing', !!G.typing);
   $('#res-board-wrap').hidden = true;
   if (room.st === 'play'){
     resetClock();
@@ -486,7 +533,7 @@ function mpStartLocal(room){
     $('#options').innerHTML = ''; $('#options').className = 'options locked';
     $('#items').hidden = true; $('#btn-next').hidden = true; $('#mp-board').hidden = true;
     $('#label').classList.remove('show', 'big'); $('#label-q').className = 'q load'; $('#label-q').textContent = '?';
-    $('#status-text').textContent = mp.isHost ? '正在找第 1 首歌，確認試聽可以播放…' : '房主正在準備第 1 首歌…';
+    $('#status-text').textContent = mp.isHost ? '正在找第 1 首歌，確認試聽可以播放…' : G.tv ? '主持人正在準備第 1 首歌，看電視…' : '房主正在準備第 1 首歌…';
     renderHud();
     show('game');
   }
@@ -526,7 +573,8 @@ function mpRenderPlay(now){
   const room = mp.room, i = +room.cur || 0;
   if (!$('#game').classList.contains('active') && $('#modal').hidden) show('game');
   const q = room.q && room.q['n' + i];
-  for (let k = i; k < i + MP_AHEAD; k++){ const qq = room.q && room.q['n' + k]; if (qq && k < G.rounds) mpLoadAudio(k, qq); }
+  const tvGuest = mpTv(room.cfg) && !mp.isHost;             // in 主持模式 only the TV plays music
+  if (!tvGuest) for (let k = i; k < i + MP_AHEAD; k++){ const qq = room.q && room.q['n' + k]; if (qq && k < G.rounds) mpLoadAudio(k, qq); }
   if (!q && mp.roundIdx === i && R && R.mpIdx === i && !R.mpStarted){
     stopPlayback(); R = null; mp.roundIdx = -1; mp.cd = 0;
     $('#options').innerHTML = ''; $('#event').hidden = true; $('#label-q').className = 'q load'; $('#label-q').textContent = '?';
@@ -556,13 +604,22 @@ function mpRenderPlay(now){
     R.mpStarted = true;
     R.mpDeadline = room.at + mpT(room) * 1000 + MP_GRACE;
     $('#label-q').textContent = '?';
-    const rec = mp.aud[i];
-    if (rec) R.url = rec.url;
-    if (rec && rec.ok === false) mpCantPlay();
-    else playClip();                      // may be refused without a tap: then the status asks for one
+    if (tvGuest){                         // the clock starts with the music on the TV
+      R.played = true; R.limit = mpLimit(); startTimer(); unlockAnswers();
+      $('#status-text').textContent = G.typing ? '看電視聽歌，在這裡打出歌名' : '看電視聽歌，選出歌名';
+    } else {
+      const rec = mp.aud[i];
+      if (rec) R.url = rec.url;
+      if (rec && rec.ok === false) mpCantPlay();
+      else playClip();                    // may be refused without a tap: then the status asks for one
+    }
+  }
+  if (tvGuest && !R.answered){            // the host let everyone hear more: answers from now on score less
+    const ne = mpExtCount(room, i, now);
+    if (ne !== (R.mpExtSeen || 0)){ R.mpExtSeen = ne; $('#status-text').textContent = `電視上聽長一點了 · 現在作答這首 ×${EXT_MULT[Math.min(ne, EXT_MULT.length - 1)]}`; }
   }
   if (!R.mpOver && mpRoundOver(room, i, now)){ R.mpOver = true; mpOnRoundOver(); }
-  if (R.answered) mpRenderBoard();
+  if (R.answered || (mpTv(room.cfg) && mp.isHost)) mpRenderBoard();       // the TV shows who has answered all along
 }
 function mpSetupRound(i, q){
   stopPlayback(); stopTimer();
@@ -579,7 +636,7 @@ function mpSetupRound(i, q){
   const options = own.length ? own : mpArr(q.o).map(id => BANK[id]).filter(Boolean);
   const song = options.find(o => o.id === +q.s) || BANK[q.s];
   if (!song || options.length < 2) return mpGone('題目對不上，可能是大家的遊戲版本不同。請所有人重新整理頁面後再開一局。');
-  const a = mpLoadAudio(i, q);
+  const a = mpTvGuest() ? { audio: null, url: String(q.u || ''), ok: true } : mpLoadAudio(i, q);
   R = {
     song, info: { u: q.u, art: q.art || '', thumb: q.th || '', link: q.lk || '', src: q.src || '' }, audio: a.audio, url: a.url, verified: a.ok === true,
     rng: cryptoRnd, clipIdx: 0, penalty: 0, usedFree: false, played: false, answered: false, t0: 0, limit: 0,
@@ -596,15 +653,14 @@ function mpSetupRound(i, q){
   $('#reveal').hidden = true; $('#status').hidden = false;
   $('#label').classList.remove('show', 'big'); $('#art').removeAttribute('src');
   $('#label-q').className = 'q'; $('#label-q').textContent = '?';
-  $('#options').innerHTML = options.map((s, k) =>
-    `<button class="opt" data-i="${k}"><span class="k">${k + 1}</span><span class="t${[...s.title].length >= 9 ? ' xl' : [...s.title].length >= 6 ? ' l' : ''}">${esc(s.title)}</span></button>`).join('');
-  $('#options').className = 'options locked';
+  if (G.typing) R.options = [song, GIVE_UP];
+  renderAnswers();
   $('#controls').hidden = false; $('#items').hidden = true; $('#btn-next').hidden = true;
   $('#btn-replay').disabled = $('#btn-extend').disabled = true; $('#ext-sub').textContent = '';
   $('#mp-board').hidden = true; $('#mp-board').innerHTML = '';
   $('#status-text').textContent = '等大家準備好…';
   setRing(0); renderHud(); updateExtend();
-  a.audio.onerror = () => { if (R && R.audio === a.audio && R.mpStarted && !R.answered){ const rec = mp.aud[i]; if (rec && rec.ok !== null) mpCantPlay(); } };
+  if (a.audio) a.audio.onerror = () => { if (R && R.audio === a.audio && R.mpStarted && !R.answered){ const rec = mp.aud[i]; if (rec && rec.ok !== null) mpCantPlay(); } };
 }
 /* while everyone waits for the next song, the last one keeps playing (to the end of the preview, then again) */
 function mpKeepPlaying(){
@@ -615,6 +671,15 @@ function mpKeepPlaying(){
   again(t > 1 && t < 27 ? t : 0);
 }
 function mpLimit(){ return Math.max(3, Math.min(G.tlimit, (R.mpDeadline - srvNow()) / 1000 - 1)); }
+/* 主持模式「聽長一點」: the TV writes when it happened; an answer after it gets that song's lower score */
+function mpExtCount(room, i, now){ return Object.values((room.ext && room.ext['n' + i]) || {}).filter(t => +t <= now).length; }
+function mpOnExtend(){
+  if (!mp.code || !mp.isHost || !R || !mpTv(mp.room && mp.room.cfg)) return;
+  const k = `ext/n${R.mpIdx}/e${R.clipIdx}`;
+  treeSet(mp.room, k, srvNow());
+  fbTry(() => fb.patch(`rooms/${mp.code}`, { [k]: SV_TS })).catch(() => {});
+}
+function mpPenalty(p){ return mpTvGuest() && R ? Math.min(mpExtCount(mp.room, R.mpIdx, srvNow()), EXT_MULT.length - 1) : p; }
 function mpCantPlay(){
   if (!R || R.answered) return;
   R.answered = true; R.mpSkip = true;
@@ -643,7 +708,7 @@ function mpRoundOver(room, i, now){
   if (+room.cur !== i || !room.at || now < room.at) return false;
   if (now >= room.at + mpT(room) * 1000 + MP_GRACE) return true;
   const ans = (room.a && room.a['n' + i]) || {};
-  const need = mpActive(room, now).filter(p => !(+p.j > room.at));     // players who were here when the song started
+  const need = mpPlaying(room, mpActive(room, now)).filter(p => !(+p.j > room.at));     // players who were here when the song started
   return need.length > 0 && need.every(p => ans[p.id]);
 }
 function mpFastest(room, i, song){
@@ -655,18 +720,55 @@ function mpFastest(room, i, song){
 }
 /* the pick is in: keep it to yourself until the song ends for everyone */
 function mpLockIn(idx, elapsed){
-  $$('#options .opt').forEach((b, i) => b.classList.add(i === idx ? 'picked' : 'dim'));
-  $('#options').classList.add('done');
+  const onTv = mpTv(mp.room && mp.room.cfg) && mp.isHost;          // the TV doesn't give the host's pick away
+  if (onTv) $('#options').classList.add('locked');
+  else { $$('#options .opt').forEach((b, i) => b.classList.add(i === idx ? 'picked' : 'dim')); $('#options').classList.add('done'); }
+  if (G.typing) ['#type-in', '#type-go', '#type-skip'].forEach(q => { const x = $(q); if (x) x.disabled = true; });
   $('#controls').hidden = true; $('#items').hidden = true;
   $('#status').hidden = false;
-  $('#status-text').textContent = idx == null ? '時間到 · 等這首結束' : `已作答 · ${elapsed.toFixed(1)} 秒 · 等這首結束揭曉`;
+  $('#status-text').textContent = onTv ? '房主已作答 · 等大家作答' : idx == null ? '時間到 · 等這首結束' : `已作答 · ${elapsed.toFixed(1)} 秒 · ${mpTvGuest() ? '看電視揭曉' : '等這首結束揭曉'}`;
   // the clip that is playing is not cut off: it plays to the end of its length, then stops as usual
   renderHud();
   mpRenderBoard();
 }
+/* 主持模式 when the host only runs the show: the TV reveals the answer, no score of its own */
+function mpTvReveal(){
+  R.answered = true; stopTimer();
+  if (!R.mpLogged){ R.mpLogged = true; G.history.push({ song: R.song, info: R.info, url: R.url || (R.audio && R.audio.src) || '', ok: false, pts: 0, emoji: '⬜', picked: null, chorus: R.chorus, time: 0, watch: true }); }
+  $$('#options .opt').forEach((b, k) => { b.classList.remove('picked', 'dim'); b.classList.add(R.options[k].id === R.song.id ? 'correct' : 'dim'); });
+  $('#options').classList.add('done');
+  if (G.typing){ const m = $('#type-msg'); if (m) m.textContent = '答案揭曉'; }
+  $('#status').hidden = true; $('#controls').hidden = true;
+  $('#rv-verdict').className = 'rv-verdict ok'; $('#rv-verdict').textContent = '答案揭曉';
+  $('#rv-title').textContent = '《' + R.song.title + '》';
+  $('#rv-meta').innerHTML = `${esc(R.song.artist)} · ${yearText(R.song)}`;
+  $('#reveal').hidden = false; $('#btn-notchorus').hidden = true;
+  if (R.info.art){ const img = $('#art'); img.onload = () => $('#label').classList.add('show'); img.src = R.info.art; }
+  $('#label').classList.add('big'); $('#label-q').className = 'q'; $('#label-q').textContent = '♪';
+  sfx.ok();
+  if (R.audio && player.audio === R.audio && !R.audio.paused) playOn(R.audio, Math.min(R.start + 14, 30), { onProgress: setRing, onEnd: () => setRing(1), onError: () => {} });
+  else if (R.audio) playRange(R.audio, R.start, Math.min(R.start + 14, 30), { onProgress: setRing, onEnd: () => setRing(1), onError: () => {} });
+}
+/* 主持模式: the host decides when the next song starts */
+function mpNext(){
+  const room = mp.room;
+  if (!room || !mp.isHost || room.st !== 'play' || !G) return;
+  const i = +room.cur || 0, now = srvNow();
+  if (!mpRoundOver(room, i, now)) return;
+  const hasQ = k => !!(room.q && room.q['n' + k]);
+  $('#btn-next').hidden = true;
+  if (i + 1 >= G.rounds || (!hasQ(i + 1) && mp.noMore && !mp.preparing)) mpPatchRoom({ st: 'end' });
+  else mpPatchRoom({ cur: i + 1, at: hasQ(i + 1) ? now + MP_LEAD : null });
+}
 function mpOnRoundOver(){
   const i = R.mpIdx, room = mp.room;
   if (!mp.overAt[i]) mp.overAt[i] = srvNow();
+  if (mpTv(room.cfg) && mp.isHost){
+    const nb = $('#btn-next');
+    nb.textContent = i + 1 >= G.rounds ? '看最後排名 →' : '下一首 →';
+    nb.hidden = false;
+  }
+  if (mpWatching()){ mpTvReveal(); mpRenderBoard(); return; }
   if (R.mpPending){ const p = R.mpPending; R.mpPending = null; revealAnswer(p.idx, p.ok, p.pts, p.elapsed, false, null); }
   else if (!R.answered){
     if (!R.played){ R.played = true; R.t0 = performance.now(); }
@@ -679,7 +781,7 @@ function mpOnRoundOver(){
     $$('#options .opt').forEach((b, k) => b.classList.add(R.options[k].id === R.song.id ? 'correct' : 'dim'));
   }
   // fastest correct answer of the song (only when there is someone to race)
-  const many = Object.keys((room.a && room.a['n' + i]) || {}).length >= 2 || mpActive(room, srvNow()).length >= 2;
+  const many = Object.keys((room.a && room.a['n' + i]) || {}).length >= 2 || mpPlaying(room, mpActive(room, srvNow())).length >= 2;
   if (many && !R.mpBonus && mpFastest(room, i, R.song).has(mp.pid)){
     R.mpBonus = true;
     G.score += MP_FAST;
@@ -701,19 +803,20 @@ function mpRenderBoard(note){
   const ans = (room.a && room.a['n' + i]) || {};
   const act = new Set(mpActive(room, now).map(p => p.id));
   const over = !!R.mpOver;
-  const ps = mpPlayers(room).filter(p => act.has(p.id) || ans[p.id] || +p.s > 0 || p.id === mp.pid)
+  const ps = mpPlaying(room, mpPlayers(room).filter(p => act.has(p.id) || ans[p.id] || +p.s > 0 || p.id === mp.pid))
     .map(p => Object.assign(p, { s: p.id === mp.pid ? G.score - (R.mpPending ? R.mpPending.pts : 0) : (+p.s || 0) - (!over && ans[p.id] ? +ans[p.id].p || 0 : 0) }))
     .sort((a, b) => b.s - a.s);
-  const need = mpActive(room, now).filter(p => !(+p.j > room.at));
+  const need = mpPlaying(room, mpActive(room, now)).filter(p => !(+p.j > room.at));
   const done = need.filter(p => ans[p.id]).length;
   const last = i + 1 >= G.rounds;
-  const head = note || (R.mpOver ? (last ? '最後一首結束，馬上公布名次' : '這首結束 · 下一首馬上開始') : `等其他人作答 · ${done} / ${need.length}`);
+  const tv = mpTv(room.cfg);
+  const head = note || (R.mpOver ? (tv ? (mp.isHost ? (last ? '最後一首結束 · 按「看最後排名」' : '這首結束 · 按「下一首」繼續') : (last ? '最後一首結束 · 看電視公布名次' : '這首結束 · 等主持人按下一首')) : last ? '最後一首結束，馬上公布名次' : '這首結束 · 下一首馬上開始') : `${mpWatching() ? '大家作答中' : '等其他人作答'} · ${done} / ${need.length}`);
   const fast = R.mpOver && ps.length > 1 ? mpFastest(room, i, R.song) : new Set();
   const html = `<li class="mp-head">${esc(head)}</li>` + ps.map(p => {
     const a = ans[p.id];
     let res = R.mpOver ? '<span class="pl-round">沒作答</span>' : '<span class="pl-round">作答中…</span>';
     if (a && !over) res = '<span class="pl-round ok">已作答</span>';
-    else if (a) res = +a.k === -2 ? '<span class="pl-round">播不出來</span>' : +a.k === R.song.id ? `<span class="pl-round ok">${fast.has(p.id) ? '🥇' : '✓'} ${(+a.t || 0).toFixed(1)}s · +${fmt((+a.p || 0) + (fast.has(p.id) ? MP_FAST : 0))}</span>` : `<span class="pl-round no">${+a.k === -1 ? '時間到' : +a.p < 0 ? '✗ ' + fmt(+a.p) : '✗ 答錯'}</span>`;
+    else if (a) res = +a.k === -2 ? '<span class="pl-round">播不出來</span>' : +a.k === R.song.id ? `<span class="pl-round ok">${fast.has(p.id) ? '🥇' : '✓'} ${(+a.t || 0).toFixed(1)}s · +${fmt((+a.p || 0) + (fast.has(p.id) ? MP_FAST : 0))}</span>` : `<span class="pl-round no">${+a.k === -1 ? '時間到' : +a.p < 0 ? '✗ ' + fmt(+a.p) : a.g ? '✗ 「' + esc(String(a.g).slice(0, 12)) + '」' : '✗ 答錯'}</span>`;
     const rank = 1 + ps.filter(x => x.s > p.s).length;
     return `<li class="pl${p.id === mp.pid ? ' me' : ''}${act.has(p.id) ? '' : ' off'}"><span class="pl-rank">${rank}</span><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span>${res}<b class="pl-total">${fmt(p.s)}</b></li>`;
   }).join('');
@@ -753,6 +856,7 @@ function mpHostDuties(now){
   if (!room.at){ mpPatchRoom({ at: now + MP_LEAD }); return; }
   if (mpRoundOver(room, i, now)){
     const t = mp.overAt[i] || (mp.overAt[i] = now);
+    if (mpTv(room.cfg)) return;                                         // 主持模式: the host presses 「下一首」
     if (now - t < MP_HOLD) return;
     if (i + 1 >= G.rounds || (!hasQ(i + 1) && mp.noMore && !mp.preparing)) mpPatchRoom({ st: 'end' });
     else mpPatchRoom({ cur: i + 1, at: hasQ(i + 1) ? now + MP_LEAD : null });
@@ -826,7 +930,7 @@ async function mpStartGame(){
   const c = room.cfg || {};
   if (poolSel(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY).length < MIN_POOL) return toast('題目太少，多選幾個類別或放寬年代');
   const now = srvNow();
-  const upd = { st: 'play', cur: 0, at: null, q: null, a: null, bad: null, gk: Date.now().toString(36) + Math.floor(cryptoRnd() * 1e6).toString(36), ts: SV_TS };
+  const upd = { st: 'play', cur: 0, at: null, q: null, a: null, bad: null, ext: null, gk: Date.now().toString(36) + Math.floor(cryptoRnd() * 1e6).toString(36), ts: SV_TS };
   mpPlayers(room).forEach(p => {
     if (p.id !== mp.pid && now - (+p.hb || 0) > MP_STALE) upd[`p/${p.id}`] = null;   // drop players who already left
     else { upd[`p/${p.id}/s`] = 0; upd[`p/${p.id}/c`] = 0; }
@@ -845,7 +949,7 @@ function mpStartButton(){
 }
 function mpAgain(){
   if (!mp.code) return goHome();
-  if (mp.isHost) mpPatchRoom({ st: 'lobby', cur: 0, at: null, q: null, a: null, bad: null });
+  if (mp.isHost) mpPatchRoom({ st: 'lobby', cur: 0, at: null, q: null, a: null, bad: null, ext: null });
   show('lobby');
   mpRender();
 }
@@ -858,23 +962,29 @@ function mpShowFinal(){
   g.queue.forEach(q => audioPool.release(q.audio)); g.queue = [];
   const now = srvNow();
   const act = new Set(mpActive(room, now).map(p => p.id));
-  const ps = mpPlayers(room).filter(p => act.has(p.id) || +p.s > 0 || +p.c > 0 || p.id === mp.pid)
+  const watch = mpWatcher(room, mp.pid), tv = mpTv(room.cfg);
+  const ps = mpPlaying(room, mpPlayers(room).filter(p => act.has(p.id) || +p.s > 0 || +p.c > 0 || (p.id === mp.pid && !watch)))
     .map(p => Object.assign(p, { s: p.id === mp.pid ? g.score : +p.s || 0, c: p.id === mp.pid ? g.correct : +p.c || 0, tt: p.id === mp.pid ? g.mpTime || 0 : +p.tt || 0 }));
   const better = (x, p) => x.s > p.s || (x.s === p.s && (x.c > p.c || (x.c === p.c && x.tt < p.tt)));   // tie: more right, then faster
   ps.sort((a, b) => better(a, b) ? -1 : better(b, a) ? 1 : 0);
   const rankOf = p => 1 + ps.filter(x => better(x, p)).length;
   const me = ps.find(p => p.id === mp.pid) || { s: g.score, c: g.correct };
   const myRank = rankOf(me), many = ps.length > 1;
-  $('#res-kicker').textContent = `好友對戰 · ${room.nm ? room.nm + ' · ' : ''}房號 ${mp.code} · ${MP_DIFF[g.diff].name} · ${g.rounds} 首`;
-  $('#res-rank').textContent = !many ? '試玩完成' : myRank === 1 ? '冠軍！🏆' : `第 ${myRank} 名`;
-  $('#res-rank-sub').textContent = !many ? '找朋友進房間一起比吧。' : myRank === 1 ? '耳朵最靈的就是你。' : myRank === ps.length ? '下一局一定扳回來！' : '差一點點，再來一局！';
-  $('#res-newrec').innerHTML = '';
-  $('#res-grid').textContent = g.history.map(h => h.emoji).join('');
+  $('#res-kicker').textContent = `好友對戰 · ${tv ? '主持模式' : '線上對戰'} · ${room.nm ? room.nm + ' · ' : ''}房號 ${mp.code} · ${MP_DIFF[g.diff].name}${g.typing ? ' · 打字' : ''} · ${g.rounds} 首`;
   const okTimes = g.history.filter(h => h.ok).map(h => h.time);
   const avgT = okTimes.length ? okTimes.reduce((a, b) => a + b, 0) / okTimes.length : 0;
-  $('#res-stats').innerHTML = [[`${myRank}/${ps.length}`, '名次'], [`${g.correct}/${g.history.length || g.rounds}`, '答對'], [okTimes.length ? avgT.toFixed(1) + 's' : '–', '平均答對秒數']]
+  const top = ps[0];
+  const rank = watch ? [top ? `🏆 ${top.n || '玩家'}` : '這局結束', top ? `冠軍 ${fmt(top.s)} 分 · ${ps.length} 人參加` : '沒有人作答']
+    : [!many ? '試玩完成' : myRank === 1 ? '冠軍！🏆' : `第 ${myRank} 名`, !many ? '找朋友進房間一起比吧。' : myRank === 1 ? '耳朵最靈的就是你。' : myRank === ps.length ? '下一局一定扳回來！' : '差一點點，再來一局！'];
+  $('#res-rank').textContent = rank[0];
+  $('#res-rank-sub').textContent = rank[1];
+  $('#res-newrec').innerHTML = '';
+  $('#res-grid').textContent = watch ? '' : g.history.map(h => h.emoji).join('');
+  $('#res-stats').innerHTML = (watch ? [[String(ps.length), '玩家'], [String(g.history.length || g.rounds), '首歌'], [top ? fmt(top.s) : '–', '冠軍分數']]
+    : [[`${myRank}/${ps.length}`, '名次'], [`${g.correct}/${g.history.length || g.rounds}`, '答對'], [okTimes.length ? avgT.toFixed(1) + 's' : '–', '平均答對秒數']])
     .map(([b, s]) => `<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
-  $('#btn-share').hidden = true;
+  g.mpFinal = { tv, watch, n: ps.length, place: myRank, rank, board: ps.map(p => ({ n: [...String(p.n || '玩家')].slice(0, 12).join(''), s: p.s, c: p.c })) };
+  $('#btn-share').hidden = false;
   const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r;
   $('#res-board').innerHTML = ps.map(p => `<li class="pl${p.id === mp.pid ? ' me' : ''}"><span class="pl-rank">${medal(rankOf(p))}</span><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span><span class="pl-round">答對 ${p.c} 首</span><b class="pl-total">${fmt(p.s)}</b></li>`).join('');
   $('#res-board-wrap').hidden = false;
@@ -894,8 +1004,8 @@ function mpShowFinal(){
   }
   hideModal();
   show('result');
-  countUp($('#res-score'), g.score);
-  if (many && myRank === 1) sfx.up();
+  countUp($('#res-score'), watch ? (top ? top.s : 0) : g.score);
+  if (many && myRank === 1 && !watch) sfx.up();
 }
 
 /* check once that the database answers and its rules let rooms through */
@@ -917,6 +1027,13 @@ $('#mp-room').addEventListener('change', () => store.set('mpRoomName', ($('#mp-r
 $('#mp-name').addEventListener('change', () => { const v = $('#mp-name').value.trim().slice(0, 12); if (v) store.set('mpName', v); });
 $('#lb-start').addEventListener('click', () => { sfx.init(); audioPool.unlock(); mpStartGame(); });
 $('#lb-leave').addEventListener('click', () => { mpLeave(); goHome(); });
+$('#lb-mpm').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !mp.isHost) return; settings.mpm = b.dataset.m; saveSettings(); });
+$('#lb-hp').addEventListener('change', () => { if (!mp.isHost) return; settings.hostPlays = $('#lb-hp').checked; saveSettings(); });
+const openTvHelp = () => { pauseTimer(); $('#tvhelp-modal').hidden = false; $('#tvhelp-modal .help-body').scrollTop = 0; };
+$('#lb-tv-help').addEventListener('click', openTvHelp);
+$('#btn-tv-help').addEventListener('click', openTvHelp);
+$('#tvhelp-close').addEventListener('click', () => { $('#tvhelp-modal').hidden = true; resumeTimer(); });
+$('#tvhelp-modal').addEventListener('click', e => { if (e.target.id === 'tvhelp-modal'){ $('#tvhelp-modal').hidden = true; resumeTimer(); } });
 $('#lb-rounds').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !mp.isHost || !mp.room) return;
   const r = +b.dataset.r; store.set('mpRounds', r);

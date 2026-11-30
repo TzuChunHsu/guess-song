@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14100d">
 <title>耳熟能詳 · 華語金曲猜歌王</title>
-<meta name="description" content="聽一小段旋律，猜出是哪首歌。1600 多首華語、台語、粵語、西洋、日韓熱門金曲，可以開房間跟朋友即時對戰。">
+<meta name="description" content="聽一小段旋律，猜出是哪首歌。1700 多首華語、台語、粵語、西洋、日韓熱門金曲，可以選答案或打字，開房間跟朋友對戰，或把手機投到電視開猜歌派對。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="耳熟能詳">
 <meta property="og:title" content="耳熟能詳 · 猜歌王｜好友連線對戰">
-<meta property="og:description" content="聽一小段旋律，猜出是哪首歌。開房間把房號傳給朋友，大家同時聽同一首歌搶答！">
+<meta property="og:description" content="聽一小段旋律，猜出是哪首歌。開房間把房號傳給朋友一起搶答，或把手機投到電視開猜歌派對！">
 <meta property="og:url" content="https://tzuchunhsu.github.io/guess-song/">
 <meta property="og:image" content="https://tzuchunhsu.github.io/guess-song/og.png">
 <meta property="og:image:width" content="1200">
@@ -71,6 +71,53 @@ a{color:inherit}
 .sub{color:var(--muted);font-size:15px;line-height:1.7;margin:0;position:relative}
 .sub b{color:var(--cream)}
 .sec{font-size:12px;letter-spacing:.2em;color:var(--dim);font-weight:700;margin:26px 2px 10px}
+.sec.step{display:flex;align-items:center;gap:9px;font-size:13.5px;letter-spacing:.12em;color:var(--cream);margin-top:30px}
+.sec.step i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--red);color:#1a0d08;display:grid;place-items:center;font-size:12.5px;letter-spacing:0;font-family:var(--serif);font-weight:900;flex:none}
+.mode-group{font-size:12px;letter-spacing:.18em;color:var(--dim);font-weight:700;margin:6px 2px -2px}
+.mode-group:first-child{margin-top:0}
+.start-dock{position:sticky;bottom:0;z-index:5;margin:22px -16px 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(180deg,rgba(20,16,13,0),rgba(20,16,13,.92) 34%)}
+.start-dock .start{margin-top:0}
+.tv-help-link{display:block;margin:10px 2px 14px;font-size:13px}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold);flex:none}
+.check span{display:flex;flex-direction:column;gap:3px}
+.check small{color:var(--muted);font-size:12.5px;line-height:1.5}
+.howto h4{margin:10px 0 2px;font-size:13px;letter-spacing:.12em;color:var(--gold)}
+.help-card{max-width:520px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+.help-body{overflow:auto;margin:0 -6px;padding:0 6px;color:var(--muted);font-size:14px;line-height:1.7}
+.help-body h4{color:var(--gold);font-size:14px;margin:14px 0 4px;letter-spacing:.06em}
+.help-body ol,.help-body ul{margin:0;padding-left:20px}
+.help-body li{margin:3px 0}
+.help-body b{color:var(--cream)}
+.tv-join{display:flex;align-items:center;gap:16px;justify-content:center;margin:12px 0 6px;text-align:left}
+.tv-join canvas{width:132px;height:132px;border-radius:12px;flex:none}
+.tv-join-t{display:flex;flex-direction:column;gap:6px;max-width:260px}
+.tv-join-t b{font-size:16px}
+.tv-join-t small{color:var(--muted);font-size:13px;line-height:1.5}
+.tv-join-t small b{color:var(--gold);font-size:15px;letter-spacing:.1em}
+/* typing the title */
+.options.typing{display:block}
+.typebox{display:flex;gap:8px}
+.typebox input{flex:1;min-width:0;font:inherit;font-size:19px;font-weight:700;color:var(--cream);background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px;outline:0;-webkit-appearance:none;appearance:none}
+.typebox input:focus{border-color:var(--gold)}
+.typebox input:disabled{opacity:.6}
+.type-go{background:var(--red);color:#1a0d08;font-weight:900;border-radius:14px;padding:0 18px;font-size:16px}
+.type-go:disabled{opacity:.4}
+.typebox.nope{animation:nope .35s}
+@keyframes nope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.type-row{display:flex;align-items:center;gap:10px;margin-top:9px;min-height:30px}
+.type-msg{flex:1;color:var(--muted);font-size:13.5px;line-height:1.5}
+.type-msg.no{color:var(--red)}
+.type-msg.ok{color:var(--green);font-weight:700}
+.type-skip{border:1px solid var(--line2);border-radius:12px;padding:7px 12px;font-size:13.5px;color:var(--muted);flex:none}
+.type-skip:disabled{opacity:.35}
+/* 主持模式: phones only answer, the TV only shows (unless the host plays along) */
+body.tv-guest #controls,body.tv-guest #items,body.tv-guest .kbd-hint,body.tv-guest #game .foot{display:none!important}
+body.tv-guest #game{--rs:min(30vw,120px,16vh)}
+body.tv-watch .options.watch{pointer-events:none}
+body.tv-watch .hud-score{visibility:hidden}
+body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
+#game.typing .kbd-hint{display:none}
 .modes{display:grid;gap:10px}
 .mode{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:border-color .2s,background .2s,transform .1s}
 .mode:active{transform:scale(.99)}
@@ -147,6 +194,34 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .share-actions button.primary{grid-column:1/-1;background:var(--red);border-color:var(--red);color:#1a0d08}
 .share-actions button.close{grid-column:1/-1;border:0;color:var(--muted);font-weight:500}
 .chips.levels{gap:7px}
+@media (orientation:landscape) and (min-width:640px){
+  body.tv-host #app{max-width:none;padding-left:max(3vw,env(safe-area-inset-left));padding-right:max(3vw,env(safe-area-inset-right))}
+  body.tv-host #game.active{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:3.5vw;align-content:start;
+    grid-template-areas:"hud hud" "timer timer" "stage board" "event board" "controls board" "options board" "next board";--rs:min(30vh,26vw)}
+  body.tv-host #game .hud{grid-area:hud;height:auto;padding:1vh 0}
+  body.tv-host #game #hud-round{font-size:max(16px,3.2vh)}
+  body.tv-host #game .timer{grid-area:timer}
+  body.tv-host #game .event{grid-area:event}
+  body.tv-host #game .stage{grid-area:stage;flex-direction:row;justify-content:center;gap:3vw;padding-top:1.5vh}
+  body.tv-host #game .status,body.tv-host #game .reveal{font-size:max(14px,3vh);min-width:0;flex:1;text-align:left;align-items:flex-start}
+  body.tv-host #game .rv-title{font-size:max(22px,5.5vh)}
+  body.tv-host #game .controls{grid-area:controls}
+  body.tv-host #game .options{grid-area:options;grid-template-columns:repeat(3,1fr);gap:1.2vh}
+  body.tv-host #game .opt{min-height:9vh;padding:1vh .8vw}
+  body.tv-host #game .opt .t{font-size:max(15px,3.2vh)}
+  body.tv-host #game .opt .k{display:none}
+  body.tv-host #game .mpboard{grid-area:board;margin:0;align-self:start;max-height:84vh;overflow:auto}
+  body.tv-host #game .mpboard .pl{font-size:max(14px,2.8vh);padding-top:.9vh;padding-bottom:.9vh}
+  body.tv-host #game #btn-next{grid-area:next;margin-top:1.5vh}
+  body.tv-host #game .typebox input{font-size:max(16px,3vh)}
+  body.tv-host #lobby.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4vw;align-content:start}
+  body.tv-host #lobby .result-head{grid-column:1;grid-row:1 / span 8}
+  body.tv-host #lobby > :not(.result-head){grid-column:2}
+  body.tv-host #lobby .room-code{font-size:min(16vh,120px)}
+  body.tv-host .tv-join canvas{width:min(34vh,260px);height:min(34vh,260px)}
+  body.tv-host .tv-join-t b{font-size:max(16px,3vh)}
+  body.tv-host .tv-join-t small{font-size:max(13px,2.2vh)}
+}
 .chips.levels button{min-width:56px;padding:8px 10px;font-size:14px}
 .chips.levels button:disabled{opacity:.35}
 .stage-note{margin-top:12px}
@@ -374,11 +449,12 @@ details.more[open]>summary::after{transform:rotate(180deg)}
     <div class="hero-clip" aria-hidden="true"><div class="hero-disc"><div class="disc"><div class="disc-label">耳</div></div></div></div>
     <div class="kicker">華語金曲 · 猜歌王</div>
     <h1 class="title">耳熟<br><em>能詳</em></h1>
-    <p class="sub">聽一小段旋律，猜出是哪首歌。<br>收錄 <b id="bank-count">0</b> 首華語、台語、粵語、西洋、日韓金曲，也能只玩動漫歌、兒歌、饒舌或單一歌手。</p>
+    <p class="sub">聽一小段旋律，猜出是哪首歌。<br>收錄 <b id="bank-count">0</b> 首華語、台語、粵語、西洋、日韓金曲，也能依主題（影視、動漫、YOYO 兒歌…）或單一歌手出題，還能投到電視開派對。</p>
   </div>
 
-  <h2 class="sec">選擇模式</h2>
-  <div class="modes" role="radiogroup" aria-label="模式">
+  <h2 class="sec step"><i>1</i>選擇玩法</h2>
+  <div class="modes" role="radiogroup" aria-label="玩法">
+    <div class="mode-group" role="presentation">一個人玩</div>
     <button class="mode" role="radio" data-mode="classic" aria-checked="true">
       <span class="mode-no">01</span>
       <span class="mode-body"><b>經典十題</b><small>10 首歌，拚速度、拚連擊</small></span>
@@ -389,25 +465,31 @@ details.more[open]>summary::after{transform:rotate(180deg)}
       <span class="mode-body"><b>生存模式</b><small>3 條命，越往後片段越短</small></span>
       <span class="mode-best" id="best-survival"></span>
     </button>
-    <button class="mode" role="radio" data-mode="daily" aria-checked="false">
-      <span class="mode-no">03</span>
-      <span class="mode-body"><b>每日挑戰</b><small>每天同一組 5 首，可分享成績</small></span>
-      <span class="mode-best" id="best-daily"></span>
-    </button>
     <button class="mode" role="radio" data-mode="stage" aria-checked="false">
-      <span class="mode-no">04</span>
+      <span class="mode-no">03</span>
       <span class="mode-body"><b>闖關模式</b><small>10 關，每關達到目標分數才能進下一關</small></span>
       <span class="mode-best" id="best-stage"></span>
     </button>
+    <button class="mode" role="radio" data-mode="daily" aria-checked="false">
+      <span class="mode-no">04</span>
+      <span class="mode-body"><b>每日挑戰</b><small>每天同一組 5 首，上排行榜、分享成績圖</small></span>
+      <span class="mode-best" id="best-daily"></span>
+    </button>
+    <div class="mode-group" role="presentation">和朋友玩</div>
     <button class="mode" role="radio" data-mode="battle" aria-checked="false">
       <span class="mode-no">05</span>
-      <span class="mode-body"><b>好友對戰</b><small>開房間給朋友房號，同一首歌一起搶答</small></span>
+      <span class="mode-body"><b>好友對戰</b><small>投到電視當主持人，或各自用手機連線搶答</small></span>
       <span class="mode-best" id="best-battle"></span>
     </button>
   </div>
 
   <div id="battle-wrap" hidden>
-    <h2 class="sec">好友對戰</h2>
+    <h2 class="sec">對戰方式</h2>
+    <div class="seg seg2" id="seg-mpm">
+      <button data-m="tv"><b>📺 主持模式</b><small>手機投到電視放歌，大家用手機作答</small></button>
+      <button data-m="online"><b>📱 線上對戰</b><small>各自用手機聽歌、作答，不用同一個地方</small></button>
+    </div>
+    <button class="link tv-help-link" id="btn-tv-help" type="button">📺 怎麼投到電視？看主持模式說明</button>
     <div class="mp-box">
       <label class="mp-field"><span>你的暱稱（必填）</span><input id="mp-name" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="朋友會看到這個名字"></label>
       <div class="mp-sub">加入朋友的房間</div>
@@ -417,13 +499,13 @@ details.more[open]>summary::after{transform:rotate(180deg)}
       </div>
       <div class="mp-sub">自己開房間</div>
       <label class="mp-field"><input id="mp-room" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="房間名稱（選填，例如：阿明的歌房）" aria-label="房間名稱"></label>
-      <p class="mp-hint" id="mp-hint">取了名稱，朋友輸入名稱就能進來；不取也會拿到 4 碼房號。在下面設定好題目，按「建立房間」；進房間後房主也能再改。</p>
+      <p class="mp-hint" id="mp-hint">取了名稱，朋友輸入名稱就能進來；不取也會拿到 4 碼房號。加入別人的房間時，玩法跟著房間走。在下面設定好題目，按「建立房間」；進房間後房主也能再改。</p>
     </div>
     <p class="daily-note" id="mp-off" hidden>好友對戰需要先設定線上資料庫，目前這個網站還沒設定好。</p>
   </div>
 
   <div id="opts-home-slot"><div id="opts-wrap">
-    <h2 class="sec">出題範圍 · 可複選</h2>
+    <h2 class="sec step"><i>2</i>出題範圍 · 可複選</h2>
     <div class="tabs" id="tabs-by" role="tablist" aria-label="出題範圍">
       <button role="tab" data-by="lang">依語言</button>
       <button role="tab" data-by="theme">依主題</button>
@@ -437,6 +519,11 @@ details.more[open]>summary::after{transform:rotate(180deg)}
       <div class="chips levels" id="chips-level"></div>
       <p class="daily-note stage-note" id="stage-note"></p>
     </div>
+    <h2 class="sec step"><i>3</i>作答方式</h2>
+    <div class="seg seg2" id="seg-ans">
+      <button data-ans="choice"><b>選擇題</b><small>從選項裡點出歌名</small></button>
+      <button data-ans="type"><b>⌨ 打字輸入</b><small>自己打出歌名 · 分數 ×1.6</small></button>
+    </div>
     <details class="more" id="more-opts">
     <summary><span class="more-t">難度與更多設定</span><span class="more-v" id="more-sum"></span></summary>
     <div class="more-body">
@@ -449,14 +536,16 @@ details.more[open]>summary::after{transform:rotate(180deg)}
     <h2 class="sec">難度</h2>
     <div class="seg" id="seg-diff">
       <button data-diff="easy"><b>輕鬆</b><small>5 秒片段</small></button>
-      <button data-diff="normal"><b>普通</b><small>3 秒 · 一半同歌手</small></button>
-      <button data-diff="hard"><b>地獄</b><small>1.5 秒 · 大多同歌手</small></button>
+      <button data-diff="normal"><b>普通</b><small>3 秒片段</small></button>
+      <button data-diff="hard"><b>地獄</b><small>1.5 秒片段</small></button>
     </div>
+    <div id="grp-n">
     <h2 class="sec">選項數量</h2>
     <div class="seg" id="seg-n">
       <button data-n="4"><b>4 選 1</b><small>分數 ×1</small></button>
       <button data-n="6"><b>6 選 1</b><small>分數 ×1.15</small></button>
       <button data-n="9"><b>9 選 1</b><small>分數 ×1.3</small></button>
+    </div>
     </div>
     <h2 class="sec">時間限制 · 答得越快分數越高</h2>
     <div class="seg seg5" id="seg-time">
@@ -481,26 +570,38 @@ details.more[open]>summary::after{transform:rotate(180deg)}
     </div>
     </details>
   </div></div>
-  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、9 選 1、20 秒、全年代、隨機片段。今天每個人聽到的是同一組 5 首歌，片段位置也一樣，每天第一次的成績可以上排行榜。</p>
+  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段。今天每個人聽到的是同一組 5 首歌，片段位置也一樣，每天第一次的成績可以上排行榜。</p>
   <ol class="mpboard" id="home-daily-board" hidden></ol>
 
-  <button class="start" id="btn-start">開始遊戲</button>
+  <div class="start-dock"><button class="start" id="btn-start">開始遊戲</button></div>
 
   <details class="howto">
     <summary>怎麼玩</summary>
+    <h4>基本玩法</h4>
     <ul>
-      <li>點<b>唱片</b>播放一小段試聽，從選項中選出歌名。</li>
-      <li><b>時間限制</b>可以在首頁調整（不限、10、15、20、30 秒），從片段開始播放起算；<b>答得越快分數越高</b>，不用延長就答對最划算；<b>連續答對</b>有連擊加成，最高 ×2。</li>
-      <li><b>只出副歌</b>：先分析試聽，找出音樂明顯拉高、最飽滿、旋律重複的段落，從副歌開頭播；沒把握的歌會直接跳過。聽到不是副歌可以按「這段不是副歌」回報，那首就不會再出。</li>
-      <li>聽不出來可以按<b>「聽長一點」</b>，但這題分數會打折（×0.6、×0.35）。</li>
-      <li>每局有三種道具：<b>刪去一半</b>錯誤選項、<b>免費延長</b>片段、<b>換一首</b>。</li>
+      <li>點<b>唱片</b>播放一小段試聽，選出（或打出）歌名。<b>答得越快分數越高</b>，連續答對有連擊加成，最高 ×2。</li>
+      <li>聽不出來可以按<b>「聽長一點」</b>，這題分數打折（×0.6、×0.35）。每局有三種道具：刪去一半（打字模式是提示字）、免費延長、換一首。</li>
       <li>隨機事件：🔥 雙倍分數、⚡ 極速題（片段減半 ×1.5）、🎁 寶箱題（答對送道具）。</li>
-      <li><b>出題範圍</b>可以依語言、依主題（流行金曲、動漫、饒舌、搖滾、兒歌）或依歌手（周杰倫、五月天…）複選；錯的選項也從同一個範圍挑。<b>難度與更多設定</b>裡可以調片段、難度、<b>選項數量</b>（4／6／9 個，選項越多分數越高）、時間和<b>年代範圍</b>。</li>
-      <li><b>闖關模式</b>：共 10 關，每關 5 首，本關分數達到目標才能進下一關；越後面片段越短、選項越多、時間越緊。過過的關卡可以直接選來挑戰。</li>
+    </ul>
+    <h4>出題範圍</h4>
+    <ul>
+      <li><b>依語言</b>：華語、台語、粵語、西洋、日韓等熱門歌。</li>
+      <li><b>依主題</b>：流行金曲、影視主題曲、動漫、男團女團、合唱對唱、搖滾、饒舌、婚禮情歌、勵志打氣、YOYO 兒歌。</li>
+      <li><b>依歌手</b>：有 20 首以上的歌手，例如周杰倫、五月天、李聖傑。這裡會出比較冷門的歌，考驗真愛粉。</li>
+      <li>兒歌和比較冷門的歌只在選了主題或歌手時出現，不會混進一般題庫。錯的選項也從同一個範圍挑。</li>
+    </ul>
+    <h4>作答方式</h4>
+    <ul>
+      <li><b>選擇題</b>：錯的選項會放同一位歌手的其他歌、歌名很像的歌和同性別歌手。輕鬆很少同歌手，地獄大多是同歌手。</li>
+      <li><b>打字輸入</b>：自己打出歌名，分數 ×1.6。繁體簡體、大小寫、空格和標點都不用管，打錯一兩個字（長一點的歌名）也算對，常見的別名（例如韓文、英文歌名）也可以。打錯可以再試，按「不知道」直接看答案。</li>
+    </ul>
+    <h4>模式</h4>
+    <ul>
       <li><b>生存模式</b>：答錯扣一條命；每答對 5 首升一級，片段變短；每答對 10 首回一條命。</li>
-      <li><b>好友對戰</b>：一人建立房間，把 4 碼房號或邀請連結傳給朋友。房主按開始後，大家同時倒數、同時播同一首歌，答對越快分數越高，每題結束會顯示所有人的分數，最後排出名次。</li>
-      <li><b>選項難度</b>：錯的選項會放同一位歌手的其他熱門歌（同時期、歌名像的優先）、歌名很像的歌，以及同性別的歌手。輕鬆很少同歌手；普通約一半是同歌手的歌；地獄大部分是同歌手的歌，其他是歌名相近或同性別、同年代的歌手。</li>
-      <li>每次的歌單、片段位置、干擾選項都是隨機的，最近玩過的歌會排到後面。</li>
+      <li><b>闖關模式</b>：共 10 關，每關 5 首，本關分數達到目標才能進下一關；過過的關卡可以直接選來挑戰。</li>
+      <li><b>每日挑戰</b>：每天大家同一組 5 首，第一次的成績可以上排行榜，結束後能產生成績圖分享。</li>
+      <li><b>好友對戰 · 主持模式</b>：房主手機投到電視（或用電腦、電視瀏覽器開），電視放歌、顯示題目和排行，大家用自己手機作答，房主控制下一首，也可以一起計分。</li>
+      <li><b>好友對戰 · 線上對戰</b>：每個人用自己的手機同時聽同一首，不用在同一個地方。</li>
     </ul>
   </details>
   <p class="foot">
@@ -562,6 +663,10 @@ details.more[open]>summary::after{transform:rotate(180deg)}
     <div class="room-code" id="lb-code">----</div>
     <p class="rank-sub">把房號或邀請連結傳給朋友，大家進來後由房主按開始。</p>
     <p class="lb-name" id="lb-name" hidden></p>
+    <div class="tv-join" id="lb-tv" hidden>
+      <canvas id="lb-qr" width="264" height="264" aria-label="加入房間的 QR code"></canvas>
+      <div class="tv-join-t"><b>用手機相機掃描加入</b><small>或打開網站，輸入房號 <b id="lb-code2"></b></small><small>玩家手機不用開聲音，看電視聽歌、在手機上作答</small></div>
+    </div>
     <button class="start ghost share" id="lb-share">邀請朋友（複製連結）</button>
   </div>
   <h2 class="sec" id="lb-count">玩家</h2>
@@ -570,6 +675,13 @@ details.more[open]>summary::after{transform:rotate(180deg)}
   <p class="daily-note" id="lb-cfg" style="margin-top:0"></p>
   <div id="lb-host">
     <p class="mp-hint" style="margin:10px 2px 0">房主可以直接在下面調整，所有人會同步看到。</p>
+    <h2 class="sec">對戰方式</h2>
+    <div class="seg seg2" id="lb-mpm">
+      <button data-m="tv"><b>📺 主持模式</b><small>這台投到電視放歌，大家用手機作答</small></button>
+      <button data-m="online"><b>📱 線上對戰</b><small>各自用手機聽歌、作答</small></button>
+    </div>
+    <label class="check" id="lb-hp-wrap"><input type="checkbox" id="lb-hp"><span><b>房主也一起作答計分</b><small id="lb-hp-note">在大螢幕上點選項，畫面不會標出你選哪個</small></span></label>
+    <button class="link tv-help-link" id="lb-tv-help" type="button">📺 怎麼投到電視？看說明</button>
     <h2 class="sec">題數</h2>
     <div class="seg seg4" id="lb-rounds">
       <button data-r="5"><b>5</b><small>首</small></button>
@@ -582,7 +694,9 @@ details.more[open]>summary::after{transform:rotate(180deg)}
   <details class="howto" id="lb-rules-box">
   <summary>對戰規則</summary>
   <ul class="rules">
-    <li>倒數結束後，<b>大家同時聽同一段</b>，選出歌名，每首只能選一次。</li>
+    <li><b>主持模式</b>：只有主持畫面（電視）放歌，大家看電視聽歌、在自己手機上作答；房主按「下一首」才會繼續，「聽長一點」會讓之後才作答的人這題打折。</li>
+    <li><b>線上對戰</b>：倒數結束後，<b>大家的手機同時播同一段</b>，各自作答。</li>
+    <li>選擇題每首只能選一次；打字模式打錯可以再試，按「不知道」就算答錯。</li>
     <li>答對拿 <b>500–1000 分</b>，越快越多；按「聽長一點」分數會打折（×0.6、×0.35）。</li>
     <li><b>連續答對</b>：第 2 首起每首再加 100，最多加 300；答錯或沒答就歸零。</li>
     <li>每首<b>最快答對</b>的人再加 <b>200</b> 搶答獎勵。</li>
@@ -638,6 +752,45 @@ details.more[open]>summary::after{transform:rotate(180deg)}
     <button id="share-copy">複製文字和連結</button>
     <button class="close" id="share-close">關閉</button>
   </div>
+</div></div>
+<div class="modal" id="tvhelp-modal" hidden><div class="modal-card help-card" role="dialog" aria-modal="true" aria-labelledby="tvhelp-title">
+  <h3 id="tvhelp-title">📺 主持模式怎麼玩</h3>
+  <div class="help-body">
+    <h4>一、準備大螢幕（任選一種）</h4>
+    <ol>
+      <li><b>iPhone／iPad</b>：從右上角往下滑打開「控制中心」→ 點「螢幕鏡像輸出」→ 選 Apple TV 或支援 AirPlay 的電視（多數 2019 年後的 Samsung、LG、Sony 電視都支援）。聲音會一起從電視出來。</li>
+      <li><b>Android 手機</b>：從上方往下滑打開「快速設定」→ 點「投放螢幕」「螢幕鏡像」或 Samsung 的「Smart View」→ 選 Chromecast、Google TV 或支援鏡像的電視。</li>
+      <li><b>用線接</b>：iPhone 用 Lightning 或 USB-C 轉 HDMI 轉接器，Android 用支援影像輸出的 USB-C 轉 HDMI 線，電視切到那個 HDMI 訊號源。</li>
+      <li><b>不用手機也行</b>：用接著電視的電腦，或智慧電視、電視盒的瀏覽器打開這個網站，在那台裝置上開房間當主持人。</li>
+    </ol>
+    <h4>二、投影前先設定</h4>
+    <ul>
+      <li>手機轉成<b>橫向</b>，主持畫面會變成左右兩欄，字更大。</li>
+      <li>把<b>自動鎖定</b>改成「永不」（iPhone：設定 → 螢幕顯示與亮度 → 自動鎖定）。遊戲中也會盡量讓螢幕保持亮著。</li>
+      <li>打開<b>勿擾模式</b>，避免通知跳到電視上。</li>
+      <li>電視音量開大；鏡像時手機音量也要開。</li>
+    </ul>
+    <h4>三、開房間</h4>
+    <ol>
+      <li>首頁選「好友對戰」→「📺 主持模式」→ 填暱稱 →（可選）取房間名稱 → 設定題目 → 按「建立房間」。</li>
+      <li>電視上會出現大大的房號和 QR code。朋友用手機相機掃描、填暱稱就加入了，玩家手機不會出聲。</li>
+      <li>想一起比的話，勾選「房主也一起作答計分」，直接在大螢幕上點選項，畫面不會標出你選了哪個。打字模式時房主只主持。</li>
+    </ol>
+    <h4>四、遊戲中（房主操作）</h4>
+    <ul>
+      <li>倒數 3 秒後電視播放片段，大家在自己手機上選出（或打出）歌名，越快分數越高。</li>
+      <li><b>↺ 重播</b>：再播一次，不扣分。<b>＋ 聽長一點</b>：大家一起聽更長的片段，之後才作答的人這首分數打折（×0.6、×0.35）。</li>
+      <li>大家都答完或時間到，電視公布答案和每個人的分數；房主按<b>「下一首 →」</b>才會繼續，可以先聊兩句。</li>
+      <li>最後一首分數加倍。結束後電視顯示總排名，可以再來一局，或分享成績圖。</li>
+    </ul>
+    <h4>五、常見問題</h4>
+    <ul>
+      <li><b>電視沒聲音</b>：確認用的是「螢幕鏡像」並調高手機音量；還是不行就把手機接藍牙喇叭，或改用 HDMI 線。</li>
+      <li><b>畫面有延遲</b>：鏡像通常慢 0.5–1 秒，大家聽到的都一樣，不影響公平。</li>
+      <li><b>主持的手機斷線</b>：20 秒後由最早加入的玩家接手當房主，他的手機會變成主持畫面。</li>
+    </ul>
+  </div>
+  <div class="modal-actions"><button class="primary" id="tvhelp-close">知道了</button></div>
 </div></div>
 <div id="toast" aria-live="polite"></div>
 <div class="mp-net" id="mp-net" hidden>連線中斷，重新連線中…</div>
@@ -696,7 +849,10 @@ const BANK = BANK_RAW.split('\n').map((line, id) => {
   const tags = tg ? tg.split(',') : [];
   const voices = new Set(artists.map(x => ({ m: 'm', M: 'm', f: 'f', F: 'f' })[VOICE[x]] || 'x'));
   const v = voices.size === 1 ? [...voices][0] : 'x';                     // a duet of a man and a woman counts as mixed
-  return { id, title: titles[0], keys: [...new Set(titles.map(norm))], artists, artist: artists.join('、'), akeys, year: +y, cat: cat || 'zh', v, tags, kids: tags.includes('kids'), anyArtist };
+  const group = artists.length === 1 && /^[MF]$/.test(VOICE[artists[0]] || '');                  // a boy band or girl group
+  // x: songs kept for a theme or a singer's own category (deep cuts, niche anime and rap); they never come up in the language categories
+  return { id, title: titles[0], titles, keys: [...new Set(titles.map(norm))], artists, artist: artists.join('、'), akeys, year: +y, cat: cat || 'zh', v, tags, kids: tags.includes('kids'),
+    extra: tags.includes('x'), group, anyArtist };
 });
 // singers' own names: a nursery song must not be matched to a pop song that happens to share its title (孫燕姿〈天黑黑〉)
 const KNOWN_ARTIST_KEYS = [...new Set(BANK.flatMap(s => s.akeys))].filter(k => k.length >= 3);
@@ -1103,28 +1259,38 @@ const YEARS = BANK.map(s => s.year).filter(Boolean);
 const MINY = Math.min(...YEARS), MAXY = Math.max(...YEARS);
 const MIN_POOL = 10;
 const OPT_MULT = { 4: 1, 6: 1.15, 9: 1.3 };
+const TYPE_MULT = 1.6;                                   // typing the title scores more than picking it
+const GIVE_UP = { id: -3, title: '（不知道）', artist: '', artists: [], keys: [], tags: [] };
 const PRESETS = [['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
 const TIME_OPTS = [0, 10, 15, 20, 30];
 const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西洋'], ['kr', '韓語'], ['jp', '日語'], ['ot', '其他語言']];
 /* themes cut across languages; 流行金曲 is everything from 1990 on except anime and nursery songs */
 const hasTag = (s, t) => s.tags.includes(t);
+const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
 const THEMES = [
-  ['pop', '流行金曲', '1990 年後的熱門歌', s => s.year >= 1990 && !hasTag(s, 'kids') && !hasTag(s, 'anime')],
+  ['pop', '流行金曲', '1990 年後的熱門歌', s => s.year >= 1990 && isMain(s) && !hasTag(s, 'anime')],
+  ['ost', '影視主題曲', '偶像劇、電影、港劇日劇韓劇', s => hasTag(s, 'ost')],
   ['anime', '動漫歌曲', '日本動畫、宮崎駿、迪士尼', s => hasTag(s, 'anime')],
-  ['rap', '饒舌嘻哈', '熱狗、〈雙截棍〉、Eminem', s => hasTag(s, 'rap')],
+  ['group', '男團女團', 'S.H.E、F4、BTS、BLACKPINK', s => s.group && !hasTag(s, 'rock') && !s.kids],
+  ['duet', '合唱對唱', '屋頂、今天你要嫁給我', s => s.artists.length >= 2 && !s.kids],
   ['rock', '搖滾樂團', '五月天、Beyond、Queen', s => hasTag(s, 'rock')],
-  ['kids', '兒歌童謠', '兩隻老虎、天烏烏', s => hasTag(s, 'kids')],
+  ['rap', '饒舌嘻哈', '熱狗、〈雙截棍〉、Eminem', s => hasTag(s, 'rap')],
+  ['wed', '婚禮情歌', '今天你要嫁給我、Marry You', s => hasTag(s, 'wed')],
+  ['cheer', '勵志打氣', '倔強、海闊天空、We Will Rock You', s => hasTag(s, 'cheer')],
+  ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', s => hasTag(s, 'kids')],
 ];
 const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], test: t[3] }]));
-/* singers with at least 10 songs get their own category */
+/* singers with at least 20 songs get their own category (deep cuts included) */
 const SINGERS = (() => {
   const m = new Map();
   BANK.forEach(s => { if (!s.kids) s.artists.forEach(a => m.set(a, (m.get(a) || 0) + 1)); });
-  return [...m].filter(([, n]) => n >= 10).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
+  return [...m].filter(([, n]) => n >= 20).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: MINY, y1: MAXY, clip: 'random', tlimit: 20, cats: CATS.map(c => c[0]), stageStart: 1,
-  by: 'lang', themes: ['pop'], singers: [SINGERS[0][0]] }, store.get('settings', {}));
+  by: 'lang', themes: ['pop'], singers: [SINGERS[0][0]], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
+if (!['choice', 'type'].includes(settings.answer)) settings.answer = 'choice';
+if (!['tv', 'online'].includes(settings.mpm)) settings.mpm = 'online';
 function cleanSel(x){
   const by = ['lang', 'theme', 'singer'].includes(x.by) ? x.by : 'lang';
   let cats = (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.some(k => k[0] === c));
@@ -1164,7 +1330,7 @@ const inYears = (s, y0, y1) => !s.year || (s.year >= y0 && s.year <= y1);   // n
 function inSel(s, sel){
   if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && THEME_OF[k].test(s));
   if (sel.by === 'singer') return !s.kids && s.artists.some(a => sel.singers.includes(a));
-  return !s.kids && sel.cats.includes(s.cat);                                  // nursery songs only come up under 兒歌童謠
+  return isMain(s) && sel.cats.includes(s.cat);                                // kids songs and deep cuts only come up when picked
 }
 function poolSel(sel, y0, y1){ return BANK.filter(s => inSel(s, sel) && inYears(s, y0, y1)); }
 function poolFor(cats, y0, y1){ return poolSel({ by: 'lang', cats }, y0, y1); }
@@ -1177,7 +1343,7 @@ function selLabel(sel){
 }
 function selKey(sel){ return sel.by === 'theme' ? 't:' + sel.themes.slice().sort().join(',') : sel.by === 'singer' ? 's:' + sel.singers.slice().sort().join(',') : sel.cats.slice().sort().join(''); }
 function rangeLabel(y0, y1){ return y0 <= MINY && y1 >= MAXY ? '全部年代' : y0 === y1 ? `${y0} 年` : `${y0} – ${y1}`; }
-function bestKey(mode, diff, nopt, y0, y1, clip, tl, sel){ return ['best5', mode, diff, nopt, y0, y1, clip || 'random', tl || 0, Array.isArray(sel) ? sel.slice().sort().join('') : selKey(sel || selNow())].join('_'); }
+function bestKey(mode, diff, nopt, y0, y1, clip, tl, sel){ return ['best5', mode, diff, nopt === 'type' ? 'T' : nopt, y0, y1, clip || 'random', tl || 0, Array.isArray(sel) ? sel.slice().sort().join('') : selKey(sel || selNow())].join('_'); }
 function renderHome(){
   $('#bank-count').textContent = BANK.length;
   $('#ver').textContent = `版本 ${BUILD}`;
@@ -1197,8 +1363,12 @@ function renderHome(){
   const daily = settings.mode === 'daily';
   $('#opts-wrap').hidden = daily;
   $('#daily-note').hidden = !daily;
-  const bc = store.get(bestKey('classic', settings.diff, settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
-  const bs = store.get(bestKey('survival', settings.diff, settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
+  const typing = settings.answer === 'type';
+  $$('#seg-ans button').forEach(b => b.classList.toggle('on', b.dataset.ans === settings.answer));
+  $$('#seg-mpm button').forEach(b => b.classList.toggle('on', b.dataset.m === settings.mpm));
+  $('#grp-n').hidden = typing;
+  const bc = store.get(bestKey('classic', settings.diff, typing ? 'type' : settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
+  const bs = store.get(bestKey('survival', settings.diff, typing ? 'type' : settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
   const stageMax = store.get('stageMax', 1);
   $('#best-stage').textContent = stageMax > LEVELS.length ? '已全破 🏆' : '已解鎖第 ' + stageMax + ' 關';
   renderPick();
@@ -1242,22 +1412,24 @@ function renderPick(){
     html = list.map(([a, n]) => chip('singer', a, a, n, settings.singers.includes(a))).join('')
       + (SINGERS.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : `更多歌手（${SINGERS.length - SINGER_SHOW}）`}</button>` : '');
   }
-  else html = CATS.map(([k, name]) => chip('cat', k, name, BANK.filter(s => s.cat === k && !s.kids).length, settings.cats.includes(k))).join('');
+  else html = CATS.map(([k, name]) => chip('cat', k, name, BANK.filter(s => s.cat === k && isMain(s)).length, settings.cats.includes(k))).join('');
   $('#chips-cat').innerHTML = html;
   $('#chips-cat').classList.toggle('themes', by === 'theme');
   const hint = $('#pick-hint');
   hint.hidden = by === 'lang';
-  hint.textContent = by === 'theme' ? '流行金曲不含動漫和兒歌；兒歌只在這裡出現，不會混進語言類別。'
+  hint.textContent = by === 'theme' ? '主題會跨語言出題；兒歌和冷門一點的動漫、饒舌歌只在選了主題時出現，不會混進一般題庫。'
     : by === 'singer' ? '只出這些歌手的歌，選項也都是他們的歌，最考驗真愛粉。' : '';
 }
 function renderMoreSum(){
   const stage = settings.mode === 'stage';
   const parts = [settings.clip === 'chorus' ? '只出副歌' : '隨機片段'];
-  if (!stage) parts.push(DIFF[settings.diff].name, `${settings.nopt} 選 1`, settings.tlimit ? `${settings.tlimit} 秒` : '不限時');
+  if (!stage) parts.push(DIFF[settings.diff].name, ...(settings.answer === 'type' ? [] : [`${settings.nopt} 選 1`]), settings.tlimit ? `${settings.tlimit} 秒` : '不限時');
   parts.push(rangeLabel(settings.y0, settings.y1));
   $('#more-sum').textContent = parts.join(' · ');
 }
 $('#more-opts').addEventListener('toggle', () => { settings.more = $('#more-opts').open; store.set('settings', settings); });
+$('#seg-ans').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.answer = b.dataset.ans; saveSettings(); } });
+$('#seg-mpm').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.mpm = b.dataset.m; saveSettings(); } });
 $('#tabs-by').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.by !== settings.by){ settings.by = b.dataset.by; saveSettings(); } });
 /* ---- year range slider ---- */
 const yrA = $('#yr-a'), yrB = $('#yr-b');
@@ -1346,7 +1518,7 @@ function newGame(){
   const diff = daily ? 'normal' : settings.diff;
   const nopt = daily ? 9 : settings.nopt;
   const y0 = daily ? MINY : settings.y0, y1 = daily ? MAXY : settings.y1;
-  const poolArr = daily ? BANK.filter(s => s.cat === 'zh' && !s.kids && !hasTag(s, 'anime')) : poolSel(sel, y0, y1);
+  const poolArr = daily ? BANK.filter(s => s.cat === 'zh' && isMain(s) && !hasTag(s, 'anime')) : poolSel(sel, y0, y1);
   let bag;
   if (daily){
     bag = dailyOrder(poolArr, todayKey());
@@ -1354,7 +1526,7 @@ function newGame(){
     bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])));
   }
   G = {
-    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
+    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
     rounds: MODES[mode].rounds, roundNo: 0, score: 0, combo: 0, maxCombo: 0,
     lives: mode === 'survival' ? 3 : 0, level: 0, correct: 0,
     items: { cut: 1, free: 1, skip: 1 },
@@ -1362,7 +1534,8 @@ function newGame(){
     queue: [], waiters: [], filling: 0, inflight: 0, netFails: 0, audioFails: 0, skipped: 0, netError: false, audioError: false, dead: false
   };
   if (mode === 'stage'){ Object.assign(G, { stage: 0, stageQ: 0, stageScore: 0, cleared: 0, stageLog: [] }); enterStage(Math.min(settings.stageStart, store.get('stageMax', 1), LEVELS.length) - 1); }
-  $('#game').classList.toggle('n9', G.nopt === 9);
+  $('#game').classList.toggle('n9', G.nopt === 9 && !G.typing);
+  $('#game').classList.toggle('typing', !!G.typing);
   show('game');
   nextRound();
   if (mode === 'stage') stageIntro();
@@ -1667,7 +1840,7 @@ async function nextRound(isSkip){
     R.lens = lens;
     R.start = Math.min(it.start, Math.max(0, 29.5 - maxLen));
   }
-  R.options = buildOptions(it.song, optionCount(), g.diff, rng, g.daily ? null : g.optSeen, g.poolArr);
+  R.options = g.typing ? [it.song, GIVE_UP] : buildOptions(it.song, optionCount(), g.diff, rng, g.daily ? null : g.optSeen, g.poolArr);
 
   if (R.event){
     const e = EVENTS[R.event];
@@ -1679,8 +1852,7 @@ async function nextRound(isSkip){
   }
   $('#label-q').className = 'q';
   $('#status-text').innerHTML = it.chorus ? `點唱片播放 ${R.lens[0]} 秒片段<span class="chorus-tag">副歌</span>` : `點唱片播放 ${R.lens[0]} 秒片段`;
-  $('#options').innerHTML = R.options.map((s, i) =>
-    `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span class="t${[...s.title].length >= 9 ? ' xl' : [...s.title].length >= 6 ? ' l' : ''}">${esc(s.title)}</span></button>`).join('');
+  renderAnswers();
   updateExtend();
   renderItems();
   it.audio.onerror = () => { if (R && R.audio === it.audio && !R.answered) audioFailed(); };
@@ -1694,14 +1866,14 @@ function audioFailed(){
 }
 
 function playClip(){
-  if (!R || R.answered) return;
+  if (!R || R.answered || !R.audio) return;
   const len = R.lens[R.clipIdx];
   $('#status-text').textContent = '緩衝中…';
   playRange(R.audio, R.start, R.start + len, {
     onStart: (from) => {
       R.start = from;
       $('#status-text').textContent = `播放中 · ${len} 秒${R.chorus ? '（副歌）' : ''}`;
-      if (!R.played){ R.played = true; if (G.mode === 'battle') R.limit = mpLimit(); startTimer(); $('#options').classList.remove('locked'); }
+      if (!R.played){ R.played = true; if (G.mode === 'battle') R.limit = mpLimit(); startTimer(); unlockAnswers(); }
     },
     onProgress: setRing,
     onSlow: () => { if (R && !R.answered) $('#status-text').textContent = '音樂載入較慢…等一下，或按「換一首」'; },
@@ -1768,8 +1940,89 @@ function resetClock(){
 }
 
 /* ---- answering ---- */
+/* choices as buttons, or a box to type the title in */
+function renderAnswers(){
+  const el = $('#options');
+  if (G.typing){
+    el.className = 'options typing locked';
+    el.innerHTML = `<div class="typebox"><input id="type-in" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="播放後輸入歌名" aria-label="輸入歌名" disabled><button class="type-go" id="type-go" disabled>送出</button></div>
+      <div class="type-row"><span class="type-msg" id="type-msg">繁簡體、大小寫不用管，打錯一兩個字也算對</span><button class="type-skip" id="type-skip" disabled>不知道</button></div>`;
+    return;
+  }
+  el.className = 'options locked';
+  el.innerHTML = R.options.map((s, i) =>
+    `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span><span class="t${[...s.title].length >= 9 ? ' xl' : [...s.title].length >= 6 ? ' l' : ''}">${esc(s.title)}</span></button>`).join('');
+}
+function unlockAnswers(){
+  if (G.mode === 'battle' && mpWatching()){                 // the TV shows the choices, the players answer on their phones
+    $('#options').classList.remove('locked'); $('#options').classList.add('watch');
+    if (G.typing && $('#type-msg')) $('#type-msg').textContent = '大家在自己的手機上打出歌名';
+    return;
+  }
+  $('#options').classList.remove('locked');
+  renderItems();
+  if (!G.typing || !$('#type-in')) return;
+  ['#type-in', '#type-go', '#type-skip'].forEach(q => $(q).disabled = false);
+  $('#type-in').placeholder = '輸入歌名，按 Enter 送出';
+}
+/* Typed titles: simplified and traditional, case, spaces and punctuation don't matter;
+   a longer title may have a character or two wrong; the singer's name may be typed along. */
+function lev(a, b){
+  a = [...a]; b = [...b];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++){
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function titleForms(song){
+  if (song.forms) return song.forms;
+  const out = new Set(song.keys || []);
+  for (const t of song.titles || [song.title]){
+    out.add(norm(t));
+    out.add(norm(t.replace(/[(（\[【][^)）\]】]*[)）\]】]/g, '')));          // (Everything I Do) I Do It for You → I Do It for You
+    out.add(norm(t.replace(/^the\s+/i, '')));
+  }
+  out.delete('');
+  return (song.forms = [...out]);
+}
+function typedMatch(input, song){
+  const n = norm(input);
+  if (!n) return false;
+  const tries = new Set([n]);
+  for (const a of song.akeys || [norm(song.artist || '')]) if (a && a.length >= 2 && n.includes(a) && n.length > a.length) tries.add(n.replace(a, ''));
+  if (n.startsWith('the') && n.length > 5) tries.add(n.slice(3));
+  for (const k of titleForms(song)){
+    const L = [...k].length, tol = L >= 8 ? 2 : L >= 4 ? 1 : 0;
+    for (const c of tries){
+      if (c === k) return true;
+      if (tol && Math.abs([...c].length - L) <= tol && lev(c, k) <= tol) return true;
+    }
+  }
+  return false;
+}
+function titleHint(t){
+  let first = true;
+  return [...t].map(ch => /[\s\-·'.,!?&()（）]/.test(ch) ? (ch === ' ' ? '　' : ch) : first ? (first = false, ch) : '＿').join('');
+}
+function submitTyped(){
+  if (!R || R.answered || !R.played || !G.typing) return;
+  const inp = $('#type-in'), v = inp.value.trim();
+  if (!v) return inp.focus();
+  if (typedMatch(v, R.song)) return answer(0, true);
+  R.tries = (R.tries || 0) + 1; R.guess = v;
+  $('#type-msg').textContent = `「${v}」不對，再想想${R.hint ? ' · 提示：' + titleHint(R.song.title) : ''}`;
+  $('#type-msg').classList.add('no');
+  const box = $('.typebox'); box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope');
+  sfx.tick();
+  inp.select();
+}
 function answer(idx, viaClick){
   if (!R || R.answered || !R.played) return;
+  if (G.mode === 'battle' && mpWatching()){ if (idx == null){ R.answered = true; stopTimer(); } return; }   // 主持模式: the host only runs the show
+  if (G.mode === 'battle') R.penalty = mpPenalty(R.penalty);
   const elapsed = Math.min(R.limit || G.tlimit || 1e9, elapsedSec());
   R.answered = true;
   stopTimer();
@@ -1781,7 +2034,7 @@ function answer(idx, viaClick){
     const base = 300 + 700 * Math.max(0, 1 - elapsed / T);
     const comboMult = 1 + Math.min(G.combo, 10) * .1;
     const evMult = R.event ? EVENTS[R.event].mult : 1;
-    pts = G.mode === 'battle' ? mpScore(elapsed) : Math.round(base * EXT_MULT[R.penalty] * comboMult * evMult * G.cfg.mult * (OPT_MULT[G.nopt] || 1) / 10) * 10;
+    pts = G.mode === 'battle' ? mpScore(elapsed) : Math.round(base * EXT_MULT[R.penalty] * comboMult * evMult * G.cfg.mult * (G.typing ? TYPE_MULT : OPT_MULT[G.nopt] || 1) / 10) * 10;
     G.score += pts; G.combo++; G.correct++;
     if (G.mode === 'stage') G.stageScore += pts;
     G.maxCombo = Math.max(G.maxCombo, G.combo);
@@ -1795,9 +2048,11 @@ function answer(idx, viaClick){
   }
   if (G.mode === 'stage') G.stageQ++;
   const emoji = ok ? (R.penalty === 0 && !R.usedFree ? '🟩' : '🟨') : (idx == null ? '⬛' : '🟥');
-  G.history.push({ song: R.song, info: R.info, url: R.url || R.audio.src, ok, pts, emoji, picked: chosen, chorus: R.chorus, time: elapsed });
+  G.history.push({ song: R.song, info: R.info, url: R.url || (R.audio && R.audio.src) || '', ok, pts, emoji, picked: chosen, chorus: R.chorus, time: elapsed, guess: G.typing ? (ok ? $('#type-in').value.trim() : R.guess || '') : '' });
   if (G.mode === 'battle'){
-    mpSubmit(R.mpOver ? { k: -1, t: 0, p: 0 } : { k: chosen ? chosen.id : -1, t: Math.round(elapsed * 100) / 100, p: pts });
+    const a = { k: chosen ? chosen.id : -1, t: Math.round(elapsed * 100) / 100, p: pts };
+    if (G.typing && !ok && R.guess) a.g = [...R.guess].slice(0, 20).join('');
+    mpSubmit(R.mpOver ? { k: -1, t: 0, p: 0 } : a);
     // battle: the pick is locked in quietly and everyone sees the answer when the song ends,
     // so a neighbour can't read it off your screen; the music plays on while the others answer
     if (!R.mpOver){ R.mpPending = { idx, ok, pts, elapsed }; mpLockIn(idx, elapsed); return; }
@@ -1812,6 +2067,11 @@ function answerFx(ok){
 function revealAnswer(idx, ok, pts, elapsed, viaClick, gotItem){
   if (G.mode === 'battle') answerFx(ok);
   // reveal UI
+  if (G.typing){
+    ['#type-in', '#type-go', '#type-skip'].forEach(q => { const x = $(q); if (x) x.disabled = true; });
+    const m = $('#type-msg');
+    if (m){ m.classList.toggle('no', !ok); m.classList.toggle('ok', ok); m.textContent = ok ? '答對了！' : R.guess ? `你最後打的是「${R.guess}」` : idx == null ? '時間到' : '這題跳過'; }
+  }
   $$('#options .opt').forEach((b, i) => {
     b.classList.remove('picked', 'dim');
     const s = R.options[i];
@@ -1854,6 +2114,7 @@ function revealAnswer(idx, ok, pts, elapsed, viaClick, gotItem){
   }
   setRing(0);
   // reward: let the song keep playing a bit (only when the answer came from a tap = user gesture)
+  if (!R.audio){ setRing(0); return; }                                                // 主持模式 phones: the music is on the TV
   if (G.mode === 'battle' && player.audio === R.audio && !R.audio.paused){          // the clip is still playing: carry on from here
     playOn(R.audio, Math.min(R.start + 14, 30), { onProgress: setRing, onEnd: () => setRing(1), onError: () => {} });
     return;
@@ -1871,14 +2132,20 @@ function renderItems(disableAll){
     const k = b.dataset.item, n = G ? G.items[k] : 0;
     b.querySelector('b').textContent = n;
     let can = !disableAll && n > 0 && R && !R.answered;
-    if (k === 'cut') can = can && R.options.length - 1 - R.removed.size > 1;
+    if (k === 'cut' && G && G.typing){ b.firstChild.textContent = '💡 提示字 '; can = can && R.played && !R.hint; }
+    else if (k === 'cut'){ b.firstChild.textContent = '✂ 刪去一半 '; can = can && R.options.length - 1 - R.removed.size > 1; }
     if (k === 'free') can = can && R.played && R.clipIdx < R.lens.length - 1;
     b.disabled = !can;
   });
 }
 function useItem(k){
   if (!R || R.answered || !G.items[k]) return;
-  if (k === 'cut'){
+  if (k === 'cut' && G.typing){
+    if (!R.played || R.hint) return;
+    R.hint = true;
+    $('#type-msg').classList.remove('no');
+    $('#type-msg').textContent = `提示：${titleHint(R.song.title)}（${[...R.song.title].length} 個字）`;
+  } else if (k === 'cut'){
     const wrong = R.options.map((s, i) => i).filter(i => R.options[i].id !== R.song.id && !R.removed.has(i));
     const n = Math.floor(R.options.length / 2);
     shuffle(wrong).slice(0, Math.min(n, wrong.length - 1)).forEach(i => { R.removed.add(i); $(`#options .opt[data-i="${i}"]`).classList.add('removed'); });
@@ -1900,7 +2167,7 @@ function useItem(k){
 function enterStage(k){
   const L = LEVELS[k];
   Object.assign(G, { stage: k, stageQ: 0, stageScore: 0, nopt: L.n, tlimit: L.t, diff: L.diff, cfg: { name: `第 ${k + 1} 關`, clips: L.clips, mult: 1 } });
-  $('#game').classList.toggle('n9', L.n === 9);
+  $('#game').classList.toggle('n9', L.n === 9 && !G.typing);
   renderHud();
 }
 function stageIntro(){
@@ -1981,7 +2248,7 @@ function endGame(){
     const k = 'daily_' + g.dateKey;
     if (!store.get(k, null)) store.set(k, { score: g.score, correct: g.correct, grid });
   } else {
-    const k = g.mode === 'stage' ? bestKey('stage', '', 0, g.y0, g.y1, g.chorus ? 'chorus' : 'random', 0, g.sel) : bestKey(g.mode, g.diff, g.nopt, g.y0, g.y1, g.chorus ? 'chorus' : 'random', g.tlimit, g.sel);
+    const k = g.mode === 'stage' ? bestKey('stage', '', g.typing ? 'type' : 0, g.y0, g.y1, g.chorus ? 'chorus' : 'random', 0, g.sel) : bestKey(g.mode, g.diff, g.typing ? 'type' : g.nopt, g.y0, g.y1, g.chorus ? 'chorus' : 'random', g.tlimit, g.sel);
     const prev = store.get(k, null);
     const better = !prev || (g.mode === 'stage' ? (g.cleared > (prev.cleared || 0) || (g.cleared === (prev.cleared || 0) && g.score > prev.score)) : g.mode === 'survival' ? (g.correct > prev.correct || (g.correct === prev.correct && g.score > prev.score)) : g.score > prev.score);
     if (better && g.history.length){ store.set(k, { score: g.score, correct: g.correct, cleared: g.cleared || 0 }); newRec = !!prev || g.score > 0; }
@@ -1990,7 +2257,7 @@ function endGame(){
     store.set('recentArtists', [...g.history.flatMap(h => h.song.artists), ...store.get('recentArtists', [])].slice(0, 40));
   }
   const [rank, sub] = rankFor();
-  $('#res-kicker').textContent = g.daily ? `每日挑戰 · ${g.dateKey}` : g.mode === 'stage' ? `闖關模式 · ${g.cleared ? '闖過 ' + g.cleared + ' 關' : '第 ' + (g.stage + 1) + ' 關止步'} · ${g.chorus ? '副歌 · ' : ''}${selLabel(g.sel)}` : `${MODES[g.mode].name} · ${g.chorus ? '副歌 · ' : ''}${g.cfg.name} · ${g.nopt} 選 1 · ${g.tlimit ? g.tlimit + ' 秒' : '不限時'} · ${selLabel(g.sel)} · ${rangeLabel(g.y0, g.y1)}`;
+  $('#res-kicker').textContent = g.daily ? `每日挑戰 · ${g.dateKey}` : g.mode === 'stage' ? `闖關模式 · ${g.cleared ? '闖過 ' + g.cleared + ' 關' : '第 ' + (g.stage + 1) + ' 關止步'} · ${g.typing ? '打字 · ' : ''}${g.chorus ? '副歌 · ' : ''}${selLabel(g.sel)}` : `${MODES[g.mode].name} · ${g.chorus ? '副歌 · ' : ''}${g.cfg.name} · ${g.typing ? '打字輸入' : g.nopt + ' 選 1'} · ${g.tlimit ? g.tlimit + ' 秒' : '不限時'} · ${selLabel(g.sel)} · ${rangeLabel(g.y0, g.y1)}`;
   $('#res-rank').textContent = rank;
   $('#res-rank-sub').textContent = sub;
   $('#res-newrec').innerHTML = newRec ? '<span class="newrec">新紀錄！</span>' : '';
@@ -2039,7 +2306,14 @@ const SITE_URL = 'https://tzuchunhsu.github.io/guess-song/';
 function siteUrl(){ const u = location.href.split(/[?#]/)[0]; return /^https:\/\//.test(u) ? u : SITE_URL; }
 function shareUrl(g){ return siteUrl() + (g.daily ? '?daily' : ''); }
 function shareText(g){
-  const head = g.daily ? `🎵 耳熟能詳 每日挑戰 ${g.dateKey}` : `🎵 耳熟能詳 ${MODES[g.mode].name}（${selLabel(g.sel)} · ${g.cfg.name}）`;
+  const f = g.mpFinal;
+  if (f){
+    const head = `🎵 耳熟能詳 好友對戰 · ${f.tv ? '主持模式' : '線上對戰'}（${selLabel(g.sel)}）`;
+    const line = f.watch ? f.board.slice(0, 3).map((p, i) => `${['🥇', '🥈', '🥉'][i]} ${p.n} ${fmt(p.s)} 分`).join('\n')
+      : `第 ${f.place} 名 / ${f.n} 人 · ${fmt(g.score)} 分\n${g.history.map(h => h.emoji).join('')} ${g.correct}/${g.history.length}`;
+    return `${head}\n${line}\n揪朋友來一局 👉 ${shareUrl(g)}`;
+  }
+  const head = g.daily ? `🎵 耳熟能詳 每日挑戰 ${g.dateKey}` : `🎵 耳熟能詳 ${MODES[g.mode].name}（${selLabel(g.sel)} · ${g.typing ? '打字 · ' : ''}${g.cfg.name}）`;
   const line = g.mode === 'stage' ? `闖過 ${g.cleared} 關 · ${fmt(g.score)} 分` : g.mode === 'survival' ? `答對 ${g.correct} 首 · ${fmt(g.score)} 分` : `${g.history.map(h => h.emoji).join('')} ${g.correct}/${g.history.length} · ${fmt(g.score)} 分`;
   return `${head}\n${line}\n${rankFor(g)[0]}\n${g.daily ? '今天的 5 首換你挑戰 👉' : '換你來挑戰 👉'} ${shareUrl(g)}`;
 }
@@ -2050,6 +2324,34 @@ async function copyText(text){
   }
 }
 const SHARE_COLORS = { '🟩': '#3ecf8e', '🟨': '#f2c14e', '🟥': '#ff5a3c', '⬛': '#3a3029', '⬜': '#3a3029' };
+function drawShareFooter(x, g, W, H, round, fitText, SERIF, SANS){
+  // footer: invitation, link and QR code
+  const url = shareUrl(g);
+  x.textAlign = 'left';
+  x.fillStyle = '#f4ead8'; x.font = `900 54px ${SERIF}`; x.fillText(g.daily ? '今天的 5 首換你挑戰' : g.mpFinal ? '揪朋友來一局！' : '換你來挑戰！', 72, 1112);
+  x.fillStyle = '#a8977f'; fitText('掃描 QR code 或打開連結，聽前奏猜歌名', 680, 28, 500, SANS); x.fillText('掃描 QR code 或打開連結，聽前奏猜歌名', 72, 1162);
+  x.fillStyle = '#ff5a3c'; fitText(url.replace(/^https:\/\//, ''), 680, 30, 700, SANS); x.fillText(url.replace(/^https:\/\//, ''), 72, 1218);
+  x.fillStyle = '#6f6253'; x.font = `500 24px ${SANS}`; x.fillText(`華語・台語・粵語・西洋・日韓・動漫・兒歌 ${Math.floor(BANK.length / 100) * 100}+ 首`, 72, 1268);
+  const qs = 236, qx = W - 72 - qs, qy = 1050;
+  round(qx - 12, qy - 12, qs + 24, qs + 24, 22); x.fillStyle = '#f4ead8'; x.fill();
+  try {
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(), m = qs / n;
+    x.fillStyle = '#14100d';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * m, qy + r * m, Math.ceil(m), Math.ceil(m));
+  } catch(e){}
+}
+/* a QR code on a canvas (the room link on the TV) */
+function drawQr(cv, text){
+  const x = cv.getContext('2d'), S = cv.width, pad = Math.round(S * .06);
+  x.fillStyle = '#f4ead8'; x.fillRect(0, 0, S, S);
+  try {
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), m = (S - pad * 2) / n;
+    x.fillStyle = '#14100d';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(pad + c * m, pad + r * m, Math.ceil(m), Math.ceil(m));
+  } catch(e){}
+}
 async function drawShareCard(g){
   const W = 1080, H = 1350, cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -2070,7 +2372,8 @@ async function drawShareCard(g){
   x.restore();
   // header
   x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  const kick = g.daily ? `每日挑戰 · ${g.dateKey}` : `${MODES[g.mode].name} · ${selLabel(g.sel)}`;
+  const f = g.mpFinal;
+  const kick = g.daily ? `每日挑戰 · ${g.dateKey}` : f ? `好友對戰 · ${f.tv ? '主持模式' : '線上對戰'} · ${f.n} 人` : `${MODES[g.mode].name} · ${g.typing ? '打字 · ' : ''}${selLabel(g.sel)}`;
   x.font = `700 30px ${SANS}`;
   const kw = Math.min(x.measureText(kick).width, 700) + 44;
   round(72, 74, kw, 56, 28); x.strokeStyle = 'rgba(242,193,78,.6)'; x.lineWidth = 2; x.stroke();
@@ -2080,10 +2383,28 @@ async function drawShareCard(g){
   // result card
   const cy = 350, ch = 660;
   round(60, cy, W - 120, ch, 36); x.fillStyle = 'rgba(34,27,22,.92)'; x.fill(); x.strokeStyle = 'rgba(244,234,216,.14)'; x.lineWidth = 2; x.stroke();
-  const [rank, sub] = rankFor(g);
+  const [rank, sub] = f ? f.rank : rankFor(g);
   x.textAlign = 'center';
   x.fillStyle = '#f2c14e'; fitText(rank, W - 220, 78, 900, SERIF); x.fillText(rank, W / 2, cy + 115);
   x.fillStyle = '#a8977f'; fitText(sub, W - 220, 30, 500, SANS); x.fillText(sub, W / 2, cy + 165);
+  if (f && f.watch){                                         // the host only ran the show: the standings instead of a score
+    const rows = f.board.slice(0, 5), rh = 62, top = cy + 210 + (5 - rows.length) * rh / 2;     // top 5, centred when there are fewer
+    rows.forEach((p, i) => {
+      const Y = top + i * rh;
+      round(110, Y, W - 220, rh - 10, 16); x.fillStyle = i === 0 ? 'rgba(242,193,78,.16)' : 'rgba(244,234,216,.05)'; x.fill();
+      x.textAlign = 'left'; x.fillStyle = '#f2c14e'; x.font = `900 34px ${SANS}`; x.fillText(['🥇', '🥈', '🥉'][i] || String(i + 1), 135, Y + 40);
+      x.fillStyle = '#f4ead8'; fitText(p.n, 520, 34, 700, SANS); x.fillText(p.n, 205, Y + 40);
+      x.textAlign = 'right'; x.font = `900 36px ${SERIF}`; x.fillText(fmt(p.s), W - 135, Y + 41);
+    });
+    const best = f.board[0] ? f.board[0].s : 0;
+    [[String(f.n), '玩家'], [String(g.rounds), '首歌'], [fmt(best), '冠軍分數']].forEach(([b, t], i) => {
+      const X = 60 + (W - 120) / 6 * (i * 2 + 1);
+      x.textAlign = 'center'; x.fillStyle = '#f4ead8'; x.font = `900 48px ${SERIF}`; x.fillText(b, X, cy + ch - 62);
+      x.fillStyle = '#6f6253'; x.font = `500 24px ${SANS}`; x.fillText(t, X, cy + ch - 26);
+    });
+    drawShareFooter(x, g, W, H, round, fitText, SERIF, SANS);
+    return cv;
+  }
   x.fillStyle = '#f4ead8'; x.font = `900 156px ${SERIF}`; x.fillText(fmt(g.score), W / 2 - 30, cy + 330);
   const sw = x.measureText(fmt(g.score)).width;
   x.font = `700 40px ${SANS}`; x.fillStyle = '#a8977f'; x.textAlign = 'left'; x.fillText('分', W / 2 - 30 + sw / 2 + 12, cy + 330);
@@ -2105,7 +2426,7 @@ async function drawShareCard(g){
   const okT = g.history.filter(h => h.ok).map(h => h.time);
   const stats = [
     g.mode === 'stage' ? [`${g.cleared}/${LEVELS.length}`, '過關'] : [g.mode === 'survival' ? String(g.correct) : `${g.correct}/${g.history.length}`, '答對'],
-    [String(g.maxCombo), '最高連擊'],
+    f ? [`${f.place}/${f.n}`, '名次'] : [String(g.maxCombo), '最高連擊'],
     [okT.length ? (okT.reduce((a, b) => a + b, 0) / okT.length).toFixed(1) + 's' : '–', '平均秒數']
   ];
   const sy = Math.min(cy + ch - 62, gy + gridH + 80);
@@ -2114,21 +2435,7 @@ async function drawShareCard(g){
     x.textAlign = 'center'; x.fillStyle = '#f4ead8'; x.font = `900 48px ${SERIF}`; x.fillText(b, X, sy);
     x.fillStyle = '#6f6253'; x.font = `500 24px ${SANS}`; x.fillText(t, X, sy + 36);
   });
-  // footer: invitation, link and QR code
-  const url = shareUrl(g);
-  x.textAlign = 'left';
-  x.fillStyle = '#f4ead8'; x.font = `900 54px ${SERIF}`; x.fillText(g.daily ? '今天的 5 首換你挑戰' : '換你來挑戰！', 72, 1112);
-  x.fillStyle = '#a8977f'; fitText('掃描 QR code 或打開連結，聽前奏猜歌名', 680, 28, 500, SANS); x.fillText('掃描 QR code 或打開連結，聽前奏猜歌名', 72, 1162);
-  x.fillStyle = '#ff5a3c'; fitText(url.replace(/^https:\/\//, ''), 680, 30, 700, SANS); x.fillText(url.replace(/^https:\/\//, ''), 72, 1218);
-  x.fillStyle = '#6f6253'; x.font = `500 24px ${SANS}`; x.fillText('華語・台語・粵語・西洋・日韓・動漫・兒歌 1700+ 首', 72, 1268);
-  const qs = 236, qx = W - 72 - qs, qy = 1050;
-  round(qx - 12, qy - 12, qs + 24, qs + 24, 22); x.fillStyle = '#f4ead8'; x.fill();
-  try {
-    const q = qrcode(0, 'M'); q.addData(url); q.make();
-    const n = q.getModuleCount(), m = qs / n;
-    x.fillStyle = '#14100d';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * m, qy + r * m, Math.ceil(m), Math.ceil(m));
-  } catch(e){}
+  drawShareFooter(x, g, W, H, round, fitText, SERIF, SANS);
   return cv;
 }
 let shareState = null;
@@ -2237,6 +2544,7 @@ $('#btn-diag').addEventListener('click', () => {
 $('#record').addEventListener('click', () => {
   sfx.init();
   if (!R){ toast('還在找歌，稍等一下'); return; }
+  if (G.mode === 'battle' && !R.audio){ toast('音樂從電視播放，在這裡作答就好'); return; }
   if (G.mode === 'battle' && !R.mpStarted && !R.answered){ toast('等倒數結束，大家一起開始'); return; }
   if (R.answered){
     if (player.audio === R.audio && !R.audio.paused){ stopPlayback(); }
@@ -2244,17 +2552,25 @@ $('#record').addEventListener('click', () => {
     return;
   }
   playClip();
+  if (G.typing && $('#type-in')){ const inp = $('#type-in'); inp.disabled = false; inp.focus(); }   // inside the tap, so phones open the keyboard
 });
 $('#btn-replay').addEventListener('click', () => playClip());
 $('#btn-extend').addEventListener('click', () => {
   if (!R || R.answered || R.clipIdx >= R.lens.length - 1) return;
   R.clipIdx++; R.penalty = Math.min(R.penalty + 1, EXT_MULT.length - 1);
+  if (G.mode === 'battle') mpOnExtend();                   // 主持模式: everyone hears more, later answers score less
   updateExtend();
   playClip();
 });
-$('#options').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answer(+b.dataset.i, true); });
+$('#options').addEventListener('click', e => {
+  if (e.target.closest('#type-go')) return submitTyped();
+  if (e.target.closest('#type-skip')){ if (R && R.played && !R.answered) answer(1, true); return; }
+  const b = e.target.closest('.opt'); if (b) answer(+b.dataset.i, true);
+});
+$('#options').addEventListener('keydown', e => { if (e.target.id === 'type-in' && e.key === 'Enter' && !e.isComposing){ e.preventDefault(); submitTyped(); } });
 $('#items').addEventListener('click', e => { const b = e.target.closest('.item'); if (b && !b.disabled) useItem(b.dataset.item); });
 $('#btn-next').addEventListener('click', () => {
+  if (G && G.mode === 'battle') return mpNext();
   if (G.mode === 'stage' && G.stageQ >= STAGE_Q){ stopPlayback(); return stageEnd(); }
   const last = (G.mode === 'survival' && G.lives <= 0) || (G.mode !== 'survival' && G.roundNo >= G.rounds);
   if (last) endGame(); else nextRound();
@@ -2271,6 +2587,7 @@ $('#btn-quit').addEventListener('click', () => {
 });
 document.addEventListener('keydown', e => {
   if (!$('#modal').hidden || !$('#game').classList.contains('active') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;          // typing a title
   if (e.key === ' '){ e.preventDefault(); $('#record').click(); }
   else if (/^[1-9]$/.test(e.key)){ const b = $(`#options .opt[data-i="${+e.key - 1}"]`); if (b && !b.classList.contains('removed')) b.click(); }
   else if (e.key === 'e' || e.key === 'E'){ $('#btn-extend').click(); }
@@ -2278,7 +2595,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

@@ -130,7 +130,7 @@ ALIASES = {
     "GReeeeN": [], "いきものがかり": ["Ikimonogakari"], "RADWIMPS": [], "米津玄師": ["Kenshi Yonezu"],
     "あいみょん": ["Aimyon"], "YOASOBI": [], "LiSA": [], "Official髭男dism": ["Official HIGE DANdism"], "King Gnu": [],
     "Ado": [], "優里": ["Yuuri"], "藤井風": ["Fujii Kaze"], "Aimer": [], "Creepy Nuts": [],
-    "韋禮安": ["WeiBird"], "兒歌": [], "Auliʻi Cravalho": ["Auli'i Cravalho"], "大杉久美子": ["Kumiko Osugi"], "井上あずみ": ["Azumi Inoue"], "木村弓": ["Yumi Kimura"],
+    "韋禮安": ["WeiBird"], "YOYO家族藝人": ["YOYO家族", "YOYO Family"], "朱主愛": [], "湯寶如": [], "陳柏霖": ["Bolin Chen"], "Auliʻi Cravalho": ["Auli'i Cravalho"], "大杉久美子": ["Kumiko Osugi"], "井上あずみ": ["Azumi Inoue"], "木村弓": ["Yumi Kimura"],
     "つじあやの": ["Ayano Tsuji"], "岩崎良美": ["Yoshimi Iwasaki"], "高橋洋樹": ["Hiroki Takahashi"], "田村直美": ["Naomi Tamura"],
     "光GENJI": ["Hikaru Genji"], "ドリーミング": ["Dreaming"], "クリスタルキング": ["Crystal King"], "B.B.クィーンズ": ["B.B.Queens"],
     "Agust D": ["SUGA", "어거스트 디"], "Jay Park": ["박재범"], "Epik High": ["에픽하이"], "DAY6": ["데이식스"], "優客李林": ["Ukulele"], "F4": [], "Tank": [], "A-Lin": [],
@@ -168,7 +168,7 @@ def main(template, bank_path, out):
         assert len(f) in (3, 4), l
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
-        assert tags <= {"anime", "kids", "rap"}, l
+        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "x"}, l
         names = a.split("、")
         if any(x in ROCK for x in names):
             tags.add("rock")
@@ -177,6 +177,12 @@ def main(template, bank_path, out):
         int(y)
         assert int(y) > 0 or "kids" in tags, "year 0 is only for nursery songs: " + l
         rows.append("|".join([t, a, y, cat, ",".join(sorted(tags))]))
+    seen = set()
+    for l in rows:
+        t, a = l.split("|")[:2]
+        k = (t.split("/")[0], a)
+        assert k not in seen, "listed twice: " + l
+        seen.add(k)
     artists = set()
     chars = set()
     for l in rows:

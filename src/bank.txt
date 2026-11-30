@@ -1,27 +1,27 @@
 # 歌名(可用 / 列出異寫)|歌手(合唱用、分隔)|年份(0 = 童謠，不分年代)|標籤(選填：anime 動漫、kids 兒歌、rap 饒舌，可逗號並列) ；@類別：zh 華語、tw 台語、yue 粵語、en 西洋、kr 韓語、jp 日語、ot 其他語言
 @zh
-月亮代表我的心|鄧麗君|1977
-甜蜜蜜|鄧麗君|1979
-小城故事|鄧麗君|1979
+月亮代表我的心|鄧麗君|1977|wed
+甜蜜蜜|鄧麗君|1979|wed
+小城故事|鄧麗君|1979|ost
 何日君再來|鄧麗君|1978
 但願人長久|鄧麗君|1983
-我只在乎你|鄧麗君|1987
+我只在乎你|鄧麗君|1987|wed
 恰似你的溫柔|蔡琴|1979
 被遺忘的時光|蔡琴|1979
-一剪梅|費玉清|1983
+一剪梅|費玉清|1983|ost
 酒干倘賣無|蘇芮|1983
 一樣的月光|蘇芮|1983
 童年|羅大佑|1982
 光陰的故事|羅大佑|1982
 鹿港小鎮|羅大佑|1982
-戀曲1990|羅大佑|1989
+戀曲1990|羅大佑|1989|ost
 掌聲響起|鳳飛飛|1986
 冬天裡的一把火|費翔|1987
 外面的世界|齊秦|1987
 大約在冬季|齊秦|1987
 一場遊戲一場夢|王傑|1987
 忘了你忘了我|王傑|1988
-我的未來不是夢|張雨生|1988
+我的未來不是夢|張雨生|1988|cheer
 天天想你|張雨生|1988
 大海|張雨生|1992
 夢醒時分|陳淑樺|1989
@@ -31,10 +31,10 @@
 青蘋果樂園|小虎隊|1989
 愛|小虎隊|1991
 我很醜可是我很溫柔|趙傳|1988
-我是一隻小小鳥|趙傳|1990
+我是一隻小小鳥|趙傳|1990|cheer
 哭砂|黃鶯鶯|1990
 讓我一次愛個夠|庾澄慶|1990
-情非得已|庾澄慶|2001
+情非得已|庾澄慶|2001|ost
 你怎麼捨得我難過|黃品源|1990
 對你愛不完|郭富城|1990
 認錯|優客李林|1991
@@ -48,8 +48,8 @@
 忘情水|劉德華|1994
 冰雨|劉德華|1997
 中國人|劉德華|1997
-水手|鄭智化|1992
-星星點燈|鄭智化|1992
+水手|鄭智化|1992|cheer
+星星點燈|鄭智化|1992|cheer
 把悲傷留給自己|陳昇|1992
 鬼迷心竅|李宗盛|1992
 山丘|李宗盛|2013
@@ -64,21 +64,19 @@
 用心良苦|張宇|1993
 一言難盡|張宇|1995
 月亮惹的禍|張宇|1998
-霧裡看花|那英|1993
 征服|那英|1998
-相約九八|那英、王菲|1998
 領悟|辛曉琪|1994
 味道|辛曉琪|1995
-新不了情|萬芳|1994
+新不了情|萬芳|1994|ost
 浪人情歌|伍佰|1994
 挪威的森林|伍佰|1996
 Last Dance|伍佰|1996
 突然的自我|伍佰|2003
-我願意|王菲|1994
+我願意|王菲|1994|wed
 人間|王菲|1997
 紅豆|王菲|1998
 傳奇|王菲|2010
-匆匆那年|王菲|2014
+匆匆那年|王菲|2014|ost
 因為愛情|陳奕迅、王菲|2008
 如果雲知道|許茹芸|1996
 獨角戲|許茹芸|1996
@@ -90,7 +88,7 @@ Last Dance|伍佰|1996
 聽海|張惠妹|1997
 我可以抱你嗎|張惠妹|1997
 記得|張惠妹|2001
-愛很簡單|陶喆|1997
+愛很簡單|陶喆|1997|wed
 小鎮姑娘|陶喆|1997
 普通朋友|陶喆|1999
 愛我別走|張震嶽|1997
@@ -103,13 +101,12 @@ Last Dance|伍佰|1996
 擁抱|五月天|1999
 溫柔|五月天|2000
 你不是真正的快樂|五月天|2003
-倔強|五月天|2004
+倔強|五月天|2004|cheer
 知足|五月天|2005
-戀愛ING|五月天|2006
+戀愛ING|五月天|2006|wed
 突然好想你|五月天|2008
 後來的我們|五月天|2016
 那些花兒|朴樹|1999
-平凡之路|朴樹|2014
 至少還有你|林憶蓮|2000
 黃昏|周傳雄|2000
 有多少愛可以重來|迪克牛仔|2000
@@ -118,7 +115,7 @@ Last Dance|伍佰|1996
 天黑黑|孫燕姿|2000
 開始懂了|孫燕姿|2000
 綠光|孫燕姿|2001
-遇見|孫燕姿|2003
+遇見|孫燕姿|2003|ost
 我懷念的|孫燕姿|2006
 勇氣|梁靜茹|2000
 分手快樂|梁靜茹|2002
@@ -128,7 +125,7 @@ Last Dance|伍佰|1996
 可愛女人|周杰倫|2000
 星晴|周杰倫|2000
 龍捲風|周杰倫|2000
-簡單愛|周杰倫|2001
+簡單愛|周杰倫|2001|wed
 雙截棍/雙節棍|周杰倫|2001|rap
 安靜|周杰倫|2001
 開不了口|周杰倫|2001
@@ -139,19 +136,19 @@ Last Dance|伍佰|1996
 七里香|周杰倫|2004
 擱淺|周杰倫|2004
 夜曲|周杰倫|2005
-一路向北|周杰倫|2005
+一路向北|周杰倫|2005|ost
 青花瓷|周杰倫|2007
 彩虹|周杰倫|2007
 蒲公英的約定|周杰倫|2007
-不能說的祕密/不能說的秘密|周杰倫|2007
+不能說的祕密/不能說的秘密|周杰倫|2007|ost
 稻香|周杰倫|2008
 說好的幸福呢|周杰倫|2008
-告白氣球|周杰倫|2016
+告白氣球|周杰倫|2016|wed
 等你下課|周杰倫|2018
 說好不哭|周杰倫|2019
-流星雨|F4|2001
+流星雨|F4|2001|ost
 第一次|光良|2001
-童話|光良|2005
+童話|光良|2005|wed
 唯一|王力宏|2001
 心中的日月|王力宏|2004
 大城小愛|王力宏|2005
@@ -176,28 +173,28 @@ Super Star|S.H.E|2003
 舞孃/舞娘|蔡依林|2006
 日不落|蔡依林|2007
 大藝術家|蔡依林|2012
-最初的夢想|范瑋琪|2003
+最初的夢想|范瑋琪|2003|cheer
 江南|林俊傑|2004
 美人魚|林俊傑|2004
 曹操|林俊傑|2006
-小酒窩|林俊傑|2008
+小酒窩|林俊傑|2008|wed
 她說|林俊傑|2010
 修煉愛情|林俊傑|2013
 不為誰而作的歌|林俊傑|2015
 旅行的意義|陳綺貞|2004
 歐若拉|張韶涵|2004
-隱形的翅膀|張韶涵|2006
+隱形的翅膀|張韶涵|2006|cheer
 愛你|王心凌|2004
 快樂崇拜|潘瑋柏、張韶涵|2004|rap
 我們的愛|飛兒樂團|2004
 不得不愛|潘瑋柏、弦子|2005
-曖昧|楊丞琳|2005
-雨愛|楊丞琳|2009
+曖昧|楊丞琳|2005|ost
+雨愛|楊丞琳|2009|ost
 你是我的眼|蕭煌奇|2005
 小情歌|蘇打綠|2006
 寶貝|張懸|2006
 三國戀|Tank|2006
-我相信|楊培安|2006
+我相信|楊培安|2006|cheer
 戀愛達人|羅志祥|2008
 我愛你|盧廣仲|2008
 魚仔|盧廣仲|2017
@@ -211,15 +208,12 @@ Super Star|S.H.E|2003
 給我一個理由忘記|A-Lin|2010
 魔鬼中的天使|田馥甄|2011
 你就不要想起我|田馥甄|2011
-小幸運|田馥甄|2015
+小幸運|田馥甄|2015|ost
 我的歌聲裡|曲婉婷|2012
 泡沫|鄧紫棋|2012
-光年之外|鄧紫棋|2016
-董小姐|宋冬野|2013
+光年之外|鄧紫棋|2016|ost
 演員|薛之謙|2015
 你，好不好？|周興哲|2015
-成都|趙雷|2016
-消愁|毛不易|2017
 年少有為|李榮浩|2018
 愛人錯過|告五人|2019
 如果可以|韋禮安|2021
@@ -231,7 +225,7 @@ Super Star|S.H.E|2003
 龍的傳人|李建復|1980
 故鄉的雲|費翔|1987
 跟著感覺走|蘇芮|1988
-牽手|蘇芮|1993
+牽手|蘇芮|1993|wed
 原來的我|齊秦|1988
 安妮|王傑|1989
 滾滾紅塵|陳淑樺|1990
@@ -239,14 +233,14 @@ Super Star|S.H.E|2003
 我是不是該安靜的走開|郭富城|1990
 凡人歌|李宗盛|1991
 失戀陣線聯盟|草蜢|1991
-青青河邊草|高勝美|1992
-千年等一回|高勝美|1992
+青青河邊草|高勝美|1992|ost
+千年等一回|高勝美|1992|ost
 其實不想走|周華健|1993
-刀劍如夢|周華健|1994
+刀劍如夢|周華健|1994|ost
 她來聽我的演唱會|張學友|1993
 風中有朵雨做的雲|孟庭葦|1993
 九百九十九朵玫瑰|邰正宵|1993
-最浪漫的事|趙詠華|1994
+最浪漫的事|趙詠華|1994|wed
 一天到晚游泳的魚|張雨生|1994
 雪人|范曉萱|1996
 愛的初體驗|張震嶽|1997
@@ -265,7 +259,7 @@ Bad Boy|張惠妹|1997
 原來你什麼都不要|張惠妹|2001
 流年|王菲|2001
 愛在西元前|周杰倫|2001
-屋頂|周杰倫、溫嵐|2001
+屋頂|周杰倫、溫嵐|2001|wed
 風箏|孫燕姿|2001
 人生海海|五月天|2001
 愛的就是你|王力宏|2001
@@ -295,14 +289,13 @@ Lydia|飛兒樂團|2004
 一個像夏天一個像秋天|范瑋琪|2005
 青花|周傳雄|2005
 千里之外|周杰倫、費玉清|2006
-菊花台|周杰倫|2006
+菊花台|周杰倫|2006|ost
 聽媽媽的話|周杰倫|2006
 本草綱目|周杰倫|2006|rap
 退後|周杰倫|2006
 一千年以後|林俊傑|2006
-盛夏光年|五月天|2006
+盛夏光年|五月天|2006|ost
 精舞門|羅志祥|2006
-認真的雪|薛之謙|2006
 牛仔很忙|周杰倫|2007|rap
 離開地球表面|五月天|2007
 崇拜|梁靜茹|2007
@@ -323,22 +316,20 @@ Lydia|飛兒樂團|2004
 最炫民族風|鳳凰傳奇|2009
 煙花易冷|周杰倫|2010
 寂寞寂寞就好|田馥甄|2010
-穩穩的幸福|陳奕迅|2010
+穩穩的幸福|陳奕迅|2010|wed
 那些你很冒險的夢|林俊傑|2011
 學不會|林俊傑|2011
 諾亞方舟|五月天|2011
 你給我聽好|陳奕迅|2011
-給未來的自己|梁靜茹|2011
+給未來的自己|梁靜茹|2011|cheer
 紅塵客棧|周杰倫|2012
 傷心的人別聽慢歌|五月天|2013
-醜八怪|薛之謙|2013
 李白|李榮浩|2013
-聽見下雨的聲音|魏如昀|2013
+聽見下雨的聲音|魏如昀|2013|ost
 算什麼男人|周杰倫|2014
 可惜沒如果|林俊傑|2014
 克卜勒|孫燕姿|2014
 女孩|韋禮安|2014
-小蘋果|筷子兄弟|2014
 尋人啟事|徐佳瑩|2015
 一次就好|楊宗緯|2015
 多遠都要在一起|鄧紫棋|2015
@@ -348,24 +339,20 @@ Lydia|飛兒樂團|2004
 床邊故事|周杰倫|2016
 好好|五月天|2016
 如果我們不曾相遇|五月天|2016
-剛剛好|薛之謙|2016
 以後別做朋友|周興哲|2016
 帥到分手|周湯豪|2016
-像我這樣的人|毛不易|2017
 怪美的|蔡依林|2018
 玫瑰少年|蔡依林|2018
 倒數|鄧紫棋|2018
 怎麼了|周興哲|2018
-麻雀|李榮浩|2019
 Mojito|周杰倫|2020
-想見你想見你想見你|八三夭|2020
-刻在我心底的名字|盧廣仲|2020
-孤勇者|陳奕迅|2021
+想見你想見你想見你|八三夭|2020|ost
+刻在我心底的名字|盧廣仲|2020|ost
+孤勇者|陳奕迅|2021|cheer,ost
 最偉大的作品|周杰倫|2022
 我要的幸福|孫燕姿|2000
 火力全開|王力宏|2008
 不該|周杰倫、張惠妹|2016
-涼涼|楊宗緯、張碧晨|2017
 披星戴月的想你|告五人|2019
 北方的狼|齊秦|1985
 夜來香|鄧麗君|1978
@@ -377,7 +364,7 @@ Mojito|周杰倫|2020
 愛要怎麼說出口|趙傳|1992
 祝福|張學友|1993
 別怕我傷心|張信哲|1993
-當愛已成往事|張國榮|1993
+當愛已成往事|張國榮|1993|ost
 愛的代價|張艾嘉|1993
 你看你看月亮的臉|孟庭葦|1993
 夜夜夜夜|齊秦|1993
@@ -391,7 +378,7 @@ Mojito|周杰倫|2020
 情書|張學友|1996
 忘記你我做不到|張學友|1996
 信仰|張信哲|1996
-健康歌|范曉萱|1996
+健康歌|范曉萱|1996|kids
 三天三夜|張惠妹|1997
 女人花|梅艷芳|1997
 單身情歌|林志炫|1997
@@ -419,7 +406,7 @@ Mojito|周杰倫|2020
 特別的人|方大同|2005
 背叛|曹格|2005
 當你孤單你會想起誰|張棟樑|2005
-霍元甲|周杰倫|2006
+霍元甲|周杰倫|2006|ost
 愛愛愛|方大同|2006
 大舌頭|吳克群|2006
 我可以|蔡旻佑|2006
@@ -435,50 +422,41 @@ Mojito|周杰倫|2020
 天后|陳勢安|2008
 國境之南|范逸臣|2008
 檸檬草的味道|蔡依林|2009
-春天裡|汪峰|2009
 還是要幸福|田馥甄|2010
 愛笑的眼睛|林俊傑|2010
-老男孩|筷子兄弟|2010
 乾杯|五月天|2011
 我不願讓你一個人|五月天|2011
-那些年|胡夏|2011
-貝加爾湖畔|李健|2011
+那些年|胡夏|2011|ost
 達爾文|蔡健雅|2011
 明明就|周杰倫|2012
 因你而在|林俊傑|2013
-你還要我怎樣|薛之謙|2013
 模特|李榮浩|2013
 我好想你|蘇打綠|2013
 我呸|蔡依林|2014
 喜歡你|鄧紫棋|2014
 手寫的從前|周杰倫|2015
-陪你度過漫長歲月|陳奕迅|2015
-紳士|薛之謙|2015
+陪你度過漫長歲月|陳奕迅|2015|wed
 你曾是少年|S.H.E|2015
 步步|五月天|2016
-大魚|周深|2016
+大魚|周深|2016|x
 大風吹|草東沒有派對|2016
 偉大的渺小|林俊傑|2017
 如果雨之後|周興哲|2017
-愛了很久的朋友|田馥甄|2018
+愛了很久的朋友|田馥甄|2018|ost
 如願|王菲|2021
 給你一瓶魔法藥水|告五人|2021
-想和你看五月的晚霞|陳華|2023
 往事只能回味|尤雅|1970
 三月裡的小雨|劉文正|1979
 雨中即景|王夢麟|1981
 月琴|鄭怡|1983
 台北的天空|王芷蕾|1986
-一無所有|崔健|1986
-魯冰花|甄妮|1989
+魯冰花|甄妮|1989|ost
 我是不是你最疼愛的人|潘越雲|1989
 我曾用心愛著你|潘美辰|1990
 為你我受冷風吹|林憶蓮|1991
 十七歲的雨季|林志穎|1992
 你知道我在等你們分手嗎|張洪量|1993
-濤聲依舊|毛寧|1993
 把根留住|童安格|1993
-同桌的你|老狼|1994
 愛我的人和我愛的人|裘海正|1994
 太傻|巫啟賢|1994
 不再讓你孤單|陳昇|1996
@@ -490,10 +468,9 @@ Mojito|周杰倫|2020
 因為愛所以愛|謝霆鋒|1999
 三萬英呎|迪克牛仔|2001
 星期五晚上|Energy|2002
-葉子|阿桑|2003
-紅顏|胡彥斌|2003
+葉子|阿桑|2003|ost
 一輩子的孤單|劉若英|2003
-天高地厚|信樂團|2003
+天高地厚|信樂團|2003|cheer
 孤單北半球|林依晨|2004
 獨家記憶|陳小春|2004
 揮著翅膀的女孩|容祖兒|2004
@@ -502,59 +479,34 @@ Mojito|周杰倫|2020
 對的人|戴愛玲|2005
 那年夏天寧靜的海|黃義達|2005
 怎樣|戴佩妮|2005
-只對你有感覺|飛輪海、田馥甄|2007
-我愛他|丁噹|2008
-畫心|張靚穎|2008
+只對你有感覺|飛輪海、田馥甄|2007|ost
+我愛他|丁噹|2008|ost
 地球上最浪漫的一首歌|黃鴻升|2009
 心牆|郭靜|2009
 煎熬|李佳薇|2010
-夜空中最亮的星|逃跑計劃|2011
-時間都去哪兒了|王錚亮|2014
-南山南|馬頔|2014
+夜空中最亮的星|逃跑計劃|2011|cheer
 愛我還是他|陶喆|2002
 飄向北方|黃明志、王力宏|2016|rap
-我們不一樣|大壯|2017
-有一種悲傷|A-Lin|2018
-學貓叫|小潘潘、小峰峰|2018
-空空如也|任然|2018
-少年|夢然|2019
+有一種悲傷|A-Lin|2018|ost
 起風了|吳青峰|2019
-綠色|陳雪凝|2019
-你的答案|阿冗|2019
 Without You|高爾宣|2019
 CHANGE|瘦子E.SO|2020
 我這個人|艾怡良|2021
 好不容易|告五人|2021
-嘉賓|張遠|2021
-從前說|小阿七|2021
 想知道你在想什麼|周興哲|2022
-烏梅子醬|李榮浩|2022
-訣愛|詹雯婷|2022
+訣愛|詹雯婷|2022|ost
 眼淚記得你|孫盛希|2022
 離開的一路上|理想混蛋|2023
-我會等|承桓|2023
-在加納共和國離婚|菲道爾、大穎|2023
-字字句句|盧盧快閉嘴|2023
 若月亮沒來/若是月亮還沒來|王宇宙Leto、喬浚丞|2024
 I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 一起寂寞|邱鋒澤、艾薇|2024
 都是 weather 你/都是weather你|JOYCE就以斯|2024
 愛情的大壞蛋|美秀集團|2024
-跳樓機|LBI利比|2025
-有一種遺憾叫我們|于冬然|2025
-一生有你|水木年華|2001
 青春紀念冊|可米小子|2002
-藍蓮花|許巍|2002
-你那麼愛她|李聖傑|2003
+你那麼愛她|李聖傑|2002
 一個人生活|林凡|2004
-最近|李聖傑|2005
+最近|李聖傑|2006
 愛，一直存在/愛一直存在|梁文音|2008
-有何不可|許嵩|2009
-逆戰|張杰|2012
-煙火裡的塵埃|華晨宇|2013
-時間煮雨|郁可唯|2014
-歲月神偷|金玟岐|2014
-星辰大海|黃霄雲|2021
 今天不回家|姚蘇蓉|1969
 諾言|劉文正|1975
 南海姑娘|鄧麗君|1977
@@ -598,22 +550,20 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 孤枕難眠|周華健|1993
 執迷不悔|王菲|1993
 檸檬樹|蘇慧倫|1994
-夢一場|那英|1994
 別問我是誰|王馨平|1994
 太委屈|陶晶瑩|1995
 天下有情人|周華健、齊豫|1995
 廣島之戀|莫文蔚、張洪量|1995
 青藏高原|李娜|1995
 剪愛|張惠妹|1996
-愛你一萬年|伍佰|1996
+愛你一萬年|伍佰|1996|wed
 你快樂所以我快樂|王菲|1996
 天意|劉德華|1997
-你最珍貴|張學友、高慧君|1997
+你最珍貴|張學友、高慧君|1997|wed
 有沒有一首歌會讓你想起我|周華健|1997
 春天花會開|任賢齊|1997
 愛像太平洋|任賢齊|1998
 雨一直下|張宇|1998
-好漢歌|劉歡|1998
 瘋狂世界|五月天|1999
 白鴿|伍佰|1999
 缺口|庾澄慶|1999
@@ -623,18 +573,16 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 我要我們在一起|范曉萱|1999
 不想讓你知道|周蕙|1999
 下沙|游鴻明|1999
-白樺林|朴樹|1999
 黑色幽默|周杰倫|2000
 愛情萬歲|五月天|2000
 K歌之王|陳奕迅|2000
-一笑而過|那英|2000
 蒙娜麗莎的眼淚|林志炫|2000
 威廉古堡|周杰倫|2001
 依然愛你|王力宏|2001
 如果你也聽說|張惠妹|2001
 刀馬旦|李玟|2001
 痛哭的人|伍佰|2001
-情深深雨濛濛|趙薇|2001
+情深深雨濛濛|趙薇|2001|ost
 爺爺泡的茶|周杰倫|2002
 龍拳|周杰倫|2002|rap
 找自己|陶喆|2002
@@ -651,16 +599,11 @@ Melody|陶喆|2003
 陌生人|蔡健雅|2003
 忠孝東路走九遍|動力火車|2003
 壁虎漫步|潘瑋柏|2003
-生如夏花|朴樹|2003
-你快回來|孫楠|2003
 人質|張惠妹|2004
 我最親愛的|張惠妹|2004
 假如|信樂團|2004
 那年的情書|江美琪|2004
 放生|范逸臣|2004
-飛得更高|汪峰|2004
-衝動的懲罰|刀郎|2004
-你是我的玫瑰花|龐龍|2004
 珊瑚海|周杰倫、Lara|2005
 愛錯|王力宏|2005
 需要人陪|王力宏|2005
@@ -672,15 +615,12 @@ Melody|陶喆|2003
 寓言|張韶涵|2005
 類似愛情|蕭亞軒|2005
 千年之戀|飛兒樂團|2005
-怒放的生命|汪峰|2005
-月亮之上|鳳凰傳奇|2005
-六月的雨|胡歌|2005
 第幾個100天|林俊傑|2006
 Kiss Goodbye|王力宏|2006
 燕尾蝶|梁靜茹|2006
 左邊|楊丞琳|2006
 到不了|范瑋琪|2006
-今天你要嫁給我|陶喆、蔡依林|2006
+今天你要嫁給我|陶喆、蔡依林|2006|wed
 明明很愛你|品冠、梁靜茹|2006
 你被寫在我的歌裡|蘇打綠、Ella|2006
 最重要的小事|五月天|2007
@@ -692,13 +632,12 @@ Kiss Goodbye|王力宏|2006
 馬德里不思議|蔡依林|2009
 情歌|梁靜茹|2009
 喜歡|張懸|2009
-早安晨之美|盧廣仲|2009
+早安晨之美|盧廣仲|2009|cheer
 三人遊|方大同|2009
 說了再見|周杰倫|2010
 小手拉大手|梁靜茹|2010
 阿飛的小蝴蝶|蕭敬騰|2010
 不只是朋友|黃小琥|2010
-荷塘月色|鳳凰傳奇|2010
 孤獨患者|陳奕迅|2011
 頑固|五月天|2011
 星空|五月天|2011
@@ -706,28 +645,19 @@ Kiss Goodbye|王力宏|2006
 笑忘歌|五月天|2011
 浪費|林宥嘉|2011
 失戀無罪|A-Lin|2011
-南方姑娘|趙雷|2011
 大笨鐘|周杰倫|2012
-安和橋|宋冬野|2013
 幸福了 然後呢/幸福了然後呢|A-Lin|2014
 其實都沒有|楊宗緯|2015
 任意門|五月天|2016
 生存以上生活以下|五月天|2016
 派對動物|五月天|2016
 年輪說|楊丞琳|2016
-剛好遇見你|李玉剛|2016
 連名帶姓|張惠妹|2017
-淋雨一直走|張韶涵|2017
+淋雨一直走|張韶涵|2017|cheer
 還是會|韋禮安|2017
-動物世界|薛之謙|2017
-體面|于文文|2017
-說散就散|袁婭維|2017
 不愛我就拉倒|周杰倫|2018
-慢慢喜歡你|莫文蔚|2018
-平凡的一天|毛不易|2018
+慢慢喜歡你|莫文蔚|2018|wed
 句號|鄧紫棋|2019
-像魚|王貳浪|2019
-野狼disco|寶石Gem|2019|rap
 交換餘生|林俊傑|2020
 很久以後|鄧紫棋|2020
 還在流浪|周杰倫|2022
@@ -752,7 +682,7 @@ Susan說|陶喆|1997
 最近比較煩|周華健、李宗盛、黃品源|1998
 當愛在靠近|劉若英|1998
 DiDaDi|李玟|1998
-有一個姑娘|趙薇|1999
+有一個姑娘|趙薇|1999|ost
 日光機場|許茹芸|2000
 Forever Love|王力宏|2001
 堅持到底|阿杜|2002
@@ -763,38 +693,23 @@ One Night in 北京|信樂團|2002
 夏夜晚風|伍佰|2003
 孫悟空|五月天|2004
 一支獨秀|羅志祥|2004
-給你們|張宇|2004
+給你們|張宇|2004|wed
 魚|陳綺貞|2005
 別找我麻煩|蔡健雅|2006
-看得最遠的地方|張韶涵|2006
-西海情歌|刀郎|2006
+看得最遠的地方|張韶涵|2006|cheer
 100種生活|盧廣仲|2008
 神秘嘉賓|林宥嘉|2008
 差不多先生|熱狗|2008
-清明雨上|許嵩|2008
-自由飛翔|鳳凰傳奇|2008
 我還想她|林俊傑|2009
 親愛的那不是愛情|張韶涵|2009
 你在煩惱什麼|蘇打綠|2009
-風吹麥浪|李健|2009
 空白格|蔡健雅|2010
 對的時間點|林俊傑|2013
-默|那英|2015
-不將就|李榮浩|2015
-年輪|張碧晨|2015
-像風一樣|薛之謙|2017
-牧馬城市|毛不易|2017
-你的酒館對我打了烊|陳雪凝|2018
 我是如此相信|周杰倫|2019
 透明|鄧紫棋|2019
-飛鳥和蟬|任然|2020
-與我無關|阿冗|2020
-天外來物|薛之謙|2020
-不刪|井朧|2021
 在這座城市遺失了你|告五人|2021
 摯友|A-Lin|2021
 我很好騙|動力火車|2021
-錯位時空|艾辰|2021
 最後一堂課|周興哲|2022
 怪獸|徐懷鈺|1999
 好想好好愛你|周蕙|2001
@@ -803,8 +718,7 @@ One Night in 北京|信樂團|2002
 可不可以不勇敢|范瑋琪|2009
 喜歡兩個人|彭佳慧|2009
 給自己的歌|李宗盛|2010
-星月神話|金莎|2010
-後會無期|鄧紫棋|2014
+後會無期|鄧紫棋|2014|ost
 言不由衷|徐佳瑩|2015
 夜的第七章|周杰倫|2006
 迷迭香|周杰倫|2006
@@ -823,16 +737,14 @@ Always Online|林俊傑|2008
 親親|梁靜茹|2006
 遇上愛|楊丞琳|2006
 給我你的愛|Tank|2006
-像晴天像雨天|汪蘇瀧|2025
 不是因為天氣晴朗才愛你|理想混蛋|2023
-有些|顏人中|2023
 月牙灣|飛兒樂團|2004
 脆弱一分鐘|林宥嘉|2008
 我還年輕 我還年輕|老王樂隊|2016
 激情過後|張清芳|1985
 如果還有明天|薛岳|1990
 野百合也有春天|潘越雲|1983
-原來你也在這裡|劉若英|2003
+原來你也在這裡|劉若英|2003|ost
 笑忘書|王菲|2000
 騎士精神|蔡依林|2003
 野蠻遊戲|蔡依林|2005
@@ -840,7 +752,6 @@ Always Online|林俊傑|2008
 他還是不懂|S.H.E|2006
 花都開好了|S.H.E|2007
 發現愛|林俊傑、金莎|2005
-如果愛下去|張靚穎|2007
 老鼠愛大米|楊臣剛|2004
 I Believe|范逸臣|2001
 那女孩對我說|黃義達|2005
@@ -851,9 +762,7 @@ I Believe|范逸臣|2001
 全世界誰傾聽你|林宥嘉|2016
 再見|張震嶽|2007
 唯一|告五人|2021
-離開我的依賴|王艷薇|2020
 任性|五月天|2024
-看著我的眼睛說|張遠|2025
 太陽與地球|盧廣仲|2025
 怪情歌|林宥嘉|2025
 瞬間的瞬間|林俊傑|2025
@@ -863,61 +772,159 @@ Pleasure|蔡依林|2025
 幸福在歌唱|A-Lin|2025
 沒有人像我一樣|宇宙人|2026
 我對緣分小心翼翼|林俊傑|2026
-如果我很平庸|陳華|2026
 那天下雨了|周杰倫|2026
-漠河舞廳|柳爽|2021
-芒種|音闕詩聽、趙方婧|2019
-往後餘生|馬良|2018
-一路生花|溫奕心|2021
 這世界那麼多人|莫文蔚|2021
-有點甜|汪蘇瀧、BY2|2012
-大魚|周深|2016|anime
-忍者|周杰倫|2001|rap
-半獸人|周杰倫|2003|rap
-亂舞春秋|周杰倫|2004|rap
-兩隻老虎|兒歌|0|kids
-小星星/一閃一閃亮晶晶|兒歌|0|kids
-妹妹背著洋娃娃|兒歌|0|kids
-造飛機|兒歌|0|kids
-數鴨子|兒歌|0|kids
-捕魚歌|兒歌|0|kids
-三輪車|兒歌|0|kids
-小毛驢|兒歌|0|kids
-泥娃娃|兒歌|0|kids
-哥哥爸爸真偉大|兒歌|0|kids
-火車快飛|兒歌|0|kids
-只要我長大|兒歌|0|kids
-世上只有媽媽好|兒歌|0|kids
-小蜜蜂|兒歌|0|kids
-拔蘿蔔|兒歌|0|kids
-倫敦鐵橋垮下來|兒歌|0|kids
-王老先生有塊地|兒歌|0|kids
-大象|兒歌|0|kids
-小燕子|兒歌|0|kids
-蝸牛與黃鸝鳥|兒歌|0|kids
-捉泥鰍|兒歌|0|kids
-蟲兒飛|兒歌|0|kids
-甜蜜的家庭|兒歌|0|kids
-小老鼠上燈台|兒歌|0|kids
-找朋友|兒歌|0|kids
-春神來了|兒歌|0|kids
+忍者|周杰倫|2001|rap,x
+半獸人|周杰倫|2003|rap,x
+亂舞春秋|周杰倫|2004|rap,x
 
+# ---- 兒歌：東森幼幼台《YOYO點點名》和台灣家喻戶曉的兒歌（只在「兒歌」主題出現） ----
+釣魚記|YOYO家族藝人|2002|kids
+YOYO LOVE YOU|YOYO家族藝人|2002|kids
+暖和和的太陽|YOYO家族藝人|2002|kids
+糖果俱樂部|YOYO家族藝人|2003|kids
+火車嘟嘟嘟|YOYO家族藝人|2003|kids
+彩虹的約定|YOYO家族藝人|2003|kids
+卡加布烈島|YOYO家族藝人|2004|kids
+地球寶貝|YOYO家族藝人|2004|kids
+打起精神來|YOYO家族藝人|2004|kids
+蟲蟲派對|YOYO家族藝人|2004|kids
+哈啦嘎啦蹦|YOYO家族藝人|2005|kids
+球球不見了|YOYO家族藝人|2005|kids
+寶貝四季謠|YOYO家族藝人|2005|kids
+兔子跳跳跳|YOYO家族藝人|2006|kids
+彩色雨傘花|YOYO家族藝人|2006|kids
+捏泥巴|YOYO家族藝人|2007|kids
+愛就是我的家|YOYO家族藝人|2007|kids
+刷牙冠軍|YOYO家族藝人|2007|kids
+長高精靈|YOYO家族藝人|2007|kids
+時鐘在走路|YOYO家族藝人|2007|kids
+棒棒棒|YOYO家族藝人|2009|kids
+我是小黑|YOYO家族藝人|2009|kids
+和動物做朋友|YOYO家族藝人|2009|kids
+微笑都嚕嚕|YOYO家族藝人|2009|kids
+叭噗冰淇淋|YOYO家族藝人|2011|kids
+小木馬|YOYO家族藝人|2011|kids
+恐龍巴士|YOYO家族藝人|2011|kids
+YOYO V.V.I.P|YOYO家族藝人|2012|kids
+爺爺的大果園|YOYO家族藝人|2012|kids
+甜心世界|YOYO家族藝人|2012|kids
+天才阿呆|YOYO家族藝人|2013|kids
+大肚魚|YOYO家族藝人|2013|kids
+Home Run 全壘打/Home Run全壘打|YOYO家族藝人|2013|kids
+幸福電波|YOYO家族藝人|2016|kids
+生日快快樂|YOYO家族藝人|2016|kids
+洗澡呱呱呱|YOYO家族藝人|2016|kids
+YOYO百分百|YOYO家族藝人|2016|kids
+形狀變變變|YOYO家族藝人|2018|kids
+Dan Dan Dan Dan|YOYO家族藝人|2018|kids
+數字歌|范曉萱|1996|kids
+# ---- 單一歌手類別用的歌（只在選了這位歌手或主題時出現；x） ----
+你們要快樂|李聖傑|2004|x
+我懂了她|李聖傑|2004|x
+你走了|李聖傑|2004|x
+遠走高飛|李聖傑|2004|x
+眼底星空|李聖傑|2006|x
+很想說|李聖傑|2006|x
+關於妳的歌/關於你的歌|李聖傑|2006|x
+Angel|李聖傑|2006|x
+記得嗎|李聖傑|2006|x
+重來|李聖傑|2006|x
+擦肩而過|李聖傑|2008
+靠近|李聖傑|2008|x
+光年|李聖傑|2008|x
+不完美|李聖傑|2008|x
+原諒我沒有說|李聖傑|2009|x
+最痛的感受|李聖傑|2009|x
+偷幸福|李聖傑|2009|x
+幸福移動|李聖傑|2009|x
+眼淚成詩|孫燕姿|2004|x
+第一天|孫燕姿|2004|x
+完美的一天|孫燕姿|2005|x
+當冬夜漸暖|孫燕姿|2002|x
+隱形人|孫燕姿|2003|x
+是時候|孫燕姿|2011|x
+絲路|梁靜茹|2005|x
+美麗人生|梁靜茹|2004|x
+我好喜歡你|梁靜茹|2014|x
+沒有如果|梁靜茹|2014|x
+愛久見人心|梁靜茹|2009|x
+今天情人節|梁靜茹|2007|x
+龍的傳人|王力宏|2000|x
+蓋世英雄|王力宏|2005|x
+在梅邊|王力宏|2005|x
+竹林深處|王力宏|2004|x
+不可能錯過你|王力宏|1998|x
+再見|鄧紫棋|2015|x
+新的心跳|鄧紫棋|2015|x
+有心人|鄧紫棋|2016|x
+桃花諾|鄧紫棋|2017|ost,x
+差不多姑娘|鄧紫棋|2019|x
+Walk on Water|鄧紫棋|2019|x
+摩天動物園|鄧紫棋|2019|x
+岩石裡的花|鄧紫棋|2018|x
+單行的軌道|鄧紫棋|2015|x
+瞬間|鄧紫棋|2015|x
+明天我要嫁給你|周華健|1993|wed,x
+愛相隨|周華健|1990|x
+怕黑|周華健|1993|x
+我是真的付出我的愛|周華健|1988|x
+忘憂草|周華健|1999|x
+難念的經|周華健|1997|ost,x
+傷心的歌|周華健|1991|x
+心的方向|周華健|1986|x
+最真的夢|周華健|1996|x
+Ring Ring Ring|S.H.E|2003|x
+Remember|S.H.E|2003|x
+天灰|S.H.E|2002|x
+ENCORE|S.H.E|2004|x
+我愛你|S.H.E|2005|x
+SHERO|S.H.E|2010|x
+安靜了|S.H.E|2006|x
+痛快|S.H.E|2003|x
+天天|陶喆|1999|x
+二十二|陶喆|2002|x
+討厭紅樓夢|陶喆|1997|x
+心亂飛|陶喆|1999|x
+Angel|陶喆|1997|x
+王八蛋|陶喆|2002|x
+樂之路|陶喆|2003|x
+旋木|王菲|2003|x
+但願人長久|王菲|1995|x
+天空|王菲|1994|x
+胡思亂想|王菲|1994|x
+原鄉人|鄧麗君|1980|x
+小村之戀|鄧麗君|1978|x
+外婆|周杰倫|2004|x
+愛情廢柴|周杰倫|2017|x
+# ---- 台灣熟悉的熱門歌 ----
+蝸牛|周杰倫|2001
+好想你|朱主愛|2016
+我的少女時代|田馥甄|2015|ost
+渺小|田馥甄|2013
+兜圈|林宥嘉|2010
+海芋戀|蕭敬騰|2009
+高手|潘瑋柏|2005
+我要快樂|張惠妹|2006
+一想到你呀|張惠妹|1996
+Letting Go|蔡健雅|2013
+我不會喜歡你|陳柏霖|2012|ost
 @tw
-愛拼才會贏|葉啟田|1988
+愛拼才會贏|葉啟田|1988|cheer
 愛人醉落去|葉啟田|1987
 心事誰人知|沈文程|1982
 媽媽請你也保重|文夏|1957
 愛情的騙子我問你/愛情騙子我問你|陳小雲|1985
 愛情恰恰|陳小雲|1992
 舞女|陳小雲|1984
-家後|江蕙|2001
+家後|江蕙|2001|wed
 酒後的心聲|江蕙|1992
 惜別的海岸|江蕙|1984
 半醉半清醒|江蕙|1999
 落雨聲|江蕙|1999
 金包銀|蔡秋鳳|1989
 歡喜就好|陳雷|1990
-向前走|林強|1990
+向前走|林強|1990|cheer
 車站|張秀卿|1992
 你是我的花朵|伍佰|1996
 樹枝孤鳥|伍佰|1998
@@ -925,7 +932,7 @@ Pleasure|蔡依林|2025
 海海人生|陳盈潔|1997
 追追追|黃妃|1999
 志明與春嬌|五月天|1999
-憨人|五月天|2000
+憨人|五月天|2000|cheer
 阿嬤的話|蕭煌奇|2007
 姐姐|謝金燕|2010
 浪子回頭|茄子蛋|2017
@@ -944,7 +951,7 @@ Pleasure|蔡依林|2025
 風飛沙|陳盈潔|1992
 傷心酒店|江蕙、施文彬|1993
 苦戀夢|陳小雲|1993
-雙人枕頭|王識賢|1995
+雙人枕頭|王識賢|1995|wed
 船過水無痕|蔡小虎|1996
 世界第一等|劉德華|1997
 傷心的所在|施文彬|1997
@@ -957,7 +964,7 @@ Pleasure|蔡依林|2025
 好膽你就來|阿密特|2009
 當時欲嫁|江蕙|2010
 末班車|蕭煌奇|2012
-島嶼天光|滅火器|2014
+島嶼天光|滅火器|2014|cheer
 浪流連|茄子蛋|2018
 萬千花蕊慈母悲哀|珂拉琪|2021
 愛情限時批|伍佰、萬芳|1998
@@ -967,7 +974,7 @@ Pleasure|蔡依林|2025
 雲中月圓|王識賢、孫淑媚|2004
 人生的歌|黃乙玲|2005
 練舞功|謝金燕|2005
-甲你攬牢牢|江蕙|2008
+甲你攬牢牢|江蕙|2008|wed
 晚安台灣|滅火器|2008
 心裡有針|蕭煌奇|2009
 嗶嗶嗶|謝金燕|2010
@@ -1019,99 +1026,92 @@ Pleasure|蔡依林|2025
 今生的願望|許富凱、曹雅雯|2019
 思念的歌|曹雅雯|2018
 做夥|羅志祥|2025
-天烏烏/天黑黑|兒歌|0|kids
-白鷺鷥|兒歌|0|kids
-火金姑|兒歌|0|kids
-點仔膠|兒歌|0|kids
-西北雨|兒歌|0|kids
-一的炒米香|兒歌|0|kids
-草螟弄雞公|兒歌|0|kids
 
 @en
-Can't Help Falling in Love|Elvis Presley|1961
+Can't Help Falling in Love|Elvis Presley|1961|ost,wed
 Yesterday|The Beatles|1965
 Hey Jude|The Beatles|1968
 Yesterday Once More|Carpenters|1973
 Bohemian Rhapsody|Queen|1975
 Dancing Queen|ABBA|1976
 Hotel California|Eagles|1976
-We Will Rock You|Queen|1977
+We Will Rock You|Queen|1977|cheer
 How Deep Is Your Love|Bee Gees|1977
-Don't Stop Believin'|Journey|1981
+Don't Stop Believin'|Journey|1981|cheer
 Billie Jean|Michael Jackson|1982
 Beat It|Michael Jackson|1982
 Thriller|Michael Jackson|1982
 Africa|Toto|1982
-Eye of the Tiger|Survivor|1982
+Eye of the Tiger|Survivor|1982|cheer,ost
 Girls Just Want to Have Fun|Cyndi Lauper|1983
 Last Christmas|Wham!|1984
 Take On Me|a-ha|1985
 Sweet Child O' Mine|Guns N' Roses|1987
 Like a Prayer|Madonna|1989
 Right Here Waiting|Richard Marx|1989
-Heal the World|Michael Jackson|1991
+Heal the World|Michael Jackson|1991|cheer
 Smells Like Teen Spirit|Nirvana|1991
-(Everything I Do) I Do It for You/I Do It for You|Bryan Adams|1991
-I Will Always Love You|Whitney Houston|1992
+(Everything I Do) I Do It for You/I Do It for You|Bryan Adams|1991|ost
+I Will Always Love You|Whitney Houston|1992|ost
 25 Minutes|Michael Learns to Rock|1993
-Hero|Mariah Carey|1993
+Hero|Mariah Carey|1993|cheer
 All I Want for Christmas Is You|Mariah Carey|1994
 Wonderwall|Oasis|1995
 Wannabe|Spice Girls|1996
 As Long As You Love Me|Backstreet Boys|1997
-My Heart Will Go On|Celine Dion|1997
-Truly Madly Deeply|Savage Garden|1997
+My Heart Will Go On|Celine Dion|1997|ost
+Truly Madly Deeply|Savage Garden|1997|wed
 ...Baby One More Time/Baby One More Time|Britney Spears|1998
 I Want It That Way|Backstreet Boys|1999
 My Love|Westlife|2000
-It's My Life|Bon Jovi|2000
+It's My Life|Bon Jovi|2000|cheer
 Yellow|Coldplay|2000
 Complicated|Avril Lavigne|2002
 Sk8er Boi|Avril Lavigne|2002
 Numb|Linkin Park|2003
 Toxic|Britney Spears|2003
 Take Me to Your Heart|Michael Learns to Rock|2004
-You Raise Me Up|Westlife|2005
+You Raise Me Up|Westlife|2005|cheer
 Umbrella|Rihanna|2007
 Viva la Vida|Coldplay|2008
 Poker Face|Lady Gaga|2008
 Love Story|Taylor Swift|2008
 Halo|Beyoncé|2008
-I'm Yours|Jason Mraz|2008
+I'm Yours|Jason Mraz|2008|wed
 Bad Romance|Lady Gaga|2009
 I Gotta Feeling|The Black Eyed Peas|2009|rap
 Fireflies|Owl City|2009
-Just the Way You Are|Bruno Mars|2010
-Marry You|Bruno Mars|2010
+Just the Way You Are|Bruno Mars|2010|wed
+Marry You|Bruno Mars|2010|wed
 Rolling in the Deep|Adele|2010
-Firework|Katy Perry|2010
+Firework|Katy Perry|2010|cheer
 Baby|Justin Bieber|2010
-Waka Waka/Waka Waka (This Time for Africa)|Shakira|2010
+Waka Waka/Waka Waka (This Time for Africa)|Shakira|2010|cheer
 Someone Like You|Adele|2011
 Moves Like Jagger|Maroon 5|2011
 Radioactive|Imagine Dragons|2012
-Roar|Katy Perry|2013
+Roar|Katy Perry|2013|cheer
 Counting Stars|OneRepublic|2013
 Happy|Pharrell Williams|2013
-All of Me|John Legend|2013
+All of Me|John Legend|2013|wed
 Wake Me Up|Avicii|2013
 Uptown Funk|Mark Ronson、Bruno Mars|2014
 Shake It Off|Taylor Swift|2014
 Blank Space|Taylor Swift|2014
 Sugar|Maroon 5|2014
-Thinking Out Loud|Ed Sheeran|2014
+Thinking Out Loud|Ed Sheeran|2014|wed
 Stay With Me|Sam Smith|2014
 Hello|Adele|2015
-See You Again|Wiz Khalifa、Charlie Puth|2015|rap
+See You Again|Wiz Khalifa、Charlie Puth|2015|ost,rap
 Sorry|Justin Bieber|2015
 Faded|Alan Walker|2015
 Closer|The Chainsmokers|2016
 Shape of You|Ed Sheeran|2017
-Perfect|Ed Sheeran|2017
-Believer|Imagine Dragons|2017
+Perfect|Ed Sheeran|2017|wed
+Believer|Imagine Dragons|2017|cheer
 Attention|Charlie Puth|2017
 Havana|Camila Cabello|2017
-Shallow|Lady Gaga、Bradley Cooper|2018
+Shallow|Lady Gaga、Bradley Cooper|2018|ost
 Sunflower|Post Malone、Swae Lee|2018|rap
 Someone You Loved|Lewis Capaldi|2018
 bad guy|Billie Eilish|2019
@@ -1122,14 +1122,14 @@ As It Was|Harry Styles|2022
 Anti-Hero|Taylor Swift|2022
 Flowers|Miley Cyrus|2023
 Espresso|Sabrina Carpenter|2024
-Die With A Smile|Lady Gaga、Bruno Mars|2024
-Stand by Me|Ben E. King|1961
+Die With A Smile|Lady Gaga、Bruno Mars|2024|wed
+Stand by Me|Ben E. King|1961|ost
 What a Wonderful World|Louis Armstrong|1967
 My Way|Frank Sinatra|1969
 Let It Be|The Beatles|1970
 Imagine|John Lennon|1971
 Take Me Home, Country Roads|John Denver|1971
-Don't Stop Me Now|Queen|1979
+Don't Stop Me Now|Queen|1979|cheer
 Every Breath You Take|The Police|1983
 Total Eclipse of the Heart|Bonnie Tyler|1983
 Careless Whisper|George Michael|1984
@@ -1141,7 +1141,7 @@ Livin' la Vida Loca|Ricky Martin|1999
 Mambo No. 5|Lou Bega|1999
 In the End|Linkin Park|2000
 Oops!... I Did It Again|Britney Spears|2000
-Lose Yourself|Eminem|2002
+Lose Yourself|Eminem|2002|cheer,ost
 Boulevard of Broken Dreams|Green Day|2004
 Hips Don't Lie|Shakira|2006
 Bleeding Love|Leona Lewis|2007
@@ -1160,7 +1160,7 @@ Stay|The Kid LAROI、Justin Bieber|2021
 Beautiful Things|Benson Boone|2024
 Birds of a Feather|Billie Eilish|2024
 Golden|HUNTR/X|2025|anime
-Soda Pop|Saja Boys|2025|anime
+Soda Pop|Saja Boys|2025|anime,x
 Ordinary|Alex Warren|2025
 Something Just Like This|The Chainsmokers、Coldplay|2017
 Dancing With Your Ghost|Sasha Alex Sloan|2018
@@ -1170,7 +1170,7 @@ Big Big World|Emilia|1998
 Let Her Go|Passenger|2012
 Nothing's Gonna Change My Love for You|Glenn Medeiros|1987
 Heat Waves|Glass Animals|2020
-Love Me Like You Do|Ellie Goulding|2015
+Love Me Like You Do|Ellie Goulding|2015|ost
 Because of You|Kelly Clarkson|2004
 Apologize|Timbaland、OneRepublic|2007
 Shape of My Heart|Backstreet Boys|2000
@@ -1205,8 +1205,8 @@ Demons|Imagine Dragons|2012
 Thunder|Imagine Dragons|2017
 Natural|Imagine Dragons|2018
 Bones|Imagine Dragons|2022
-Unstoppable|Sia|2016
-Titanium|David Guetta、Sia|2011
+Unstoppable|Sia|2016|cheer
+Titanium|David Guetta、Sia|2011|cheer
 Easy On Me|Adele|2021
 Rather Be|Clean Bandit|2014
 Treat You Better|Shawn Mendes|2016
@@ -1223,7 +1223,7 @@ Greedy|Tate McRae|2023
 What I've Done|Linkin Park|2007
 Hymn for the Weekend|Coldplay|2016
 The Scientist|Coldplay|2002
-Fix You|Coldplay|2005
+Fix You|Coldplay|2005|cheer
 A Sky Full of Stars|Coldplay|2014
 Abracadabra|Lady Gaga|2025
 That's So True|Gracie Abrams|2024
@@ -1235,11 +1235,11 @@ Don't Let Me Down|The Chainsmokers|2016
 Alone|Alan Walker|2016
 Mamma Mia|ABBA|1975
 Karma Chameleon|Culture Club|1983
-I Just Called to Say I Love You|Stevie Wonder|1984
-We Are the World|USA for Africa|1985
-Endless Love|Diana Ross、Lionel Richie|1981
-Say You, Say Me|Lionel Richie|1985
-Greatest Love of All|Whitney Houston|1985
+I Just Called to Say I Love You|Stevie Wonder|1984|ost
+We Are the World|USA for Africa|1985|cheer
+Endless Love|Diana Ross、Lionel Richie|1981|ost,wed
+Say You, Say Me|Lionel Richie|1985|ost
+Greatest Love of All|Whitney Houston|1985|cheer
 The Day You Went Away|M2M|2000
 Pretty Boy|M2M|2000
 Back for Good|Take That|1995
@@ -1247,9 +1247,9 @@ Don't Look Back in Anger|Oasis|1996
 Creep|Radiohead|1992
 Zombie|The Cranberries|1994
 Torn|Natalie Imbruglia|1997
-Iris|Goo Goo Dolls|1998
-Kiss Me|Sixpence None the Richer|1998
-Lucky|Jason Mraz、Colbie Caillat|2008
+Iris|Goo Goo Dolls|1998|ost
+Kiss Me|Sixpence None the Richer|1998|ost
+Lucky|Jason Mraz、Colbie Caillat|2008|wed
 Hey, Soul Sister|Train|2009
 Mr. Brightside|The Killers|2004
 Somebody That I Used to Know|Gotye|2011
@@ -1261,81 +1261,100 @@ Shut Up and Dance|Walk the Moon|2014
 Can't Stop the Feeling!|Justin Timberlake|2016
 7 Years|Lukas Graham|2015
 Stressed Out|Twenty One Pilots|2015
-This Is Me|Keala Settle|2017
+This Is Me|Keala Settle|2017|cheer,ost
 Before You Go|Lewis Capaldi|2019
 Save Your Tears|The Weeknd|2020
 Calm Down|Rema、Selena Gomez|2022
 Kill Bill|SZA|2022
 Please Please Please|Sabrina Carpenter|2024
 Lose Control|Teddy Swims|2023
-A Whole New World|Peabo Bryson、Regina Belle|1992|anime
+A Whole New World|Peabo Bryson、Regina Belle|1992|anime,wed
 Can You Feel the Love Tonight|Elton John|1994|anime
-Circle of Life|Elton John|1994|anime
-Under the Sea|Samuel E. Wright|1989|anime
-Part of Your World|Jodi Benson|1989|anime
+Circle of Life|Elton John|1994|anime,x
+Under the Sea|Samuel E. Wright|1989|anime,x
+Part of Your World|Jodi Benson|1989|anime,x
 Beauty and the Beast|Celine Dion、Peabo Bryson|1991|anime
-Colors of the Wind|Vanessa Williams|1995|anime
-Reflection|Christina Aguilera|1998|anime
-I'll Make a Man Out of You|Donny Osmond|1998|anime
-You'll Be in My Heart|Phil Collins|1999|anime
-You've Got a Friend in Me|Randy Newman|1995|anime,kids
-Do You Want to Build a Snowman?|Kristen Bell|2013|anime,kids
-Into the Unknown|Idina Menzel、AURORA|2019|anime
-How Far I'll Go|Auliʻi Cravalho|2016|anime
-Remember Me|Miguel、Natalia Lafourcade|2017|anime
-Try Everything|Shakira|2016|anime
-Accidentally in Love|Counting Crows|2004|anime
-Surface Pressure|Jessica Darrow|2021|anime
-Your Idol|Saja Boys|2025|anime
-How It's Done|HUNTR/X|2025|anime
-Baby Shark|Pinkfong|2016|kids
-Twinkle Twinkle Little Star|Nursery Rhyme|0|kids
-Old MacDonald Had a Farm|Nursery Rhyme|0|kids
-The Wheels on the Bus/Wheels on the Bus|Nursery Rhyme|0|kids
-If You're Happy and You Know It|Nursery Rhyme|0|kids
-Head Shoulders Knees and Toes/Head, Shoulders, Knees and Toes|Nursery Rhyme|0|kids
-Row Row Row Your Boat|Nursery Rhyme|0|kids
-The Itsy Bitsy Spider/Itsy Bitsy Spider|Nursery Rhyme|0|kids
-Baa Baa Black Sheep|Nursery Rhyme|0|kids
-London Bridge Is Falling Down|Nursery Rhyme|0|kids
+Colors of the Wind|Vanessa Williams|1995|anime,x
+Reflection|Christina Aguilera|1998|anime,x
+I'll Make a Man Out of You|Donny Osmond|1998|anime,x
+You'll Be in My Heart|Phil Collins|1999|anime,x
+You've Got a Friend in Me|Randy Newman|1995|anime,x
+Do You Want to Build a Snowman?|Kristen Bell|2013|anime,x
+Into the Unknown|Idina Menzel、AURORA|2019|anime,x
+How Far I'll Go|Auliʻi Cravalho|2016|anime,x
+Remember Me|Miguel、Natalia Lafourcade|2017|anime,x
+Try Everything|Shakira|2016|anime,cheer,x
+Accidentally in Love|Counting Crows|2004|anime,x
+Surface Pressure|Jessica Darrow|2021|anime,x
+Your Idol|Saja Boys|2025|anime,x
+How It's Done|HUNTR/X|2025|anime,x
 Gangsta's Paradise|Coolio|1995|rap
 U Can't Touch This|MC Hammer|1990|rap
 Ice Ice Baby|Vanilla Ice|1990|rap
-In Da Club|50 Cent|2003|rap
+In Da Club|50 Cent|2003|rap,x
 Without Me|Eminem|2002|rap
-The Real Slim Shady|Eminem|2000|rap
+The Real Slim Shady|Eminem|2000|rap,x
 Love the Way You Lie|Eminem、Rihanna|2010|rap
-Mockingbird|Eminem|2004|rap
+Mockingbird|Eminem|2004|rap,x
 Hey Ya!|OutKast|2003|rap
 Where Is the Love?|The Black Eyed Peas|2003|rap
-Hot in Herre|Nelly|2002|rap
-Dilemma|Nelly、Kelly Rowland|2002|rap
-Gold Digger|Kanye West|2005|rap
-Stronger|Kanye West|2007|rap
+Hot in Herre|Nelly|2002|rap,x
+Dilemma|Nelly、Kelly Rowland|2002|rap,x
+Gold Digger|Kanye West|2005|rap,x
+Stronger|Kanye West|2007|rap,x
 Empire State of Mind|Jay-Z、Alicia Keys|2009|rap
-God's Plan|Drake|2018|rap
+God's Plan|Drake|2018|rap,x
 Hotline Bling|Drake|2015|rap
-HUMBLE.|Kendrick Lamar|2017|rap
-Not Like Us|Kendrick Lamar|2024|rap
-rockstar|Post Malone、21 Savage|2017|rap
-SICKO MODE|Travis Scott|2018|rap
-Thrift Shop|Macklemore、Ryan Lewis|2012|rap
-Can't Hold Us|Macklemore、Ryan Lewis|2012|rap
-Super Bass|Nicki Minaj|2011|rap
-Bodak Yellow|Cardi B|2017|rap
-Lollipop|Lil Wayne|2008|rap
-Airplanes|B.o.B、Hayley Williams|2010|rap
-Low|Flo Rida|2007|rap
-California Love|2Pac、Dr. Dre|1995|rap
-Still D.R.E.|Dr. Dre、Snoop Dogg|1999|rap
-Drop It Like It's Hot|Snoop Dogg、Pharrell Williams|2004|rap
-Jump|Kris Kross|1992|rap
-Industry Baby|Lil Nas X、Jack Harlow|2021|rap
-Lucid Dreams|Juice WRLD|2018|rap
+HUMBLE.|Kendrick Lamar|2017|rap,x
+Not Like Us|Kendrick Lamar|2024|rap,x
+rockstar|Post Malone、21 Savage|2017|rap,x
+SICKO MODE|Travis Scott|2018|rap,x
+Thrift Shop|Macklemore、Ryan Lewis|2012|rap,x
+Can't Hold Us|Macklemore、Ryan Lewis|2012|rap,x
+Super Bass|Nicki Minaj|2011|rap,x
+Bodak Yellow|Cardi B|2017|rap,x
+Lollipop|Lil Wayne|2008|rap,x
+Airplanes|B.o.B、Hayley Williams|2010|rap,x
+Low|Flo Rida|2007|rap,x
+California Love|2Pac、Dr. Dre|1995|rap,x
+Still D.R.E.|Dr. Dre、Snoop Dogg|1999|rap,x
+Drop It Like It's Hot|Snoop Dogg、Pharrell Williams|2004|rap,x
+Jump|Kris Kross|1992|rap,x
+Industry Baby|Lil Nas X、Jack Harlow|2021|rap,x
+Lucid Dreams|Juice WRLD|2018|rap,x
 Style|Taylor Swift|2014
 All Too Well|Taylor Swift|2012
 Delicate|Taylor Swift|2017
 
+22|Taylor Swift|2012|x
+I Knew You Were Trouble|Taylor Swift|2012|x
+Bad Blood|Taylor Swift|2014|x
+Wildest Dreams|Taylor Swift|2014|x
+Look What You Made Me Do|Taylor Swift|2017|x
+cardigan|Taylor Swift|2020|x
+Enchanted|Taylor Swift|2010|x
+The Lazy Song|Bruno Mars|2011|x
+Treasure|Bruno Mars|2013|x
+Count on Me|Bruno Mars|2010|x
+That's What I Like|Bruno Mars|2017|x
+Finesse|Bruno Mars|2017|x
+Versace on the Floor|Bruno Mars|2016|wed,x
+It Will Rain|Bruno Mars|2011|ost,x
+Young Girls|Bruno Mars|2012|x
+Leave the Door Open|Bruno Mars、Anderson .Paak|2021|x
+Nothin' on You|B.o.B、Bruno Mars|2010|x
+Sour Candy|Lady Gaga、BLACKPINK|2020|x
+Kiss and Make Up|Dua Lipa、BLACKPINK|2018|x
+A Thousand Years|Christina Perri|2011|ost,wed
+Beautiful in White|Shane Filan|2010|wed,x
+Fight Song|Rachel Platten|2015|cheer,x
+Hall of Fame|The Script、will.i.am|2012|cheer,x
+Can't Take My Eyes Off You|Frankie Valli|1967
+Unchained Melody|The Righteous Brothers|1965|ost
+Wonderful Tonight|Eric Clapton|1977|wed
+Tears in Heaven|Eric Clapton|1992
+Bad Day|Daniel Powter|2005
+You're Beautiful|James Blunt|2005
 @kr
 Tell Me|Wonder Girls|2007
 Nobody|Wonder Girls|2008
@@ -1355,8 +1374,8 @@ Growl/으르렁|EXO|2013
 Bang Bang Bang/뱅뱅뱅|BIGBANG|2015
 TT|TWICE|2016
 Cheer Up|TWICE|2016
-Stay With Me|Chanyeol、Punch|2016
-Always|Yoon Mi-rae|2016
+Stay With Me|Chanyeol、Punch|2016|ost
+Always|Yoon Mi-rae|2016|ost
 DNA|BTS|2017
 As If It's Your Last/마지막처럼|BLACKPINK|2017
 Red Flavor/빨간 맛|Red Velvet|2017
@@ -1422,7 +1441,6 @@ Winter Ahead|V、朴孝信|2025
 Who|Jimin|2024
 like JENNIE|JENNIE|2025
 JUMP|BLACKPINK|2025
-GO!|CORTIS|2025
 Heartbreaker|G-DRAGON|2009|rap
 Crayon/크레용|G-DRAGON|2012|rap
 Loser|BIGBANG|2015
@@ -1443,92 +1461,108 @@ Standing Next to You|Jung Kook|2023
 Love wins all|IU|2024
 Blueming/블루밍|IU|2019
 Through the Night/밤편지|IU|2017
-Beautiful|Crush|2017
-Every Day, Every Moment/모든 날, 모든 순간|Paul Kim|2018
-Start Over/시작|Gaho|2020
+Beautiful|Crush|2017|ost
+Every Day, Every Moment/모든 날, 모든 순간|Paul Kim|2018|ost
+Start Over/시작|Gaho|2020|ost
 Bonamana/미인아|Super Junior|2010
 Gashina/가시나|SUNMI|2017
 Mirotic/주문|東方神起|2008
-Because I'm Stupid/내 머리가 나빠서|SS501|2009
+Because I'm Stupid/내 머리가 나빠서|SS501|2009|ost
 Love Like This|SS501|2009
 MIC Drop|BTS|2017|rap
 Permission to Dance|BTS|2021
 Blood Sweat & Tears/피 땀 눈물|BTS|2016
 Life Goes On|BTS|2020
-Fly|Epik High|2005|rap
+Fly|Epik High|2005|rap,x
 Any Song/아무노래|ZICO|2020|rap
-All I Wanna Do|Jay Park|2016|rap
-Daechwita/대취타|Agust D|2020|rap
+All I Wanna Do|Jay Park|2016|rap,x
+Daechwita/대취타|Agust D|2020|rap,x
 You Were Beautiful/예뻤어|DAY6|2017
 Welcome to the Show|DAY6|2024
 
+Fire/불타오르네|BTS|2016|x
+I NEED U|BTS|2015|x
+Save ME|BTS|2016|x
+Not Today|BTS|2017|x
+Dope/쩔어|BTS|2015|x
+ON|BTS|2020|x
+Black Swan|BTS|2020|x
+Yet To Come|BTS|2022|x
+Euphoria|BTS|2018|x
+Forever Young|BLACKPINK|2018|x
+STAY|BLACKPINK|2016|x
+Don't Know What to Do|BLACKPINK|2019|x
+Pretty Savage|BLACKPINK|2020|x
+Typa Girl|BLACKPINK|2022|x
+Ready for Love|BLACKPINK|2022|x
+Ice Cream|BLACKPINK、Selena Gomez|2020|x
 @jp
-上を向いて歩こう|坂本九|1961
+上を向いて歩こう|坂本九|1961|cheer
 Plastic Love|竹内まりや|1984
 紅|X JAPAN|1989
-ラブ・ストーリーは突然に|小田和正|1991
-負けないで|ZARD|1993
+ラブ・ストーリーは突然に|小田和正|1991|ost
+負けないで|ZARD|1993|cheer
 LOVE LOVE LOVE|DREAMS COME TRUE|1995
 残酷な天使のテーゼ|高橋洋子|1995|anime
 チェリー|スピッツ|1996
-LA・LA・LA LOVE SONG|久保田利伸|1996
-CAN YOU CELEBRATE?/Can You Celebrate|安室奈美恵|1997
+LA・LA・LA LOVE SONG|久保田利伸|1996|ost
+CAN YOU CELEBRATE?/Can You Celebrate|安室奈美恵|1997|ost,wed
 長い間|Kiroro|1998
 Automatic|宇多田ヒカル|1998
-First Love|宇多田ヒカル|1999
+First Love|宇多田ヒカル|1999|ost
 丸の内サディスティック|椎名林檎|1999
 SEASONS|浜崎あゆみ|2000
-涙そうそう|夏川りみ|2001
+涙そうそう|夏川りみ|2001|ost
 雪の華|中島美嘉|2003
 さくらんぼ|大塚愛|2003
-瞳をとじて|平井堅|2004
-Love so sweet|嵐|2007
+瞳をとじて|平井堅|2004|ost
+Love so sweet|嵐|2007|ost
 Happiness|嵐|2007
-キセキ|GReeeeN|2008
-ありがとう|いきものがかり|2010
+キセキ|GReeeeN|2008|ost
+ありがとう|いきものがかり|2010|ost
 前前前世|RADWIMPS|2016|anime
-Lemon|米津玄師|2018
+Lemon|米津玄師|2018|ost
 マリーゴールド|あいみょん|2018
 夜に駆ける|YOASOBI|2019
-紅蓮華|LiSA|2019|anime
-Pretender|Official髭男dism|2019
-白日|King Gnu|2019
+紅蓮華|LiSA|2019|anime,cheer
+Pretender|Official髭男dism|2019|ost
+白日|King Gnu|2019|ost
 炎|LiSA|2020|anime
 うっせぇわ|Ado|2020
 ドライフラワー|優里|2020
 死ぬのがいいわ|藤井風|2020
 KICK BACK|米津玄師|2022|anime
 新時代|Ado|2022|anime
-Subtitle|Official髭男dism|2022
+Subtitle|Official髭男dism|2022|ost
 残響散歌|Aimer|2022|anime
 アイドル/Idol|YOASOBI|2023|anime
 Bling-Bang-Bang-Born|Creepy Nuts|2024|anime
 
 島唄|THE BOOM|1992
-Tomorrow never knows|Mr.Children|1994
-春よ、来い|松任谷由実|1994
+Tomorrow never knows|Mr.Children|1994|ost
+春よ、来い|松任谷由実|1994|ost
 硝子の少年|KinKi Kids|1997
 未来へ|Kiroro|1998
 Butter-Fly|和田光司|1999|anime
-Everything|MISIA|2000
+Everything|MISIA|2000|ost
 TSUNAMI|サザンオールスターズ|2000
 天体観測|BUMP OF CHICKEN|2001
-ultra soul|B'z|2001
-世界に一つだけの花|SMAP|2003
-栄光の架橋|ゆず|2004
-粉雪|レミオロメン|2005
+ultra soul|B'z|2001|cheer
+世界に一つだけの花|SMAP|2003|cheer,ost
+栄光の架橋|ゆず|2004|cheer
+粉雪|レミオロメン|2005|ost
 Story|AI|2005
-HANABI|Mr.Children|2008
-君の知らない物語|supercell|2009|anime
+HANABI|Mr.Children|2008|ost
+君の知らない物語|supercell|2009|anime,x
 紅蓮の弓矢|Linked Horizon|2013|anime
 unravel|TK from 凛として時雨|2014|anime
-恋|星野源|2016
+恋|星野源|2016|ost
 打上花火|DAOKO、米津玄師|2017|anime
 青と夏|Mrs. GREEN APPLE|2018
 ただ君に晴れ|ヨルシカ|2018
-愛にできることはまだあるかい|RADWIMPS|2019|anime
-群青|YOASOBI|2020
-Cry Baby|Official髭男dism|2021|anime
+愛にできることはまだあるかい|RADWIMPS|2019|anime,x
+群青|YOASOBI|2020|cheer
+Cry Baby|Official髭男dism|2021|anime,x
 怪物|YOASOBI|2021|anime
 Habit|SEKAI NO OWARI|2022
 ミックスナッツ|Official髭男dism|2022|anime
@@ -1538,38 +1572,38 @@ Habit|SEKAI NO OWARI|2022
 ライラック|Mrs. GREEN APPLE|2024|anime
 青のすみか|キタニタツヤ|2023|anime
 SPECIALZ|King Gnu|2023|anime
-晴る|ヨルシカ|2024|anime
-オトノケ|Creepy Nuts|2024|anime
-オレンジ|SPYAIR|2024|anime
+晴る|ヨルシカ|2024|anime,x
+オトノケ|Creepy Nuts|2024|anime,x
+オレンジ|SPYAIR|2024|anime,x
 なんでもないや|RADWIMPS|2016|anime
-スパークル|RADWIMPS|2016|anime
+スパークル|RADWIMPS|2016|anime,x
 すずめ|RADWIMPS、十明|2022|anime
 勇者|YOASOBI|2023|anime
 宿命|Official髭男dism|2019
 I LOVE...|Official髭男dism|2020
-一途|King Gnu|2021|anime
-逆夢|King Gnu|2021|anime
-カメレオン|King Gnu|2022
+一途|King Gnu|2021|anime,x
+逆夢|King Gnu|2021|anime,x
+カメレオン|King Gnu|2022|ost
 飛行艇|King Gnu|2019
 怪獣の花唄|Vaundy|2020
 猫|DISH//|2017
 カタオモイ|Aimer|2016
-廻廻奇譚|Eve|2020|anime
-第ゼロ感|10-FEET|2022|anime
+廻廻奇譚|Eve|2020|anime,x
+第ゼロ感|10-FEET|2022|anime,x
 小さな恋のうた|MONGOL800|2001
 世界が終るまでは…/世界が終るまでは|WANDS|1994|anime
 君が好きだと叫びたい|BAAD|1993|anime
-ムーンライト伝説|DALI|1992|anime
+ムーンライト伝説|DALI|1992|anime,x
 CHA-LA HEAD-CHA-LA|影山ヒロノブ|1989|anime
 ウィーアー!/ウィーアー|きただにひろし|1999|anime
 ブルーバード|いきものがかり|2008|anime
-GO!!!|FLOW|2004|anime
-God knows...|平野綾|2006|anime
-only my railgun|fripSide|2009|anime
-シルエット|KANA-BOON|2014|anime
-青春コンプレックス|結束バンド|2022|anime
+GO!!!|FLOW|2004|anime,x
+God knows...|平野綾|2006|anime,x
+only my railgun|fripSide|2009|anime,x
+シルエット|KANA-BOON|2014|anime,x
+青春コンプレックス|結束バンド|2022|anime,x
 ひまわりの約束|秦基博|2014
-糸|中島みゆき|1992
+糸|中島みゆき|1992|wed
 時代|中島みゆき|1975
 川の流れのように|美空ひばり|1989
 北国の春|千昌夫|1977
@@ -1587,40 +1621,39 @@ Time goes by|Every Little Thing|1998
 世界中の誰よりきっと|中山美穂、WANDS|1992
 夜空ノムコウ|SMAP|1998
 らいおんハート|SMAP|2000
-ドラえもんのうた|大杉久美子|1979|anime,kids
-夢をかなえてドラえもん|mao|2007|anime,kids
-アンパンマンのマーチ|ドリーミング|1988|anime,kids
-さんぽ|井上あずみ|1988|anime,kids
-となりのトトロ|井上あずみ|1988|anime,kids
+ドラえもんのうた|大杉久美子|1979|anime,x
+夢をかなえてドラえもん|mao|2007|anime,x
+アンパンマンのマーチ|ドリーミング|1988|anime,x
+さんぽ|井上あずみ|1988|anime
+となりのトトロ|井上あずみ|1988|anime
 君をのせて|井上あずみ|1986|anime
 いつも何度でも|木村弓|2001|anime
-風になる|つじあやの|2002|anime
-おどるポンポコリン|B.B.クィーンズ|1990|anime,kids
-タッチ|岩崎良美|1985|anime
-愛をとりもどせ!!|クリスタルキング|1984|anime
-摩訶不思議アドベンチャー!|高橋洋樹|1986|anime
-ゆずれない願い|田村直美|1994|anime
-創聖のアクエリオン|AKINO|2005|anime
-光るなら|Goose house|2014|anime
-勇気100%|光GENJI|1993|anime,kids
+風になる|つじあやの|2002|anime,x
+おどるポンポコリン|B.B.クィーンズ|1990|anime,x
+タッチ|岩崎良美|1985|anime,x
+愛をとりもどせ!!|クリスタルキング|1984|anime,x
+摩訶不思議アドベンチャー!|高橋洋樹|1986|anime,x
+ゆずれない願い|田村直美|1994|anime,x
+創聖のアクエリオン|AKINO|2005|anime,x
+光るなら|Goose house|2014|anime,x
+勇気100%|光GENJI|1993|anime,x
 運命のルーレット廻して|ZARD|1998|anime
-1/3の純情な感情|SIAM SHADE|1997|anime
-そばかす|JUDY AND MARY|1996|anime
-祝福|YOASOBI|2022|anime
-パプリカ|Foorin|2018|kids
-大きな古時計|平井堅|2002|kids
-楽園ベイベー|RIP SLYME|2002|rap
-マルシェ|KICK THE CAN CREW|2002|rap
-Grateful Days|Dragon Ash|1999|rap
-My Way|Def Tech|2005|rap
-のびしろ|Creepy Nuts|2021|rap
+1／3の純情な感情|SIAM SHADE|1997|anime,x
+そばかす|JUDY AND MARY|1996|anime,x
+祝福|YOASOBI|2022|anime,x
+楽園ベイベー|RIP SLYME|2002|rap,x
+マルシェ|KICK THE CAN CREW|2002|rap,x
+Grateful Days|Dragon Ash|1999|rap,x
+My Way|Def Tech|2005|rap,x
+のびしろ|Creepy Nuts|2021|rap,x
 
+時の流れに身をまかせ|鄧麗君|1986|x
 @yue
 半斤八兩|許冠傑|1976
 浪子心聲|許冠傑|1976
-小李飛刀|羅文|1978
-獅子山下|羅文|1979
-上海灘|葉麗儀|1980
+小李飛刀|羅文|1978|ost
+獅子山下|羅文|1979|cheer
+上海灘|葉麗儀|1980|ost
 風繼續吹|張國榮|1983
 偏偏喜歡你|陳百強|1983
 Monica|張國榮|1984
@@ -1635,8 +1668,8 @@ Monica|張國榮|1984
 誰能明白我|林子祥|1985
 當年情|張國榮|1986
 共同渡過|張國榮|1987
-倩女幽魂|張國榮|1987
-胭脂扣|梅艷芳|1987
+倩女幽魂|張國榮|1987|ost
+胭脂扣|梅艷芳|1987|ost
 敢愛敢做|林子祥|1987
 月半小夜曲|李克勤|1987
 護花使者|李克勤|1987
@@ -1650,7 +1683,7 @@ Monica|張國榮|1984
 千千闕歌|陳慧嫻|1989
 夕陽之歌|梅艷芳|1989
 一生何求|陳百強|1989
-光輝歲月|Beyond|1990
+光輝歲月|Beyond|1990|cheer
 灰色軌跡|Beyond|1990
 李香蘭|張學友|1990
 失戀|草蜢|1990
@@ -1659,7 +1692,7 @@ Monica|張國榮|1984
 追|張國榮|1991
 不再猶豫|Beyond|1991
 一起走過的日子|劉德華|1991
-男兒當自強|林子祥|1991
+男兒當自強|林子祥|1991|cheer,ost
 難得有情人|關淑怡|1991
 分手總要在雨天|張學友|1992
 真我的風采|劉德華|1992
@@ -1669,7 +1702,7 @@ Monica|張國榮|1984
 容易受傷的女人|王菲|1992
 紅日|李克勤|1992
 最愛|周慧敏|1992
-海闊天空|Beyond|1993
+海闊天空|Beyond|1993|cheer
 情人|Beyond|1993
 情深說話未曾講|黎明|1993
 夢中人|王菲|1993
@@ -1713,40 +1746,42 @@ Shall We Talk|陳奕迅|2001
 一人有一個夢想|黎瑞恩|1993
 誰明浪子心|王傑|1989
 每天愛你多一些|張學友|1991
-鐵血丹心|羅文、甄妮|1983
-萬水千山總是情|汪明荃|1982
-天蠶變|關正傑|1979
-楚留香|鄭少秋|1979
-一生所愛|盧冠廷|1995
-記憶棉|張天賦|2022
-勁浪漫 超溫馨/勁浪漫超溫馨|Gareth.T|2023
+鐵血丹心|羅文、甄妮|1983|ost
+萬水千山總是情|汪明荃|1982|ost
+天蠶變|關正傑|1979|ost
+楚留香|鄭少秋|1979|ost
+一生所愛|盧冠廷|1995|ost
 記事本|陳慧琳|2002
 必殺技|古巨基|2004
 相依為命|陳小春|2003
 處處吻|楊千嬅|2015
 
+餓狼傳說|張學友|1994|x
+相思風雨中|張學友、湯寶如|1993|x
+愛是永恆|張學友|1997|x
+暗裡著迷|劉德華|1994|x
+獨自去偷歡|劉德華|1994|x
+開心的馬騮|劉德華|1995|x
+愛不完|劉德華|1993|x
+我和我追逐的夢|劉德華|1990|x
+漫步人生路|鄧麗君|1983|x
 @ot
 La Vie en Rose|Édith Piaf|1947
 La Bamba|Ritchie Valens|1958
-Nel blu dipinto di blu|Domenico Modugno|1958
 Non, je ne regrette rien|Édith Piaf|1960
 Les Champs-Élysées|Joe Dassin|1969
-Ti amo|Umberto Tozzi|1977
 Moskau|Dschinghis Khan|1979
-L'italiano|Toto Cutugno|1983
 99 Luftballons|Nena|1983
-Hijo de la Luna|Mecano|1986
 Bamboléo|Gipsy Kings|1987
 Lambada|Kaoma|1989
 Macarena|Los del Río|1995
 Con te partirò|Andrea Bocelli|1995
 Pour que tu m'aimes encore|Céline Dion|1995
 Ameno|Era|1996
-Aïcha|Khaled|1996
 Du hast|Rammstein|1997
 Şımarık|Tarkan|1997
 Tunak Tunak Tun|Daler Mehndi|1998
-La Copa de la Vida|Ricky Martin|1998
+La Copa de la Vida|Ricky Martin|1998|cheer
 Aserejé|Las Ketchup|2002
 Dragostea Din Tei|O-Zone|2004
 Gasolina|Daddy Yankee|2004
@@ -1758,17 +1793,7 @@ Danza Kuduro|Don Omar|2010
 Ai Se Eu Te Pego|Michel Teló|2011
 Papaoutai|Stromae|2013
 Dernière danse|Indila|2013
-Vivir Mi Vida|Marc Anthony|2013
 Bailando|Enrique Iglesias|2014
 Despacito|Luis Fonsi、Daddy Yankee|2017
 Mi Gente|J Balvin、Willy William|2017
-Felices los 4|Maluma|2017
-Dákiti|Bad Bunny、Jhay Cortez|2020
-Tití Me Preguntó|Bad Bunny|2022
-DtMF|Bad Bunny|2025
-Chantaje|Shakira、Maluma|2016
-Échame la Culpa|Luis Fonsi、Demi Lovato|2017
-Ella, elle l'a/Ella Elle l'a|France Gall|1987
-Je veux|Zaz|2010
 Mas Que Nada|Sérgio Mendes|1966
-Tusa|Karol G、Nicki Minaj|2019

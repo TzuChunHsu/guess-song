@@ -37,6 +37,7 @@ def play_round(pages, picks, idx):
     """picks: list of 'right' / 'wrong' / None per page; waits for every device to finish the round."""
     for pg in pages:
         pg.wait_for_function(f"__erg.mp.room && +__erg.mp.room.cur === {idx} && __erg.mp.room.at", timeout=90000)
+        pg.wait_for_function(f"__erg.R && __erg.R.mpIdx === {idx}", timeout=30000)    # the screen has caught up with the room
     title = cur_title(pages[0])
     order = []
     for pg, pick in zip(pages, picks):
