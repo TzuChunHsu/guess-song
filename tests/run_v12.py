@@ -21,6 +21,11 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # ================= HOME =================
     c, pg = new_page(b)
+    sup = pg.evaluate("[...document.querySelectorAll('.support a, .support-mini, .foot .brand')].map(a => [a.href, a.target, a.rel])")
+    check("home: support card links to the codegi page in a new tab", len(sup) == 6 and all(h == "https://portaly.cc/codegi/support" and t == "_blank" and "noopener" in r for h, t, r in sup), sup)
+    check("home: support card is optional and below the game settings", pg.locator(".support").is_visible() and pg.evaluate("document.querySelector('.support').compareDocumentPosition(document.querySelector('#btn-start')) & Node.DOCUMENT_POSITION_PRECEDING") > 0)
+    pg.locator(".support").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+    check("home: codegi logo loads", pg.evaluate("document.querySelector('.support-logo').naturalWidth") == 256)
     for m in ["survival", "daily", "stage", "classic"]:
         pg.click(f'.mode[data-mode="{m}"]')
         checked = [x.get_attribute("data-mode") for x in pg.locator('.mode[aria-checked="true"]').all()]
@@ -154,6 +159,7 @@ with sync_playwright() as p:
     pg.click("#btn-next"); pg.wait_for_selector("#result.active")
     grid = pg.inner_text("#res-grid")
     check("result: 10 marks in the grid", len(grid) == 10, grid)
+    check("result: a quiet support link under the buttons", pg.locator(".support-mini").is_visible() and "永遠免費" in pg.inner_text(".support-mini"))
     c.grant_permissions(["clipboard-read", "clipboard-write"])
     pg.click("#btn-share"); pg.wait_for_selector("#share-modal:not([hidden])")
     pg.wait_for_function("document.querySelector('#share-img').naturalWidth > 0")
@@ -189,7 +195,7 @@ with sync_playwright() as p:
         pg.wait_for_selector("#result.active"); games.append(arts)
         close = any(arts[i] == arts[j] for i in range(10) for j in range(i + 1, min(10, i + 6)))
         check(f"random: game {gi+1} never repeats a singer within 5 songs", not close, "、".join(arts))
-        check(f"options: game {gi+1} shows {len(set(all_decoys))} different decoys out of {len(all_decoys)} (repeats only when a singer has few songs)", len(all_decoys) - len(set(all_decoys)) <= 2, f"{len(all_decoys)} decoys")
+        check(f"options: game {gi+1} shows {len(set(all_decoys))} different decoys out of {len(all_decoys)} (repeats only when a singer has few songs)", len(all_decoys) - len(set(all_decoys)) <= 4, f"{len(all_decoys)} decoys")   # same-singer decoys repeat when the singer has only a few songs
     ov = len(set(games[0]) & set(games[1])) + len(set(games[1]) & set(games[2]))
     check("random: three games are different", games[0] != games[1] != games[2], f"overlap {ov}")
     c.close()

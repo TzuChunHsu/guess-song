@@ -4,6 +4,8 @@
 
 **線上玩：https://tzuchunhsu.github.io/guess-song/**
 
+由 **codegi** 製作（small games, big fun.）。遊戲永遠免費；喜歡的話可以到 [codegi 的贊助頁](https://portaly.cc/codegi/support) 自由贊助，幫忙分擔伺服器、網域和維護費用。首頁最下方有贊助卡片，結算畫面最下面有一行小連結，不會擋到遊戲，也不會解鎖任何內容。品牌圖檔放在 `brand/`。
+
 首頁照順序選三件事：**① 玩法 → ② 出題範圍 → ③ 作答方式**，其他（片段、難度、選項數、時間、年代）收在「難度與更多設定」裡，收起來時顯示一行摘要；「開始」按鈕固定在畫面下方。
 
 ## 出題範圍
@@ -137,6 +139,7 @@
 | --- | --- |
 | `index.html` | 遊戲本體（單一檔案，GitHub Pages 直接提供） |
 | `og.png`、`icon-*.png`、`apple-touch-icon.png`、`manifest.webmanifest` | 分享預覽圖、圖示、加到主畫面用 |
+| `codegi.png`、`brand/` | codegi 品牌標誌（網站用 256px 版本；`brand/` 是大圖） |
 | `src/template.html` | 遊戲畫面和單人模式程式 |
 | `src/battle.js` | 好友對戰、每日排行榜（Firebase REST API + 即時串流） |
 | `src/singers.txt` | 每位歌手的聲音類別（男／女／男團／女團／男女都有），出同性別干擾選項用；新增歌手要補上，否則建置會停下來提醒 |
