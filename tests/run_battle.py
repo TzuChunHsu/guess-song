@@ -25,7 +25,7 @@ def player(b, url=URL):
     c = b.new_context(viewport={"width": 390, "height": 844})
     c.route("https://itunes.apple.com/**", apple); c.route("https://api.deezer.com/**", deezer)
     c.route(re.compile(r"https://(audio|dz)\.mock/.*"), media); c.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
-    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(url)
+    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(url); open_more(pg)
     return c, pg
 
 def room(pg): return pg.evaluate("__erg.mp.room")
@@ -97,6 +97,13 @@ with sync_playwright() as p:
     check("host has the full settings panel in the room", A.evaluate("!!document.querySelector('#lb-opts-slot #opts-wrap')") and A.locator("#seg-diff").is_visible() and A.locator("#yr-a").is_visible())
     check("guests get a summary, not the controls", C.locator("#lb-host").is_hidden() and C.evaluate("!document.querySelector('#lobby #opts-wrap')"))
     check("no 'no time limit' in a battle", A.locator('#seg-time button[data-t="0"]').is_hidden())
+    A.click('#tabs-by button[data-by="singer"]')
+    C.wait_for_function("/周杰倫 · 全部年代/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
+    check("a room can play one singer; guests see who", True, C.inner_text("#lb-cfg"))
+    A.click('#tabs-by button[data-by="theme"]')
+    C.wait_for_function("/流行金曲/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
+    check("a room can play a theme", True, C.inner_text("#lb-cfg"))
+    A.click('#tabs-by button[data-by="lang"]')
     for k in ("tw", "yue", "en", "kr", "jp", "ot"):
         if "on" in (A.get_attribute(f'#chips-cat button[data-cat="{k}"]', "class") or ""): A.click(f'#chips-cat button[data-cat="{k}"]')
     A.click('#yr-presets button:has-text("2000 年代")')

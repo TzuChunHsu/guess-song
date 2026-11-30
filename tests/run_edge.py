@@ -6,7 +6,7 @@ GAME = pathlib.Path(sys.argv[1]).resolve(); KIT = pathlib.Path(__file__).parent
 bank = []
 for l in open(sys.argv[2], encoding="utf-8").read().splitlines():
     if l and not l.startswith("#") and not l.startswith("@"):
-        t, a, y = l.split("|")
+        t, a, y = l.split("|")[:3]
         bank.append({"id": len(bank), "title": t.split("/")[0], "alts": t.split("/"), "artist": a.split("、")[0]})
 
 # Only these exist in the mock store; all of them are returned in SIMPLIFIED Chinese, some with variant chars.

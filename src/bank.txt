@@ -1,4 +1,4 @@
-# 歌名(可用 / 列出異寫)|歌手(合唱用、分隔)|年份 ；@類別：zh 華語、tw 台語、en 西洋、kr 韓語、jp 日語
+# 歌名(可用 / 列出異寫)|歌手(合唱用、分隔)|年份(0 = 童謠，不分年代)|標籤(選填：anime 動漫、kids 兒歌、rap 饒舌，可逗號並列) ；@類別：zh 華語、tw 台語、yue 粵語、en 西洋、kr 韓語、jp 日語、ot 其他語言
 @zh
 月亮代表我的心|鄧麗君|1977
 甜蜜蜜|鄧麗君|1979
@@ -129,7 +129,7 @@ Last Dance|伍佰|1996
 星晴|周杰倫|2000
 龍捲風|周杰倫|2000
 簡單愛|周杰倫|2001
-雙截棍/雙節棍|周杰倫|2001
+雙截棍/雙節棍|周杰倫|2001|rap
 安靜|周杰倫|2001
 開不了口|周杰倫|2001
 半島鐵盒|周杰倫|2002
@@ -188,7 +188,7 @@ Super Star|S.H.E|2003
 歐若拉|張韶涵|2004
 隱形的翅膀|張韶涵|2006
 愛你|王心凌|2004
-快樂崇拜|潘瑋柏、張韶涵|2004
+快樂崇拜|潘瑋柏、張韶涵|2004|rap
 我們的愛|飛兒樂團|2004
 不得不愛|潘瑋柏、弦子|2005
 曖昧|楊丞琳|2005
@@ -297,13 +297,13 @@ Lydia|飛兒樂團|2004
 千里之外|周杰倫、費玉清|2006
 菊花台|周杰倫|2006
 聽媽媽的話|周杰倫|2006
-本草綱目|周杰倫|2006
+本草綱目|周杰倫|2006|rap
 退後|周杰倫|2006
 一千年以後|林俊傑|2006
 盛夏光年|五月天|2006
 精舞門|羅志祥|2006
 認真的雪|薛之謙|2006
-牛仔很忙|周杰倫|2007
+牛仔很忙|周杰倫|2007|rap
 離開地球表面|五月天|2007
 崇拜|梁靜茹|2007
 逆光|孫燕姿|2007
@@ -512,7 +512,7 @@ Mojito|周杰倫|2020
 時間都去哪兒了|王錚亮|2014
 南山南|馬頔|2014
 愛我還是他|陶喆|2002
-飄向北方|黃明志、王力宏|2016
+飄向北方|黃明志、王力宏|2016|rap
 我們不一樣|大壯|2017
 有一種悲傷|A-Lin|2018
 學貓叫|小潘潘、小峰峰|2018
@@ -636,7 +636,7 @@ K歌之王|陳奕迅|2000
 痛哭的人|伍佰|2001
 情深深雨濛濛|趙薇|2001
 爺爺泡的茶|周杰倫|2002
-龍拳|周杰倫|2002
+龍拳|周杰倫|2002|rap
 找自己|陶喆|2002
 我不難過|孫燕姿|2002
 我也很想他|孫燕姿|2002
@@ -727,7 +727,7 @@ Kiss Goodbye|王力宏|2006
 平凡的一天|毛不易|2018
 句號|鄧紫棋|2019
 像魚|王貳浪|2019
-野狼disco|寶石Gem|2019
+野狼disco|寶石Gem|2019|rap
 交換餘生|林俊傑|2020
 很久以後|鄧紫棋|2020
 還在流浪|周杰倫|2022
@@ -871,6 +871,36 @@ Pleasure|蔡依林|2025
 一路生花|溫奕心|2021
 這世界那麼多人|莫文蔚|2021
 有點甜|汪蘇瀧、BY2|2012
+大魚|周深|2016|anime
+忍者|周杰倫|2001|rap
+半獸人|周杰倫|2003|rap
+亂舞春秋|周杰倫|2004|rap
+兩隻老虎|兒歌|0|kids
+小星星/一閃一閃亮晶晶|兒歌|0|kids
+妹妹背著洋娃娃|兒歌|0|kids
+造飛機|兒歌|0|kids
+數鴨子|兒歌|0|kids
+捕魚歌|兒歌|0|kids
+三輪車|兒歌|0|kids
+小毛驢|兒歌|0|kids
+泥娃娃|兒歌|0|kids
+哥哥爸爸真偉大|兒歌|0|kids
+火車快飛|兒歌|0|kids
+只要我長大|兒歌|0|kids
+世上只有媽媽好|兒歌|0|kids
+小蜜蜂|兒歌|0|kids
+拔蘿蔔|兒歌|0|kids
+倫敦鐵橋垮下來|兒歌|0|kids
+王老先生有塊地|兒歌|0|kids
+大象|兒歌|0|kids
+小燕子|兒歌|0|kids
+蝸牛與黃鸝鳥|兒歌|0|kids
+捉泥鰍|兒歌|0|kids
+蟲兒飛|兒歌|0|kids
+甜蜜的家庭|兒歌|0|kids
+小老鼠上燈台|兒歌|0|kids
+找朋友|兒歌|0|kids
+春神來了|兒歌|0|kids
 
 @tw
 愛拼才會贏|葉啟田|1988
@@ -974,7 +1004,7 @@ Pleasure|蔡依林|2025
 想要彈同調|鳳飛飛|1990
 你講的話|江蕙|2013
 再會中港路|玖壹壹|2014
-打鐵|玖壹壹|2015
+打鐵|玖壹壹|2015|rap
 捲菸|美秀集團|2019
 一生只督妳一人|玖壹壹|2023
 再會啦心愛的無緣的人|李千娜、黃奇斌|2025
@@ -989,6 +1019,13 @@ Pleasure|蔡依林|2025
 今生的願望|許富凱、曹雅雯|2019
 思念的歌|曹雅雯|2018
 做夥|羅志祥|2025
+天烏烏/天黑黑|兒歌|0|kids
+白鷺鷥|兒歌|0|kids
+火金姑|兒歌|0|kids
+點仔膠|兒歌|0|kids
+西北雨|兒歌|0|kids
+一的炒米香|兒歌|0|kids
+草螟弄雞公|兒歌|0|kids
 
 @en
 Can't Help Falling in Love|Elvis Presley|1961
@@ -1042,7 +1079,7 @@ Love Story|Taylor Swift|2008
 Halo|Beyoncé|2008
 I'm Yours|Jason Mraz|2008
 Bad Romance|Lady Gaga|2009
-I Gotta Feeling|The Black Eyed Peas|2009
+I Gotta Feeling|The Black Eyed Peas|2009|rap
 Fireflies|Owl City|2009
 Just the Way You Are|Bruno Mars|2010
 Marry You|Bruno Mars|2010
@@ -1065,7 +1102,7 @@ Sugar|Maroon 5|2014
 Thinking Out Loud|Ed Sheeran|2014
 Stay With Me|Sam Smith|2014
 Hello|Adele|2015
-See You Again|Wiz Khalifa、Charlie Puth|2015
+See You Again|Wiz Khalifa、Charlie Puth|2015|rap
 Sorry|Justin Bieber|2015
 Faded|Alan Walker|2015
 Closer|The Chainsmokers|2016
@@ -1075,7 +1112,7 @@ Believer|Imagine Dragons|2017
 Attention|Charlie Puth|2017
 Havana|Camila Cabello|2017
 Shallow|Lady Gaga、Bradley Cooper|2018
-Sunflower|Post Malone、Swae Lee|2018
+Sunflower|Post Malone、Swae Lee|2018|rap
 Someone You Loved|Lewis Capaldi|2018
 bad guy|Billie Eilish|2019
 Blinding Lights|The Weeknd|2019
@@ -1108,22 +1145,22 @@ Lose Yourself|Eminem|2002
 Boulevard of Broken Dreams|Green Day|2004
 Hips Don't Lie|Shakira|2006
 Bleeding Love|Leona Lewis|2007
-Party Rock Anthem|LMFAO|2011
+Party Rock Anthem|LMFAO|2011|rap
 Call Me Maybe|Carly Rae Jepsen|2012
-Let It Go|Idina Menzel|2013
+Let It Go|Idina Menzel|2013|anime
 Chandelier|Sia|2014
 Love Yourself|Justin Bieber|2015
 Cheap Thrills|Sia|2016
 Dance Monkey|Tones and I|2019
-Old Town Road|Lil Nas X|2019
+Old Town Road|Lil Nas X|2019|rap
 Señorita|Shawn Mendes、Camila Cabello|2019
 Cruel Summer|Taylor Swift|2019
 Watermelon Sugar|Harry Styles|2020
 Stay|The Kid LAROI、Justin Bieber|2021
 Beautiful Things|Benson Boone|2024
 Birds of a Feather|Billie Eilish|2024
-Golden|HUNTR/X|2025
-Soda Pop|Saja Boys|2025
+Golden|HUNTR/X|2025|anime
+Soda Pop|Saja Boys|2025|anime
 Ordinary|Alex Warren|2025
 Something Just Like This|The Chainsmokers、Coldplay|2017
 Dancing With Your Ghost|Sasha Alex Sloan|2018
@@ -1231,6 +1268,73 @@ Calm Down|Rema、Selena Gomez|2022
 Kill Bill|SZA|2022
 Please Please Please|Sabrina Carpenter|2024
 Lose Control|Teddy Swims|2023
+A Whole New World|Peabo Bryson、Regina Belle|1992|anime
+Can You Feel the Love Tonight|Elton John|1994|anime
+Circle of Life|Elton John|1994|anime
+Under the Sea|Samuel E. Wright|1989|anime
+Part of Your World|Jodi Benson|1989|anime
+Beauty and the Beast|Celine Dion、Peabo Bryson|1991|anime
+Colors of the Wind|Vanessa Williams|1995|anime
+Reflection|Christina Aguilera|1998|anime
+I'll Make a Man Out of You|Donny Osmond|1998|anime
+You'll Be in My Heart|Phil Collins|1999|anime
+You've Got a Friend in Me|Randy Newman|1995|anime,kids
+Do You Want to Build a Snowman?|Kristen Bell|2013|anime,kids
+Into the Unknown|Idina Menzel、AURORA|2019|anime
+How Far I'll Go|Auliʻi Cravalho|2016|anime
+Remember Me|Miguel、Natalia Lafourcade|2017|anime
+Try Everything|Shakira|2016|anime
+Accidentally in Love|Counting Crows|2004|anime
+Surface Pressure|Jessica Darrow|2021|anime
+Your Idol|Saja Boys|2025|anime
+How It's Done|HUNTR/X|2025|anime
+Baby Shark|Pinkfong|2016|kids
+Twinkle Twinkle Little Star|Nursery Rhyme|0|kids
+Old MacDonald Had a Farm|Nursery Rhyme|0|kids
+The Wheels on the Bus/Wheels on the Bus|Nursery Rhyme|0|kids
+If You're Happy and You Know It|Nursery Rhyme|0|kids
+Head Shoulders Knees and Toes/Head, Shoulders, Knees and Toes|Nursery Rhyme|0|kids
+Row Row Row Your Boat|Nursery Rhyme|0|kids
+The Itsy Bitsy Spider/Itsy Bitsy Spider|Nursery Rhyme|0|kids
+Baa Baa Black Sheep|Nursery Rhyme|0|kids
+London Bridge Is Falling Down|Nursery Rhyme|0|kids
+Gangsta's Paradise|Coolio|1995|rap
+U Can't Touch This|MC Hammer|1990|rap
+Ice Ice Baby|Vanilla Ice|1990|rap
+In Da Club|50 Cent|2003|rap
+Without Me|Eminem|2002|rap
+The Real Slim Shady|Eminem|2000|rap
+Love the Way You Lie|Eminem、Rihanna|2010|rap
+Mockingbird|Eminem|2004|rap
+Hey Ya!|OutKast|2003|rap
+Where Is the Love?|The Black Eyed Peas|2003|rap
+Hot in Herre|Nelly|2002|rap
+Dilemma|Nelly、Kelly Rowland|2002|rap
+Gold Digger|Kanye West|2005|rap
+Stronger|Kanye West|2007|rap
+Empire State of Mind|Jay-Z、Alicia Keys|2009|rap
+God's Plan|Drake|2018|rap
+Hotline Bling|Drake|2015|rap
+HUMBLE.|Kendrick Lamar|2017|rap
+Not Like Us|Kendrick Lamar|2024|rap
+rockstar|Post Malone、21 Savage|2017|rap
+SICKO MODE|Travis Scott|2018|rap
+Thrift Shop|Macklemore、Ryan Lewis|2012|rap
+Can't Hold Us|Macklemore、Ryan Lewis|2012|rap
+Super Bass|Nicki Minaj|2011|rap
+Bodak Yellow|Cardi B|2017|rap
+Lollipop|Lil Wayne|2008|rap
+Airplanes|B.o.B、Hayley Williams|2010|rap
+Low|Flo Rida|2007|rap
+California Love|2Pac、Dr. Dre|1995|rap
+Still D.R.E.|Dr. Dre、Snoop Dogg|1999|rap
+Drop It Like It's Hot|Snoop Dogg、Pharrell Williams|2004|rap
+Jump|Kris Kross|1992|rap
+Industry Baby|Lil Nas X、Jack Harlow|2021|rap
+Lucid Dreams|Juice WRLD|2018|rap
+Style|Taylor Swift|2014
+All Too Well|Taylor Swift|2012
+Delicate|Taylor Swift|2017
 
 @kr
 Tell Me|Wonder Girls|2007
@@ -1245,7 +1349,7 @@ Good Day/좋은 날|IU|2010
 Mr. Simple|Super Junior|2011
 I Am the Best/내가 제일 잘 나가|2NE1|2011
 Roly-Poly/롤리폴리|T-ara|2011
-Gangnam Style/강남스타일|PSY|2012
+Gangnam Style/강남스타일|PSY|2012|rap
 Fantastic Baby|BIGBANG|2012
 Growl/으르렁|EXO|2013
 Bang Bang Bang/뱅뱅뱅|BIGBANG|2015
@@ -1309,7 +1413,7 @@ Drama|aespa|2023
 Magnetic|ILLIT|2024
 Whiplash|aespa|2024
 Small girl|李泳知、D.O.|2024
-SPOT!|ZICO、JENNIE|2024
+SPOT!|ZICO、JENNIE|2024|rap
 Cupid|FIFTY FIFTY|2023
 Lovesick Girls|BLACKPINK|2020
 Feel Special|TWICE|2019
@@ -1319,8 +1423,8 @@ Who|Jimin|2024
 like JENNIE|JENNIE|2025
 JUMP|BLACKPINK|2025
 GO!|CORTIS|2025
-Heartbreaker|G-DRAGON|2009
-Crayon/크레용|G-DRAGON|2012
+Heartbreaker|G-DRAGON|2009|rap
+Crayon/크레용|G-DRAGON|2012|rap
 Loser|BIGBANG|2015
 Still Life/봄여름가을겨울|BIGBANG|2022
 Into the New World/다시 만난 세계|少女時代|2007
@@ -1347,6 +1451,16 @@ Gashina/가시나|SUNMI|2017
 Mirotic/주문|東方神起|2008
 Because I'm Stupid/내 머리가 나빠서|SS501|2009
 Love Like This|SS501|2009
+MIC Drop|BTS|2017|rap
+Permission to Dance|BTS|2021
+Blood Sweat & Tears/피 땀 눈물|BTS|2016
+Life Goes On|BTS|2020
+Fly|Epik High|2005|rap
+Any Song/아무노래|ZICO|2020|rap
+All I Wanna Do|Jay Park|2016|rap
+Daechwita/대취타|Agust D|2020|rap
+You Were Beautiful/예뻤어|DAY6|2017
+Welcome to the Show|DAY6|2024
 
 @jp
 上を向いて歩こう|坂本九|1961
@@ -1355,7 +1469,7 @@ Plastic Love|竹内まりや|1984
 ラブ・ストーリーは突然に|小田和正|1991
 負けないで|ZARD|1993
 LOVE LOVE LOVE|DREAMS COME TRUE|1995
-残酷な天使のテーゼ|高橋洋子|1995
+残酷な天使のテーゼ|高橋洋子|1995|anime
 チェリー|スピッツ|1996
 LA・LA・LA LOVE SONG|久保田利伸|1996
 CAN YOU CELEBRATE?/Can You Celebrate|安室奈美恵|1997
@@ -1372,30 +1486,30 @@ Love so sweet|嵐|2007
 Happiness|嵐|2007
 キセキ|GReeeeN|2008
 ありがとう|いきものがかり|2010
-前前前世|RADWIMPS|2016
+前前前世|RADWIMPS|2016|anime
 Lemon|米津玄師|2018
 マリーゴールド|あいみょん|2018
 夜に駆ける|YOASOBI|2019
-紅蓮華|LiSA|2019
+紅蓮華|LiSA|2019|anime
 Pretender|Official髭男dism|2019
 白日|King Gnu|2019
-炎|LiSA|2020
+炎|LiSA|2020|anime
 うっせぇわ|Ado|2020
 ドライフラワー|優里|2020
 死ぬのがいいわ|藤井風|2020
-KICK BACK|米津玄師|2022
-新時代|Ado|2022
+KICK BACK|米津玄師|2022|anime
+新時代|Ado|2022|anime
 Subtitle|Official髭男dism|2022
-残響散歌|Aimer|2022
-アイドル/Idol|YOASOBI|2023
-Bling-Bang-Bang-Born|Creepy Nuts|2024
+残響散歌|Aimer|2022|anime
+アイドル/Idol|YOASOBI|2023|anime
+Bling-Bang-Bang-Born|Creepy Nuts|2024|anime
 
 島唄|THE BOOM|1992
 Tomorrow never knows|Mr.Children|1994
 春よ、来い|松任谷由実|1994
 硝子の少年|KinKi Kids|1997
 未来へ|Kiroro|1998
-Butter-Fly|和田光司|1999
+Butter-Fly|和田光司|1999|anime
 Everything|MISIA|2000
 TSUNAMI|サザンオールスターズ|2000
 天体観測|BUMP OF CHICKEN|2001
@@ -1405,55 +1519,55 @@ ultra soul|B'z|2001
 粉雪|レミオロメン|2005
 Story|AI|2005
 HANABI|Mr.Children|2008
-君の知らない物語|supercell|2009
-紅蓮の弓矢|Linked Horizon|2013
-unravel|TK from 凛として時雨|2014
+君の知らない物語|supercell|2009|anime
+紅蓮の弓矢|Linked Horizon|2013|anime
+unravel|TK from 凛として時雨|2014|anime
 恋|星野源|2016
-打上花火|DAOKO、米津玄師|2017
+打上花火|DAOKO、米津玄師|2017|anime
 青と夏|Mrs. GREEN APPLE|2018
 ただ君に晴れ|ヨルシカ|2018
-愛にできることはまだあるかい|RADWIMPS|2019
+愛にできることはまだあるかい|RADWIMPS|2019|anime
 群青|YOASOBI|2020
-Cry Baby|Official髭男dism|2021
-怪物|YOASOBI|2021
+Cry Baby|Official髭男dism|2021|anime
+怪物|YOASOBI|2021|anime
 Habit|SEKAI NO OWARI|2022
-ミックスナッツ|Official髭男dism|2022
+ミックスナッツ|Official髭男dism|2022|anime
 唱|Ado|2023
 晩餐歌|tuki.|2023
 ケセラセラ|Mrs. GREEN APPLE|2023
-ライラック|Mrs. GREEN APPLE|2024
-青のすみか|キタニタツヤ|2023
-SPECIALZ|King Gnu|2023
-晴る|ヨルシカ|2024
-オトノケ|Creepy Nuts|2024
-オレンジ|SPYAIR|2024
-なんでもないや|RADWIMPS|2016
-スパークル|RADWIMPS|2016
-すずめ|RADWIMPS、十明|2022
-勇者|YOASOBI|2023
+ライラック|Mrs. GREEN APPLE|2024|anime
+青のすみか|キタニタツヤ|2023|anime
+SPECIALZ|King Gnu|2023|anime
+晴る|ヨルシカ|2024|anime
+オトノケ|Creepy Nuts|2024|anime
+オレンジ|SPYAIR|2024|anime
+なんでもないや|RADWIMPS|2016|anime
+スパークル|RADWIMPS|2016|anime
+すずめ|RADWIMPS、十明|2022|anime
+勇者|YOASOBI|2023|anime
 宿命|Official髭男dism|2019
 I LOVE...|Official髭男dism|2020
-一途|King Gnu|2021
-逆夢|King Gnu|2021
+一途|King Gnu|2021|anime
+逆夢|King Gnu|2021|anime
 カメレオン|King Gnu|2022
 飛行艇|King Gnu|2019
 怪獣の花唄|Vaundy|2020
 猫|DISH//|2017
 カタオモイ|Aimer|2016
-廻廻奇譚|Eve|2020
-第ゼロ感|10-FEET|2022
+廻廻奇譚|Eve|2020|anime
+第ゼロ感|10-FEET|2022|anime
 小さな恋のうた|MONGOL800|2001
-世界が終るまでは…/世界が終るまでは|WANDS|1994
-君が好きだと叫びたい|BAAD|1993
-ムーンライト伝説|DALI|1992
-CHA-LA HEAD-CHA-LA|影山ヒロノブ|1989
-ウィーアー!/ウィーアー|きただにひろし|1999
-ブルーバード|いきものがかり|2008
-GO!!!|FLOW|2004
-God knows...|平野綾|2006
-only my railgun|fripSide|2009
-シルエット|KANA-BOON|2014
-青春コンプレックス|結束バンド|2022
+世界が終るまでは…/世界が終るまでは|WANDS|1994|anime
+君が好きだと叫びたい|BAAD|1993|anime
+ムーンライト伝説|DALI|1992|anime
+CHA-LA HEAD-CHA-LA|影山ヒロノブ|1989|anime
+ウィーアー!/ウィーアー|きただにひろし|1999|anime
+ブルーバード|いきものがかり|2008|anime
+GO!!!|FLOW|2004|anime
+God knows...|平野綾|2006|anime
+only my railgun|fripSide|2009|anime
+シルエット|KANA-BOON|2014|anime
+青春コンプレックス|結束バンド|2022|anime
 ひまわりの約束|秦基博|2014
 糸|中島みゆき|1992
 時代|中島みゆき|1975
@@ -1473,6 +1587,33 @@ Time goes by|Every Little Thing|1998
 世界中の誰よりきっと|中山美穂、WANDS|1992
 夜空ノムコウ|SMAP|1998
 らいおんハート|SMAP|2000
+ドラえもんのうた|大杉久美子|1979|anime,kids
+夢をかなえてドラえもん|mao|2007|anime,kids
+アンパンマンのマーチ|ドリーミング|1988|anime,kids
+さんぽ|井上あずみ|1988|anime,kids
+となりのトトロ|井上あずみ|1988|anime,kids
+君をのせて|井上あずみ|1986|anime
+いつも何度でも|木村弓|2001|anime
+風になる|つじあやの|2002|anime
+おどるポンポコリン|B.B.クィーンズ|1990|anime,kids
+タッチ|岩崎良美|1985|anime
+愛をとりもどせ!!|クリスタルキング|1984|anime
+摩訶不思議アドベンチャー!|高橋洋樹|1986|anime
+ゆずれない願い|田村直美|1994|anime
+創聖のアクエリオン|AKINO|2005|anime
+光るなら|Goose house|2014|anime
+勇気100%|光GENJI|1993|anime,kids
+運命のルーレット廻して|ZARD|1998|anime
+1/3の純情な感情|SIAM SHADE|1997|anime
+そばかす|JUDY AND MARY|1996|anime
+祝福|YOASOBI|2022|anime
+パプリカ|Foorin|2018|kids
+大きな古時計|平井堅|2002|kids
+楽園ベイベー|RIP SLYME|2002|rap
+マルシェ|KICK THE CAN CREW|2002|rap
+Grateful Days|Dragon Ash|1999|rap
+My Way|Def Tech|2005|rap
+のびしろ|Creepy Nuts|2021|rap
 
 @yue
 半斤八兩|許冠傑|1976

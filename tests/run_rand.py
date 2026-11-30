@@ -38,7 +38,7 @@ with sync_playwright() as p:
         rep += ids.length - new Set(ids).size; }
       R.optionsRepeatedDecoysPerGame = (rep / 200).toFixed(2);
       // 5) every category can build 9 options
-      const cats = {}; ['zh','tw','yue','en','kr','jp','ot'].forEach(c => { const L = E.BANK.filter(s => s.cat === c); let ok = true;
+      const cats = {}; ['zh','tw','yue','en','kr','jp','ot'].forEach(c => { const L = E.BANK.filter(s => s.cat === c && !s.kids); let ok = true;   // nursery songs mix languages (兒歌童謠)
         for (let t = 0; t < 100; t++){ const song = L[Math.floor(Math.random() * L.length)], os = E.buildOptions(song, 9, 'hard', Math.random); if (os.length !== 9 || os.some(s => s.cat !== c)) ok = false; }
         cats[c] = L.length + (ok ? ' ok' : ' BAD'); });
       R.categories = cats;

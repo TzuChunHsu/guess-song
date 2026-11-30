@@ -2,7 +2,7 @@ import json, re, sys, time, urllib.parse, pathlib
 from playwright.sync_api import sync_playwright
 GAME = pathlib.Path(sys.argv[1]).resolve(); KIT = pathlib.Path(__file__).parent
 audio = (KIT / "chorus.mp3").read_bytes()
-bank = [l.split('|') for l in open(sys.argv[2], encoding='utf-8').read().splitlines() if l and not l.startswith('#') and not l.startswith('@')]
+bank = [l.split('|')[:3] for l in open(sys.argv[2], encoding='utf-8').read().splitlines() if l and not l.startswith('#') and not l.startswith('@')]
 state = {"fail_next": 0, "calls": 0, "abort_all": False}
 def it(r):
     state["calls"] += 1

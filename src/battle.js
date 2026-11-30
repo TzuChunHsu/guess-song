@@ -175,14 +175,17 @@ function mpCfgFromSettings(){
   const old = (mp.room && mp.room.cfg) || {};
   const r = +(old.r || store.get('mpRounds', 10)) || 10;
   const diff = DIFF[settings.diff] ? settings.diff : 'normal';
-  return { cats: settings.cats.slice(), y0: settings.y0, y1: settings.y1, diff, n: settings.nopt, t: MP_TIMES.includes(settings.tlimit) ? settings.tlimit : 20, clip: settings.clip, r };
+  const sel = selNow();
+  return { by: sel.by, cats: sel.cats, themes: sel.themes, singers: sel.singers, y0: settings.y0, y1: settings.y1, diff, n: settings.nopt, t: MP_TIMES.includes(settings.tlimit) ? settings.tlimit : 20, clip: settings.clip, r };
 }
 function mpCfgN(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return [4, 6, 9].includes(+c.n) ? +c.n : MP_DIFF[d].n; }
 function mpCfgT(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return MP_TIMES.includes(+c.t) ? +c.t : MP_DIFF[d].t; }
 function mpCfgCats(c){ const a = mpArr(c.cats).filter(k => CATS.some(x => x[0] === k)); return a.length ? a : ['zh']; }
+/* which songs the room plays: by language (rooms from older versions only have cats), theme or singer */
+function mpCfgSel(c){ return cleanSel({ by: c.by, cats: mpCfgCats(c), themes: mpArr(c.themes), singers: mpArr(c.singers) }); }
 function mpCfgText(c){
-  const cats = mpCfgCats(c), d = MP_DIFF[c.diff] ? c.diff : 'normal';
-  return `${catLabel(cats)} · ${rangeLabel(+c.y0 || MINY, +c.y1 || MAXY)} · ${c.clip === 'chorus' ? '只出副歌' : '隨機片段'} · ${MP_DIFF[d].name}${MP_DIFF[d].wrong ? `（答錯倒扣 ${MP_DIFF[d].wrong}）` : ''} · ${mpCfgN(c)} 選 1 · 限時 ${mpCfgT(c)} 秒 · ${+c.r || 10} 首 · 共 ${poolFor(cats, +c.y0 || MINY, +c.y1 || MAXY).length} 首可抽`;
+  const sel = mpCfgSel(c), d = MP_DIFF[c.diff] ? c.diff : 'normal';
+  return `${selLabel(sel)} · ${rangeLabel(+c.y0 || MINY, +c.y1 || MAXY)} · ${c.clip === 'chorus' ? '只出副歌' : '隨機片段'} · ${MP_DIFF[d].name}${MP_DIFF[d].wrong ? `（答錯倒扣 ${MP_DIFF[d].wrong}）` : ''} · ${mpCfgN(c)} 選 1 · 限時 ${mpCfgT(c)} 秒 · ${+c.r || 10} 首 · 共 ${poolSel(sel, +c.y0 || MINY, +c.y1 || MAXY).length} 首可抽`;
 }
 /* the host's settings panel sits in the room; everyone else sees the summary */
 function mpPlaceOpts(){
@@ -197,7 +200,7 @@ function mpPlaceOpts(){
 }
 function mpAdoptCfg(){
   const c = (mp.room && mp.room.cfg) || {};
-  settings.cats = mpCfgCats(c);
+  Object.assign(settings, mpCfgSel(c));
   settings.y0 = Math.max(MINY, Math.min(MAXY, +c.y0 || MINY));
   settings.y1 = Math.max(settings.y0, Math.min(MAXY, +c.y1 || MAXY));
   settings.diff = DIFF[c.diff] ? c.diff : 'normal';
@@ -231,7 +234,7 @@ async function mpCreate(){
   if (!FB || mp.busy) return;
   const name = mpName();
   if (!name) return;
-  if (poolFor(settings.cats, settings.y0, settings.y1).length < MIN_POOL) return toast('題目太少，放寬類別或年代');
+  if (poolSel(selNow(), settings.y0, settings.y1).length < MIN_POOL) return toast('題目太少，多選幾個類別或放寬年代');
   const rn = [...($('#mp-room').value || '').normalize('NFKC').trim().replace(/\s+/g, ' ')].slice(0, 16).join('');
   const named = rn ? mpCodeFor(rn) : null;      // a 4-letter name such as "test" simply becomes the room code TEST
   if (rn && !named) return toast('房間名稱至少要 2 個字');
@@ -299,7 +302,7 @@ function mpEnter(code, pid){
   mp.tick = setInterval(mpTick, 250);
   $('#lb-code').textContent = code;
   // until the room arrives nobody gets host buttons
-  $('#lb-host').hidden = true; $('#lb-wait').hidden = false; $('#lb-wait').textContent = '連線中…';
+  $('#lb-host').hidden = true; $('#lb-start').hidden = true; $('#lb-wait').hidden = false; $('#lb-wait').textContent = '連線中…';
   $('#lb-players').innerHTML = ''; $('#lb-name').hidden = true; $('#lb-cfg').textContent = '';
   show('lobby');
 }
@@ -420,7 +423,7 @@ function mpRenderLobby(now){
   $('#lb-wait').hidden = mp.isHost;
   $('#lb-wait').textContent = room.st === 'end' ? '這局結束了，等房主開下一局…' : '等房主按開始…';
   $$('#lb-rounds button').forEach(b => b.classList.toggle('on', +b.dataset.r === (+c.r || 10)));
-  const pool = poolFor(mpCfgCats(c), +c.y0 || MINY, +c.y1 || MAXY).length;
+  const pool = poolSel(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY).length;
   $('#lb-start').disabled = pool < MIN_POOL;
   $('#lb-start').textContent = pool < MIN_POOL ? `題目太少（${pool} 首），放寬類別或年代` : ps.length > 1 ? `開始對戰 · ${ps.length} 人` : '開始（朋友還沒進來，也可以先自己試玩）';
 }
@@ -433,14 +436,14 @@ function mpRankText(){
   return ps.length > 1 ? `第 ${rank} 名 · ${ps.length} 人` : '';
 }
 /* the settings that decide which songs can come up (the song count doesn't) */
-function mpCfgKey(c){ return JSON.stringify([mpCfgCats(c).slice().sort(), +c.y0 || MINY, +c.y1 || MAXY, c.clip === 'chorus']); }   // what decides which songs can come up
+function mpCfgKey(c){ return JSON.stringify([selKey(mpCfgSel(c)), +c.y0 || MINY, +c.y1 || MAXY, c.clip === 'chorus']); }   // what decides which songs can come up
 function mpNewG(c){
-  const cats = mpCfgCats(c);
+  const sel = mpCfgSel(c), cats = sel.cats;
   const diff = MP_DIFF[c.diff] ? c.diff : 'normal';
   const y0 = +c.y0 || MINY, y1 = +c.y1 || MAXY;
-  const poolArr = poolFor(cats, y0, y1);
+  const poolArr = poolSel(sel, y0, y1);
   return {
-    mode: 'battle', diff, nopt: mpCfgN(c), y0, y1, cats, daily: false, tlimit: mpCfgT(c), mpWrong: MP_DIFF[diff].wrong, mpTime: 0, chorus: c.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
+    mode: 'battle', diff, nopt: mpCfgN(c), y0, y1, cats, sel, poolArr, daily: false, tlimit: mpCfgT(c), mpWrong: MP_DIFF[diff].wrong, mpTime: 0, chorus: c.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
     rounds: Math.max(1, Math.min(30, +c.r || 10)), roundNo: 0, score: 0, combo: 0, maxCombo: 0, lives: 0, level: 0, correct: 0,
     items: { cut: 0, free: 0, skip: 0 },
     history: [], played: new Set(), failed: new Set(), retry: new Map(), optSeen: { ids: new Set(), artists: new Map() }, bag: [], poolIds: new Set(poolArr.map(s => s.id)),
@@ -571,7 +574,7 @@ function mpSetupRound(i, q){
   const own = mpArr(q.op).map(o => mpArr(o)).filter(o => o.length >= 2).map(([id, title, artist, year]) => {
     const local = BANK[+id];
     const artists = String(artist || '').split('、').filter(Boolean);
-    return local && local.title === title && local.artist === artist ? local : { id: +id, title: String(title), artist: String(artist || ''), artists, year: +year || 0, keys: [norm(title)], cat: 'zh', v: 'x', foreign: true };
+    return local && local.title === title && local.artist === artist ? local : { id: +id, title: String(title), artist: String(artist || ''), artists, year: +year || 0, keys: [norm(title)], cat: 'zh', v: 'x', tags: [], kids: false, foreign: true };
   });
   const options = own.length ? own : mpArr(q.o).map(id => BANK[id]).filter(Boolean);
   const song = options.find(o => o.id === +q.s) || BANK[q.s];
@@ -671,7 +674,7 @@ function mpOnRoundOver(){
   } else if (R.mpSkip){
     $('#status').hidden = true;
     $('#rv-verdict').className = 'rv-verdict no'; $('#rv-verdict').textContent = '這首在你的裝置播不出來';
-    $('#rv-title').textContent = '《' + R.song.title + '》'; $('#rv-meta').textContent = `${R.song.artist} · ${R.song.year}`;
+    $('#rv-title').textContent = '《' + R.song.title + '》'; $('#rv-meta').textContent = `${R.song.artist} · ${yearText(R.song)}`;
     $('#reveal').hidden = false; $('#btn-notchorus').hidden = true;
     $$('#options .opt').forEach((b, k) => b.classList.add(R.options[k].id === R.song.id ? 'correct' : 'dim'));
   }
@@ -801,7 +804,7 @@ async function mpPrepare(){
       }
       const now = mp.room;
       if (!now || (now.q && now.q['n' + k])){ g.queue.unshift(it); continue; }   // filled meanwhile by another device
-      const opts = buildOptions(it.song, g.nopt, g.diff, cryptoRnd, g.optSeen);
+      const opts = buildOptions(it.song, g.nopt, g.diff, cryptoRnd, g.optSeen, g.poolArr);
       const info = it.info;
       mp.netRetry = 0;
       // the exact preview this device will play (for chorus questions it can be another album's or Deezer's)
@@ -821,7 +824,7 @@ async function mpStartGame(){
   const room = mp.room;
   if (!room || !mp.isHost) return;
   const c = room.cfg || {};
-  if (poolFor(mpCfgCats(c), +c.y0 || MINY, +c.y1 || MAXY).length < MIN_POOL) return toast('題目太少，按「改類別、難度、年代」放寬一點');
+  if (poolSel(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY).length < MIN_POOL) return toast('題目太少，多選幾個類別或放寬年代');
   const now = srvNow();
   const upd = { st: 'play', cur: 0, at: null, q: null, a: null, bad: null, gk: Date.now().toString(36) + Math.floor(cryptoRnd() * 1e6).toString(36), ts: SV_TS };
   mpPlayers(room).forEach(p => {
@@ -879,7 +882,7 @@ function mpShowFinal(){
   $('#res-list').innerHTML = g.history.map((h, i) => `
     <li class="song">
       ${h.info.thumb ? `<img src="${esc(h.info.thumb)}" alt="" loading="lazy">` : '<span class="noart"></span>'}
-      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${h.song.year}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
+      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${yearText(h.song)}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
       <span class="mark">${h.emoji}</span>
       <button class="play" data-i="${i}" aria-label="重聽">▶</button>
     </li>`).join('');

@@ -130,8 +130,24 @@ ALIASES = {
     "GReeeeN": [], "いきものがかり": ["Ikimonogakari"], "RADWIMPS": [], "米津玄師": ["Kenshi Yonezu"],
     "あいみょん": ["Aimyon"], "YOASOBI": [], "LiSA": [], "Official髭男dism": ["Official HIGE DANdism"], "King Gnu": [],
     "Ado": [], "優里": ["Yuuri"], "藤井風": ["Fujii Kaze"], "Aimer": [], "Creepy Nuts": [],
-    "韋禮安": ["WeiBird"], "優客李林": ["Ukulele"], "F4": [], "Tank": [], "A-Lin": [],
+    "韋禮安": ["WeiBird"], "兒歌": [], "Auliʻi Cravalho": ["Auli'i Cravalho"], "大杉久美子": ["Kumiko Osugi"], "井上あずみ": ["Azumi Inoue"], "木村弓": ["Yumi Kimura"],
+    "つじあやの": ["Ayano Tsuji"], "岩崎良美": ["Yoshimi Iwasaki"], "高橋洋樹": ["Hiroki Takahashi"], "田村直美": ["Naomi Tamura"],
+    "光GENJI": ["Hikaru Genji"], "ドリーミング": ["Dreaming"], "クリスタルキング": ["Crystal King"], "B.B.クィーンズ": ["B.B.Queens"],
+    "Agust D": ["SUGA", "어거스트 디"], "Jay Park": ["박재범"], "Epik High": ["에픽하이"], "DAY6": ["데이식스"], "優客李林": ["Ukulele"], "F4": [], "Tank": [], "A-Lin": [],
 }
+
+# Bands: every song of theirs is in the 搖滾樂團 theme. Rappers: every song of theirs is in 饒舌嘻哈
+# (other rap songs carry the rap tag in bank.txt).
+ROCK = set("""五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
+Beyond 張震嶽 動力火車 The_Beatles Queen Eagles Journey Toto Survivor Guns_N'_Roses Nirvana Oasis Bon_Jovi Coldplay Linkin_Park
+Imagine_Dragons OneRepublic The_Police Green_Day Radiohead The_Cranberries Goo_Goo_Dolls The_Killers Twenty_One_Pilots Walk_the_Moon
+Train Maroon_5 Fool's_Garden Avril_Lavigne Bryan_Adams Plain_White_T's Sixpence_None_the_Richer Counting_Crows Glass_Animals
+X_JAPAN スピッツ Mr.Children サザンオールスターズ BUMP_OF_CHICKEN B'z レミオロメン Mrs._GREEN_APPLE SEKAI_NO_OWARI SPYAIR RADWIMPS
+Official髭男dism King_Gnu 10-FEET MONGOL800 WANDS BAAD FLOW KANA-BOON 結束バンド THE_BOOM TK_from_凛として時雨 ZARD SIAM_SHADE
+JUDY_AND_MARY Dragon_Ash DAY6""".replace("_", " ").split())
+RAP = set("""熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
+Macklemore Nicki_Minaj Cardi_B Lil_Wayne B.o.B Flo_Rida 2Pac Dr._Dre Snoop_Dogg Kris_Kross Lil_Nas_X Juice_WRLD Wiz_Khalifa
+Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts""".replace("_", " ").split())
 
 # Variant forms that a plain T->S conversion does not fold together.
 VARIANTS = {"裏": "里", "祕": "秘", "癡": "痴", "姊": "姐", "爲": "为", "綫": "线", "峯": "峰",
@@ -148,12 +164,23 @@ def main(template, bank_path, out):
         if l.startswith("@"):
             cat = l[1:].strip()
             continue
-        rows.append(l + "|" + cat)
+        f = l.split("|")
+        assert len(f) in (3, 4), l
+        t, a, y = f[:3]
+        tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
+        assert tags <= {"anime", "kids", "rap"}, l
+        names = a.split("、")
+        if any(x in ROCK for x in names):
+            tags.add("rock")
+        if any(x in RAP for x in names):
+            tags.add("rap")
+        int(y)
+        assert int(y) > 0 or "kids" in tags, "year 0 is only for nursery songs: " + l
+        rows.append("|".join([t, a, y, cat, ",".join(sorted(tags))]))
     artists = set()
     chars = set()
     for l in rows:
-        t, a, y, c = l.split("|")
-        int(y)
+        t, a, y, c, tg = l.split("|")
         assert c in ("zh", "tw", "en", "kr", "jp", "yue", "ot"), l
         for x in a.split("、"):
             artists.add(x)
@@ -187,6 +214,10 @@ def main(template, bank_path, out):
     html = html.replace("/*__VOICE__*/", json.dumps({a: voice[a] for a in sorted(artists)}, ensure_ascii=False))
     chorus = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "chorus.js"), encoding="utf-8").read()
     html = html.replace("/*__CHORUS__*/", chorus)
+    # QR code generator (Kazuhiko Arase, MIT license) for the share picture
+    qr = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor", "qrcode.min.js"), encoding="utf-8").read()
+    assert html.count("/*__QR__*/") == 1
+    html = html.replace("/*__QR__*/", qr)
     battle = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "battle.js"), encoding="utf-8").read()
     assert html.count("/*__BATTLE__*/") == 1
     html = html.replace("/*__BATTLE__*/", battle)

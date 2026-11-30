@@ -8,7 +8,7 @@ bank, cat = [], "zh"
 for l in open(sys.argv[2], encoding="utf-8").read().splitlines():
     if not l or l.startswith("#"): continue
     if l.startswith("@"): cat = l[1:]; continue
-    t, a, y = l.split("|"); alts = t.split("/")
+    t, a, y = l.split("|")[:3]; alts = t.split("/")
     bank.append({"id": len(bank), "title": alts[0], "alts": alts, "artist": a.split("、")[0], "year": int(y), "cat": cat})
 by_title = {}
 for b in bank:
@@ -51,12 +51,15 @@ def media(r):
     if lay == "all": body = chorus
     r.fulfill(status=200, content_type="audio/mpeg", body=body, headers={"Accept-Ranges": "bytes", "Access-Control-Allow-Origin": "*"})
 errors = []
+def open_more(pg):
+    # open 「難度與更多設定」 the way a player would; the page remembers it
+    pg.evaluate("(() => { const d = document.querySelector('#more-opts'); if (d && !d.open){ d.open = true; d.dispatchEvent(new Event('toggle')); } })()")
 def new_page(b, w=390, h=844):
     c = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True)
     c.route("https://itunes.apple.com/**", apple); c.route("https://api.deezer.com/**", deezer)
     c.route(re.compile(r"https://(audio|dz)\.mock/.*"), media); c.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
     c.add_init_script("const op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.src.indexOf('mock')>0||this.src.startsWith('blob:')&&this.duration>1)window.__last=this;return op.call(this)};")
-    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(GAME.as_uri()); return c, pg
+    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(GAME.as_uri()); open_more(pg); return c, pg
 def ready(pg, t=90000): pg.wait_for_function("document.querySelector('#status-text').textContent.startsWith('點唱片') || !document.querySelector('#modal').hidden", timeout=t)
 def close_modal(pg):
     if not pg.locator("#modal").is_hidden(): pg.click("#modal-actions button.primary")

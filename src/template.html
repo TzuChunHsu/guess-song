@@ -114,6 +114,38 @@ a{color:inherit}
 .chips.cats button{padding:9px 15px;font-size:15px}
 .chips.cats button::before{content:'＋ ';opacity:.6}
 .chips.cats button.on::before{content:'✓ ';opacity:1}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px}
+.tabs button{padding:9px 4px;border-radius:10px;font-size:14.5px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:var(--cream);color:var(--bg)}
+.chips.cats button.more-btn{border-style:dashed}
+.chips.cats.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips.cats.themes button{border-radius:14px;text-align:left;padding:11px 13px;display:flex;flex-direction:column;gap:4px}
+.chips.cats.themes button::before{content:none}
+.chips.cats.themes b{font-size:15.5px}
+.chips.cats.themes button.on b::before{content:'✓ '}
+.chips.cats.themes span{font-size:12px;line-height:1.45;opacity:.75;font-weight:500}
+.chips.cats button.more-btn::before{content:''}
+.pick-hint{margin:10px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.6}
+.pick-sum{margin:10px 2px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
+.pick-sum b{color:var(--cream)}
+.pick-sum.warn b{color:var(--red)}
+details.more{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+details.more>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;-webkit-user-select:none;user-select:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:'▾';color:var(--muted);font-size:13px;transition:transform .2s}
+details.more[open]>summary::after{transform:rotate(180deg)}
+.more-t{font-weight:700;font-size:15px;white-space:nowrap}
+.more-v{flex:1;min-width:0;text-align:right;color:var(--gold);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more-body{padding:0 14px 16px;border-top:1px solid var(--line)}
+.more-body .seg button{background:var(--card2)}
+.more-body .yr{background:var(--card2)}
+.share-card{max-width:400px;padding:16px;max-height:calc(100dvh - 32px);overflow:auto}
+.share-card img{width:100%;aspect-ratio:4/5;border-radius:12px;display:block;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.modal-card.share-card p.share-hint{font-size:12.5px;line-height:1.5;color:var(--muted);margin:10px 0 0;text-align:center}
+.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.share-actions button{padding:12px 8px;border-radius:12px;border:1px solid var(--line2);font-weight:700;font-size:14.5px}
+.share-actions button.primary{grid-column:1/-1;background:var(--red);border-color:var(--red);color:#1a0d08}
+.share-actions button.close{grid-column:1/-1;border:0;color:var(--muted);font-weight:500}
 .chips.levels{gap:7px}
 .chips.levels button{min-width:56px;padding:8px 10px;font-size:14px}
 .chips.levels button:disabled{opacity:.35}
@@ -342,7 +374,7 @@ a{color:inherit}
     <div class="hero-clip" aria-hidden="true"><div class="hero-disc"><div class="disc"><div class="disc-label">耳</div></div></div></div>
     <div class="kicker">華語金曲 · 猜歌王</div>
     <h1 class="title">耳熟<br><em>能詳</em></h1>
-    <p class="sub">聽一小段旋律，猜出是哪首歌。<br>收錄 <b id="bank-count">0</b> 首華語、台語、粵語、西洋、韓語、日語和其他語言的熱門金曲。</p>
+    <p class="sub">聽一小段旋律，猜出是哪首歌。<br>收錄 <b id="bank-count">0</b> 首華語、台語、粵語、西洋、日韓金曲，也能只玩動漫歌、兒歌、饒舌或單一歌手。</p>
   </div>
 
   <h2 class="sec">選擇模式</h2>
@@ -391,13 +423,23 @@ a{color:inherit}
   </div>
 
   <div id="opts-home-slot"><div id="opts-wrap">
-    <h2 class="sec">題目類別 · 可複選</h2>
+    <h2 class="sec">出題範圍 · 可複選</h2>
+    <div class="tabs" id="tabs-by" role="tablist" aria-label="出題範圍">
+      <button role="tab" data-by="lang">依語言</button>
+      <button role="tab" data-by="theme">依主題</button>
+      <button role="tab" data-by="singer">依歌手</button>
+    </div>
     <div class="chips cats" id="chips-cat"></div>
+    <p class="pick-hint" id="pick-hint" hidden></p>
+    <p class="pick-sum" id="pick-sum"></p>
     <div id="stage-wrap" hidden>
       <h2 class="sec">從第幾關開始</h2>
       <div class="chips levels" id="chips-level"></div>
       <p class="daily-note stage-note" id="stage-note"></p>
     </div>
+    <details class="more" id="more-opts">
+    <summary><span class="more-t">難度與更多設定</span><span class="more-v" id="more-sum"></span></summary>
+    <div class="more-body">
     <h2 class="sec">出題片段</h2>
     <div class="seg seg2" id="seg-clip">
       <button data-clip="random"><b>隨機片段</b><small>整段試聽隨機截一段</small></button>
@@ -436,6 +478,8 @@ a{color:inherit}
       <div class="yr-ends"><span id="yr-min"></span><span>拖動兩端調整年份</span><span id="yr-max"></span></div>
       <div class="chips" id="yr-presets"></div>
     </div>
+    </div>
+    </details>
   </div></div>
   <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、9 選 1、20 秒、全年代、隨機片段。今天每個人聽到的是同一組 5 首歌，片段位置也一樣，每天第一次的成績可以上排行榜。</p>
   <ol class="mpboard" id="home-daily-board" hidden></ol>
@@ -451,7 +495,7 @@ a{color:inherit}
       <li>聽不出來可以按<b>「聽長一點」</b>，但這題分數會打折（×0.6、×0.35）。</li>
       <li>每局有三種道具：<b>刪去一半</b>錯誤選項、<b>免費延長</b>片段、<b>換一首</b>。</li>
       <li>隨機事件：🔥 雙倍分數、⚡ 極速題（片段減半 ×1.5）、🎁 寶箱題（答對送道具）。</li>
-      <li>可以複選<b>題目類別</b>（華語、台語、粵語、西洋、韓語、日語、其他語言），自訂<b>年代範圍</b>和<b>選項數量</b>（4／6／9 個，選項越多分數越高）。</li>
+      <li><b>出題範圍</b>可以依語言、依主題（流行金曲、動漫、饒舌、搖滾、兒歌）或依歌手（周杰倫、五月天…）複選；錯的選項也從同一個範圍挑。<b>難度與更多設定</b>裡可以調片段、難度、<b>選項數量</b>（4／6／9 個，選項越多分數越高）、時間和<b>年代範圍</b>。</li>
       <li><b>闖關模式</b>：共 10 關，每關 5 首，本關分數達到目標才能進下一關；越後面片段越短、選項越多、時間越緊。過過的關卡可以直接選來挑戰。</li>
       <li><b>生存模式</b>：答錯扣一條命；每答對 5 首升一級，片段變短；每答對 10 首回一條命。</li>
       <li><b>好友對戰</b>：一人建立房間，把 4 碼房號或邀請連結傳給朋友。房主按開始後，大家同時倒數、同時播同一首歌，答對越快分數越高，每題結束會顯示所有人的分數，最後排出名次。</li>
@@ -562,7 +606,7 @@ a{color:inherit}
     <div id="res-newrec"></div>
     <div class="grid-emoji" id="res-grid"></div>
     <div class="stats" id="res-stats"></div>
-    <button class="start ghost share" id="btn-share" hidden>複製成績分享</button>
+    <button class="start ghost share" id="btn-share" hidden>分享成績圖</button>
   </div>
   <div id="res-board-wrap" hidden>
     <h2 class="sec">最終排名</h2>
@@ -585,9 +629,20 @@ a{color:inherit}
 </div>
 
 <div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><h3 id="modal-title"></h3><p id="modal-text"></p><div class="modal-actions" id="modal-actions"></div></div></div>
+<div class="modal" id="share-modal" hidden><div class="modal-card share-card" role="dialog" aria-modal="true" aria-label="分享成績">
+  <img id="share-img" alt="成績圖">
+  <p class="share-hint" id="share-hint">圖片裡有分數和遊戲連結，朋友掃 QR code 就能來挑戰。</p>
+  <div class="share-actions">
+    <button class="primary" id="share-go">分享圖片給朋友</button>
+    <button id="share-save">下載圖片</button>
+    <button id="share-copy">複製文字和連結</button>
+    <button class="close" id="share-close">關閉</button>
+  </div>
+</div></div>
 <div id="toast" aria-live="polite"></div>
 <div class="mp-net" id="mp-net" hidden>連線中斷，重新連線中…</div>
 
+<script>/*__QR__*/</script>
 <script>
 (() => {
 'use strict';
@@ -631,15 +686,21 @@ const toS = s => [...s].map(c => T2S[c] || c).join('');
 function baseTitle(s){ return String(s || '').replace(/[(（\[【].*?[)）\]】]/g, ' ').replace(/\s[-–—~～]\s.*$/, ''); }
 
 /* ================= song bank ================= */
+const ANY_ARTIST = new Set(['兒歌', 'Nursery Rhyme']);
 const BANK = BANK_RAW.split('\n').map((line, id) => {
-  const [t, a, y, cat] = line.split('|');
+  const [t, a, y, cat, tg] = line.split('|');
   const titles = t.split('/');
   const artists = a.split('、');
-  const akeys = [...new Set(artists.flatMap(x => [x, ...(ALIASES[x] || [])]).map(norm).filter(k => k.length >= 2))];
+  const anyArtist = artists.length === 1 && ANY_ARTIST.has(artists[0]);          // nursery songs: any recording will do
+  const akeys = anyArtist ? [] : [...new Set(artists.flatMap(x => [x, ...(ALIASES[x] || [])]).map(norm).filter(k => k.length >= 2))];
+  const tags = tg ? tg.split(',') : [];
   const voices = new Set(artists.map(x => ({ m: 'm', M: 'm', f: 'f', F: 'f' })[VOICE[x]] || 'x'));
   const v = voices.size === 1 ? [...voices][0] : 'x';                     // a duet of a man and a woman counts as mixed
-  return { id, title: titles[0], keys: [...new Set(titles.map(norm))], artists, artist: artists.join('、'), akeys, year: +y, cat: cat || 'zh', v };
+  return { id, title: titles[0], keys: [...new Set(titles.map(norm))], artists, artist: artists.join('、'), akeys, year: +y, cat: cat || 'zh', v, tags, kids: tags.includes('kids'), anyArtist };
 });
+// singers' own names: a nursery song must not be matched to a pop song that happens to share its title (孫燕姿〈天黑黑〉)
+const KNOWN_ARTIST_KEYS = [...new Set(BANK.flatMap(s => s.akeys))].filter(k => k.length >= 3);
+const yearText = s => s.year || '童謠';
 
 /* ================= online preview lookup ================= */
 /* ---- two music sources: Apple (iTunes Search API) and Deezer ----
@@ -693,7 +754,8 @@ function candScore(song, name, artistName, album){
   }
   if (s < 0) return -1;
   const na = norm(artistName);
-  if (!song.akeys.some(k => na.includes(k))) return -1;
+  if (song.anyArtist){ if (s < 9 || KNOWN_ARTIST_KEYS.some(k => na.includes(k))) return -1; }
+  else if (!song.akeys.some(k => na.includes(k))) return -1;
   if (NOT_STUDIO.test(name) || (album && NOT_STUDIO.test(album))) return -1;
   return s;
 }
@@ -1037,16 +1099,44 @@ const EVENTS = {
   chest:  { icon: '🎁', name: '寶箱題', desc: '答對送一個道具', mult: 1, clip: 1 },
 };
 const ITEM_NAMES = { cut: '刪去一半', free: '免費延長', skip: '換一首' };
-const MINY = Math.min(...BANK.map(s => s.year)), MAXY = Math.max(...BANK.map(s => s.year));
+const YEARS = BANK.map(s => s.year).filter(Boolean);
+const MINY = Math.min(...YEARS), MAXY = Math.max(...YEARS);
 const MIN_POOL = 10;
 const OPT_MULT = { 4: 1, 6: 1.15, 9: 1.3 };
 const PRESETS = [['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
 const TIME_OPTS = [0, 10, 15, 20, 30];
 const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西洋'], ['kr', '韓語'], ['jp', '日語'], ['ot', '其他語言']];
-const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: MINY, y1: MAXY, clip: 'random', tlimit: 20, cats: CATS.map(c => c[0]), stageStart: 1 }, store.get('settings', {}));
-if (!Array.isArray(settings.cats) || !settings.cats.length) settings.cats = CATS.map(c => c[0]);
-settings.cats = settings.cats.filter(c => CATS.some(x => x[0] === c));
-if (!settings.cats.length) settings.cats = ['zh'];
+/* themes cut across languages; 流行金曲 is everything from 1990 on except anime and nursery songs */
+const hasTag = (s, t) => s.tags.includes(t);
+const THEMES = [
+  ['pop', '流行金曲', '1990 年後的熱門歌', s => s.year >= 1990 && !hasTag(s, 'kids') && !hasTag(s, 'anime')],
+  ['anime', '動漫歌曲', '日本動畫、宮崎駿、迪士尼', s => hasTag(s, 'anime')],
+  ['rap', '饒舌嘻哈', '熱狗、〈雙截棍〉、Eminem', s => hasTag(s, 'rap')],
+  ['rock', '搖滾樂團', '五月天、Beyond、Queen', s => hasTag(s, 'rock')],
+  ['kids', '兒歌童謠', '兩隻老虎、天烏烏', s => hasTag(s, 'kids')],
+];
+const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], test: t[3] }]));
+/* singers with at least 10 songs get their own category */
+const SINGERS = (() => {
+  const m = new Map();
+  BANK.forEach(s => { if (!s.kids) s.artists.forEach(a => m.set(a, (m.get(a) || 0) + 1)); });
+  return [...m].filter(([, n]) => n >= 10).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
+})();
+const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
+const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: MINY, y1: MAXY, clip: 'random', tlimit: 20, cats: CATS.map(c => c[0]), stageStart: 1,
+  by: 'lang', themes: ['pop'], singers: [SINGERS[0][0]] }, store.get('settings', {}));
+function cleanSel(x){
+  const by = ['lang', 'theme', 'singer'].includes(x.by) ? x.by : 'lang';
+  let cats = (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.some(k => k[0] === c));
+  let themes = (Array.isArray(x.themes) ? x.themes : []).filter(t => THEME_OF[t]);
+  let singers = (Array.isArray(x.singers) ? x.singers : []).filter(a => SINGERS.some(k => k[0] === a));
+  if (!cats.length) cats = ['zh'];
+  if (!themes.length) themes = ['pop'];
+  if (!singers.length) singers = [SINGERS[0][0]];
+  return { by, cats, themes, singers };
+}
+Object.assign(settings, cleanSel(settings));
+if (/[?&]daily\b/.test(location.search)) settings.mode = 'daily';              // a shared daily-challenge link
 // players who had every category on get the newly added categories too
 { const known = Array.isArray(settings.catsSeen) ? settings.catsSeen : ['zh', 'tw', 'en', 'kr', 'jp'];
   if (known.every(k => settings.cats.includes(k))) CATS.forEach(([k]) => { if (!known.includes(k) && !settings.cats.includes(k)) settings.cats.push(k); });
@@ -1070,10 +1160,24 @@ settings.y1 = Math.max(settings.y0, Math.min(MAXY, +settings.y1 || MAXY));
 
 /* ================= home screen ================= */
 function show(id){ $$('.screen').forEach(s => s.classList.toggle('active', s.id === id)); mpPlaceOpts(); window.scrollTo(0, 0); }
-function poolFor(cats, y0, y1){ return BANK.filter(s => cats.includes(s.cat) && s.year >= y0 && s.year <= y1); }
-function catLabel(cats){ return cats.length === CATS.length ? '全部類別' : CATS.filter(c => cats.includes(c[0])).map(c => c[1]).join('・'); }
+const inYears = (s, y0, y1) => !s.year || (s.year >= y0 && s.year <= y1);   // nursery songs have no year: always in
+function inSel(s, sel){
+  if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && THEME_OF[k].test(s));
+  if (sel.by === 'singer') return !s.kids && s.artists.some(a => sel.singers.includes(a));
+  return !s.kids && sel.cats.includes(s.cat);                                  // nursery songs only come up under 兒歌童謠
+}
+function poolSel(sel, y0, y1){ return BANK.filter(s => inSel(s, sel) && inYears(s, y0, y1)); }
+function poolFor(cats, y0, y1){ return poolSel({ by: 'lang', cats }, y0, y1); }
+function selNow(){ return cleanSel(settings); }
+function catLabel(cats){ return cats.length === CATS.length ? '全部語言' : CATS.filter(c => cats.includes(c[0])).map(c => c[1]).join('・'); }
+function selLabel(sel){
+  if (sel.by === 'theme') return sel.themes.length === THEMES.length ? '全部主題' : THEMES.filter(t => sel.themes.includes(t[0])).map(t => t[1]).join('・');
+  if (sel.by === 'singer') return sel.singers.length > 3 ? sel.singers.slice(0, 3).join('・') + ` 等 ${sel.singers.length} 位歌手` : sel.singers.join('・');
+  return catLabel(sel.cats);
+}
+function selKey(sel){ return sel.by === 'theme' ? 't:' + sel.themes.slice().sort().join(',') : sel.by === 'singer' ? 's:' + sel.singers.slice().sort().join(',') : sel.cats.slice().sort().join(''); }
 function rangeLabel(y0, y1){ return y0 <= MINY && y1 >= MAXY ? '全部年代' : y0 === y1 ? `${y0} 年` : `${y0} – ${y1}`; }
-function bestKey(mode, diff, nopt, y0, y1, clip, tl, cats){ return ['best5', mode, diff, nopt, y0, y1, clip || 'random', tl || 0, (cats || []).slice().sort().join('')].join('_'); }
+function bestKey(mode, diff, nopt, y0, y1, clip, tl, sel){ return ['best5', mode, diff, nopt, y0, y1, clip || 'random', tl || 0, Array.isArray(sel) ? sel.slice().sort().join('') : selKey(sel || selNow())].join('_'); }
 function renderHome(){
   $('#bank-count').textContent = BANK.length;
   $('#ver').textContent = `版本 ${BUILD}`;
@@ -1093,12 +1197,12 @@ function renderHome(){
   const daily = settings.mode === 'daily';
   $('#opts-wrap').hidden = daily;
   $('#daily-note').hidden = !daily;
-  const bc = store.get(bestKey('classic', settings.diff, settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, settings.cats), null);
-  const bs = store.get(bestKey('survival', settings.diff, settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, settings.cats), null);
+  const bc = store.get(bestKey('classic', settings.diff, settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
+  const bs = store.get(bestKey('survival', settings.diff, settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
   const stageMax = store.get('stageMax', 1);
   $('#best-stage').textContent = stageMax > LEVELS.length ? '已全破 🏆' : '已解鎖第 ' + stageMax + ' 關';
-  // categories
-  $('#chips-cat').innerHTML = CATS.map(([k, n]) => `<button data-cat="${k}" class="${settings.cats.includes(k) ? 'on' : ''}">${n}<small>${BANK.filter(s => s.cat === k).length}</small></button>`).join('');
+  renderPick();
+  if ($('#more-opts').open !== !!settings.more) $('#more-opts').open = !!settings.more;
   // stage panel
   const stage = settings.mode === 'stage';
   $('#stage-wrap').hidden = !stage;
@@ -1125,6 +1229,36 @@ function renderHome(){
   $('#btn-sfx').textContent = '音效：' + (sfx.on ? '開' : '關');
   renderRange();
 }
+/* ---- what to play: by language, theme or singer ---- */
+let singersAll = false;
+function renderPick(){
+  const by = settings.by;
+  $$('#tabs-by button').forEach(b => { b.classList.toggle('on', b.dataset.by === by); b.setAttribute('aria-selected', String(b.dataset.by === by)); });
+  const chip = (attr, k, name, n, on) => `<button data-${attr}="${esc(k)}" class="${on ? 'on' : ''}">${esc(name)}<small>${n}</small></button>`;
+  let html = '';
+  if (by === 'theme') html = THEMES.map(([k, name, desc, test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"><b>${name}<small>${BANK.filter(test).length}</small></b><span>${desc}</span></button>`).join('');
+  else if (by === 'singer'){
+    const list = singersAll ? SINGERS : SINGERS.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
+    html = list.map(([a, n]) => chip('singer', a, a, n, settings.singers.includes(a))).join('')
+      + (SINGERS.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : `更多歌手（${SINGERS.length - SINGER_SHOW}）`}</button>` : '');
+  }
+  else html = CATS.map(([k, name]) => chip('cat', k, name, BANK.filter(s => s.cat === k && !s.kids).length, settings.cats.includes(k))).join('');
+  $('#chips-cat').innerHTML = html;
+  $('#chips-cat').classList.toggle('themes', by === 'theme');
+  const hint = $('#pick-hint');
+  hint.hidden = by === 'lang';
+  hint.textContent = by === 'theme' ? '流行金曲不含動漫和兒歌；兒歌只在這裡出現，不會混進語言類別。'
+    : by === 'singer' ? '只出這些歌手的歌，選項也都是他們的歌，最考驗真愛粉。' : '';
+}
+function renderMoreSum(){
+  const stage = settings.mode === 'stage';
+  const parts = [settings.clip === 'chorus' ? '只出副歌' : '隨機片段'];
+  if (!stage) parts.push(DIFF[settings.diff].name, `${settings.nopt} 選 1`, settings.tlimit ? `${settings.tlimit} 秒` : '不限時');
+  parts.push(rangeLabel(settings.y0, settings.y1));
+  $('#more-sum').textContent = parts.join(' · ');
+}
+$('#more-opts').addEventListener('toggle', () => { settings.more = $('#more-opts').open; store.set('settings', settings); });
+$('#tabs-by').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.by !== settings.by){ settings.by = b.dataset.by; saveSettings(); } });
 /* ---- year range slider ---- */
 const yrA = $('#yr-a'), yrB = $('#yr-b');
 [yrA, yrB].forEach(el => { el.min = MINY; el.max = MAXY; el.step = 1; });
@@ -1138,10 +1272,14 @@ function renderRange(){
   fill.style.right = ((MAXY - settings.y1) / span * 100) + '%';
   yrA.style.zIndex = settings.y0 >= MAXY - 2 ? 4 : 2;
   $('#yr-label').textContent = rangeLabel(settings.y0, settings.y1);
-  const n = poolFor(settings.cats, settings.y0, settings.y1).length;
+  const n = poolSel(selNow(), settings.y0, settings.y1).length;
   const c = $('#yr-count');
   c.textContent = n >= MIN_POOL ? `共 ${n} 首` : `只有 ${n} 首，至少要 ${MIN_POOL} 首`;
   c.classList.toggle('warn', n < MIN_POOL);
+  const ps = $('#pick-sum');
+  ps.innerHTML = `出題：<b>${esc(selLabel(selNow()))}</b> · ${esc(rangeLabel(settings.y0, settings.y1))} · ` + (n >= MIN_POOL ? `共 <b>${n}</b> 首` : `<b>只有 ${n} 首</b>，至少要 ${MIN_POOL} 首，多選幾個或放寬年代`);
+  ps.classList.toggle('warn', n < MIN_POOL);
+  renderMoreSum();
   $$('#yr-presets button').forEach(b => b.classList.toggle('on', +b.dataset.a === settings.y0 && +b.dataset.b === settings.y1));
   const inRoom = settings.mode === 'battle' && !!mp.code;
   $('#btn-start').disabled = !inRoom && ((settings.mode !== 'daily' && n < MIN_POOL) || (settings.mode === 'battle' && !FB));
@@ -1160,9 +1298,11 @@ $('#seg-time').addEventListener('click', e => { const b = e.target.closest('butt
 $('#seg-clip').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.clip = b.dataset.clip; saveSettings(); } });
 $('#chips-cat').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const k = b.dataset.cat, has = settings.cats.includes(k);
-  if (has && settings.cats.length === 1){ toast('至少要選一個類別'); return; }
-  settings.cats = has ? settings.cats.filter(c => c !== k) : [...settings.cats, k];
+  if (b.dataset.more){ singersAll = !singersAll; renderPick(); return; }
+  const [field, k, what] = b.dataset.cat ? ['cats', b.dataset.cat, '語言'] : b.dataset.theme ? ['themes', b.dataset.theme, '主題'] : ['singers', b.dataset.singer, '歌手'];
+  const list = settings[field], has = list.includes(k);
+  if (has && list.length === 1){ toast(`至少要選一個${what}`); return; }
+  settings[field] = has ? list.filter(c => c !== k) : [...list, k];
   saveSettings();
 });
 $('#chips-level').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled){ settings.stageStart = +b.dataset.lv; saveSettings(); } });
@@ -1181,25 +1321,40 @@ $('#btn-beep').addEventListener('click', () => {
 let G = null;   // game state
 let R = null;   // round state
 
+/* The daily songs come from a ranking by a hash of the date and each song's title and singer,
+   so adding songs to the bank only rarely changes a day's list. No singer twice in a row of five. */
+function dailyOrder(list, dateKey){
+  const h = s => hashStr('erg-daily-' + dateKey + '|' + s.title + '|' + s.artist);
+  const ranked = list.slice().sort((a, b) => h(a) - h(b) || a.id - b.id);
+  const out = [], wait = [];
+  const ok = s => !out.slice(-5).some(o => o.artists.some(a => s.artists.includes(a)));
+  for (const s of ranked){
+    const i = wait.findIndex(ok);
+    if (i >= 0) out.push(wait.splice(i, 1)[0]);
+    if (ok(s)) out.push(s); else wait.push(s);
+  }
+  return out.concat(wait);
+}
 function newGame(){
   audioPool.releaseAll();
   if (G){ G.dead = true; (G.blobs || []).forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); }
   stopPlayback();
   const mode = settings.mode;
   const daily = mode === 'daily';
-  const cats = daily ? ['zh'] : settings.cats.slice();
+  const sel = daily ? { by: 'lang', cats: ['zh'], themes: [], singers: [] } : selNow();
+  const cats = sel.cats.slice();
   const diff = daily ? 'normal' : settings.diff;
   const nopt = daily ? 9 : settings.nopt;
   const y0 = daily ? MINY : settings.y0, y1 = daily ? MAXY : settings.y1;
-  const poolArr = poolFor(cats, y0, y1);
+  const poolArr = daily ? BANK.filter(s => s.cat === 'zh' && !s.kids && !hasTag(s, 'anime')) : poolSel(sel, y0, y1);
   let bag;
   if (daily){
-    bag = diverseOrder(BANK.filter(s => s.cat === 'zh'), mulberry32(hashStr('erg-daily-' + todayKey())));
+    bag = dailyOrder(poolArr, todayKey());
   } else {
     bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])));
   }
   G = {
-    mode, diff, nopt, y0, y1, cats, daily, tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
+    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
     rounds: MODES[mode].rounds, roundNo: 0, score: 0, combo: 0, maxCombo: 0,
     lives: mode === 'survival' ? 3 : 0, level: 0, correct: 0,
     items: { cut: 1, free: 1, skip: 1 },
@@ -1283,7 +1438,7 @@ async function prepareSong(g, song){
     chorus = { cs: ch.cs, ce: ch.ce, via: ch.via };
     start = ch.cs;                                       // play from the moment the chorus starts
   } else {
-    const srng = g.daily ? mulberry32(hashStr(g.dateKey + '#start#' + song.id)) : cryptoRnd;
+    const srng = g.daily ? mulberry32(hashStr(g.dateKey + '#start#' + song.title + '|' + song.artist)) : cryptoRnd;
     const baseMax = g.cfg.clips[g.cfg.clips.length - 1];
     start = Math.round((0.8 + srng() * Math.max(0, 29 - baseMax - 1.2)) * 10) / 10;
   }
@@ -1401,14 +1556,21 @@ function titleSim(a, b){
   if (sc && x.len === y.len) sc += 1;
   return sc;
 }
-function buildOptions(song, n, diff, rng, seen){
+function buildOptions(song, n, diff, rng, seen, pool){
   const used = new Set(song.keys);
-  const usedArtists = new Set(song.artists);
-  let all = BANK.filter(s => s.id !== song.id && s.cat === song.cat);
-  if (all.length < n + 3) all = BANK.filter(s => s.id !== song.id);
-  const sameArtist = s => s.artists.some(a => song.artists.includes(a));
+  const who = s => s.anyArtist ? [] : s.artists;                 // nursery songs have no singer of their own
+  const usedArtists = new Set(who(song));
+  // wrong choices come from the songs being played (a 周杰倫 game: all 周杰倫; 動漫歌曲: all anime songs),
+  // same language first; without a pool, from the whole bank (nursery songs only with nursery songs)
+  // nursery songs only stand beside nursery songs, or the odd one out would give the answer away
+  let base = pool && pool.length ? pool.filter(s => s.id !== song.id) : [];
+  if (base.length < n + 3) base = BANK.filter(s => s.id !== song.id);
+  const tiers = [s => s.cat === song.cat && s.kids === song.kids, s => s.kids === song.kids, s => s.cat === song.cat];
+  let all = base;
+  for (const t of tiers){ const x = base.filter(t); if (x.length >= n + 3){ all = x; break; } }
+  const mine = who(song), sameArtist = s => who(s).some(a => mine.includes(a));
   const sameVoice = s => s.v === song.v;                         // male singers with male singers, female with female
-  const near = s => Math.abs(s.year - song.year) <= 6;
+  const near = s => !s.year || !song.year || Math.abs(s.year - song.year) <= 6;
   const seenIds = seen ? seen.ids : new Set();
   // random order (every song equally likely); songs already shown as choices in this game go last
   const mix = list => shuffle(list.slice(), rng).sort((x, y) => (seenIds.has(x.id) ? 1 : 0) - (seenIds.has(y.id) ? 1 : 0));
@@ -1419,8 +1581,8 @@ function buildOptions(song, n, diff, rng, seen){
     for (const s of list){
       if (out.length >= n - 1 || max <= 0) return;
       if (s.keys.some(k => used.has(k))) continue;
-      if (uniqueArtist && s.artists.some(a => usedArtists.has(a))) continue;
-      out.push(s); s.keys.forEach(k => used.add(k)); if (uniqueArtist) s.artists.forEach(a => usedArtists.add(a)); max--;
+      if (uniqueArtist && who(s).some(a => usedArtists.has(a))) continue;
+      out.push(s); s.keys.forEach(k => used.add(k)); if (uniqueArtist) who(s).forEach(a => usedArtists.add(a)); max--;
     }
   };
   // Harder choices, in this order: other hits by the same singer (from around the same time, look-alike titles first),
@@ -1431,7 +1593,7 @@ function buildOptions(song, n, diff, rng, seen){
   const d = n - 1;
   const nSame = diff === 'easy' ? Math.floor(d / 4) : diff === 'normal' ? Math.floor(d / 2) : Math.ceil(d * 2 / 3);
   const nSim = diff === 'easy' ? 1 : diff === 'normal' ? (d >= 8 ? 2 : 1) : 2;
-  const dy = s => Math.abs(s.year - song.year);
+  const dy = s => (!s.year || !song.year) ? 0 : Math.abs(s.year - song.year);
   take(rank(all.filter(sameArtist), s => Math.min(titleSim(song, s), 4) + (dy(s) <= 3 ? 2 : dy(s) <= 6 ? 1 : 0)), nSame, false);
   const rest = all.filter(s => !sameArtist(s));
   const alike = rest.map(s => [s, titleSim(song, s)]).filter(p => p[1] >= 2);
@@ -1479,7 +1641,7 @@ async function nextRound(isSkip){
     if (g.history.length) return endGame();
     return showModal('題庫不夠', '這個年代目前找不到可播放的試聽，換個年代試試。', [{ label: '回主選單', primary: true, fn: goHome }]);
   }
-  const rng = g.daily ? mulberry32(hashStr(g.dateKey + '#' + it.song.id)) : cryptoRnd;
+  const rng = g.daily ? mulberry32(hashStr(g.dateKey + '#' + it.song.title + '|' + it.song.artist)) : cryptoRnd;
   R = {
     ...it, rng, clipIdx: 0, penalty: 0, usedFree: false, played: false, answered: false, t0: 0,
     event: null, start: 0, options: [], removed: new Set()
@@ -1505,7 +1667,7 @@ async function nextRound(isSkip){
     R.lens = lens;
     R.start = Math.min(it.start, Math.max(0, 29.5 - maxLen));
   }
-  R.options = buildOptions(it.song, optionCount(), g.diff, rng, g.daily ? null : g.optSeen);
+  R.options = buildOptions(it.song, optionCount(), g.diff, rng, g.daily ? null : g.optSeen, g.poolArr);
 
   if (R.event){
     const e = EVENTS[R.event];
@@ -1665,7 +1827,7 @@ function revealAnswer(idx, ok, pts, elapsed, viaClick, gotItem){
   v.className = 'rv-verdict ' + (ok ? 'ok' : 'no');
   v.textContent = ok ? `答對了！${elapsed.toFixed(1)} 秒${G.mode === 'battle' ? ` · +${fmt(pts)}` : ''}${G.combo >= 3 ? ` · ${G.combo} 連擊` : ''}` : (idx == null ? '時間到' : `答錯了 · ${elapsed.toFixed(1)} 秒${pts < 0 ? ` · 倒扣 ${fmt(-pts)}` : ''}`);
   $('#rv-title').textContent = '《' + R.song.title + '》';
-  $('#rv-meta').innerHTML = `${esc(R.song.artist)} · ${R.song.year}` + (R.info.link ? `<a href="${esc(R.info.link)}" target="_blank" rel="noopener">${esc(R.info.src)} 聽完整版 ↗</a>` : '');
+  $('#rv-meta').innerHTML = `${esc(R.song.artist)} · ${yearText(R.song)}` + (R.info.link ? `<a href="${esc(R.info.link)}" target="_blank" rel="noopener">${esc(R.info.src)} 聽完整版 ↗</a>` : '');
   $('#reveal').hidden = false;
   $('#btn-notchorus').hidden = !R.chorus;
   $('#btn-notchorus').textContent = '這段不是副歌？按這裡回報';
@@ -1795,16 +1957,16 @@ function renderHud(pop){
 }
 
 /* ---- end ---- */
-function rankFor(){
-  if (G.mode === 'stage'){
-    const c = G.cleared;
+function rankFor(g = G){
+  if (g.mode === 'stage'){
+    const c = g.cleared;
     return c >= 10 ? ['金曲活字典', '10 關全破，耳朵根本是一台點唱機。'] : c >= 7 ? ['KTV 麥霸', `闖過 ${c} 關，前奏一下麥克風就是你的。`] : c >= 4 ? ['點歌達人', `闖過 ${c} 關，熟歌秒答。`] : c >= 1 ? ['偶爾哼兩句', `闖過 ${c} 關，再接再厲。`] : ['多聽點廣播吧', '第一關還差一點，再來一次就過了。'];
   }
-  if (G.mode === 'survival'){
-    const c = G.correct;
+  if (g.mode === 'survival'){
+    const c = g.correct;
     return c >= 30 ? ['金曲活字典', '耳朵根本是一台點唱機。'] : c >= 20 ? ['KTV 麥霸', '前奏一下，麥克風就是你的。'] : c >= 12 ? ['點歌達人', '熟歌秒答，冷門的再加油。'] : c >= 6 ? ['偶爾哼兩句', '旋律很熟，歌名卡在嘴邊。'] : ['多聽點廣播吧', '沒關係，再來一局就熟了。'];
   }
-  const r = G.correct / Math.max(1, G.history.length);
+  const r = g.correct / Math.max(1, g.history.length);
   return r >= .9 ? ['金曲活字典', '耳朵根本是一台點唱機。'] : r >= .7 ? ['KTV 麥霸', '前奏一下，麥克風就是你的。'] : r >= .5 ? ['點歌達人', '熟歌秒答，冷門的再加油。'] : r >= .3 ? ['偶爾哼兩句', '旋律很熟，歌名卡在嘴邊。'] : ['多聽點廣播吧', '沒關係，再來一局就熟了。'];
 }
 function endGame(){
@@ -1819,7 +1981,7 @@ function endGame(){
     const k = 'daily_' + g.dateKey;
     if (!store.get(k, null)) store.set(k, { score: g.score, correct: g.correct, grid });
   } else {
-    const k = g.mode === 'stage' ? bestKey('stage', '', 0, g.y0, g.y1, g.chorus ? 'chorus' : 'random', 0, g.cats) : bestKey(g.mode, g.diff, g.nopt, g.y0, g.y1, g.chorus ? 'chorus' : 'random', g.tlimit, g.cats);
+    const k = g.mode === 'stage' ? bestKey('stage', '', 0, g.y0, g.y1, g.chorus ? 'chorus' : 'random', 0, g.sel) : bestKey(g.mode, g.diff, g.nopt, g.y0, g.y1, g.chorus ? 'chorus' : 'random', g.tlimit, g.sel);
     const prev = store.get(k, null);
     const better = !prev || (g.mode === 'stage' ? (g.cleared > (prev.cleared || 0) || (g.cleared === (prev.cleared || 0) && g.score > prev.score)) : g.mode === 'survival' ? (g.correct > prev.correct || (g.correct === prev.correct && g.score > prev.score)) : g.score > prev.score);
     if (better && g.history.length){ store.set(k, { score: g.score, correct: g.correct, cleared: g.cleared || 0 }); newRec = !!prev || g.score > 0; }
@@ -1828,7 +1990,7 @@ function endGame(){
     store.set('recentArtists', [...g.history.flatMap(h => h.song.artists), ...store.get('recentArtists', [])].slice(0, 40));
   }
   const [rank, sub] = rankFor();
-  $('#res-kicker').textContent = g.daily ? `每日挑戰 · ${g.dateKey}` : g.mode === 'stage' ? `闖關模式 · ${g.cleared ? '闖過 ' + g.cleared + ' 關' : '第 ' + (g.stage + 1) + ' 關止步'} · ${g.chorus ? '副歌 · ' : ''}${catLabel(g.cats)}` : `${MODES[g.mode].name} · ${g.chorus ? '副歌 · ' : ''}${g.cfg.name} · ${g.nopt} 選 1 · ${g.tlimit ? g.tlimit + ' 秒' : '不限時'} · ${catLabel(g.cats)} · ${rangeLabel(g.y0, g.y1)}`;
+  $('#res-kicker').textContent = g.daily ? `每日挑戰 · ${g.dateKey}` : g.mode === 'stage' ? `闖關模式 · ${g.cleared ? '闖過 ' + g.cleared + ' 關' : '第 ' + (g.stage + 1) + ' 關止步'} · ${g.chorus ? '副歌 · ' : ''}${selLabel(g.sel)}` : `${MODES[g.mode].name} · ${g.chorus ? '副歌 · ' : ''}${g.cfg.name} · ${g.nopt} 選 1 · ${g.tlimit ? g.tlimit + ' 秒' : '不限時'} · ${selLabel(g.sel)} · ${rangeLabel(g.y0, g.y1)}`;
   $('#res-rank').textContent = rank;
   $('#res-rank-sub').textContent = sub;
   $('#res-newrec').innerHTML = newRec ? '<span class="newrec">新紀錄！</span>' : '';
@@ -1848,7 +2010,7 @@ function endGame(){
   $('#res-list').innerHTML = g.history.map((h, i) => `
     <li class="song">
       ${h.info.thumb ? `<img src="${esc(h.info.thumb)}" alt="" loading="lazy">` : '<span class="noart"></span>'}
-      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${h.song.year}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
+      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${yearText(h.song)}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
       <span class="mark">${h.emoji}</span>
       <button class="play" data-i="${i}" aria-label="重聽">▶</button>
     </li>`).join('');
@@ -1872,18 +2034,138 @@ $('#res-list').addEventListener('click', e => {
   ra.src = h.url;
   playRange(ra, 0, 30, { onEnd: () => { b.classList.remove('on'); b.textContent = '▶'; }, onError: () => { b.classList.remove('on'); b.textContent = '▶'; toast('試聽載入失敗'); } });
 });
-$('#btn-share').addEventListener('click', async () => {
-  const g = G;
-  const head = g.daily ? `🎵 耳熟能詳 每日挑戰 ${g.dateKey}` : `🎵 耳熟能詳 ${MODES[g.mode].name}（${g.cfg.name}）`;
+/* ---- share: a picture of the result (score, grid, game link + QR code), or the same as text ---- */
+const SITE_URL = 'https://tzuchunhsu.github.io/guess-song/';
+function siteUrl(){ const u = location.href.split(/[?#]/)[0]; return /^https:\/\//.test(u) ? u : SITE_URL; }
+function shareUrl(g){ return siteUrl() + (g.daily ? '?daily' : ''); }
+function shareText(g){
+  const head = g.daily ? `🎵 耳熟能詳 每日挑戰 ${g.dateKey}` : `🎵 耳熟能詳 ${MODES[g.mode].name}（${selLabel(g.sel)} · ${g.cfg.name}）`;
   const line = g.mode === 'stage' ? `闖過 ${g.cleared} 關 · ${fmt(g.score)} 分` : g.mode === 'survival' ? `答對 ${g.correct} 首 · ${fmt(g.score)} 分` : `${g.history.map(h => h.emoji).join('')} ${g.correct}/${g.history.length} · ${fmt(g.score)} 分`;
-  const text = `${head}\n${line}\n${rankFor()[0]}`;
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; } catch(e){
+  return `${head}\n${line}\n${rankFor(g)[0]}\n${g.daily ? '今天的 5 首換你挑戰 👉' : '換你來挑戰 👉'} ${shareUrl(g)}`;
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch(e){
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
-    try { ok = document.execCommand('copy'); } catch(e2){} ta.remove();
+    let ok = false; try { ok = document.execCommand('copy'); } catch(e2){} ta.remove(); return ok;
   }
-  toast(ok ? '已複製，貼給朋友比比看！' : '複製失敗，請手動截圖分享');
+}
+const SHARE_COLORS = { '🟩': '#3ecf8e', '🟨': '#f2c14e', '🟥': '#ff5a3c', '⬛': '#3a3029', '⬜': '#3a3029' };
+async function drawShareCard(g){
+  const W = 1080, H = 1350, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const SERIF = '"Noto Serif TC","Songti TC","STSong",serif', SANS = '"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif';
+  try { await Promise.race([Promise.all([document.fonts.load(`900 100px ${SERIF}`, '耳熟能詳'), document.fonts.load(`700 40px ${SANS}`, '分享')]), sleep(1500)]); } catch(e){}
+  const round = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  const fitText = (t, max, size, weight, fam) => { let sz = size; do { x.font = `${weight} ${sz}px ${fam}`; } while (x.measureText(t).width > max && (sz -= 2) > 12); return sz; };
+  // background, glow and record
+  x.fillStyle = '#14100d'; x.fillRect(0, 0, W, H);
+  let gr = x.createRadialGradient(W * .88, -40, 0, W * .88, -40, 760); gr.addColorStop(0, 'rgba(255,90,60,.30)'); gr.addColorStop(1, 'rgba(255,90,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  gr = x.createRadialGradient(-80, H + 60, 0, -80, H + 60, 700); gr.addColorStop(0, 'rgba(242,193,78,.16)'); gr.addColorStop(1, 'rgba(242,193,78,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  const dx = W - 120, dy = 190, dr = 230;
+  x.save(); x.beginPath(); x.arc(dx, dy, dr, 0, Math.PI * 2); x.fillStyle = '#1b1613'; x.fill();
+  for (let r = dr; r > dr * .38; r -= 7){ x.beginPath(); x.arc(dx, dy, r, 0, Math.PI * 2); x.strokeStyle = r % 14 < 7 ? '#241e1a' : '#191512'; x.lineWidth = 3; x.stroke(); }
+  x.beginPath(); x.arc(dx, dy, dr * .36, 0, Math.PI * 2); x.fillStyle = '#ff5a3c'; x.fill();
+  x.fillStyle = '#14100d'; x.font = `900 76px ${SERIF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('耳', dx, dy + 4);
+  x.restore();
+  // header
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  const kick = g.daily ? `每日挑戰 · ${g.dateKey}` : `${MODES[g.mode].name} · ${selLabel(g.sel)}`;
+  x.font = `700 30px ${SANS}`;
+  const kw = Math.min(x.measureText(kick).width, 700) + 44;
+  round(72, 74, kw, 56, 28); x.strokeStyle = 'rgba(242,193,78,.6)'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#f2c14e'; fitText(kick, 700, 30, 700, SANS); x.fillText(kick, 94, 113);
+  x.font = `900 150px ${SERIF}`; x.fillStyle = '#f4ead8'; x.fillText('耳熟', 66, 300);
+  x.fillStyle = '#ff5a3c'; x.fillText('能詳', 66 + x.measureText('耳熟').width, 300);
+  // result card
+  const cy = 350, ch = 660;
+  round(60, cy, W - 120, ch, 36); x.fillStyle = 'rgba(34,27,22,.92)'; x.fill(); x.strokeStyle = 'rgba(244,234,216,.14)'; x.lineWidth = 2; x.stroke();
+  const [rank, sub] = rankFor(g);
+  x.textAlign = 'center';
+  x.fillStyle = '#f2c14e'; fitText(rank, W - 220, 78, 900, SERIF); x.fillText(rank, W / 2, cy + 115);
+  x.fillStyle = '#a8977f'; fitText(sub, W - 220, 30, 500, SANS); x.fillText(sub, W / 2, cy + 165);
+  x.fillStyle = '#f4ead8'; x.font = `900 156px ${SERIF}`; x.fillText(fmt(g.score), W / 2 - 30, cy + 330);
+  const sw = x.measureText(fmt(g.score)).width;
+  x.font = `700 40px ${SANS}`; x.fillStyle = '#a8977f'; x.textAlign = 'left'; x.fillText('分', W / 2 - 30 + sw / 2 + 12, cy + 330);
+  // one square per song: green right first time, gold right after help, red wrong, dark timed out
+  const hist = g.history.slice(0, 45), few = hist.length <= 10;
+  const per = few ? Math.max(5, hist.length) : 15, rows = Math.ceil(hist.length / per) || 1;
+  const sz = hist.length <= 5 ? 112 : few ? 76 : 44, gap = hist.length <= 5 ? 22 : few ? 14 : 10;
+  const gw = per * sz + (per - 1) * gap, gx = (W - gw) / 2, gy = cy + 380;
+  hist.forEach((h, i) => {
+    const X = gx + (i % per) * (sz + gap), Y = gy + Math.floor(i / per) * (sz + gap);
+    round(X, Y, sz, sz, sz * .2); x.fillStyle = SHARE_COLORS[h.emoji] || '#3a3029'; x.fill();
+    x.fillStyle = '#14100d'; x.font = `900 ${Math.round(sz * .5)}px ${SANS}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(h.ok ? '✓' : h.picked == null ? '–' : '✕', X + sz / 2, Y + sz / 2 + 2);
+    x.textBaseline = 'alphabetic';
+    if (few && h.ok && h.time){ x.fillStyle = '#a8977f'; x.font = `500 24px ${SANS}`; x.fillText(h.time.toFixed(1) + 's', X + sz / 2, Y + sz + 30); }
+  });
+  const gridH = rows * sz + (rows - 1) * gap + (few ? 34 : 0);
+  // stats
+  const okT = g.history.filter(h => h.ok).map(h => h.time);
+  const stats = [
+    g.mode === 'stage' ? [`${g.cleared}/${LEVELS.length}`, '過關'] : [g.mode === 'survival' ? String(g.correct) : `${g.correct}/${g.history.length}`, '答對'],
+    [String(g.maxCombo), '最高連擊'],
+    [okT.length ? (okT.reduce((a, b) => a + b, 0) / okT.length).toFixed(1) + 's' : '–', '平均秒數']
+  ];
+  const sy = Math.min(cy + ch - 62, gy + gridH + 80);
+  stats.forEach(([b, t], i) => {
+    const X = 60 + (W - 120) / 6 * (i * 2 + 1);
+    x.textAlign = 'center'; x.fillStyle = '#f4ead8'; x.font = `900 48px ${SERIF}`; x.fillText(b, X, sy);
+    x.fillStyle = '#6f6253'; x.font = `500 24px ${SANS}`; x.fillText(t, X, sy + 36);
+  });
+  // footer: invitation, link and QR code
+  const url = shareUrl(g);
+  x.textAlign = 'left';
+  x.fillStyle = '#f4ead8'; x.font = `900 54px ${SERIF}`; x.fillText(g.daily ? '今天的 5 首換你挑戰' : '換你來挑戰！', 72, 1112);
+  x.fillStyle = '#a8977f'; fitText('掃描 QR code 或打開連結，聽前奏猜歌名', 680, 28, 500, SANS); x.fillText('掃描 QR code 或打開連結，聽前奏猜歌名', 72, 1162);
+  x.fillStyle = '#ff5a3c'; fitText(url.replace(/^https:\/\//, ''), 680, 30, 700, SANS); x.fillText(url.replace(/^https:\/\//, ''), 72, 1218);
+  x.fillStyle = '#6f6253'; x.font = `500 24px ${SANS}`; x.fillText('華語・台語・粵語・西洋・日韓・動漫・兒歌 1700+ 首', 72, 1268);
+  const qs = 236, qx = W - 72 - qs, qy = 1050;
+  round(qx - 12, qy - 12, qs + 24, qs + 24, 22); x.fillStyle = '#f4ead8'; x.fill();
+  try {
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(), m = qs / n;
+    x.fillStyle = '#14100d';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * m, qy + r * m, Math.ceil(m), Math.ceil(m));
+  } catch(e){}
+  return cv;
+}
+let shareState = null;
+$('#btn-share').addEventListener('click', async () => {
+  const g = G, text = shareText(g);
+  const btn = $('#btn-share'); btn.disabled = true;
+  let blob = null;
+  try { const cv = await drawShareCard(g); blob = await new Promise(res => cv.toBlob(res, 'image/png')); } catch(e){}
+  btn.disabled = false;
+  if (!blob){ toast(await copyText(text) ? '已複製成績和連結，貼給朋友比比看！' : '複製失敗，請手動截圖分享'); return; }
+  if (shareState) URL.revokeObjectURL(shareState.src);
+  const name = `耳熟能詳-${g.daily ? '每日挑戰-' + g.dateKey : fmt(g.score) + '分'}.png`;
+  const file = new File([blob], name, { type: 'image/png' });
+  shareState = { blob, file, text, name, src: URL.createObjectURL(blob) };
+  $('#share-img').src = shareState.src;
+  let canFiles = false; try { canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch(e){}
+  shareState.canFiles = canFiles;
+  $('#share-go').hidden = !canFiles && !navigator.share;
+  $('#share-go').textContent = canFiles ? '分享圖片給朋友' : '分享連結給朋友';
+  $('#share-hint').textContent = canFiles ? '圖片裡有分數和遊戲連結，朋友掃 QR code 就能來挑戰。' : '可以下載圖片（手機也能長按圖片儲存），再傳給朋友。';
+  $('#share-modal').hidden = false;
 });
+$('#share-go').addEventListener('click', async () => {
+  const st = shareState; if (!st) return;
+  try {
+    if (st.canFiles) await navigator.share({ files: [st.file], text: st.text });
+    else await navigator.share({ text: st.text });
+  } catch(e){ if (e && e.name === 'AbortError') return; toast('沒辦法直接分享，改用下載圖片'); $('#share-save').click(); }
+});
+$('#share-save').addEventListener('click', () => {
+  const st = shareState; if (!st) return;
+  const a = document.createElement('a'); a.href = st.src; a.download = st.name; document.body.appendChild(a); a.click(); a.remove();
+  toast('圖片已下載');
+});
+$('#share-copy').addEventListener('click', async () => { if (shareState) toast(await copyText(shareState.text) ? '已複製成績和連結' : '複製失敗'); });
+$('#share-close').addEventListener('click', () => { $('#share-modal').hidden = true; });
+$('#share-modal').addEventListener('click', e => { if (e.target.id === 'share-modal') $('#share-modal').hidden = true; });
 $('#btn-again').addEventListener('click', () => { sfx.init(); audioPool.unlock(); if (G && G.mode === 'battle') mpAgain(); else newGame(); });
 $('#btn-home').addEventListener('click', () => { if (G && G.mode === 'battle' && mp.code) mpLeave(); goHome(); });
 function goHome(){ hideModal(); if (G) G.dead = true; stopPlayback(); stopTimer(); renderHome(); show('home'); }
@@ -1996,7 +2278,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, diverseOrder, buildOptions, titleSim, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

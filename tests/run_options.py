@@ -11,7 +11,8 @@ def check(name, ok, info=""):
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); pg.goto(GAME.as_uri() + "?debug")
     stats = pg.evaluate("""() => {
-      const { BANK, buildOptions, titleSim } = __erg, out = {};
+      const { buildOptions, titleSim } = __erg, out = {};
+      const BANK = __erg.BANK.filter(s => !s.kids);       // nursery songs have their own choices (run_categories.py)
       for (const diff of ['easy', 'normal', 'hard']) for (const n of [4, 6, 9]) {
         let same = 0, voice = 0, other = 0, near = 0, full = 0, dupTitle = 0, trials = 0, alike = 0, canAlike = 0;
         for (let i = 0; i < 600; i++){

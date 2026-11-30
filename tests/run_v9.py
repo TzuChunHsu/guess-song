@@ -7,7 +7,7 @@ bank, cat = [], "zh"
 for l in open(sys.argv[2], encoding="utf-8").read().splitlines():
     if not l or l.startswith("#"): continue
     if l.startswith("@"): cat = l[1:]; continue
-    t, a, y = l.split("|"); alts = t.split("/")
+    t, a, y = l.split("|")[:3]; alts = t.split("/")
     bank.append({"id": len(bank), "title": alts[0], "alts": alts, "artist": a.split("、")[0], "year": int(y), "cat": cat})
 by_title = {}
 for b in bank:

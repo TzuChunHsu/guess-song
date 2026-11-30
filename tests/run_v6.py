@@ -4,7 +4,7 @@ from build import ALIASES
 from playwright.sync_api import sync_playwright
 GAME = pathlib.Path(sys.argv[1]).resolve(); KIT = pathlib.Path(__file__).parent
 tone = (KIT / "tone.mp3").read_bytes(); chorus = (KIT / "chorus.mp3").read_bytes()
-bank = [l.split('|') for l in open(sys.argv[2], encoding='utf-8').read().splitlines() if l and not l.startswith('#') and not l.startswith('@')]
+bank = [l.split('|')[:3] for l in open(sys.argv[2], encoding='utf-8').read().splitlines() if l and not l.startswith('#') and not l.startswith('@')]
 S = {"apple": "ok", "deezer": "ok", "bad_audio": set(), "calls": {"it": 0, "dz": 0}}
 def find(term):
     hit = None

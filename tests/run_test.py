@@ -11,7 +11,7 @@ t2s = opencc.OpenCC("t2s")
 bank = []
 for l in open(sys.argv[2], encoding="utf-8").read().splitlines():
     if l and not l.startswith("#") and not l.startswith("@"):
-        t, a, y = l.split("|")
+        t, a, y = l.split("|")[:3]
         bank.append({"id": len(bank), "title": t.split("/")[0], "alts": t.split("/"), "artist": a.split("、")[0], "year": int(y)})
 
 MISSING = {5, 17, 40}      # songs the mock store "doesn't have"

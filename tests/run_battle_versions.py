@@ -17,6 +17,7 @@ alt_bank.write_text("\n".join(lines), encoding="utf-8")
 singers = (SRC / "singers.txt").read_text(encoding="utf-8")
 tmp_src = pathlib.Path(tempfile.mkdtemp())
 for f in ("build.py", "template.html", "battle.js", "chorus.js"): shutil.copy(SRC / f, tmp_src / f)
+shutil.copytree(SRC / "vendor", tmp_src / "vendor")
 (tmp_src / "singers.txt").write_text(singers + "測試歌手|m\n", encoding="utf-8")
 subprocess.run([sys.executable, str(tmp_src / "build.py"), str(tmp_src / "template.html"), str(alt_bank), str(site / "alt.html")], check=True, capture_output=True)
 ALT = f"{BASE}/alt.html?fb={BASE}&debug"

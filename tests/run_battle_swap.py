@@ -20,7 +20,7 @@ def player_bad(b, url):
     c = b.new_context(viewport={"width": 390, "height": 844})
     c.route("https://itunes.apple.com/**", apple); c.route("https://api.deezer.com/**", deezer)
     c.route(re.compile(r"https://(audio|dz)\.mock/.*"), bad_media); c.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
-    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(url)
+    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(url); open_more(pg)
     return c, pg
 
 with sync_playwright() as p:

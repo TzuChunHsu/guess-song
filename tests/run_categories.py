@@ -1,0 +1,132 @@
+"""Categories by language, theme and singer; nursery songs; daily picks; the tidy settings panel.
+
+    python3 tests/run_categories.py index.html src/bank.txt
+"""
+import re, sys, os
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
+results = []
+def check(name, cond, info=""):
+    results.append((name, bool(cond), info)); print(("PASS " if cond else "FAIL ") + name + (f"  [{info}]" if info else ""))
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    c, pg = new_page(b); pg.goto(GAME.as_uri() + "?debug"); pg.wait_for_selector("#home.active")
+
+    # ================= DATA =================
+    d = pg.evaluate("""() => {
+      const E = __erg, B = E.BANK, out = {};
+      out.theme = Object.fromEntries(E.THEMES.map(t => [t[0], B.filter(t[3]).length]));
+      out.year0NotKids = B.filter(s => !s.year && !s.kids).length;
+      out.kidsInLang = E.poolSel({ by: 'lang', cats: ['zh','tw','yue','en','kr','jp','ot'] }, 1900, 2100).filter(s => s.kids).length;
+      out.singers = E.SINGERS.map(s => s[0]);
+      out.kids90s = E.poolSel({ by: 'theme', themes: ['kids'] }, 1990, 1999).filter(s => !s.year).length;
+      out.kidsYear0 = B.filter(s => !s.year).length;
+      out.jay = E.poolSel({ by: 'singer', singers: ['周杰倫'] }, 1900, 2100).length;
+      out.jayAll = B.filter(s => s.artists.includes('周杰倫')).length;
+      // choices come from the songs being played
+      const jayPool = E.poolSel({ by: 'singer', singers: ['周杰倫'] }, 1900, 2100);
+      const animePool = E.poolSel({ by: 'theme', themes: ['anime'] }, 1900, 2100);
+      const zhPool = E.poolSel({ by: 'lang', cats: ['zh'] }, 1900, 2100);
+      let jayBad = 0, animeBad = 0, kidsBad = 0, zhKids = 0, full = 0, n = 0;
+      for (let i = 0; i < 300; i++){
+        for (const diff of ['easy', 'normal', 'hard']){
+          const s1 = jayPool[i % jayPool.length], o1 = E.buildOptions(s1, 9, diff, Math.random, null, jayPool);
+          jayBad += o1.filter(o => !o.artists.includes('周杰倫')).length; full += o1.length === 9; n++;
+          const s2 = animePool[i % animePool.length], o2 = E.buildOptions(s2, 9, diff, Math.random, null, animePool);
+          animeBad += o2.filter(o => !o.tags.includes('anime')).length; full += o2.length === 9; n++;
+          const kids = B.filter(s => s.kids), s3 = kids[i % kids.length], o3 = E.buildOptions(s3, 6, diff, Math.random, null);
+          kidsBad += o3.filter(o => !o.kids).length;
+          const s4 = zhPool[i % zhPool.length], o4 = E.buildOptions(s4, 9, diff, Math.random, null, zhPool);
+          zhKids += o4.filter(o => o.kids).length;
+        }
+      }
+      Object.assign(out, { jayBad, animeBad, kidsBad, zhKids, full: full === n });
+      // daily picks: no kids or anime songs, no singer twice in a row of five, stable when songs are added
+      const dpool = B.filter(s => s.cat === 'zh' && !s.kids && !s.tags.includes('anime'));
+      let stable = 0, spread = 0, days = 0;
+      for (let k = 1; k <= 30; k++){
+        const day = '2026-12-' + String(k).padStart(2, '0'), a = E.dailyOrder(dpool, day).slice(0, 5);
+        const drop = dpool.filter(s => !a.includes(s)).slice(7, 47);          // pretend these 40 songs were added later
+        const b5 = E.dailyOrder(dpool.filter(s => !drop.includes(s)), day).slice(0, 5);
+        days++; if (a.map(s => s.id).join() === b5.map(s => s.id).join()) stable++;
+        if (new Set(a.flatMap(s => s.artists)).size === a.flatMap(s => s.artists).length) spread++;
+      }
+      Object.assign(out, { stable, spread, days });
+      return out;
+    }""")
+    check("themes: every theme has enough songs", all(v >= 50 for v in d["theme"].values()) and d["theme"]["pop"] > 1000, d["theme"])
+    check("nursery songs: only nursery songs have no year", d["year0NotKids"] == 0)
+    check("nursery songs never mix into the language categories", d["kidsInLang"] == 0)
+    check("nursery songs are in every year range", d["kids90s"] == d["kidsYear0"] > 20, f'{d["kids90s"]}/{d["kidsYear0"]}')
+    check("singers: 周杰倫 first, 20+ singers with their own category", d["singers"][0] == "周杰倫" and len(d["singers"]) >= 20 and "兒歌" not in d["singers"], d["singers"][:6])
+    check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
+    check("choices: a 周杰倫 game only offers 周杰倫 songs", d["jayBad"] == 0, d["jayBad"])
+    check("choices: an anime game only offers anime songs", d["animeBad"] == 0, d["animeBad"])
+    check("choices: a nursery song gets nursery-song choices", d["kidsBad"] == 0, d["kidsBad"])
+    check("choices: a 華語 game never offers nursery songs", d["zhKids"] == 0, d["zhKids"])
+    check("choices: always the full number", d["full"])
+    check("daily: no singer twice in the 5 songs", d["spread"] == d["days"], f'{d["spread"]}/{d["days"]}')
+    check("daily: adding songs rarely changes a day's songs", d["stable"] >= 24, f'{d["stable"]}/{d["days"]}')
+
+    # ================= HOME UI =================
+    check("home: settings start on 依語言 with 7 languages", pg.locator("#tabs-by button.on").inner_text() == "依語言" and pg.locator("#chips-cat button").count() == 7)
+    if pg.locator("#more-opts").get_attribute("open") is not None: pg.click("#more-opts summary")     # the test harness opens it
+    check("home: difficulty etc. folded into one line", "普通" in pg.inner_text("#more-sum") and "9 選 1" in pg.inner_text("#more-sum") and pg.locator("#seg-diff").is_hidden(), pg.inner_text("#more-sum"))
+    pg.click("#more-opts summary"); check("home: the fold opens", pg.locator("#seg-diff").is_visible())
+    pg.click('#tabs-by button[data-by="theme"]')
+    check("home: 依主題 shows 5 theme cards", pg.locator("#chips-cat.themes button").count() == 5 and "流行金曲" in pg.inner_text("#pick-sum"))
+    pg.click('#chips-cat button[data-theme="kids"]'); pg.click('#chips-cat button[data-theme="pop"]')
+    check("home: kids-only count", re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")) and int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1)) == d["theme"]["kids"], pg.inner_text("#pick-sum"))
+    pg.click('#chips-cat button[data-theme="kids"]')
+    check("home: last theme can't be turned off", pg.locator("#chips-cat button.on").count() == 1 and "至少要選一個主題" in pg.inner_text("#toast"))
+    pg.click('#tabs-by button[data-by="singer"]')
+    check("home: 依歌手 shows 12 singers + 更多歌手", pg.locator("#chips-cat button[data-singer]").count() == 12 and pg.locator("#chips-cat .more-btn").count() == 1)
+    pg.click("#chips-cat .more-btn")
+    check("home: 更多歌手 shows all", pg.locator("#chips-cat button[data-singer]").count() == len(d["singers"]))
+    pg.click('#chips-cat button[data-singer="五月天"]'); pg.click('#chips-cat button[data-singer="周杰倫"]')
+    check("home: summary names the singer", "五月天" in pg.inner_text("#pick-sum") and "周杰倫" not in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
+    pg.reload(); pg.wait_for_selector("#home.active")
+    check("home: choice and open fold are remembered", pg.locator("#tabs-by button.on").inner_text() == "依歌手" and pg.locator("#chips-cat button.on").all_inner_texts()[0].startswith("五月天") and pg.locator("#seg-diff").is_visible())
+    pg.click('#chips-cat button[data-singer="周杰倫"]'); pg.click('#chips-cat button[data-singer="五月天"]')
+
+    # ================= PLAYING A SINGER =================
+    jay = {x["title"] for x in bank if "周杰倫" in x["artist"]}
+    pg.click("#btn-start"); pg.wait_for_selector("#game.active")
+    bad = []
+    for r in range(3):
+        ready(pg); close_modal(pg); ready(pg)
+        pg.tap("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
+        opts = pg.locator("#options .opt .t").all_inner_texts()
+        bad += [t for t in opts if t not in jay]
+        pg.locator("#options .opt").first.tap(); pg.wait_for_selector("#btn-next:not([hidden])")
+        if r < 2: pg.click("#btn-next")
+    check("game: a 周杰倫 game asks and offers only 周杰倫 songs", not bad, bad[:5])
+    pg.click("#btn-quit"); pg.click("#modal-actions button.primary"); pg.wait_for_selector("#result.active, #home.active")
+    if pg.locator("#result.active").count():
+        check("result: names the singer", "周杰倫" in pg.inner_text("#res-kicker"), pg.inner_text("#res-kicker"))
+        pg.click("#btn-home"); pg.wait_for_selector("#home.active")
+
+    # ================= PLAYING NURSERY SONGS =================
+    pg.click('#tabs-by button[data-by="theme"]')
+    for k in ["pop", "anime", "rap", "rock", "kids"]:
+        if (k == "kids") != ("on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or "")): pg.click(f'#chips-cat button[data-theme="{k}"]')
+    for k in ["pop", "anime", "rap", "rock"]:
+        if "on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or ""): pg.click(f'#chips-cat button[data-theme="{k}"]')
+    check("home: kids only", pg.locator("#chips-cat button.on").count() == 1 and "兒歌童謠" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
+    kids = {x["title"] for x in bank if x["year"] == 0} | {"Baby Shark", "パプリカ", "ドラえもんのうた"}
+    pg.click("#btn-start"); pg.wait_for_selector("#game.active")
+    ready(pg); close_modal(pg); ready(pg)
+    pg.tap("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
+    opts = pg.locator("#options .opt .t").all_inner_texts()
+    kid_titles = set(pg.evaluate("__erg.BANK.filter(s => s.kids).map(s => s.title)"))
+    check("game: a nursery-song game offers only nursery songs", all(t in kid_titles for t in opts), opts)
+    pg.locator("#options .opt").first.tap(); pg.wait_for_selector("#btn-next:not([hidden])")
+    meta = pg.inner_text("#rv-meta")
+    check("game: a nursery song shows 童謠 or its year", "童謠" in meta or re.search(r"\d{4}", meta), meta)
+    c.close()
+    b.close()
+
+fails = [r for r in results if not r[1]]
+print(f"\n{len(results) - len(fails)}/{len(results)} checks passed")
+for f in fails: print("FAILED:", f[0], f[2])
+print("page errors:", errors or "none")
