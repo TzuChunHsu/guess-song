@@ -153,6 +153,14 @@ with sync_playwright() as p:
     round_over(T)
     check("typing: the right title scores", scores(T)["小華"]["s"] > 0 and "✓" in T.inner_text("#mp-board"), T.inner_text("#mp-board"))
     check("typing: the TV shows no input to type in", T.is_disabled("#type-in") if T.locator("#type-in").count() else True)
+    # ---- leaving the room and playing solo: nothing from the battle may stay on screen ----
+    clean = "(() => { const b = document.body.classList; return document.querySelector('#mp-board').hidden && !b.contains('tv-host') && !b.contains('tv-guest') && !b.contains('tv-watch') && !__erg.mp.code && getComputedStyle(document.querySelector('#game')).display !== 'grid'; })()"
+    for name, pg, mode in (("phone", D, "classic"), ("TV", T, "stage")):
+        pg.click("#btn-quit"); pg.click("#modal-actions button.primary"); pg.wait_for_selector("#home.active")
+        pg.click(f'.mode[data-mode="{mode}"]'); pg.click('#seg-ans button[data-ans="choice"]'); pg.click("#btn-start"); pg.wait_for_selector("#game.active")
+        pg.wait_for_timeout(400); close_modal(pg)
+        check(f"after leaving: {name} plays solo with no battle board, look or room left", pg.evaluate(clean) and pg.locator("#items").is_visible() and pg.locator("#btn-next").is_hidden(),
+              pg.evaluate("[document.querySelector('#mp-board').hidden, document.body.className, __erg.mp.code]"))
     b.close()
 
 fails = [r for r in results if not r]

@@ -1325,7 +1325,11 @@ settings.y0 = Math.max(MINY, Math.min(MAXY, +settings.y0 || MINY));
 settings.y1 = Math.max(settings.y0, Math.min(MAXY, +settings.y1 || MAXY));
 
 /* ================= home screen ================= */
-function show(id){ $$('.screen').forEach(s => s.classList.toggle('active', s.id === id)); mpPlaceOpts(); window.scrollTo(0, 0); }
+function show(id){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  if (id !== 'result') $('#share-modal').hidden = true;          // a share picture never stays over another screen
+  mpPlaceOpts(); window.scrollTo(0, 0);
+}
 const inYears = (s, y0, y1) => !s.year || (s.year >= y0 && s.year <= y1);   // nursery songs have no year: always in
 function inSel(s, sel){
   if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && THEME_OF[k].test(s));
@@ -1508,6 +1512,7 @@ function dailyOrder(list, dateKey){
   return out.concat(wait);
 }
 function newGame(){
+  if (mp.code) mpLeave();                                         // a solo game: out of any room first
   audioPool.releaseAll();
   if (G){ G.dead = true; (G.blobs || []).forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); }
   stopPlayback();
@@ -1802,6 +1807,7 @@ async function nextRound(isSkip){
   $('#controls').hidden = false;
   $('#items').hidden = false;
   $('#btn-next').hidden = true;
+  $('#mp-board').hidden = true; $('#mp-board').innerHTML = '';   // nothing left over from a battle
   $('#btn-replay').disabled = $('#btn-extend').disabled = true;
   $('#ext-sub').textContent = '';
   setRing(0);
