@@ -28,7 +28,7 @@ with sync_playwright() as p:
     check("home: codegi logo loads", pg.evaluate("document.querySelector('#support-home img').naturalWidth") == 256)
     check("home: support row stays small", pg.evaluate("document.querySelector('#support-home').getBoundingClientRect().height") < 90)
     mails = pg.evaluate("[...document.querySelectorAll('a[href^=mailto]')].map(a => decodeURIComponent(a.href))")
-    check("home: contact email once, in the footer", len(mails) == 1 and mails[0].startswith("mailto:codegi.studio@gmail.com?subject=耳熟能詳") and pg.locator(".foot .contact").is_visible(), mails)
+    check("home: contact email once, in the footer", len(mails) == 1 and mails[0].startswith("mailto:hello@codegi.org?subject=耳熟能詳") and pg.locator(".foot .contact").is_visible(), mails)
     for m in ["survival", "daily", "stage", "classic"]:
         pg.click(f'.mode[data-mode="{m}"]')
         checked = [x.get_attribute("data-mode") for x in pg.locator('.mode[aria-checked="true"]').all()]
