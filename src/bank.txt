@@ -427,7 +427,7 @@ Mojito|周杰倫|2020
 天后|陳勢安|2008
 國境之南|范逸臣|2008
 檸檬草的味道|蔡依林|2009
-還是要幸福|田馥甄|2010
+還是要幸福|田馥甄|2011
 愛笑的眼睛|林俊傑|2010
 乾杯|五月天|2011
 我不願讓你一個人|五月天|2011
@@ -582,7 +582,7 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 愛情萬歲|五月天|2000
 K歌之王|陳奕迅|2000
 蒙娜麗莎的眼淚|林志炫|2000
-威廉古堡|周杰倫|2001
+威廉古堡|周杰倫|2001|rap
 依然愛你|王力宏|2001
 如果你也聽說|張惠妹|2001
 刀馬旦|李玟|2001
@@ -603,7 +603,7 @@ Melody|陶喆|2003
 彩虹的微笑|王心凌|2003
 陌生人|蔡健雅|2003
 忠孝東路走九遍|動力火車|2003
-壁虎漫步|潘瑋柏|2003
+壁虎漫步|潘瑋柏|2003|rap
 人質|張惠妹|2004
 我最親愛的|張惠妹|2004
 假如|信樂團|2004
@@ -648,7 +648,7 @@ Kiss Goodbye|王力宏|2006
 星空|五月天|2011
 第二人生|五月天|2011
 笑忘歌|五月天|2011
-浪費|林宥嘉|2011
+浪費|林宥嘉|2012
 失戀無罪|A-Lin|2011
 大笨鐘|周杰倫|2012
 幸福了 然後呢/幸福了然後呢|A-Lin|2014
@@ -725,7 +725,7 @@ One Night in 北京|信樂團|2002
 給自己的歌|李宗盛|2010
 後會無期|鄧紫棋|2014|ost
 言不由衷|徐佳瑩|2015
-夜的第七章|周杰倫|2006
+夜的第七章|周杰倫|2006|rap
 迷迭香|周杰倫|2006
 我不配|周杰倫|2007
 Always Online|林俊傑|2008
@@ -907,13 +907,82 @@ Angel|陶喆|1997|x
 好想你|朱主愛|2016
 我的少女時代|田馥甄|2015|ost
 渺小|田馥甄|2013
-兜圈|林宥嘉|2010
+兜圈|林宥嘉|2015
 海芋戀|蕭敬騰|2009
-高手|潘瑋柏|2005
+高手|潘瑋柏|2005|rap
 我要快樂|張惠妹|2006
 一想到你呀|張惠妹|1996
 Letting Go|蔡健雅|2013
 我不會喜歡你|陳柏霖|2012|ost
+解脫|張惠妹|2001
+哭不出來|張惠妹|1997|x
+不顧一切|張惠妹|2000|x
+真實|張惠妹|2001|x
+發燒|張惠妹|2001|x
+也許明天|張惠妹|2004|x
+一眼瞬間|張惠妹|2006|x
+偷故事的人|張惠妹|2015|x
+To Hebe|田馥甄|2010|x
+LOVE!|田馥甄|2010|x
+我想我不會愛你|田馥甄|2010|x
+離島|田馥甄|2010|x
+你太猖狂|田馥甄|2010|x
+超級瑪麗|田馥甄|2010|x
+沒有管理員的公寓|田馥甄|2010|x
+My Love|田馥甄|2011|x
+懸日|田馥甄|2020|x
+人間煙火|田馥甄|2020|x
+理想情人|楊丞琳|2005|ost,x
+只想愛你|楊丞琳|2005|x
+單眼皮|楊丞琳|2005|x
+不見|楊丞琳|2005|x
+乖不乖|楊丞琳|2005|x
+慶祝|楊丞琳|2006|x
+過敏|楊丞琳|2006|x
+任意門|楊丞琳|2007|x
+In Your Eyes|楊丞琳、羅志祥|2009|ost,x
+青春鬥|楊丞琳|2009|ost,x
+想幸福的人|楊丞琳|2011|x
+失憶的金魚|楊丞琳|2014
+點水|楊丞琳|2014|x
+我想愛|楊丞琳|2014|x
+背影|林宥嘉|2007|ost,x
+眼色|林宥嘉|2008|x
+伯樂|林宥嘉|2008|x
+你是我的眼|林宥嘉|2009
+心酸|林宥嘉|2009|x
+勉強幸福|林宥嘉|2012|x
+火焰小溪|林宥嘉|2018|x
+別讓我走遠|林宥嘉|2019|ost,x
+誰不想|林宥嘉|2024|x
+少女|林宥嘉|2024|x
+代客求婚|林宥嘉|2024|x
+一家人相親相愛|林宥嘉|2024|x
+愛情的盡頭|伍佰|1996|x
+牽掛|伍佰|1996|x
+淚橋|伍佰|2003|x
+小宇宙|蘇打綠|2006
+左邊|蘇打綠|2007
+陪我歌唱|蘇打綠|2008
+控制狂|蘇打綠|2009
+他夏了夏天|蘇打綠|2009|x
+再遇見|蘇打綠|2010|x
+喜歡寂寞|蘇打綠|2011|x
+空氣中的視聽與幻覺|蘇打綠|2004|x
+生煎包|頑童MJ116|2014|rap
+雙手插口袋|頑童MJ116|2014|rap,x
+壞鄰居|頑童MJ116|2014|rap,x
+偷客兄|頑童MJ116|2014|rap,x
+How We Roll|頑童MJ116|2008|rap,x
+幹大事|頑童MJ116|2017|rap
+辣台妹|頑童MJ116|2017|rap,x
+韓流來襲|熱狗|2006|rap,x
+貧民百萬歌星|熱狗|2012|rap,x
+嗨嗨人生|熱狗|2012|rap,x
+Life's a Struggle|宋岳庭|2002|rap,x
+超大行李|兄弟本色|2016|rap,x
+台北直直撞|李英宏|2017|rap,x
+
 @tw
 愛拼才會贏|葉啟田|1988|cheer
 愛人醉落去|葉啟田|1987
@@ -931,7 +1000,7 @@ Letting Go|蔡健雅|2013
 歡喜就好|陳雷|1990
 向前走|林強|1990|cheer
 車站|張秀卿|1992
-你是我的花朵|伍佰|1996
+你是我的花朵|伍佰|2006
 樹枝孤鳥|伍佰|1998
 鼓聲若響|陳昇|1997
 海海人生|陳盈潔|1997
@@ -1031,6 +1100,15 @@ Letting Go|蔡健雅|2013
 今生的願望|許富凱、曹雅雯|2019
 思念的歌|曹雅雯|2018
 做夥|羅志祥|2025
+還鄉|江蕙|1984|x
+不想伊|江蕙|1985|x
+傷心的所在|江蕙|1986|x
+褪色的戀情|江蕙|1987|x
+心愛的再會啦|伍佰|1998|x
+煞到妳|伍佰|2005
+雙面人|伍佰|2005|x
+釘子花|伍佰|2016|x
+蹦孔/磅空|伍佰|2016|x
 
 @en
 Can't Help Falling in Love|Elvis Presley|1961|ost,wed
@@ -1080,7 +1158,7 @@ You Raise Me Up|Westlife|2005|cheer
 Umbrella|Rihanna|2007
 Viva la Vida|Coldplay|2008
 Poker Face|Lady Gaga|2008
-Love Story|Taylor Swift|2008
+Love Story|Taylor Swift|2008|wed
 Halo|Beyoncé|2008
 I'm Yours|Jason Mraz|2008|wed
 Bad Romance|Lady Gaga|2009
@@ -1097,7 +1175,7 @@ Moves Like Jagger|Maroon 5|2011
 Radioactive|Imagine Dragons|2012
 Roar|Katy Perry|2013|cheer
 Counting Stars|OneRepublic|2013
-Happy|Pharrell Williams|2013
+Happy|Pharrell Williams|2013|ost
 All of Me|John Legend|2013|wed
 Wake Me Up|Avicii|2013
 Uptown Funk|Mark Ronson、Bruno Mars|2014
@@ -1263,7 +1341,7 @@ Just Give Me a Reason|P!nk|2012
 Wrecking Ball|Miley Cyrus|2013
 Rude|MAGIC!|2013
 Shut Up and Dance|Walk the Moon|2014
-Can't Stop the Feeling!|Justin Timberlake|2016
+Can't Stop the Feeling!|Justin Timberlake|2016|ost
 7 Years|Lukas Graham|2015
 Stressed Out|Twenty One Pilots|2015
 This Is Me|Keala Settle|2017|cheer,ost
@@ -1360,6 +1438,92 @@ Wonderful Tonight|Eric Clapton|1977|wed
 Tears in Heaven|Eric Clapton|1992
 Bad Day|Daniel Powter|2005
 You're Beautiful|James Blunt|2005
+The A Team|Ed Sheeran|2011
+Lego House|Ed Sheeran|2011
+Kiss Me|Ed Sheeran|2011|x
+Give Me Love|Ed Sheeran|2012|x
+Sing|Ed Sheeran|2014
+Don't|Ed Sheeran|2014|x
+All of the Stars|Ed Sheeran|2014|ost,x
+Castle on the Hill|Ed Sheeran|2017
+Galway Girl|Ed Sheeran|2017|x
+Happier|Ed Sheeran|2017|x
+Dive|Ed Sheeran|2017|x
+Supermarket Flowers|Ed Sheeran|2017|x
+I Don't Care|Ed Sheeran、Justin Bieber|2019
+Afterglow|Ed Sheeran|2020|x
+Shivers|Ed Sheeran|2021
+Eyes Closed|Ed Sheeran|2023|x
+Trouble|Coldplay|2000|x
+Shiver|Coldplay|2000|x
+In My Place|Coldplay|2002
+Clocks|Coldplay|2002
+Speed of Sound|Coldplay|2005|x
+Talk|Coldplay|2005|x
+Paradise|Coldplay|2011
+Every Teardrop Is a Waterfall|Coldplay|2011|x
+Charlie Brown|Coldplay|2011|x
+Princess of China|Coldplay、Rihanna|2011|x
+Magic|Coldplay|2014|x
+Adventure of a Lifetime|Coldplay|2015
+Up&Up|Coldplay|2015|x
+Higher Power|Coldplay|2021|x
+My Universe|Coldplay、BTS|2021
+Don't Stop 'Til You Get Enough|Michael Jackson|1979
+Rock with You|Michael Jackson|1979|x
+Human Nature|Michael Jackson|1982|x
+Wanna Be Startin' Somethin'|Michael Jackson|1982|x
+Bad|Michael Jackson|1987
+The Way You Make Me Feel|Michael Jackson|1987
+Man in the Mirror|Michael Jackson|1987|cheer
+Smooth Criminal|Michael Jackson|1987
+Dirty Diana|Michael Jackson|1987|x
+Black or White|Michael Jackson|1991
+Remember the Time|Michael Jackson|1991
+Will You Be There|Michael Jackson|1991|x
+Earth Song|Michael Jackson|1995
+You Are Not Alone|Michael Jackson|1995
+They Don't Care About Us|Michael Jackson|1995|x
+You Rock My World|Michael Jackson|2001|x
+Love Never Felt So Good|Michael Jackson|2014|x
+Hakuna Matata|Nathan Lane、Ernie Sabella|1994|anime,x
+Friend Like Me|Robin Williams|1992|anime,x
+Be Our Guest|Jerry Orbach、Angela Lansbury|1991|anime,x
+Kiss the Girl|Samuel E. Wright|1989|anime,x
+The Bare Necessities/Bare Necessities|Phil Harris、Bruce Reitherman|1967|anime,x
+Supercalifragilisticexpialidocious|Julie Andrews、Dick Van Dyke|1964|anime,x
+Strangers Like Me|Phil Collins|1999|anime,x
+Life Is a Highway|Rascal Flatts|2006|anime,x
+Almost There|Anika Noni Rose|2009|anime,x
+I See the Light|Mandy Moore、Zachary Levi|2010|anime,x
+For the First Time in Forever|Kristen Bell、Idina Menzel|2013|anime,x
+Love Is an Open Door|Kristen Bell、Santino Fontana|2013|anime,x
+You're Welcome|Dwayne Johnson|2016|anime,x
+Speechless|Naomi Scott|2019|anime,x
+Show Yourself|Idina Menzel、Evan Rachel Wood|2019|anime,x
+We Don't Talk About Bruno|Encanto Cast|2021|anime
+Moon River|Audrey Hepburn|1961|ost,x
+Mrs. Robinson|Simon & Garfunkel|1968|ost,x
+Stayin' Alive|Bee Gees|1977|ost
+Up Where We Belong|Joe Cocker、Jennifer Warnes|1982|ost,x
+Flashdance... What a Feeling/What a Feeling|Irene Cara|1983|ost
+Footloose|Kenny Loggins|1984|ost,x
+Ghostbusters|Ray Parker Jr.|1984|ost
+Take My Breath Away|Berlin|1986|ost
+Danger Zone|Kenny Loggins|1986|ost
+(I've Had) The Time of My Life/The Time of My Life|Bill Medley、Jennifer Warnes|1987|ost
+Kiss from a Rose|Seal|1994|ost
+I Don't Want to Miss a Thing|Aerosmith|1998|ost,wed
+Skyfall|Adele|2012|ost
+Lost Stars|Adam Levine|2014|ost,x
+City of Stars|Ryan Gosling、Emma Stone|2016|ost,x
+What Was I Made For?|Billie Eilish|2023|ost,x
+Better Together|Jack Johnson|2005|wed,x
+Everything|Michael Bublé|2007|wed,x
+Make You Feel My Love|Adele|2008|wed,x
+Marry Me|Train|2010|wed,x
+You Are the Reason|Calum Scott|2018|wed,x
+
 @kr
 Tell Me|Wonder Girls|2007
 Nobody|Wonder Girls|2008
@@ -1501,6 +1665,69 @@ Pretty Savage|BLACKPINK|2020|x
 Typa Girl|BLACKPINK|2022|x
 Ready for Love|BLACKPINK|2022|x
 Ice Cream|BLACKPINK、Selena Gomez|2020|x
+You&I/너랑 나|IU|2011
+Hold My Hand/내 손을 잡아|IU|2011|ost,x
+The Red Shoes/분홍신|IU|2013|x
+Friday/금요일에 만나요|IU|2014|x
+Meaning of You/너의 의미|IU|2014|x
+Twenty-three/스물셋|IU|2015
+Knees/무릎|IU|2015|x
+Palette/팔레트|IU|2017
+Autumn Morning/가을 아침|IU|2017|x
+BBIBBI/삐삐|IU|2018
+Love poem|IU|2019|x
+eight/에잇|IU|2020
+Give You My Heart/마음을 드려요|IU|2020|ost,x
+LILAC/라일락|IU|2021
+Strawberry Moon|IU|2021|x
+Coin|IU|2021|x
+Like OOH-AHH/OOH-AHH하게|TWICE|2015
+Knock Knock|TWICE|2017
+Signal|TWICE|2017|x
+Likey|TWICE|2017
+Heart Shaker|TWICE|2017|x
+Dance The Night Away|TWICE|2018
+YES or YES|TWICE|2018
+I CAN'T STOP ME|TWICE|2020
+MORE & MORE|TWICE|2020|x
+Alcohol-Free|TWICE|2021|x
+The Feels|TWICE|2021|x
+SCIENTIST|TWICE|2021|x
+Talk that Talk|TWICE|2022|x
+SET ME FREE|TWICE|2023|x
+Strategy|TWICE|2024|x
+Sunset Glow/붉은 노을|BIGBANG|2008|x
+Tonight|BIGBANG|2011
+Love Song|BIGBANG|2011|x
+Blue|BIGBANG|2012
+Monster|BIGBANG|2012|x
+Bae Bae|BIGBANG|2015
+Let's Not Fall in Love/우리 사랑하지 말아요|BIGBANG|2015|x
+If You|BIGBANG|2015|x
+Sober/맨정신|BIGBANG|2015|x
+We Like 2 Party|BIGBANG|2015|x
+Last Dance|BIGBANG|2016|x
+Fxxk It/에라 모르겠다|BIGBANG|2016|x
+Flower Road/꽃 길|BIGBANG|2018|x
+Paradise|T-Max|2009|ost,x
+That Man/그 남자|Hyun Bin|2010|ost,x
+My Destiny|LYn|2014|ost,x
+Don't Worry/걱정말아요 그대|Lee Juck|2015|ost,x
+Everytime|Chen、Punch|2016|ost
+This Love|Davichi|2016|ost,x
+Talk Love|K.Will|2016|ost,x
+You Are My Everything|Gummy|2016|ost,x
+I Will Go to You Like the First Snow/첫눈처럼 너에게 가겠다|Ailee|2017|ost
+I Miss You|Soyou|2017|ost,x
+Done For Me|Punch|2019|ost,x
+Can You See My Heart/내 마음이 보이니|Heize|2019|ost,x
+All About You/그대라는 시|Taeyeon|2019|ost,x
+Flower|Yoon Mi-rae|2020|ost,x
+Aloha/아로하|Cho Jung-seok|2020|ost,x
+Sweet Night|V|2020|ost
+Christmas Tree|V|2021|ost,x
+Love, Maybe/사랑인가 봐|MeloMance|2022|ost
+
 @jp
 上を向いて歩こう|坂本九|1961|cheer
 Plastic Love|竹内まりや|1984
@@ -1653,11 +1880,12 @@ My Way|Def Tech|2005|rap,x
 のびしろ|Creepy Nuts|2021|rap,x
 
 時の流れに身をまかせ|鄧麗君|1986|x
+
 @yue
 半斤八兩|許冠傑|1976
 浪子心聲|許冠傑|1976
 小李飛刀|羅文|1978|ost
-獅子山下|羅文|1979|cheer
+獅子山下|羅文|1979|cheer,ost
 上海灘|葉麗儀|1980|ost
 風繼續吹|張國榮|1983
 偏偏喜歡你|陳百強|1983
@@ -1668,10 +1896,10 @@ Monica|張國榮|1984
 順流逆流|徐小鳳|1985
 遙遠的她|張學友|1985
 情已逝|張學友|1985
-似水流年|梅艷芳|1985
+似水流年|梅艷芳|1985|ost
 壞女孩|梅艷芳|1985
 誰能明白我|林子祥|1985
-當年情|張國榮|1986
+當年情|張國榮|1986|ost
 共同渡過|張國榮|1987
 倩女幽魂|張國榮|1987|ost
 胭脂扣|梅艷芳|1987|ost
@@ -1687,7 +1915,7 @@ Monica|張國榮|1984
 真的愛你|Beyond|1989
 千千闕歌|陳慧嫻|1989
 夕陽之歌|梅艷芳|1989
-一生何求|陳百強|1989
+一生何求|陳百強|1989|ost
 光輝歲月|Beyond|1990|cheer
 灰色軌跡|Beyond|1990
 李香蘭|張學友|1990
@@ -1705,7 +1933,7 @@ Monica|張國榮|1984
 我來自北京|黎明|1992
 我的親愛|黎明|1992
 容易受傷的女人|王菲|1992
-紅日|李克勤|1992
+紅日|李克勤|1992|ost
 最愛|周慧敏|1992
 海闊天空|Beyond|1993|cheer
 情人|Beyond|1993
@@ -1770,6 +1998,33 @@ Shall We Talk|陳奕迅|2001
 愛不完|劉德華|1993|x
 我和我追逐的夢|劉德華|1990|x
 漫步人生路|鄧麗君|1983|x
+為你鍾情|張國榮|1985
+有誰共鳴|張國榮|1986|x
+無心睡眠|張國榮|1987
+拒絕再玩|張國榮|1987|x
+風再起時|張國榮|1989
+這些年來|張國榮|1989|x
+紅|張國榮|1996|x
+側面|張國榮|1996|x
+陪你倒數|張國榮|1999|x
+左右手|張國榮|1999|x
+大熱|張國榮|2000|x
+再見理想|Beyond|1986|x
+舊日的足跡|Beyond|1987|x
+午夜怨曲|Beyond|1988|x
+歲月無聲|Beyond|1989
+真的見証/真的見證|Beyond|1989|x
+抗戰二十年|Beyond|1990|x
+誰伴我闖蕩|Beyond|1990|x
+Amani|Beyond|1991|x
+長城|Beyond|1992
+不可一世|Beyond|1992|x
+我是憤怒|Beyond|1993|x
+滄海一聲笑|許冠傑|1990|ost
+萬里長城永不倒|葉振棠|1981|ost
+黎明不要來|葉蒨文|1987|ost
+世間始終你好|羅文、甄妮|1983|ost,x
+
 @ot
 La Vie en Rose|Édith Piaf|1947
 La Bamba|Ritchie Valens|1958

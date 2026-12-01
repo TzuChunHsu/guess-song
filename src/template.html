@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14100d">
 <title>耳熟能詳 · 華語金曲猜歌王</title>
-<meta name="description" content="聽一小段旋律，猜出是哪首歌。1700 多首華語、台語、粵語、西洋、日韓熱門金曲，可以選答案或打字，開房間跟朋友對戰，或把手機投到電視開猜歌派對。">
+<meta name="description" content="聽一小段旋律，猜出是哪首歌。2000 多首華語、台語、粵語、西洋、日韓熱門金曲，可以選答案或打字，開房間跟朋友對戰，或把手機投到電視開猜歌派對。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="耳熟能詳">
 <meta property="og:title" content="耳熟能詳 · 猜歌王｜好友連線對戰">
@@ -172,6 +172,8 @@ body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
 .chips.cats.themes b{font-size:15.5px}
 .chips.cats.themes button.on b::before{content:'✓ '}
 .chips.cats.themes span{font-size:12px;line-height:1.45;opacity:.75;font-weight:500}
+.chips.cats.themes .th-h{grid-column:1/-1;margin:8px 2px -2px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--dim)}
+.chips.cats.themes .th-h:first-child{margin-top:0}
 .chips.cats button.more-btn::before{content:''}
 .pick-hint{margin:10px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.6}
 .pick-sum{margin:10px 2px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
@@ -896,7 +898,7 @@ function appleUsed(){ api.stamps.push(Date.now()); store.set('apiStamps', api.st
 function appleResult(ok){
   if (ok){ srcStat.itStrikes = 0; srcStat.itDownUntil = 0; }
   else if (++srcStat.itStrikes >= 2){
-    const mins = [1, 2, 5, 10][Math.min(3, srcStat.itStrikes - 2)];   // leave Apple alone for a while
+    const mins = [1, 2, 3, 5][Math.min(3, srcStat.itStrikes - 2)];    // leave Apple alone for a while
     srcStat.itDownUntil = Date.now() + mins * 60000;
   }
   store.set('srcStat', srcStat);
@@ -946,20 +948,55 @@ function pickCands(song, list, map){
   }
   return out.sort((a, b) => b.sc - a.sc);
 }
+const mapIt = r => ({
+  u: r.previewUrl, name: r.trackName, artist: r.artistName, album: r.collectionName || '',
+  thumb: r.artworkUrl100 || '', art: (r.artworkUrl100 || '').replace(/\/\d+x\d+bb\./, '/600x600bb.'),
+  link: r.trackViewUrl || '', src: 'Apple Music'
+});
+const mapDz = r => ({
+  u: r.preview, name: r.title, artist: (r.artist && r.artist.name) || '', album: (r.album && r.album.title) || '',
+  thumb: (r.album && r.album.cover_small) || '', art: (r.album && r.album.cover_big) || '', link: r.link || '', src: 'Deezer'
+});
 async function searchItunes(song, term, country){
   const data = await jsonp('https://itunes.apple.com/search?term=' + encodeURIComponent(term) + '&country=' + country + '&media=music&entity=song&limit=25', 7000);
-  return pickCands(song, (data && data.results) || [], r => ({
-    u: r.previewUrl, name: r.trackName, artist: r.artistName, album: r.collectionName || '',
-    thumb: r.artworkUrl100 || '', art: (r.artworkUrl100 || '').replace(/\/\d+x\d+bb\./, '/600x600bb.'),
-    link: r.trackViewUrl || '', src: 'Apple Music'
-  }));
+  return pickCands(song, (data && data.results) || [], mapIt);
 }
 async function searchDeezer(song, term){
   const data = await jsonp('https://api.deezer.com/search?q=' + encodeURIComponent(term) + '&limit=25&output=jsonp', 7000);
-  return pickCands(song, (data && data.data) || [], r => ({
-    u: r.preview, name: r.title, artist: (r.artist && r.artist.name) || '', album: (r.album && r.album.title) || '',
-    thumb: (r.album && r.album.cover_small) || '', art: (r.album && r.album.cover_big) || '', link: r.link || '', src: 'Deezer'
-  }));
+  return pickCands(song, (data && data.data) || [], mapDz);
+}
+/* ---- a singer's whole catalogue in one go ----
+   A game of one singer (or a small theme) would spend one Apple search per song and soon hit the
+   ~20-a-minute limit, and Deezer lacks many Taiwanese albums, so the pool ran dry. One Apple search by
+   artist name returns up to 200 of their songs and covers most of the pool at once; Deezer's list of
+   the artist's top 100 tracks backs it up when Apple is busy. Kept for this visit only. */
+const catalogs = { it: new Map(), dz: new Map() };
+function appleCatalog(artist){
+  if (catalogs.it.has(artist)) return catalogs.it.get(artist);
+  if (!appleAvailable()) return null;
+  appleUsed();
+  const p = jsonp('https://itunes.apple.com/search?term=' + encodeURIComponent(artist) + '&country=TW&media=music&entity=song&attribute=artistTerm&limit=200', 10000)
+    .then(data => { srcCount.it[0]++; appleResult(true); return ((data && data.results) || []).map(mapIt); },
+          () => { srcCount.it[1]++; appleResult(false); catalogs.it.delete(artist); return null; });   // try again later
+  catalogs.it.set(artist, p);
+  return p;
+}
+function deezerCatalog(artist){
+  if (catalogs.dz.has(artist)) return catalogs.dz.get(artist);
+  const names = [...new Set([...(ALIASES[artist] || []).slice(0, 1), artist])];
+  const keys = [artist, ...(ALIASES[artist] || [])].map(norm).filter(k => k.length >= 2);
+  const p = (async () => {
+    for (const q of names){
+      const a = await jsonp('https://api.deezer.com/search/artist?q=' + encodeURIComponent(q) + '&limit=10&output=jsonp', 7000);
+      const hit = ((a && a.data) || []).find(x => keys.includes(norm(x.name)));
+      if (!hit) continue;
+      const t = await jsonp('https://api.deezer.com/artist/' + hit.id + '/top?limit=100&output=jsonp', 8000);
+      return ((t && t.data) || []).map(mapDz);
+    }
+    return [];
+  })().catch(() => { catalogs.dz.delete(artist); return null; });
+  catalogs.dz.set(artist, p);
+  return p;
 }
 try { ['erg_cache', 'erg_chorus', 'erg_cache3', 'erg_chorus3'].forEach(k => localStorage.removeItem(k)); } catch(e){}
 let cache = store.get('cache4', {});
@@ -971,21 +1008,30 @@ function saveCache(){
 async function resolveSong(song, opt = {}){
   const key = song.title + '|' + song.artist;
   const c = cache[key];
-  const ttl = c ? (c.miss ? 7 : c.src === 'Deezer' ? .25 : 14) * 864e5 : 0;   // Deezer preview links expire within hours
+  // Deezer preview links expire within hours; "not found" notes from before the catalogue lookup (no v) are retried
+  const ttl = c ? (c.miss ? (c.v === 2 ? 7 : 0) : c.src === 'Deezer' ? .25 : 14) * 864e5 : 0;
   if (c && Date.now() - c.ts < ttl) return c.miss ? null : c;
   const a0 = song.artists[0];
   const en = (ALIASES[a0] || [])[0];
   const term = (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.title;   // K-pop: search with the English group name
   const plan = [
+    ['cat', () => opt.catalog ? appleCatalog(a0) : null],    // one search for the singer's catalogue covers most of their songs
     ['it', () => searchItunes(song, term, 'TW')],
     ['dz', () => searchDeezer(song, song.title + ' ' + (en || a0))],
     ['dz', () => en ? searchDeezer(song, song.title + ' ' + a0) : null],
+    ['cat', () => opt.catalog ? deezerCatalog(a0) : null],
     ['it2', () => toS(term) !== term ? searchItunes(song, toS(term), 'TW') : null],   // extra Apple tries only when
     ['it2', () => searchItunes(song, song.title, 'TW')],                               // there is plenty of quota left
   ];
   let tried = 0, failed = 0, itAnswered = 0, itTried = 0;
   const keep = list => { const r = list[0]; const v = { u: r.u, art: r.art, thumb: r.thumb, link: r.link, src: r.src, alts: list.slice(1, 3).map(c => c.u), ts: Date.now() }; cache[key] = v; saveCache(); return v; };
   for (const [step, f] of plan){
+    if (step === 'cat'){                                 // a catalogue list: match locally (copies, pickCands scores them)
+      const p = f();
+      const list = p ? await p : null;
+      if (list && list.length){ const r = pickCands(song, list, m => Object.assign({}, m)); if (r.length) return keep(r); }
+      continue;
+    }
     const src = step === 'it2' ? 'it' : step;
     if (src === 'it' && !appleAvailable()) continue;
     if (step === 'it2' && api.stamps.length > api.max - 6) continue;
@@ -1001,19 +1047,22 @@ async function resolveSong(song, opt = {}){
   }
   const deezerFailed = !tried || failed === tried;
   const mayWait = () => deezerFailed || (opt.wait && opt.wait());
-  if (!itTried && Date.now() >= srcStat.itDownUntil && mayWait()){
-    // Apple was only skipped for pacing and Deezer couldn't help: wait for a free Apple slot
-    // (in the background while a song is ready, so songs Deezer lacks aren't dropped just for pacing)
-    for (let i = 0; i < 70 && !appleAvailable() && Date.now() >= srcStat.itDownUntil && mayWait(); i++){ noteNet('排隊查歌中…（Apple 每分鐘最多查約 20 次）'); await sleep(1000); }
+  const resting = () => Date.now() < srcStat.itDownUntil;
+  // Apple was only skipped (pacing, or resting after errors) and Deezer couldn't help: wait for Apple
+  // (in the background while a song is ready, so songs Deezer lacks aren't dropped just for pacing).
+  // A small pool (one singer, a small theme) also sits out a short rest: it can't afford to drop songs.
+  const canWait = () => mayWait() && (!resting() || (opt.patient && srcStat.itDownUntil - Date.now() < 80000));
+  if (!itTried && canWait()){
+    for (let i = 0; i < 80 && !appleAvailable() && canWait(); i++){ noteNet(resting() ? '稍等一下，Apple Music 查歌暫停中…' : '排隊查歌中…（Apple 每分鐘最多查約 20 次）'); await sleep(1000); }
     if (appleAvailable()){
       appleUsed();
-      try { const r = await searchItunes(song, term, 'TW'); srcCount.it[0]++; appleResult(true); if (r.length) return keep(r); cache[key] = { miss: true, ts: Date.now() }; saveCache(); return null; }
+      try { const r = await searchItunes(song, term, 'TW'); srcCount.it[0]++; appleResult(true); if (r.length) return keep(r); cache[key] = { miss: true, v: 2, ts: Date.now() }; saveCache(); return null; }
       catch(e){ srcCount.it[1]++; appleResult(false); }
     }
   }
   if (deezerFailed) throw new Error('network');
-  if (!itTried && Date.now() >= srcStat.itDownUntil && opt.why) opt.why.paced = true;          // unknown yet, not missing: worth another try later
-  if (!failed && itAnswered){ cache[key] = { miss: true, ts: Date.now() }; saveCache(); }
+  if (!itTried && opt.why) opt.why.paced = true;          // Apple wasn't asked (busy or resting): unknown yet, not missing — worth another try later
+  if (!failed && itAnswered){ cache[key] = { miss: true, v: 2, ts: Date.now() }; saveCache(); }
   return null;
 }
 
@@ -1284,22 +1333,38 @@ const GIVE_UP = { id: -3, title: '（不知道）', artist: '', artists: [], key
 const PRESETS = [['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
 const TIME_OPTS = [0, 10, 15, 20, 30];
 const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西洋'], ['kr', '韓語'], ['jp', '日語'], ['ot', '其他語言']];
-/* themes cut across languages; 流行金曲 is everything from 1990 on except anime and nursery songs */
+/* themes are grouped by where the music comes from, so a theme never mixes languages */
 const hasTag = (s, t) => s.tags.includes(t);
 const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
+const THEME_GROUPS = [['zh', '華語'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['kid', '兒童']];
+const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
-  ['pop', '流行金曲', '1990 年後的熱門歌', s => s.year >= 1990 && isMain(s) && !hasTag(s, 'anime')],
-  ['ost', '影視主題曲', '偶像劇、電影、港劇日劇韓劇', s => hasTag(s, 'ost')],
-  ['anime', '動漫歌曲', '日本動畫、宮崎駿、迪士尼', s => hasTag(s, 'anime')],
-  ['group', '男團女團', 'S.H.E、F4、BTS、BLACKPINK', s => s.group && !hasTag(s, 'rock') && !s.kids],
-  ['duet', '合唱對唱', '屋頂、今天你要嫁給我', s => s.artists.length >= 2 && !s.kids],
-  ['rock', '搖滾樂團', '五月天、Beyond、Queen', s => hasTag(s, 'rock')],
-  ['rap', '饒舌嘻哈', '熱狗、〈雙截棍〉、Eminem', s => hasTag(s, 'rap')],
-  ['wed', '婚禮情歌', '今天你要嫁給我、Marry You', s => hasTag(s, 'wed')],
-  ['cheer', '勵志打氣', '倔強、海闊天空、We Will Rock You', s => hasTag(s, 'cheer')],
-  ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', s => hasTag(s, 'kids')],
+  ['zh-ost', '偶像劇・華語電影', '〈小幸運〉〈那些年〉〈曖昧〉', 'zh', s => hasTag(s, 'ost') && ZH.includes(s.cat)],
+  ['zh-rap', '中文饒舌', '熱狗、頑童MJ116、〈雙截棍〉', 'zh', s => hasTag(s, 'rap') && ZHY.includes(s.cat)],
+  ['zh-band', '華語樂團', '五月天、蘇打綠、Beyond', 'zh', s => hasTag(s, 'rock') && ZHY.includes(s.cat)],
+  ['zh-group', '華語團體', 'S.H.E、小虎隊、F4、玖壹壹', 'zh', s => s.group && !hasTag(s, 'rock') && ZH.includes(s.cat)],
+  ['zh-duet', '華語對唱', '〈屋頂〉〈今天你要嫁給我〉', 'zh', s => s.artists.length >= 2 && !s.kids && ZHY.includes(s.cat)],
+  ['zh-wed', '華語婚禮情歌', '〈今天你要嫁給我〉〈給你們〉', 'zh', s => hasTag(s, 'wed') && ZHY.includes(s.cat)],
+  ['zh-cheer', '華語勵志歌', '〈倔強〉〈海闊天空〉', 'zh', s => hasTag(s, 'cheer') && ZHY.includes(s.cat)],
+  ['yue-ost', '港劇・港片金曲', '〈上海灘〉〈倩女幽魂〉〈當年情〉', 'yue', s => hasTag(s, 'ost') && s.cat === 'yue'],
+  ['jp-anime', '日本動畫', '宮崎駿、鬼滅之刃、航海王', 'jp', s => hasTag(s, 'anime') && s.cat === 'jp'],
+  ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => hasTag(s, 'ost') && s.cat === 'jp'],
+  ['jp-band', '日本樂團', 'Mr.Children、髭男dism、King Gnu', 'jp', s => hasTag(s, 'rock') && s.cat === 'jp'],
+  ['kr-boy', 'K-pop 男團', 'BTS、BIGBANG、SEVENTEEN', 'kr', s => s.group && s.v === 'm' && s.cat === 'kr'],
+  ['kr-girl', 'K-pop 女團', 'BLACKPINK、TWICE、NewJeans', 'kr', s => s.group && s.v === 'f' && s.cat === 'kr'],
+  ['kr-ost', '韓劇 OST', '太陽的後裔、鬼怪、梨泰院Class', 'kr', s => hasTag(s, 'ost') && s.cat === 'kr'],
+  ['disney', '迪士尼・動畫電影', '冰雪奇緣、獅子王、阿拉丁', 'en', s => hasTag(s, 'anime') && s.cat === 'en'],
+  ['en-movie', '好萊塢電影金曲', '鐵達尼號、終極保鑣、捍衛戰士', 'en', s => hasTag(s, 'ost') && s.cat === 'en'],
+  ['en-rap', '西洋饒舌', 'Eminem、Drake、Kendrick Lamar', 'en', s => hasTag(s, 'rap') && s.cat === 'en'],
+  ['en-rock', '西洋搖滾', 'Queen、Bon Jovi、Coldplay', 'en', s => hasTag(s, 'rock') && s.cat === 'en'],
+  ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !hasTag(s, 'anime') && s.cat === 'en'],
+  ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
+  ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
+  ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', 'kid', s => hasTag(s, 'kids')],
 ];
-const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], test: t[3] }]));
+/* theme keys of older versions (saved settings, a room made with an older version) */
+const THEME_RENAME = { ost: ['zh-ost'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
+const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], group: t[3], test: t[4] }]));
 /* singers with at least 20 songs get their own category (deep cuts included) */
 const SINGERS = (() => {
   const m = new Map();
@@ -1308,16 +1373,16 @@ const SINGERS = (() => {
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: MINY, y1: MAXY, clip: 'random', tlimit: 20, cats: CATS.map(c => c[0]), stageStart: 1,
-  by: 'lang', themes: ['pop'], singers: [SINGERS[0][0]], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
+  by: 'lang', themes: [THEMES[0][0]], singers: [SINGERS[0][0]], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
 if (!['choice', 'type'].includes(settings.answer)) settings.answer = 'choice';
 if (!['tv', 'online'].includes(settings.mpm)) settings.mpm = 'online';
 function cleanSel(x){
   const by = ['lang', 'theme', 'singer'].includes(x.by) ? x.by : 'lang';
   let cats = (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.some(k => k[0] === c));
-  let themes = (Array.isArray(x.themes) ? x.themes : []).filter(t => THEME_OF[t]);
+  let themes = [...new Set((Array.isArray(x.themes) ? x.themes : []).flatMap(t => THEME_RENAME[t] || [t]))].filter(t => THEME_OF[t]);
   let singers = (Array.isArray(x.singers) ? x.singers : []).filter(a => SINGERS.some(k => k[0] === a));
   if (!cats.length) cats = ['zh'];
-  if (!themes.length) themes = ['pop'];
+  if (!themes.length) themes = [THEMES[0][0]];
   if (!singers.length) singers = [SINGERS[0][0]];
   return { by, cats, themes, singers };
 }
@@ -1430,7 +1495,8 @@ function renderPick(){
   $$('#tabs-by button').forEach(b => { b.classList.toggle('on', b.dataset.by === by); b.setAttribute('aria-selected', String(b.dataset.by === by)); });
   const chip = (attr, k, name, n, on) => `<button data-${attr}="${esc(k)}" class="${on ? 'on' : ''}">${esc(name)}<small>${n}</small></button>`;
   let html = '';
-  if (by === 'theme') html = THEMES.map(([k, name, desc, test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"><b>${name}<small>${BANK.filter(test).length}</small></b><span>${desc}</span></button>`).join('');
+  if (by === 'theme') html = THEME_GROUPS.map(([gk, gname]) => `<h4 class="th-h">${gname}</h4>` + THEMES.filter(t => t[3] === gk)
+    .map(([k, name, desc, , test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"><b>${name}<small>${BANK.filter(test).length}</small></b><span>${desc}</span></button>`).join('')).join('');
   else if (by === 'singer'){
     const list = singersAll ? SINGERS : SINGERS.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
     html = list.map(([a, n]) => chip('singer', a, a, n, settings.singers.includes(a))).join('')
@@ -1441,7 +1507,7 @@ function renderPick(){
   $('#chips-cat').classList.toggle('themes', by === 'theme');
   const hint = $('#pick-hint');
   hint.hidden = by === 'lang';
-  hint.textContent = by === 'theme' ? '主題會跨語言出題；兒歌和冷門一點的動漫、饒舌歌只在選了主題時出現，不會混進一般題庫。'
+  hint.textContent = by === 'theme' ? '可以複選。兒歌和冷門一點的動畫、饒舌歌只在選了主題時出現，不會混進一般題庫。'
     : by === 'singer' ? '只出這些歌手的歌，選項也都是他們的歌，最考驗真愛粉。' : '';
 }
 function renderMoreSum(){
@@ -1606,7 +1672,12 @@ async function fillWorker(g){
    'ok' = queued, 'skip' = take another song, 'stop' = give up for now. */
 async function prepareSong(g, song){
   let info; const why = {};
-  try { info = await resolveSong(song, { why, wait: () => !g.dead && g.mode !== 'battle' }); }   // battles take another song instead of waiting
+  // a small pool can't afford to drop songs just because Apple was busy; singers with a few songs in the
+  // pool are looked up through their whole catalogue (one search instead of one per song)
+  if (!g.aCount){ g.aCount = new Map(); g.poolArr.forEach(s => g.aCount.set(s.artists[0], (g.aCount.get(s.artists[0]) || 0) + 1)); }
+  const small = g.poolIds.size <= 80;
+  const catalog = !song.anyArtist && (small || (g.sel && g.sel.by === 'singer')) && (g.aCount.get(song.artists[0]) || 0) >= 3;
+  try { info = await resolveSong(song, { why, catalog, patient: small && g.mode !== 'battle', wait: () => !g.dead && g.mode !== 'battle' }); }   // battles take another song instead of waiting
   catch(e){
     if (++g.netFails >= 4){ g.netError = true; return 'stop'; }
     noteNet(`找歌中…（連線不順，換一首試試）`);
@@ -1616,7 +1687,11 @@ async function prepareSong(g, song){
   if (g.dead) return 'stop';
   if (!info){
     const n = g.retry.get(song.id) || 0;
-    if (why.paced && n < 2){ g.retry.set(song.id, n + 1); g.bag.splice(Math.min(4, g.bag.length), 0, song); return 'skip'; }   // try it again a few songs later
+    if (why.paced && n < (small ? 6 : 2)){                  // try it again a few songs later
+      g.retry.set(song.id, n + 1);
+      if (small && g.bag.length < 3){ noteNet('稍等一下，Apple Music 查歌暫停中…'); await sleep(5000); if (g.dead) return 'stop'; }   // nothing else to try meanwhile
+      g.bag.splice(Math.min(4, g.bag.length), 0, song); return 'skip';
+    }
     g.skipped++; g.failed.add(song.id); return 'skip';
   }
   const url = String(info.u).replace(/^http:\/\//, 'https://');
@@ -1838,7 +1913,11 @@ async function nextRound(isSkip){
   if (!it){
     if (g.netError) return showNetError();
     if (g.history.length) return endGame();
-    return showModal('題庫不夠', '這個年代目前找不到可播放的試聽，換個年代試試。', [{ label: '回主選單', primary: true, fn: goHome }]);
+    const by = (g.sel && g.sel.by) || 'lang';
+    const busy = Date.now() < srcStat.itDownUntil || !appleAvailable();
+    const what = by === 'singer' ? '這幾位歌手的歌' : by === 'theme' ? '這些主題的歌' : '這個年代';
+    return showModal('題庫不夠', `${what}目前找不到可播放的試聽` + (busy ? '：Apple Music 查歌暫時忙碌，過一兩分鐘再開一局就好。'
+      : by === 'lang' ? '，換個年代試試。' : '，多選幾個或放寬年代試試。'), [{ label: '回主選單', primary: true, fn: goHome }]);
   }
   const rng = g.daily ? mulberry32(hashStr(g.dateKey + '#' + it.song.title + '|' + it.song.artist)) : cryptoRnd;
   R = {
@@ -2622,7 +2701,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, cleanSel, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

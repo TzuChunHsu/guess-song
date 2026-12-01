@@ -15,7 +15,12 @@ with sync_playwright() as p:
     # ================= DATA =================
     d = pg.evaluate("""() => {
       const E = __erg, B = E.BANK, out = {};
-      out.theme = Object.fromEntries(E.THEMES.map(t => [t[0], B.filter(t[3]).length]));
+      out.theme = Object.fromEntries(E.THEMES.map(t => [t[0], B.filter(t[4]).length]));
+      // a theme never mixes languages from different regions
+      const region = { zh: ['zh', 'tw', 'yue'], yue: ['yue'], jp: ['jp'], kr: ['kr'], en: ['en'], kid: ['zh'] };
+      out.mixed = E.THEMES.filter(t => B.filter(t[4]).some(s => !region[t[3]].includes(s.cat))).map(t => t[0]);
+      out.groups = [...new Set(E.THEMES.map(t => t[3]))];
+      out.renamed = E.poolSel(E.cleanSel({ by: 'theme', themes: ['anime'] }), 1900, 2100).length;   // a saved key from before
       out.year0 = B.filter(s => !s.year).length;
       const langAll = E.poolSel({ by: 'lang', cats: ['zh','tw','yue','en','kr','jp','ot'] }, 1900, 2100);
       out.kidsInLang = langAll.filter(s => s.kids).length;
@@ -31,7 +36,7 @@ with sync_playwright() as p:
       out.jayAll = B.filter(s => s.artists.includes('周杰倫')).length;
       // choices come from the songs being played
       const jayPool = E.poolSel({ by: 'singer', singers: ['周杰倫'] }, 1900, 2100);
-      const animePool = E.poolSel({ by: 'theme', themes: ['anime'] }, 1900, 2100);
+      const animePool = E.poolSel({ by: 'theme', themes: ['jp-anime'] }, 1900, 2100);
       const zhPool = E.poolSel({ by: 'lang', cats: ['zh'] }, 1900, 2100);
       let jayBad = 0, animeBad = 0, kidsBad = 0, zhKids = 0, full = 0, n = 0;
       for (let i = 0; i < 300; i++){
@@ -60,16 +65,20 @@ with sync_playwright() as p:
       Object.assign(out, { stable, spread, days });
       return out;
     }""")
-    check("themes: ten themes, each with enough songs", len(d["theme"]) == 10 and all(v >= 30 for v in d["theme"].values()) and d["theme"]["pop"] > 1000, d["theme"])
+    check("themes: 20+ themes, each with enough songs", len(d["theme"]) >= 20 and all(v >= 18 for v in d["theme"].values()), d["theme"])
+    check("themes: grouped by region, none mixes regions", d["groups"] == ["zh", "yue", "jp", "kr", "en", "kid"] and not d["mixed"], (d["groups"], d["mixed"]))
+    check("themes: the asked-for ones exist", all(k in d["theme"] for k in ["jp-anime", "disney", "zh-rap", "kr-boy", "kr-girl", "kr-ost"]) and d["theme"]["zh-rap"] >= 25 and d["theme"]["disney"] >= 30)
     check("kids songs: Taiwanese only (YOYO and friends), every song has a year", d["year0"] == 0 and len(d["kids"]) >= 35 and all(k.startswith("zh|") for k in d["kids"]) and sum("YOYO" in k for k in d["kids"]) >= 35, d["kids"][:3])
     check("kids songs never mix into the language categories", d["kidsInLang"] == 0)
     check("special songs stay out of the language categories", d["extra"] > 150 and d["extraInLang"] == 0, f'{d["extra"]} special, {d["extraInLang"]} leaked')
     check("special songs do come up in themes", d["extraInThemes"] > 30, d["extraInThemes"])
-    check("singers: 周杰倫 first, only singers with 20+ songs", d["singers"][0] == "周杰倫" and len(d["singers"]) >= 20 and d["singerMin"] >= 20, (len(d["singers"]), d["singerMin"]))
+    check("singers: 周杰倫 first, only singers with 20+ songs", d["singers"][0] == "周杰倫" and len(d["singers"]) >= 33 and d["singerMin"] >= 20, (len(d["singers"]), d["singerMin"]))
+    check("singers: new ones added", all(a in d["singers"] for a in ["張惠妹", "江蕙", "田馥甄", "伍佰", "Beyond", "Ed Sheeran", "IU", "TWICE"]), d["singers"])
     check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
     check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
     check("choices: a 周杰倫 game only offers 周杰倫 songs", d["jayBad"] == 0, d["jayBad"])
     check("choices: an anime game only offers anime songs", d["animeBad"] == 0, d["animeBad"])
+    check("themes: an old saved key (anime) still works", d["renamed"] >= 60, d["renamed"])
     check("choices: a nursery song gets nursery-song choices", d["kidsBad"] == 0, d["kidsBad"])
     check("choices: a 華語 game never offers nursery songs", d["zhKids"] == 0, d["zhKids"])
     check("choices: always the full number", d["full"])
@@ -82,8 +91,8 @@ with sync_playwright() as p:
     check("home: difficulty etc. folded into one line", "普通" in pg.inner_text("#more-sum") and "9 選 1" in pg.inner_text("#more-sum") and pg.locator("#seg-diff").is_hidden(), pg.inner_text("#more-sum"))
     pg.click("#more-opts summary"); check("home: the fold opens", pg.locator("#seg-diff").is_visible())
     pg.click('#tabs-by button[data-by="theme"]')
-    check("home: 依主題 shows 10 theme cards", pg.locator("#chips-cat.themes button").count() == 10 and "流行金曲" in pg.inner_text("#pick-sum"))
-    pg.click('#chips-cat button[data-theme="kids"]'); pg.click('#chips-cat button[data-theme="pop"]')
+    check("home: 依主題 shows the themes under region headings", pg.locator("#chips-cat.themes button").count() == len(d["theme"]) and pg.locator("#chips-cat .th-h").all_inner_texts() == ["華語", "粵語", "日本", "韓國", "西洋", "兒童"] and "偶像劇・華語電影" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
+    pg.click('#chips-cat button[data-theme="kids"]'); pg.click('#chips-cat button[data-theme="zh-ost"]')
     check("home: kids-only count", re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")) and int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1)) == d["theme"]["kids"], pg.inner_text("#pick-sum"))
     pg.click('#chips-cat button[data-theme="kids"]')
     check("home: last theme can't be turned off", pg.locator("#chips-cat button.on").count() == 1 and "至少要選一個主題" in pg.inner_text("#toast"))

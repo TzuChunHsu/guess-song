@@ -3,6 +3,10 @@
 import json, os, sys, opencc
 
 ALIASES = {
+    "頑童MJ116": ["MJ116"], "宋岳庭": [], "兄弟本色": ["G.U.T.S."], "李英宏": [], "葉振棠": ["Michael Ip"],
+    "Encanto Cast": ["Encanto - Cast", "Carolina Gaitán"], "Chen": ["첸", "CHEN"], "Davichi": ["다비치"], "K.Will": ["케이윌"],
+    "Gummy": ["거미"], "Ailee": ["에일리"], "Soyou": ["소유"], "Heize": ["헤이즈"], "Taeyeon": ["TAEYEON", "태연"],
+    "MeloMance": ["멜로망스"], "LYn": ["린"], "T-Max": ["티맥스"], "Lee Juck": ["이적"], "Cho Jung-seok": ["조정석"], "Hyun Bin": ["현빈"],
     "楊臣剛": ["Yang Chengang"], "曾沛慈": ["Pets Tseng"], "王艷薇": ["Evangeline Wong", "Evangeline"],
     "洪佩瑜": ["Pei-Yu Hung", "Hung Pei-Yu"], "宇宙人": ["Cosmos People"],
     "柳爽": ["Liu Shuang"], "音闕詩聽": ["Yinque Shiting"], "趙方婧": ["Zhao Fangjing"], "馬良": ["Ma Liang"], "溫奕心": ["Wen Yixin"],
@@ -138,16 +142,16 @@ ALIASES = {
 
 # Bands: every song of theirs is in the 搖滾樂團 theme. Rappers: every song of theirs is in 饒舌嘻哈
 # (other rap songs carry the rap tag in bank.txt).
-ROCK = set("""五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
+ROCK = {x.replace("_", " ") for x in """五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
 Beyond 張震嶽 動力火車 The_Beatles Queen Eagles Journey Toto Survivor Guns_N'_Roses Nirvana Oasis Bon_Jovi Coldplay Linkin_Park
 Imagine_Dragons OneRepublic The_Police Green_Day Radiohead The_Cranberries Goo_Goo_Dolls The_Killers Twenty_One_Pilots Walk_the_Moon
 Train Maroon_5 Fool's_Garden Avril_Lavigne Bryan_Adams Plain_White_T's Sixpence_None_the_Richer Counting_Crows Glass_Animals
 X_JAPAN スピッツ Mr.Children サザンオールスターズ BUMP_OF_CHICKEN B'z レミオロメン Mrs._GREEN_APPLE SEKAI_NO_OWARI SPYAIR RADWIMPS
 Official髭男dism King_Gnu 10-FEET MONGOL800 WANDS BAAD FLOW KANA-BOON 結束バンド THE_BOOM TK_from_凛として時雨 ZARD SIAM_SHADE
-JUDY_AND_MARY Dragon_Ash DAY6""".replace("_", " ").split())
-RAP = set("""熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
+JUDY_AND_MARY Dragon_Ash DAY6 Aerosmith""".split()}
+RAP = {x.replace("_", " ") for x in """熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
 Macklemore Nicki_Minaj Cardi_B Lil_Wayne B.o.B Flo_Rida 2Pac Dr._Dre Snoop_Dogg Kris_Kross Lil_Nas_X Juice_WRLD Wiz_Khalifa
-Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts""".replace("_", " ").split())
+Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts 頑童MJ116 宋岳庭 兄弟本色 李英宏""".split()}
 
 # Variant forms that a plain T->S conversion does not fold together.
 VARIANTS = {"裏": "里", "祕": "秘", "癡": "痴", "姊": "姐", "爲": "为", "綫": "线", "峯": "峰",
