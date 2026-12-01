@@ -4,7 +4,7 @@
 
 **線上玩：https://tzuchunhsu.github.io/guess-song/**
 
-由 **codegi** 製作（small games, big fun.）。遊戲永遠免費；喜歡的話可以到 [codegi 的贊助頁](https://portaly.cc/codegi/support) 自由贊助，幫忙分擔伺服器、網域和維護費用。首頁最下方有贊助卡片，結算畫面最下面有一行小連結，不會擋到遊戲，也不會解鎖任何內容。品牌圖檔放在 `brand/`。意見回饋、合作或歌單建議：[codegi.studio@gmail.com](mailto:codegi.studio@gmail.com)（網頁頁尾和贊助卡片也有）。
+由 **codegi** 製作（small games, big fun.）。遊戲永遠免費；喜歡的話可以到 [codegi 的贊助頁](https://portaly.cc/codegi/support) 自由贊助，幫忙分擔伺服器、網域和維護費用。首頁和結算畫面最下面各有一行小小的贊助連結，不會擋到遊戲，也不會解鎖任何內容。品牌圖檔放在 `brand/`。意見回饋、合作或歌單建議：[codegi.studio@gmail.com](mailto:codegi.studio@gmail.com)（網頁頁尾也有）。
 
 首頁照順序選三件事：**① 玩法 → ② 出題範圍 → ③ 作答方式**，其他（片段、難度、選項數、時間、年代）收在「難度與更多設定」裡，收起來時顯示一行摘要；「開始」按鈕固定在畫面下方。
 
