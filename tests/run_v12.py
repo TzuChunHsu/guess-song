@@ -21,11 +21,13 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # ================= HOME =================
     c, pg = new_page(b)
-    sup = pg.evaluate("[...document.querySelectorAll('.support a, .support-mini, .foot .brand')].map(a => [a.href, a.target, a.rel])")
+    sup = pg.evaluate("[...document.querySelectorAll('.support a[href^=https], .support-mini, .foot .brand')].map(a => [a.href, a.target, a.rel])")
     check("home: support card links to the codegi page in a new tab", len(sup) == 6 and all(h == "https://portaly.cc/codegi/support" and t == "_blank" and "noopener" in r for h, t, r in sup), sup)
     check("home: support card is optional and below the game settings", pg.locator(".support").is_visible() and pg.evaluate("document.querySelector('.support').compareDocumentPosition(document.querySelector('#btn-start')) & Node.DOCUMENT_POSITION_PRECEDING") > 0)
     pg.locator(".support").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     check("home: codegi logo loads", pg.evaluate("document.querySelector('.support-logo').naturalWidth") == 256)
+    mails = pg.evaluate("[...document.querySelectorAll('a[href^=\"mailto:\"]')].map(a => decodeURIComponent(a.href))")
+    check("home: contact email in the footer and the support card", len(mails) == 2 and all(m.startswith("mailto:codegi.studio@gmail.com?subject=耳熟能詳") for m in mails) and pg.locator(".foot .contact").is_visible(), mails)
     for m in ["survival", "daily", "stage", "classic"]:
         pg.click(f'.mode[data-mode="{m}"]')
         checked = [x.get_attribute("data-mode") for x in pg.locator('.mode[aria-checked="true"]').all()]
