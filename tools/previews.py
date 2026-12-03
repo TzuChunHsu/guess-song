@@ -7,7 +7,7 @@ so a saved link is exactly what the game would have found by itself.
     python3 tools/previews.py harvest PART PARTS OUT [all|missing]   # one slice of the bank
     python3 tools/previews.py merge OUT part-*.json                  # parts + the old file -> previews.json
 
-previews.json: { "v": 1, "ts": ms, "pre": {prefixes}, "p": { "title|artist": [preview, artwork, trackId] } }
+previews.json: { "v": 1, "ts": ms, "pre": {prefixes}, "p": { "title|artist": [preview, artwork, trackId, store if not tw] } }
 """
 import json, re, sys, time, pathlib
 
@@ -42,13 +42,17 @@ def harvest(part, parts, out, mode):
         mine = [k for i, k in enumerate(keys) if i % parts == part and (mode == "all" or k not in old)]
         print(f"part {part}/{parts}: {len(mine)} songs", flush=True)
         for n, k in enumerate(mine):
-            terms = pg.evaluate("k => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const t = __erg.appleTerm(s); return [...new Set([t, __erg.toS(t), s.title])]; }", k)
-            hit, failed = None, 0
-            for t in terms:
+            # Taiwan's store first; then the store of the song's own country (a few songs aren't sold in Taiwan,
+            # their previews play anywhere all the same)
+            terms = pg.evaluate("""k => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const t = __erg.appleTerm(s);
+              const home = { en: 'US', jp: 'JP', kr: 'KR', yue: 'HK', ot: 'US' }[s.cat] || 'US';
+              return [...new Set([t, __erg.toS(t), s.title])].map(x => [x, 'TW']).concat([[t, home]], home !== 'US' ? [[t, 'US']] : []); }""", k)
+            hit, failed, store = None, 0, "TW"
+            for t, store in terms:
                 for attempt in range(3):
                     time.sleep(GAP)
                     try:
-                        hit = pg.evaluate("async ([k, t]) => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const r = await __erg.searchItunes(s, t, 'TW'); return r.length ? r[0] : null; }", [k, t])
+                        hit = pg.evaluate("async ([k, t, c]) => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const r = await __erg.searchItunes(s, t, c); return r.length ? r[0] : null; }", [k, t, store])
                         break
                     except Exception as e:                       # refused (rate limit) or timed out: rest, try again
                         failed += 1
@@ -59,7 +63,7 @@ def harvest(part, parts, out, mode):
             if hit and hit.get("u"):
                 tid = re.search(r"[?&]i=(\d+)", hit.get("link") or "")
                 pic = re.sub(r"/\d+x\d+bb\.[a-z]+$", "", hit.get("thumb") or "")
-                res[k] = [short(hit["u"], PRE["u"]), short(pic, PRE["a"]), tid.group(1) if tid else ""]
+                res[k] = [short(hit["u"], PRE["u"]), short(pic, PRE["a"]), tid.group(1) if tid else ""] + ([store.lower()] if store != "TW" else [])
                 log["ok"] += 1
             elif failed:
                 log["error"] += 1

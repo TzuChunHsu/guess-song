@@ -1024,7 +1024,7 @@ function preInfo(song){
   const full = (v, pre) => !v ? '' : /^https?:/.test(v) ? v : (pre || '') + v;
   const pic = full(e[1], P.a);
   return { u: full(e[0], P.u), art: pic ? pic + '/600x600bb.jpg' : '', thumb: pic ? pic + '/100x100bb.jpg' : '',
-    link: e[2] ? 'https://music.apple.com/tw/song/' + e[2] : '', src: 'Apple Music', alts: [], ts: Date.now(), pre: true };
+    link: e[2] ? `https://music.apple.com/${e[3] || 'tw'}/song/${e[2]}` : '', src: 'Apple Music', alts: [], ts: Date.now(), pre: true };
 }
 const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.title; };   // K-pop: the English group name
 async function resolveSong(song, opt = {}){

@@ -150,7 +150,7 @@
 | `src/bank.txt` | 題庫，一行一首：`歌名(/別名)\|歌手(、合唱)\|年份\|標籤`，用 `@zh` `@tw` `@yue` `@en` `@kr` `@jp` `@ot` 分類；標籤可留空，`anime` 動漫、`kids` 兒歌、`rap` 饒舌、`ost` 影視主題曲、`wed` 婚禮、`cheer` 勵志、`x` 只在主題或歌手類別出現（不進一般題庫）；搖滾和饒舌歌手在 `build.py` 的 `ROCK`／`RAP` 名單裡會自動加標籤，男團女團和合唱對唱由歌手資料自動判斷；同一位歌手的同一首歌重複會在建置時擋下 |
 | `src/vendor/qrcode.min.js` | 成績圖上的 QR code（qrcode-generator 2.0.4，Kazuhiko Arase，MIT 授權） |
 | `previews.json` | 每首歌事先查好的 Apple Music 試聽連結（GitHub 自動產生，不用手動改） |
-| `tools/previews.py`、`.github/workflows/previews.yml` | 產生 `previews.json` 的程式和排程：8 台機器分頭查、每週一更新，題庫改動時只補查新歌；結果摘要在 `previews-log.json` |
+| `tools/previews.py`、`.github/workflows/previews.yml` | 產生 `previews.json` 的程式和排程：8 台機器分頭查（先查台灣商店，查不到再查歌曲本國和美國商店）、每週一更新，題庫改動時只補查新歌；結果摘要在 `previews-log.json` |
 | `src/build.py` | 把題庫、簡繁對照、歌手別名、副歌時間、對戰程式組成 `index.html` |
 | `src/make_assets.py` | 產生分享預覽圖和圖示 |
 | `tests/` | Playwright 自動測試；`fake_firebase.py` 是模擬 Firebase 的本機伺服器 |
@@ -179,6 +179,7 @@ python3 tests/run_options.py index.html src/bank.txt        # 干擾選項：同
 python3 tests/run_categories.py index.html src/bank.txt     # 依語言／主題／歌手出題、主題不混地區、特別題庫不外流、每日題目穩定
 python3 tests/run_singer_pool.py index.html src/bank.txt    # 只選一位歌手：歌手歌單配對、Apple 暫停時改用 Deezer、舊的查無紀錄重查
 python3 tests/run_previews.py index.html src/bank.txt       # 事先查好的試聽連結：完全不用查歌、連結播不出來改即時查、年代預設 1985
+python3 tests/run_taiwan.py index.html src/bank.txt [舊版資料夾]  # 模擬台灣玩家（iPhone、zh-TW、台北時區）在 Apple 查歌被擋、Deezer 查不到時照樣能玩；給舊版資料夾會先重現修正前的「找歌中」
 python3 tests/run_typing.py index.html src/bank.txt         # 打字作答：繁簡、錯字、別名、重試、不知道、提示字
 python3 tests/run_tv.py index.html src/bank.txt             # 主持模式：電視放歌、手機作答、房主控制下一首、一起玩、打字
 python3 tests/run_room_names.py index.html src/bank.txt     # 房間名稱（含 test 這種 4 個字母的名字）
