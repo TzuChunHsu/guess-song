@@ -69,6 +69,14 @@ def harvest(part, parts, out, mode):
                 log["error"] += 1
             else:
                 log["miss"] += 1
+                # what Apple did answer, to see why nothing matched (a different title or artist name)
+                try:
+                    time.sleep(GAP)
+                    raw = pg.evaluate("""async t => { const d = await __erg.jsonp('https://itunes.apple.com/search?term=' + encodeURIComponent(t) + '&country=TW&media=music&entity=song&limit=5', 7000);
+                      return ((d && d.results) || []).map(r => r.trackName + ' | ' + r.artistName); }""", terms[0][0])
+                    log.setdefault("seen", {})[k] = raw
+                except Exception:
+                    pass
             if n % 25 == 0:
                 print(f"  {n}/{len(mine)} ok {log['ok']} miss {log['miss']} error {log['error']}", flush=True)
         b.close()
@@ -95,8 +103,9 @@ def merge(out, files):
     merged = {k: new.get(k) or old.get(k) for k in sorted(bank) if new.get(k) or old.get(k)}
     doc = {"v": 1, "ts": int(time.time() * 1000), "pre": PRE, "p": merged}
     pathlib.Path(out).write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    seen = {k: v for l in logs for k, v in l.pop("seen", {}).items() if k not in merged}
     summary = {"songs": len(bank), "saved": len(merged), "found_now": len(new),
-               "missing": sorted(bank - set(merged))[:300], "parts": logs}
+               "missing": sorted(bank - set(merged))[:300], "apple_answered": seen, "parts": logs}
     (ROOT / "previews-log.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(merged)}/{len(bank)} songs have a saved link ({len(new)} found now)")
 
