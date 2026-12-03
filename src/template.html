@@ -1685,9 +1685,15 @@ async function fillWorker(g){
   const ahead = g.mode === 'battle' ? 3 : 2;
   while (!g.dead && g.queue.length + (g.inflight || 0) < ahead && !g.netError){
     if (!g.bag.length && !refillBag(g)) break;
-    const song = g.bag.shift();
+    let song = g.bag.shift();
     if (g.played.has(song.id) || g.failed.has(song.id)) continue;
     if ((g.chorus && chorusSkip(song)) || isDead(song)){ g.failed.add(song.id); continue; }   // failed: a refill never loops on them
+    // the player is waiting and this song needs a live search (slow, or impossible on some networks): take a
+    // nearby song with a saved link first; this one is looked up a few songs later, in the background
+    if (PRE && !g.daily && !g.queue.length && !preInfo(song)){
+      const j = g.bag.findIndex((s, i) => i < 12 && preInfo(s) && !g.played.has(s.id) && !g.failed.has(s.id) && !isDead(s) && !(g.chorus && chorusSkip(s)));
+      if (j >= 0){ const t = g.bag.splice(j, 1)[0]; g.bag.splice(Math.min(3, g.bag.length), 0, song); song = t; }
+    }
     g.inflight = (g.inflight || 0) + 1;
     let r;
     try { r = await prepareSong(g, song); } catch(e){ g.skipped++; r = 'skip'; }
