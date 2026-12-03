@@ -938,7 +938,8 @@ function candScore(song, name, artistName, album){
   if (song.anyArtist){ if (s < 9 || KNOWN_ARTIST_KEYS.some(k => na.includes(k))) return -1; }
   else if (!song.akeys.some(k => na.includes(k))) return -1;
   const own = re => re.test(song.title);                // 〈她來聽我的演唱會〉 is a studio song
-  const tag = (re, txt) => txt && re.test(txt) && !own(re);
+  const feat = t => (t || '').replace(/[(\[（【][^)\]）】]*\b(feat|ft|with)\b[^)\]）】]*[)\]）】]/gi, ' ');   // 「(feat. DJ SODA)」 is a guest, not a DJ remix
+  const tag = (re, txt) => txt && re.test(feat(txt)) && !own(re);
   if (tag(NOT_STUDIO, name) || tag(NOT_STUDIO, album) || otherLang(song, name)) return -1;
   if (tag(LIVE, name) || tag(LIVE, album)) return s - 6;   // 10 → 4: any studio match ranks first
   return s;
@@ -1372,7 +1373,7 @@ const THEME_GROUPS = [['zh', '華語'], ['yue', '粵語'], ['jp', '日本'], ['k
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
   ['zh-ost', '偶像劇・華語電影', '〈小幸運〉〈那些年〉〈曖昧〉', 'zh', s => hasTag(s, 'ost') && ZH.includes(s.cat)],
-  ['zh-rap', '中文饒舌', '熱狗、頑童MJ116、〈雙截棍〉', 'zh', s => hasTag(s, 'rap') && ZHY.includes(s.cat)],
+  ['zh-rap', '中文饒舌', '玖壹壹、兄弟本色、頑童MJ116、熱狗', 'zh', s => hasTag(s, 'rap') && ZHY.includes(s.cat)],
   ['zh-band', '華語樂團', '五月天、蘇打綠、Beyond', 'zh', s => hasTag(s, 'rock') && ZHY.includes(s.cat)],
   ['zh-group', '華語團體', 'S.H.E、小虎隊、F4、玖壹壹', 'zh', s => s.group && !hasTag(s, 'rock') && ZH.includes(s.cat)],
   ['zh-duet', '華語對唱', '〈屋頂〉〈今天你要嫁給我〉', 'zh', s => s.artists.length >= 2 && !s.kids && ZHY.includes(s.cat)],
