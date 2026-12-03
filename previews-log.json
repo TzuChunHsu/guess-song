@@ -1,107 +1,65 @@
 {
  "songs": 2036,
- "saved": 1932,
- "found_now": 2,
+ "saved": 1974,
+ "found_now": 42,
  "missing": [
-  "100種生活|盧廣仲",
-  "All I Wanna Do|Jay Park",
   "Because I'm Stupid|SS501",
   "Boulevard of Broken Dreams|Green Day",
   "CAN YOU CELEBRATE?|安室奈美恵",
   "Can You See My Heart|Heize",
-  "Christmas Tree|V",
   "Creep|Radiohead",
   "Daechwita|Agust D",
-  "ENCORE|S.H.E",
   "Fire|BTS",
   "Grateful Days|Dragon Ash",
   "How We Roll|頑童MJ116",
-  "I Gotta Feeling|The Black Eyed Peas",
   "I Hate Myself Sometimes|派偉俊、李浩瑋",
-  "Mister|KARA",
-  "Nxde|(G)I-DLE",
   "Paradise|T-Max",
-  "Permission to Dance|BTS",
-  "Plastic Love|竹内まりや",
-  "Queencard|(G)I-DLE",
-  "Sweet Night|V",
-  "TOMBOY|(G)I-DLE",
-  "That Man|Hyun Bin",
-  "Where Is the Love?|The Black Eyed Peas",
   "Without You|高爾宣",
   "らいおんハート|SMAP",
   "マルシェ|KICK THE CAN CREW",
-  "ムーンライト伝説|DALI",
   "一生只督妳一人|玖壹壹",
   "三萬英呎|迪克牛仔",
   "不讓我的眼淚陪我過夜|齊秦",
   "世界に一つだけの花|SMAP",
   "世界第一等|劉德華",
-  "丸の内サディスティック|椎名林檎",
-  "今夜你會不會來|黎明",
   "今天|劉德華",
-  "今天你要嫁給我|陶喆、蔡依林",
-  "你是我的花朵|伍佰",
-  "你的樣子|羅大佑",
   "你知道我在等你們分手嗎|張洪量",
   "偷客兄|頑童MJ116",
-  "偷走你的心|陳零九、邱鋒澤",
   "傷心的所在|施文彬",
   "冰雨|劉德華",
   "勇気100%|光GENJI",
   "北方的狼|齊秦",
-  "十七歲的雨季|林志穎",
-  "原來你也在這裡|劉若英",
   "叫你一聲My Love|施文彬",
-  "喜歡你|Beyond",
   "嗶嗶嗶|謝金燕",
-  "國境之南|范逸臣",
   "壞鄰居|頑童MJ116",
   "夏天的風|溫嵐",
-  "外面的世界|齊秦",
-  "夜夜夜夜|齊秦",
   "夜空ノムコウ|SMAP",
-  "她來聽我的演唱會|張學友",
   "如果還有明天|薛岳",
-  "媽媽請你也保重|文夏",
-  "就是愛你|陶喆",
   "差不多先生|熱狗",
   "幹大事|頑童MJ116",
   "往事隨風|齊秦",
-  "從開始到現在|張信哲",
-  "微笑都嚕嚕|YOYO家族藝人",
   "心動|林曉培",
   "思慕的人|洪一峰",
-  "情深深雨濛濛|趙薇",
   "愛人醉落去|葉啟田",
   "愛像太平洋|任賢齊",
-  "我呸|蔡依林",
   "我好喜歡你|梁靜茹",
   "我的少女時代|田馥甄",
   "捲菸|美秀集團",
-  "放生|范逸臣",
   "數字歌|范曉萱",
   "時の流れに身をまかせ|鄧麗君",
   "有一個姑娘|趙薇",
   "樂之路|陶喆",
-  "檸檬樹|蘇慧倫",
   "流浪到淡水|金門王、李炳輝",
-  "真的愛你|Beyond",
   "真的見証|Beyond",
-  "給自己的歌|李宗盛",
   "練舞功|謝金燕",
   "老鼠愛大米|楊臣剛",
   "舊情綿綿|洪一峰",
   "船過水無痕|蔡小虎",
-  "蝸牛|周杰倫",
-  "親愛的你怎麼不在我身邊|江美琪",
   "跟你說聽你說|陳淑樺",
   "辣台妹|頑童MJ116",
   "追追追|黃妃",
   "那年夏天寧靜的海|黃義達",
-  "酒干倘賣無|蘇芮",
   "雙人枕頭|王識賢",
-  "難念的經|周華健",
   "電火王|美秀集團",
   "非常女|黃妃",
   "韓流來襲|熱狗",
@@ -116,13 +74,6 @@
    "生煎包 | 頑童MJ116",
    "敞篷車 | 頑童MJ116"
   ],
-  "Mister|KARA": [
-   "미스터 | KARA",
-   "Mister (Japanese Version) | KARA",
-   "Step | KARA",
-   "Kara | Bank Band",
-   "ミスター | YOASOBI"
-  ],
   "Paradise|T-Max": [
    "I AM | IVE",
    "Faded | Alan Walker",
@@ -130,61 +81,34 @@
    "Paradise | Lil Uzi Vert",
    "Paradise | 東方神起"
   ],
-  "Plastic Love|竹内まりや": [
-   "Plastic Love | 竹內瑪利亞",
-   "Plastic Love | 竹內瑪利亞",
-   "Plastic Love [12\" Extended Club Mix] | 竹內瑪利亞",
-   "Plastic Love (12\" Length ReMix) | 竹內瑪利亞",
-   "Plastic Love (Karaoke) | 竹內瑪利亞"
+  "三萬英呎|迪克牛仔": [],
+  "世界第一等|劉德華": [
+   "世界第一等 | 伍佰",
+   "世界第一等 (Live) | 伍佰 & China Blue",
+   "天人水 | 劉德華",
+   "最受歡迎男歌手 | 劉德華",
+   "我唔識字 | 劉德華"
   ],
-  "らいおんハート|SMAP": [
-   "らいおんハート (SMAP) | Vega☆オルゴール",
-   "らいおんハート (オルゴール) | Relaxing Orgel",
-   "Lion Heart | Relaxing Orgel",
-   "らいおんハート (オルゴール) | Orgel Sound J-Pop",
-   "らいおんハート (SMAP) | Orgel Sound J-Pop"
+  "勇気100%|光GENJI": [
+   "勇気100% (原曲歌手: 光GENJI) | 歌っちゃ王",
+   "勇気100% (第1期 OP) | Yutaka Kanno",
+   "勇気100% | なにわ男子",
+   "勇気100% | なにわ男子",
+   "勇気100% | 坂田めぐみ"
   ],
-  "叫你一聲My Love|施文彬": [
-   "茫茫到深更 | 施文彬",
-   "傷心酒店 (Remastered) | 江蕙 & 施文彬",
-   "傷心酒店 (Remastered) | 施文彬 & 江蕙",
-   "叫你一聲 My Love (2025 Remastered) | 小虎隊",
-   "叫你一聲 My Love | 小虎隊"
+  "夏天的風|溫嵐": [
+   "夏日の風 | 温嵐",
+   "熱浪 | 温嵐",
+   "夏天的風 | 元衛覺醒",
+   "夏天的風 | Uu",
+   "夏天的風 | 彭芳"
   ],
-  "國境之南|范逸臣": [
-   "國境之南 | 範逸臣",
-   "Love Story | 範逸臣",
-   "無樂不作 | 範逸臣",
-   "放生 | 範逸臣",
-   "Piano | 範逸臣"
-  ],
-  "如果還有明天|薛岳": [
-   "如果還有明天 (feat. 薛岳&柯有倫) | 信",
-   "日子才會比較好過+如果還有明天 | 薜岳",
-   "那一場風花雪月的事 (Live) | 周治平",
-   "那一场风花雪月的事 | 周治平",
-   "那一場風花雪月的事 | 音樂磁場"
-  ],
-  "微笑都嚕嚕|YOYO家族藝人": [
-   "微笑嘟嚕嚕 | YOYO家族藝人",
-   "洗澡呱呱呱 | YOYO家族藝人",
-   "點十成金 | YOYO家族藝人",
-   "數字123 | YOYO家族藝人",
-   "時鐘在走路 | YOYO家族藝人"
-  ],
-  "思慕的人|洪一峰": [
-   "思慕的人 | 洪榮宏",
-   "思慕的人 | 葉啟田",
-   "思慕的人 (Live) | 莫文蔚",
-   "思慕的人 | 羅時豐",
-   "思慕的人 | 蔡秋鳳"
-  ],
-  "情深深雨濛濛|趙薇": [
-   "情深深雨濛濛 | 古巨基, 蘇有朋 & 趙薇",
-   "情深深雨濛濛 | 楊胖雨",
-   "情深深雨濛濛 (Live) | 翟瀟聞",
-   "情深深雨濛濛 | 黑鴨子",
-   "情深深雨濛濛 | 孫露"
+  "往事隨風|齊秦": [
+   "往事隨風 | 江智民",
+   "佳人如夢 | 秦齊",
+   "那些與青春有關的歌 (DJ默涵版) | 王翼焱",
+   "為何 | 何嘉麗",
+   "為何 | 何嘉麗"
   ],
   "捲菸|美秀集團": [
    "捲菸 / 擋一根捲菸 - DJ小庭 Remix | 美秀集團 & 林汉庭",
@@ -192,23 +116,10 @@
   ],
   "數字歌|范曉萱": [
    "數字戀愛 | 范曉萱",
-   "數字戀愛 | 范曉萱",
    "我要我們在一起 | 范曉萱",
    "氧氣 (缺氧版) | 范曉萱",
+   "雪人 | 范曉萱",
    "Darling | 范曉萱"
-  ],
-  "給自己的歌|李宗盛": [
-   "給自己的歌 (Live) | 李宗盛",
-   "給自己的歌 | 縱貫線",
-   "給自己的歌 (feat. 陳梓童 & 容祖兒) | 陳小紜, 蔣璐霞, 呂一, 江映蓉 & 張馨予",
-   "給自己的歌 | 縱貫線",
-   "山丘 | 李宗盛"
-  ],
-  "酒干倘賣無|蘇芮": [
-   "酒矸倘賣無 (電影《搭錯車》歌曲) | 蘇芮",
-   "酒矸倘賣無 (電影\"搭錯車\"歌曲) | 蘇芮",
-   "酒矸倘賣無 (電影《搭錯車》歌曲) | 蘇芮",
-   "酒矸倘賣無 (電影\"搭錯車\"歌曲) | 蘇芮"
   ],
   "CAN YOU CELEBRATE?|安室奈美恵": [
    "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) [ピアノ] | Relaxing Piano",
@@ -231,47 +142,33 @@
    "Creep | Daniela Andrade",
    "Creep (SAN) | ATEEZ"
   ],
-  "你是我的花朵|伍佰": [
-   "妳是我的花朵 | 伍佰 & China Blue",
-   "妳是我的花朵 (Live) | 伍佰 & China Blue",
-   "妳是我的花朵 (Live) | 伍佰 & 鳳小岳",
-   "妳是我的花朵 (“雙面對決” Live) | 伍佰 & China Blue",
-   "你是我的花朵(Live) | 伍佰&China blue"
+  "らいおんハート|SMAP": [
+   "らいおんハート (SMAP) | Vega☆オルゴール",
+   "らいおんハート (オルゴール) | Relaxing Orgel",
+   "Lion Heart | Relaxing Orgel",
+   "らいおんハート (オルゴール) | Orgel Sound J-Pop",
+   "らいおんハート (SMAP) | Orgel Sound J-Pop"
   ],
-  "偷走你的心|陳零九、邱鋒澤": [
-   "偷走你的心 | 九澤CP",
-   "偷走你的心 | 九澤CP",
-   "我在月亮上面唱情歌 | 陳零九",
-   "可能我不懂 | 陳零九",
-   "廢物 | 陳零九"
+  "叫你一聲My Love|施文彬": [
+   "茫茫到深更 | 施文彬",
+   "傷心酒店 (Remastered) | 江蕙 & 施文彬",
+   "傷心酒店 (Remastered) | 施文彬 & 江蕙",
+   "半條情歌 | 施文彬",
+   "傷心酒店 (版本一) | 江蕙 & 施文彬"
   ],
-  "喜歡你|Beyond": [
-   "喜歡你 | Beyond",
-   "喜歡妳 | Beyond",
-   "喜歡妳 | Beyond",
-   "喜歡你 (Live) | 摩登兄弟, 白舉綱, 張芸京 & 劉維",
-   "帶你飛 | 告五人"
+  "如果還有明天|薛岳": [
+   "如果還有明天 (feat. 薛岳&柯有倫) | 信",
+   "日子才會比較好過+如果還有明天 | 薜岳",
+   "那一場風花雪月的事 (Live) | 周治平",
+   "那一场风花雪月的事 | 周治平",
+   "那一場風花雪月的事 | 音樂磁場"
   ],
-  "她來聽我的演唱會|張學友": [
-   "她來聽我的演唱會 | 張學友",
-   "她來聽我的演唱會 (Live) | 張學友",
-   "她來聽我的演唱會 (Live) | 張學友",
-   "她來聽我的演唱會 | 張學友",
-   "她來聽我的演唱會 (Live) | 張學友"
-  ],
-  "媽媽請你也保重|文夏": [
-   "媽媽請妳也保重 | 文夏",
-   "媽媽請你也保重 | 葉啟田",
-   "媽媽請你也保重 (“雙面對決” Live) | 伍佰 & China Blue",
-   "媽媽請你也保重 (Live版) | 洪榮宏",
-   "媽媽請你也保重 | 葉啟田"
-  ],
-  "愛像太平洋|任賢齊": [
-   "傷心太平洋 | 任賢齊",
-   "任逍遙 | 任賢齊",
-   "對面的女孩看過來 | 任賢齊",
-   "我是一隻魚 | 任賢齊",
-   "心情車站 | 任賢齊"
+  "思慕的人|洪一峰": [
+   "思慕的人 | 洪榮宏",
+   "思慕的人 | 葉啟田",
+   "思慕的人 (Live) | 莫文蔚",
+   "思慕的人 | 羅時豐",
+   "思慕的人 | 蔡秋鳳"
   ],
   "樂之路|陶喆": [
    "寂寞的季節 | 陶喆",
@@ -302,6 +199,27 @@
    "黃昏的故鄉 (Live) | 江蕙",
    "黃昏的故鄉 | 音樂磁場"
   ],
+  "愛像太平洋|任賢齊": [
+   "傷心太平洋 | 任賢齊",
+   "任逍遙 | 任賢齊",
+   "對面的女孩看過來 | 任賢齊",
+   "我是一隻魚 | 任賢齊",
+   "心情車站 | 任賢齊"
+  ],
+  "我的少女時代|田馥甄": [
+   "小幸運 (電影《我的少女時代》主題曲) | 田馥甄",
+   "愛了很久的朋友 (電影《後來的我們》插曲) | 田馥甄",
+   "你就不要想起我 | 田馥甄",
+   "魔鬼中的天使 (Angel devil) | 田馥甄",
+   "寂寞寂寞就好 | 田馥甄"
+  ],
+  "Grateful Days|Dragon Ash": [
+   "Grateful (Airmow Remix) | NEFFEX",
+   "Grateful | Mahalia",
+   "Grateful (Noise) | Juna",
+   "Dragon | RESCENE",
+   "Grateful | 亞歷克西斯・弗倫奇"
+  ],
   "不讓我的眼淚陪我過夜|齊秦": [
    "不讓我的眼淚陪我過夜 | 周蕙",
    "不讓我的眼淚陪我過夜 | 李翊君",
@@ -327,68 +245,6 @@
    "差不多姑娘 (Live) | 鄧紫棋",
    "除了說唱我什麼都不會 | MC HOTDOG"
   ],
-  "我的少女時代|田馥甄": [
-   "小幸運 (電影《我的少女時代》主題曲) | 田馥甄",
-   "愛了很久的朋友 (電影《後來的我們》插曲) | 田馥甄",
-   "你就不要想起我 | 田馥甄",
-   "魔鬼中的天使 (Angel devil) | 田馥甄",
-   "寂寞寂寞就好 | 田馥甄"
-  ],
-  "100種生活|盧廣仲": [
-   "100種生活 (Live) | 盧廣仲",
-   "我愛你 | 盧廣仲",
-   "魚仔 | 盧廣仲",
-   "幾分之幾 (電影《花甲大人轉男孩》主題曲) | 盧廣仲",
-   "愛情怎麼了嗎 | 盧廣仲"
-  ],
-  "ENCORE|S.H.E": [
-   "我愛你 | S.H.E",
-   "候鳥 | S.H.E",
-   "金鐘罩鐵布衫 | S.H.E",
-   "痛快 | S.H.E",
-   "encore | Hey! Say! JUMP"
-  ],
-  "Grateful Days|Dragon Ash": [
-   "Grateful (Airmow Remix) | NEFFEX",
-   "Grateful | Mahalia",
-   "Grateful (Noise) | Juna",
-   "Dragon | RESCENE",
-   "Grateful | 亞歷克西斯・弗倫奇"
-  ],
-  "I Gotta Feeling|The Black Eyed Peas": [
-   "I Gotta Feeling | Black Eyed Peas",
-   "I Gotta Feeling | Black Eyed Peas",
-   "I Gotta Feeling | Black Eyed Peas",
-   "I Gotta Feeling | Black Eyed Peas"
-  ],
-  "丸の内サディスティック|椎名林檎": [
-   "Marunouchi Sadistic | 椎名林檎",
-   "Marunouchi Sadistic (Neetskills Remix) | 椎名林檎",
-   "Marunouchi Sadistic | 椎名林檎",
-   "Marunouchi Sadistic (Miso Remix) | 椎名林檎 & Miso",
-   "丸の内サディスティック (Piano Ver.) | 鋼琴迴聲"
-  ],
-  "今夜你會不會來|黎明": [
-   "今夜妳會不會來 | 黎明",
-   "今夜妳會不會來 (國) | 黎明",
-   "今夜妳會不會來 | 黎明",
-   "今夜妳會不會來 | 黎明",
-   "今夜妳會不會來 | 黎明"
-  ],
-  "冰雨|劉德華": [
-   "冰雨 | 伍佰 & China Blue",
-   "無情的雨無情的你 | 劉德華",
-   "冰雨 | 高勝美",
-   "冰雨 | 邵偉龍",
-   "冰雨 | 好Fun唱"
-  ],
-  "外面的世界|齊秦": [
-   "外面的世界 (現場版) | 齊秦",
-   "外面的世界 | 莫文蔚",
-   "外面的世界 (Emo版) | 蔥香科學家",
-   "外面的世界 (Live) | 莫文蔚",
-   "外面的世界 | NYA奈亞"
-  ],
   "追追追|黃妃": [
    "千里追 | 黃妃",
    "黃貴妃 | 黃妃",
@@ -411,17 +267,26 @@
    "左轉燈 (1000 Times+1) [feat. mac ova seas] | 派偉俊",
    "忘記你 | 派偉俊 & Tyson Yoshi"
   ],
-  "Nxde|(G)I-DLE": [
-   "Nxde | i-dle",
-   "Nxde (Steve Aoki Remix) | i-dle & STEVE AOKI",
-   "LOVE | i-dle",
-   "Nxde (Piano Version) | CIP Music"
+  "冰雨|劉德華": [
+   "冰雨 | 伍佰 & China Blue",
+   "無情的雨無情的你 | 劉德華",
+   "冰雨 | 高勝美",
+   "冰雨 | 邵偉龍",
+   "冰雨 | 好Fun唱"
   ],
-  "Queencard|(G)I-DLE": [
-   "Queencard | i-dle",
-   "Queencard (Japanese ver.) | i-dle",
-   "LION | i-dle",
-   "Queencard (Piano Version) | CIP Music"
+  "練舞功|謝金燕": [
+   "練舞功 | 陽光女子合唱團",
+   "酷 | 謝和弦",
+   "失戀慶功宴 | 魚乾",
+   "就是要你知道 (feat. Sea Level) | 謝和弦",
+   "都來了 | 彭佳慧"
+  ],
+  "Because I'm Stupid|SS501": [
+   "僕はバカだから (アコースティックバージョン) | 金賢重",
+   "Mean It | LAUV & LANY",
+   "because I'm stupid? (feat. KIXO) | CHUU",
+   "because I'm stupid? | JUNE",
+   "I'm So Tired... | LAUV & Troye Sivan"
   ],
   "マルシェ|KICK THE CAN CREW": [
    "1000% | KICK THE CAN CREW",
@@ -454,122 +319,12 @@
    "三年後的我 | 葉啟田",
    "三年後的我 | 葉啟田"
   ],
-  "我呸|蔡依林": [
-   "Play我呸 | JOLIN蔡依林",
-   "Play我呸 | JOLIN蔡依林",
-   "我 | JOLIN蔡依林",
-   "你睡醒再看 | JOLIN蔡依林",
-   "我 | JOLIN蔡依林"
-  ],
-  "放生|范逸臣": [
-   "放生 | 範逸臣",
-   "放生 | 範逸臣",
-   "放生 | 範逸臣"
-  ],
-  "真的愛你|Beyond": [
-   "真的愛妳 | Beyond",
-   "真的愛你 | Beyond",
-   "愛你 | 王心凌",
-   "愛你 | 王心凌",
-   "愛 | 莫文蔚"
-  ],
-  "練舞功|謝金燕": [
-   "練舞功 | 陽光女子合唱團",
-   "酷 | 謝和弦",
-   "失戀慶功宴 | 魚乾",
-   "就是要你知道 (feat. Sea Level) | 謝和弦",
-   "都來了 | 彭佳慧"
-  ],
-  "難念的經|周華健": [
-   "難唸的經 | 周華健",
-   "難唸的經 | 周華健",
-   "難唸的經 | 周華健",
-   "難唸的經 (Live) | 周華健",
-   "難念的經(Live) | 周華健"
-  ],
-  "All I Wanna Do|Jay Park": [
-   "All I Wanna Do (Korean Version) [feat. Hoody & Loco] | 朴宰範",
-   "All I Wanna Do | 雪瑞兒可洛",
-   "All I Wanna Do | 雪瑞兒可洛",
-   "All I Wanna Do | Martin Jensen",
-   "All I Wanna Do | MOONBIN&SANHA"
-  ],
-  "Because I'm Stupid|SS501": [
-   "僕はバカだから (アコースティックバージョン) | 金賢重",
-   "Mean It | LAUV & LANY",
-   "because I'm stupid? (feat. KIXO) | CHUU",
-   "because I'm stupid? | JUNE",
-   "I'm So Tired... | LAUV & Troye Sivan"
-  ],
-  "Christmas Tree|V": [
-   "Christmas Tree | 金泰亨",
-   "Christmas Tree | 金泰亨",
-   "Christmas Tree (Inst.) | 金泰亨",
-   "Christmas Tree (Cherry Blossoms Version) | 南惠順 & Kim Kyung Hee",
-   "Christmas Tree (V Violin Duet) | OMJamie"
-  ],
-  "Permission to Dance|BTS": [
-   "Permission to Dance (Live) | 防彈少年團",
-   "DNA (Live) | 防彈少年團",
-   "Dynamite (Live) | 防彈少年團",
-   "Boy With Luv (feat. Halsey) | 防彈少年團"
-  ],
-  "That Man|Hyun Bin": [
-   "The Man | 玄彬",
-   "그 남자 | 玄彬",
-   "The Man | 玄彬",
-   "LEveL (feat. TOMORROW X TOGETHER) | SawanoHiroyuki[nZk]",
-   "가질 수 없는 너 | 玄彬"
-  ],
-  "Where Is the Love?|The Black Eyed Peas": [
-   "Where Is The Love? | Black Eyed Peas",
-   "Where Is the Love? (iTunes Originals Version) | Black Eyed Peas",
-   "Where Is The Love? | Black Eyed Peas",
-   "Where Is the Love? | Ni/Co & Ni/Co's Covers"
-  ],
-  "Without You|高爾宣": [
-   "Why You Gonna Lie | 高爾宣",
-   "愛上現在的我 (feat. 高爾宣 OSN) | 閻奕格",
-   "Be Alright | 高爾宣",
-   "Hold On | 高爾宣 & 派偉俊",
-   "Without You | 王浚羽"
-  ],
-  "一生只督妳一人|玖壹壹": [
-   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 方麗盈, 林靜儀, 魯振順, Aman Fong, 吳冰, 麥德羅 & 鄧瑞霞",
-   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 羅樺"
-  ],
-  "世界に一つだけの花|SMAP": [
-   "世界に一つだけの花 [Live] | 槙原敬之",
-   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2005) | 槙原敬之",
-   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2004) | 槙原敬之",
-   "世界に一つだけの花 (cELEBRATION 2015) [Live] | 槙原敬之",
-   "世界に一つだけの花 | FIRE DOG 69"
-  ],
-  "你的樣子|羅大佑": [
-   "你的樣子 (Live) | 羅大佑",
-   "你的樣子 | 林志炫",
-   "你的樣子 (Live) | 羅大佑",
-   "妳的樣子 | 羅大佑",
-   "你的樣子 (Live) | 彭佳慧"
-  ],
-  "傷心的所在|施文彬": [
-   "離開傷心的所在 | 施文彬",
-   "再會啦心愛的無緣的人 | 施文彬",
-   "傷心酒店 (Remastered) | 江蕙 & 施文彬",
-   "傷心酒店 (Remastered) | 施文彬 & 江蕙",
-   "傷心酒店 (版本一) | 江蕙 & 施文彬"
-  ],
-  "壞鄰居|頑童MJ116": [],
-  "幹大事|頑童MJ116": [
-   "SPOTLIGHT | 頑童MJ116",
-   "COSTLY LOVE | 頑童MJ116",
-   "Just Believe (Live) | 頑童MJ116",
-   "浪漫一下 (Live) | 頑童MJ116",
-   "Spotlight (Live) | 頑童MJ116"
-  ],
   "時の流れに身をまかせ|鄧麗君": [
    "時の流れに身をまかせ (Remix) | 鄧麗君",
-   "Tokino Nagareni Miwo Makase (feat. 鄧麗君) | Yuuto"
+   "時の流れに身をまかせ | 陳佳",
+   "Tokino Nagareni Miwo Makase (feat. 鄧麗君) | Yuuto",
+   "任時光自身畔流逝 (日文) | 鄧麗君",
+   "Tokino Nagareni Miwo Makase | 鄧麗君"
   ],
   "有一個姑娘|趙薇": [
    "有一個姑娘 (Live) | 樊博藝",
@@ -578,16 +333,12 @@
    "奔赴 (和聲伴奏) | LASER, MANTA, 馬裡奧, Kit, 斑馬, 寶木中陽, 邊江, 陳亦洺, 陳張太康, 大C, 大昕, 倒楣死勒, 鄧宥希, 浮夢若薇, 高佳依, 谷江山, 胡良偉, 薑廣濤, 錦鯉, 景向誰依, 柯暮卿, 李蘭陵, 梁達偉, 凌飛, 劉明月, 劉思岑, 劉校妤, DK, 陸泊雲, 路知行, 呂書君, 馬正陽, 苗宥宥, 奇然, 錢文青, 傷洛, 沈謐仁, 史澤鯤, 順子, 蘇尚卿, 蘇婉, 孫路路, 未必, 文靖淵, 文森, 吳磊, 吳晛, 夏磊, 小時姑娘, 謝添天, 軒ZONE, 羊仔, 楊天翔, 餘昌宇, 袁銘喆, 張福正, 張思王之, 趙成晨, 趙乾景 & 鄭希",
    "奔赴 (伴奏) | LASER, MANTA, 馬裡奧, Kit, 斑馬, 寶木中陽, 邊江, 陳亦洺, 陳張太康, 大C, 大昕, 倒楣死勒, 鄧宥希, 浮夢若薇, 高佳依, 谷江山, 胡良偉, 薑廣濤, 錦鯉, 景向誰依, 柯暮卿, 李蘭陵, 梁達偉, 凌飛, 劉明月, 劉思岑, 劉校妤, DK, 陸泊雲, 路知行, 呂書君, 馬正陽, 苗宥宥, 奇然, 錢文青, 傷洛, 沈謐仁, 史澤鯤, 順子, 蘇尚卿, 蘇婉, 孫路路, 未必, 文靖淵, 文森, 吳磊, 吳晛, 夏磊, 小時姑娘, 謝添天, 軒ZONE, 羊仔, 楊天翔, 餘昌宇, 袁銘喆, 張福正, 張思王之, 趙成晨, 趙乾景 & 鄭希"
   ],
-  "檸檬樹|蘇慧倫": [
-   "Lemon Tree (微酸版) | 蘇慧倫",
-   "Lemon Tree (強酸版) | 蘇慧倫"
-  ],
   "真的見証|Beyond": [
    "真的愛妳 (Live In Hong Kong) | Beyond",
-   "Europe (家駒 Version) [Venture Out In the New World Demo] | Beyond",
-   "永遠等待 (Live In Hong Kong) | Beyond",
    "喜歡妳 (Live In Hong Kong) | Beyond",
-   "一無所有 (Live In Hong Kong) | Beyond"
+   "一無所有 (Live In Hong Kong) | Beyond",
+   "Europe (家駒 Version) [Venture Out In the New World Demo] | Beyond",
+   "永遠等待 (Live In Hong Kong) | Beyond"
   ],
   "老鼠愛大米|楊臣剛": [
    "老鼠愛大米 | 王啟文",
@@ -609,40 +360,38 @@
    "心甘情願 | 黃妃",
    "盼夢圓 | 黃妃"
   ],
-  "Sweet Night|V": [
-   "Sweet Night | 金泰亨",
-   "Sweet Night | 金泰亨",
-   "Sweet Night (Instrumental) | 金泰亨",
-   "Sweet Night (Instrumental) | 金泰亨"
+  "Without You|高爾宣": [
+   "Why You Gonna Lie | 高爾宣",
+   "愛上現在的我 (feat. 高爾宣 OSN) | 閻奕格",
+   "Be Alright | 高爾宣",
+   "Hold On | 高爾宣 & 派偉俊",
+   "Without You | 王浚羽"
   ],
-  "ムーンライト伝説|DALI": [
-   "Moonlight Legend | DALI",
-   "ムーンライト伝説 | HOT ANIME SONGS BAND",
-   "ムーンライト伝説 (美少女戦士セーラームーン) | Vega☆オルゴール",
-   "ムーンライト伝説 (アニメ「美少女戦士セーラームーン」より) | AIYUKI",
-   "ムーンライト伝説 | LiSA"
+  "一生只督妳一人|玖壹壹": [
+   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 方麗盈, 林靜儀, 魯振順, Aman Fong, 吳冰, 麥德羅 & 鄧瑞霞",
+   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 羅樺"
   ],
-  "今天你要嫁給我|陶喆、蔡依林": [
-   "今天妳要嫁給我 | JOLIN蔡依林 & 陶喆",
-   "今天妳要嫁給我 (feat. 蔡依林) | 陶喆",
-   "今天妳要嫁給我 | JOLIN蔡依林 & 陶喆",
-   "宮保雞丁 | 陶喆",
-   "今天你要嫁給我 | 鄒子倍"
+  "世界に一つだけの花|SMAP": [
+   "世界に一つだけの花 [Live] | 槙原敬之",
+   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2005) | 槙原敬之",
+   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2004) | 槙原敬之",
+   "世界に一つだけの花 (cELEBRATION 2015) [Live] | 槙原敬之",
+   "世界に一つだけの花 | FIRE DOG 69"
   ],
-  "偷客兄|頑童MJ116": [],
-  "北方的狼|齊秦": [
-   "北方的狼 | 小駱駝",
-   "狼 | 齊秦",
-   "北方的狼 | 小駱駝",
-   "狼 (Live) | VIXX",
-   "狼 (live) | 杭蓋樂隊"
+  "傷心的所在|施文彬": [
+   "離開傷心的所在 | 施文彬",
+   "再會啦心愛的無緣的人 | 施文彬",
+   "傷心酒店 (Remastered) | 江蕙 & 施文彬",
+   "傷心酒店 (Remastered) | 施文彬 & 江蕙",
+   "傷心酒店 (版本一) | 江蕙 & 施文彬"
   ],
-  "親愛的你怎麼不在我身邊|江美琪": [
-   "親愛的你怎麼不在身邊 | 江美琪",
-   "親愛的你怎麼不在身邊 | 江美琪",
-   "親愛的你怎麽不在身邊 / 防...空洞 / 不想讓你知道 (Live) | 戴佩妮, 周蕙 & 江美琪",
-   "幸福有如平常一日 | 江美琪",
-   "遠距離 | 梁詠琪"
+  "壞鄰居|頑童MJ116": [],
+  "幹大事|頑童MJ116": [
+   "SPOTLIGHT | 頑童MJ116",
+   "COSTLY LOVE | 頑童MJ116",
+   "Just Believe (Live) | 頑童MJ116",
+   "浪漫一下 (Live) | 頑童MJ116",
+   "Spotlight (Live) | 頑童MJ116"
   ],
   "Daechwita|Agust D": [
    "Daechwita (Suga) [8-Bit Computer Game Version] | Arcade Player",
@@ -657,75 +406,13 @@
    "DNA | 防彈少年團",
    "Fire | SEVENTEEN"
   ],
-  "TOMBOY|(G)I-DLE": [
-   "TOMBOY | i-dle",
-   "TOMBOY (R3hab Remix) | i-dle & R3HAB",
-   "TOMBOY (R3HAB Remix) | i-dle & R3HAB",
-   "TOMBOY (R3HAB Remix) | i-dle & R3HAB",
-   "Allergy | i-dle"
-  ],
-  "三萬英呎|迪克牛仔": [],
-  "世界第一等|劉德華": [
-   "世界第一等 | 伍佰",
-   "世界第一等 (Live) | 伍佰 & China Blue",
-   "天人水 | 劉德華",
-   "最受歡迎男歌手 | 劉德華",
-   "我唔識字 | 劉德華"
-  ],
-  "勇気100%|光GENJI": [
-   "勇気100% (原曲歌手: 光GENJI) | 歌っちゃ王",
-   "勇気100% (第1期 OP) | Yutaka Kanno",
-   "勇気100% | なにわ男子",
-   "勇気100% | なにわ男子",
-   "勇気100% | 坂田めぐみ"
-  ],
-  "十七歲的雨季|林志穎": [
-   "十七歲的雨季 (初舞台 Live) | 林志穎, 藍正龍 & 唐禹哲",
-   "一個人的雨季 | 葉祖恩",
-   "候鳥 | 龍梅子",
-   "失心控欲 | 潘成",
-   "小小愛意 | 張萌"
-  ],
-  "原來你也在這裡|劉若英": [
-   "原來你也在這裡 (OT:AISARERU HANA AISARENU HANA) [Live] | 劉若英",
-   "原來你也在這裡 (Live) | 劉若英",
-   "自由 (Live) | 劉若英",
-   "洞房 | 王少舫, 吳亞玲 & 吳瓊"
-  ],
-  "夏天的風|溫嵐": [
-   "夏日の風 | 温嵐",
-   "熱浪 | 温嵐",
-   "夏天的風 | 元衛覺醒",
-   "夏天的風 | Uu",
-   "夏天的風 | 彭芳"
-  ],
-  "夜夜夜夜|齊秦": [
-   "夜夜夜夜 (Live) | 齊秦",
-   "夜夜夜夜 | 林寶馨",
-   "夜夜夜夜 (Live) | 甄妮",
-   "大約在冬季 2019 (電影《大约在冬季》插曲) | 齊秦",
-   "思念是一種病 (feat. 蔡健雅) | 張震嶽"
-  ],
-  "就是愛你|陶喆": [
-   "就是愛妳 | 陶喆",
-   "愛我還是他 | 陶喆",
-   "天天 | 陶喆",
-   "Melody | 陶喆",
-   "飛機場的10:30 | 陶喆"
-  ],
-  "往事隨風|齊秦": [
-   "往事隨風 | 江智民",
-   "佳人如夢 | 秦齊",
-   "那些與青春有關的歌 (DJ默涵版) | 王翼焱",
-   "為何 | 何嘉麗",
-   "為何 | 何嘉麗"
-  ],
-  "從開始到現在|張信哲": [
-   "從開始到現在 (電視劇《冬季戀歌》正宗主題曲中文版) [如果還有如果-電視劇情版] | 張信哲",
-   "從開始到現在 (電視劇《冬季戀歌》正宗主題曲中文版) | 張信哲",
-   "太想愛你 | 張信哲",
-   "信仰 | 張信哲",
-   "用情 | 張信哲"
+  "偷客兄|頑童MJ116": [],
+  "北方的狼|齊秦": [
+   "北方的狼 | 小駱駝",
+   "狼 | 齊秦",
+   "北方的狼 | 小駱駝",
+   "狼 (Live) | VIXX",
+   "狼 (live) | 杭蓋樂隊"
   ],
   "我好喜歡你|梁靜茹": [
    "我好嗎 | 梁靜茹",
@@ -733,13 +420,6 @@
    "微光 | 梁靜茹",
    "可惜不是你 | 梁靜茹",
    "暖暖 | 梁靜茹"
-  ],
-  "蝸牛|周杰倫": [
-   "蝸牛 (Live) | 周杰倫",
-   "晴天 | 周杰倫",
-   "擱淺 | 周杰倫",
-   "七里香 | 周杰倫",
-   "明明就 | 周杰倫"
   ],
   "跟你說聽你說|陳淑樺": [
    "夢醒時分 | 陳淑樺",
@@ -780,57 +460,57 @@
  "parts": [
   {
    "part": 0,
-   "ok": 0,
-   "miss": 15,
+   "ok": 10,
+   "miss": 9,
    "error": 0,
    "errors": []
   },
   {
    "part": 1,
-   "ok": 0,
-   "miss": 14,
+   "ok": 3,
+   "miss": 12,
    "error": 0,
    "errors": []
   },
   {
    "part": 2,
-   "ok": 0,
-   "miss": 5,
+   "ok": 6,
+   "miss": 2,
    "error": 0,
    "errors": []
   },
   {
    "part": 3,
-   "ok": 0,
-   "miss": 10,
+   "ok": 3,
+   "miss": 7,
    "error": 0,
    "errors": []
   },
   {
    "part": 4,
-   "ok": 1,
-   "miss": 14,
+   "ok": 7,
+   "miss": 4,
    "error": 0,
    "errors": []
   },
   {
    "part": 5,
-   "ok": 0,
-   "miss": 20,
+   "ok": 5,
+   "miss": 12,
    "error": 0,
    "errors": []
   },
   {
    "part": 6,
-   "ok": 1,
+   "ok": 4,
    "miss": 6,
    "error": 0,
    "errors": []
   },
   {
    "part": 7,
-   "ok": 0,
-   "miss": 20,
+   "ok": 4,
+   "miss": 10,
    "error": 0,
    "errors": []
   }
