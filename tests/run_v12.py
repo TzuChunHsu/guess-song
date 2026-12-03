@@ -77,7 +77,7 @@ with sync_playwright() as p:
     maxy = int(pg.inner_text("#yr-max"))
     pg.evaluate("localStorage.setItem('erg_settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('erg_settings')||'{}'), {y0: 1957, y1: 2023, ySeen: undefined})))")
     pg.reload(); pg.wait_for_selector("#home.active")
-    check("home: old 'all years' setting picks up new songs", pg.inner_text("#yr-label") == "全部年代" or pg.inner_text("#yr-label").endswith(str(maxy)), pg.inner_text("#yr-label") + " " + pg.inner_text("#yr-count"))
+    check("home: old 'all years' setting picks up new songs", pg.inner_text("#yr-label") == "全部年代" or pg.inner_text("#yr-label").endswith((str(maxy), "至今")), pg.inner_text("#yr-label") + " " + pg.inner_text("#yr-count"))
     sfx0 = pg.inner_text("#btn-sfx"); pg.click("#btn-sfx"); sfx1 = pg.inner_text("#btn-sfx"); pg.click("#btn-sfx")
     check("home: sound-effects toggle", sfx0 != sfx1 and pg.inner_text("#btn-sfx") == sfx0, f"{sfx0} / {sfx1}")
     pg.click("#btn-beep"); pg.wait_for_timeout(600)

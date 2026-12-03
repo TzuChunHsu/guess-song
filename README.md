@@ -39,6 +39,10 @@
 
 **依歌手**：有 20 首以上的歌手各自是一個類別，共 35 位：周杰倫、五月天、林俊傑、陳奕迅、蔡依林、張惠妹、李聖傑、江蕙、鄧麗君、王力宏、張國榮、周華健、劉德華、張學友、伍佰、王菲、陶喆、孫燕姿、梁靜茹、S.H.E、楊丞琳、林宥嘉、田馥甄、鄧紫棋、Beyond、Taylor Swift、Bruno Mars、Coldplay、Michael Jackson、Ed Sheeran、BTS、BLACKPINK、BIGBANG、TWICE、IU。為了湊到 20 首，這些歌手多收了不那麼紅的專輯歌，最考驗真愛粉。
 
+**試聽連結事先查好**：每週一（還有題庫改動時）GitHub 會自動把每首歌在 Apple Music（台灣）的試聽連結查好，存在 `previews.json`。玩家開遊戲時直接用這份連結，不用自己的網路去查歌，所以不會因為 Apple 每分鐘約 20 次的查詢上限（同一個手機網路出口的人共用）或查歌服務連不上而卡在「找歌中」。存好的連結在某支手機播不出來時，那首歌才改用即時查詢；不在 `previews.json` 裡的歌也一樣即時查。查歌失敗的提示最後會附一行數字（預存幾首、Apple／Deezer 成功／失敗幾次），截圖給我們就看得出是哪一段出問題。
+
+**年代預設 1985 至今**：新玩家和之前停在「全部」的人都從 1985 年開始；想聽更老的歌，在「難度與更多設定」選「全部」或拉年代軸。
+
 **一位歌手也不會「題庫不夠」**：只選一位歌手（或很小的主題）時，會用一次搜尋抓下這位歌手在 Apple Music 的整份歌單（最多 200 首）來配對，不用每首歌各查一次，就不會撞到 Apple 每分鐘約 20 次的查詢上限；Apple 暫時不給查時改用 Deezer 的歌手熱門歌單，查不到的歌會稍等再試，不會直接丟掉。
 
 **特別題庫不混進一般題庫**：兒歌、歌手類別多收的專輯歌、比較冷門的動漫歌和饒舌歌，只有選了那個主題或歌手才會出，選語言玩或玩每日挑戰時不會出現。錯的選項也從正在玩的範圍挑，所以玩周杰倫時九個選項全是周杰倫的歌。
@@ -145,6 +149,8 @@
 | `src/singers.txt` | 每位歌手的聲音類別（男／女／男團／女團／男女都有），出同性別干擾選項用；新增歌手要補上，否則建置會停下來提醒 |
 | `src/bank.txt` | 題庫，一行一首：`歌名(/別名)\|歌手(、合唱)\|年份\|標籤`，用 `@zh` `@tw` `@yue` `@en` `@kr` `@jp` `@ot` 分類；標籤可留空，`anime` 動漫、`kids` 兒歌、`rap` 饒舌、`ost` 影視主題曲、`wed` 婚禮、`cheer` 勵志、`x` 只在主題或歌手類別出現（不進一般題庫）；搖滾和饒舌歌手在 `build.py` 的 `ROCK`／`RAP` 名單裡會自動加標籤，男團女團和合唱對唱由歌手資料自動判斷；同一位歌手的同一首歌重複會在建置時擋下 |
 | `src/vendor/qrcode.min.js` | 成績圖上的 QR code（qrcode-generator 2.0.4，Kazuhiko Arase，MIT 授權） |
+| `previews.json` | 每首歌事先查好的 Apple Music 試聽連結（GitHub 自動產生，不用手動改） |
+| `tools/previews.py`、`.github/workflows/previews.yml` | 產生 `previews.json` 的程式和排程：8 台機器分頭查、每週一更新，題庫改動時只補查新歌；結果摘要在 `previews-log.json` |
 | `src/build.py` | 把題庫、簡繁對照、歌手別名、副歌時間、對戰程式組成 `index.html` |
 | `src/make_assets.py` | 產生分享預覽圖和圖示 |
 | `tests/` | Playwright 自動測試；`fake_firebase.py` 是模擬 Firebase 的本機伺服器 |
@@ -157,7 +163,7 @@ python3 build.py template.html bank.txt ../index.html
 python3 make_assets.py ..        # 只有改圖示或預覽圖時需要
 ```
 
-建好 `index.html` 後 push 到 GitHub 的 `main`，GitHub Pages 和 Netlify 都會自動更新，不用另外上傳。
+建好 `index.html` 後 push 到 GitHub 的 `main`，GitHub Pages 和 Netlify 都會自動更新，不用另外上傳。GitHub 的排程會自己 commit `previews.json`，所以 push 前先 `git pull --rebase`。
 
 ## 測試
 
@@ -172,6 +178,7 @@ python3 tests/run_rand.py index.html src/bank.txt           # 出題隨機性與
 python3 tests/run_options.py index.html src/bank.txt        # 干擾選項：同歌手、同性別、同年代
 python3 tests/run_categories.py index.html src/bank.txt     # 依語言／主題／歌手出題、主題不混地區、特別題庫不外流、每日題目穩定
 python3 tests/run_singer_pool.py index.html src/bank.txt    # 只選一位歌手：歌手歌單配對、Apple 暫停時改用 Deezer、舊的查無紀錄重查
+python3 tests/run_previews.py index.html src/bank.txt       # 事先查好的試聽連結：完全不用查歌、連結播不出來改即時查、年代預設 1985
 python3 tests/run_typing.py index.html src/bank.txt         # 打字作答：繁簡、錯字、別名、重試、不知道、提示字
 python3 tests/run_tv.py index.html src/bank.txt             # 主持模式：電視放歌、手機作答、房主控制下一首、一起玩、打字
 python3 tests/run_room_names.py index.html src/bank.txt     # 房間名稱（含 test 這種 4 個字母的名字）

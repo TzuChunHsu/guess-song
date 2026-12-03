@@ -99,7 +99,7 @@ with sync_playwright() as p:
     check("guests get a summary, not the controls", C.locator("#lb-host").is_hidden() and C.evaluate("!document.querySelector('#lobby #opts-wrap')"))
     check("no 'no time limit' in a battle", A.locator('#seg-time button[data-t="0"]').is_hidden())
     A.click('#tabs-by button[data-by="singer"]')
-    C.wait_for_function("/周杰倫 · 全部年代/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
+    C.wait_for_function("/周杰倫 · 1985 至今/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
     check("a room can play one singer; guests see who", True, C.inner_text("#lb-cfg"))
     A.click('#tabs-by button[data-by="theme"]')
     C.wait_for_function("/偶像劇・華語電影/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)

@@ -18,6 +18,7 @@ with sync_playwright() as p:
     c.add_init_script("const op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.src.indexOf('mock')>0)window.__last=this;return op.call(this)};")
     pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(GAME.as_uri())
     for k in ["zh", "tw", "yue", "en", "kr", "jp"]: pg.click(f'#chips-cat button[data-cat="{k}"]')
+    open_more(pg); pg.locator("#yr-presets button", has_text="全部").first.click()      # every year: the 12 playable songs span 1960s–2010s
     pg.click('.mode[data-mode="survival"]'); pg.click("#btn-start"); pg.wait_for_selector("#game.active")
     seen = []; t0 = time.time()
     for i in range(18):

@@ -1,0 +1,55 @@
+# Looks every song up on Apple Music in advance and saves its preview link in previews.json,
+# so players don't depend on reaching the search services themselves (see tools/previews.py).
+name: 預存試聽連結
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 19 * * 0'          # every Monday 03:23 Taiwan time: refresh every song
+  push:
+    branches: [main]
+    paths: ['src/bank.txt', 'tools/previews.py', '.github/workflows/previews.yml']
+permissions:
+  contents: write
+concurrency:
+  group: previews
+  cancel-in-progress: false
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]   # separate machines, each well under Apple's per-address limit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Look songs up
+        run: python3 tools/previews.py harvest ${{ matrix.part }} 8 part-${{ matrix.part }}.json ${{ github.event_name == 'push' && 'missing' || 'all' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: part-${{ matrix.part }}.json
+  merge:
+    needs: harvest
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: python3 tools/previews.py merge previews.json part-*.json
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add previews.json previews-log.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "更新預存試聽連結（$(date -u +%F)）"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

@@ -1005,15 +1005,40 @@ function saveCache(){
   if (keys.length > 450) keys.sort((a, b) => cache[a].ts - cache[b].ts).slice(0, keys.length - 450).forEach(k => delete cache[k]);
   store.set('cache4', cache);
 }
+/* ---- preview links looked up in advance ----
+   A GitHub job (.github/workflows/previews.yml) looks every song up on Apple Music once a week and saves
+   its preview link in previews.json. A game then needs no search at all for those songs, so it doesn't
+   depend on the player's network reaching the search services or on Apple's ~20-a-minute limit (shared
+   by everyone behind the same mobile-network address). The live search stays as the fallback for songs
+   missing there, or whose saved link doesn't play. */
+let PRE = null;
+const preBad = new Set();                                // saved links that didn't play on this device
+const prePromise = (/^https?:$/.test(location.protocol)
+  ? fetch('previews.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+  : Promise.resolve(null)).then(j => { if (j && j.p && !PRE) PRE = j; return PRE; });
+function preInfo(song){
+  const key = song.title + '|' + song.artist;
+  const e = PRE && PRE.p[key];
+  if (!e || !e[0] || preBad.has(key)) return null;
+  const P = PRE.pre || {};
+  const full = (v, pre) => !v ? '' : /^https?:/.test(v) ? v : (pre || '') + v;
+  const pic = full(e[1], P.a);
+  return { u: full(e[0], P.u), art: pic ? pic + '/600x600bb.jpg' : '', thumb: pic ? pic + '/100x100bb.jpg' : '',
+    link: e[2] ? 'https://music.apple.com/tw/song/' + e[2] : '', src: 'Apple Music', alts: [], ts: Date.now(), pre: true };
+}
+const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.title; };   // K-pop: the English group name
 async function resolveSong(song, opt = {}){
   const key = song.title + '|' + song.artist;
+  if (!PRE) await Promise.race([prePromise, sleep(4000)]);   // only waits on the very first song
+  const pre = preInfo(song);
+  if (pre) return pre;
   const c = cache[key];
   // Deezer preview links expire within hours; "not found" notes from before the catalogue lookup (no v) are retried
   const ttl = c ? (c.miss ? (c.v === 2 ? 7 : 0) : c.src === 'Deezer' ? .25 : 14) * 864e5 : 0;
   if (c && Date.now() - c.ts < ttl) return c.miss ? null : c;
   const a0 = song.artists[0];
   const en = (ALIASES[a0] || [])[0];
-  const term = (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.title;   // K-pop: search with the English group name
+  const term = appleTerm(song);
   const plan = [
     ['cat', () => opt.catalog ? appleCatalog(a0) : null],    // one search for the singer's catalogue covers most of their songs
     ['it', () => searchItunes(song, term, 'TW')],
@@ -1326,11 +1351,12 @@ const EVENTS = {
 const ITEM_NAMES = { cut: '刪去一半', free: '免費延長', skip: '換一首' };
 const YEARS = BANK.map(s => s.year).filter(Boolean);
 const MINY = Math.min(...YEARS), MAXY = Math.max(...YEARS);
+const Y_DEF = 1985;                      // default year range: 1985 – the newest song
 const MIN_POOL = 10;
 const OPT_MULT = { 4: 1, 6: 1.15, 9: 1.3 };
 const TYPE_MULT = 1.6;                                   // typing the title scores more than picking it
 const GIVE_UP = { id: -3, title: '（不知道）', artist: '', artists: [], keys: [], tags: [] };
-const PRESETS = [['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
+const PRESETS = [['1985 至今', Y_DEF, MAXY], ['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
 const TIME_OPTS = [0, 10, 15, 20, 30];
 const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西洋'], ['kr', '韓語'], ['jp', '日語'], ['ot', '其他語言']];
 /* themes are grouped by where the music comes from, so a theme never mixes languages */
@@ -1372,7 +1398,7 @@ const SINGERS = (() => {
   return [...m].filter(([, n]) => n >= 20).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
-const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: MINY, y1: MAXY, clip: 'random', tlimit: 20, cats: CATS.map(c => c[0]), stageStart: 1,
+const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: CATS.map(c => c[0]), stageStart: 1,
   by: 'lang', themes: [THEMES[0][0]], singers: [SINGERS[0][0]], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
 if (!['choice', 'type'].includes(settings.answer)) settings.answer = 'choice';
 if (!['tv', 'online'].includes(settings.mpm)) settings.mpm = 'online';
@@ -1398,7 +1424,8 @@ if (/[?&]daily\b/.test(location.search)) settings.mode = 'daily';              /
   if (seen ? settings.y0 <= seen[0] : settings.y0 <= 1960) settings.y0 = MINY;
   settings.y0 = Math.max(MINY, Math.min(+settings.y0 || MINY, MAXY));
   settings.y1 = Math.max(settings.y0, Math.min(+settings.y1 || MAXY, MAXY));
-  settings.ySeen = [MINY, MAXY]; }
+  settings.ySeen = [MINY, MAXY];
+  if (!settings.yDef){ if (settings.y0 <= MINY) settings.y0 = Y_DEF; settings.yDef = Y_DEF; } }   // the new default, once, for whoever had 「全部」
 if (!MODES[settings.mode]) settings.mode = 'classic';
 if (!TIME_OPTS.includes(+settings.tlimit)) settings.tlimit = 20;
 settings.tlimit = +settings.tlimit;
@@ -1431,7 +1458,7 @@ function selLabel(sel){
   return catLabel(sel.cats);
 }
 function selKey(sel){ return sel.by === 'theme' ? 't:' + sel.themes.slice().sort().join(',') : sel.by === 'singer' ? 's:' + sel.singers.slice().sort().join(',') : sel.cats.slice().sort().join(''); }
-function rangeLabel(y0, y1){ return y0 <= MINY && y1 >= MAXY ? '全部年代' : y0 === y1 ? `${y0} 年` : `${y0} – ${y1}`; }
+function rangeLabel(y0, y1){ return y0 <= MINY && y1 >= MAXY ? '全部年代' : y0 === y1 ? `${y0} 年` : y1 >= MAXY ? `${y0} 至今` : `${y0} – ${y1}`; }
 function bestKey(mode, diff, nopt, y0, y1, clip, tl, sel){ return ['best5', mode, diff, nopt === 'type' ? 'T' : nopt, y0, y1, clip || 'random', tl || 0, Array.isArray(sel) ? sel.slice().sort().join('') : selKey(sel || selNow())].join('_'); }
 function renderHome(){
   $('#bank-count').textContent = BANK.length;
@@ -1719,6 +1746,12 @@ async function prepareSong(g, song){
   audio.src = src.startsWith('blob:') ? src : src + '#t=' + start;
   const check = await verifyAudio(audio);
   if (g.dead){ audioPool.release(audio); return 'stop'; }
+  if (check === 'error' && info.pre){                   // a saved link that won't play here: search the song live a bit later
+    audioPool.release(audio);
+    preBad.add(song.title + '|' + song.artist);
+    g.bag.splice(Math.min(2, g.bag.length), 0, song);
+    return 'skip';
+  }
   if (check === 'error'){                               // this preview won't play: mark it, take another song now
     audioPool.release(audio);
     if (navigator.onLine !== false) markDead(song);      // offline for a moment is not the song's fault
@@ -1917,7 +1950,7 @@ async function nextRound(isSkip){
     const busy = Date.now() < srcStat.itDownUntil || !appleAvailable();
     const what = by === 'singer' ? '這幾位歌手的歌' : by === 'theme' ? '這些主題的歌' : '這個年代';
     return showModal('題庫不夠', `${what}目前找不到可播放的試聽` + (busy ? '：Apple Music 查歌暫時忙碌，過一兩分鐘再開一局就好。'
-      : by === 'lang' ? '，換個年代試試。' : '，多選幾個或放寬年代試試。'), [{ label: '回主選單', primary: true, fn: goHome }]);
+      : by === 'lang' ? '，換個年代試試。' : '，多選幾個或放寬年代試試。') + lookupStats(), [{ label: '回主選單', primary: true, fn: goHome }]);
   }
   const rng = g.daily ? mulberry32(hashStr(g.dateKey + '#' + it.song.title + '|' + it.song.artist)) : cryptoRnd;
   R = {
@@ -2593,8 +2626,11 @@ function showModal(title, text, actions){
   $('#modal').hidden = false;
 }
 function hideModal(){ $('#modal').hidden = true; resumeTimer(); }
+function lookupStats(){
+  return `\n\n（查歌：預存 ${PRE ? Object.keys(PRE.p).length : '未載入'}・Apple ${srcCount.it[0]}/${srcCount.it[1]}${Date.now() < srcStat.itDownUntil ? ' 暫停中' : ''}・Deezer ${srcCount.dz[0]}/${srcCount.dz[1]}・略過 ${G ? G.skipped : 0}）`;
+}
 function showNetError(){
-  showModal('暫時連不上音樂資料庫', G && G.audioError ? '連續好幾首試聽都載入失敗，可能是網路不穩。確認網路後按重試。' : 'Apple 和 Deezer 兩個音樂資料庫都連不上。請確認網路，或過 1 分鐘再按重試。', [
+  showModal('暫時連不上音樂資料庫', (G && G.audioError ? '連續好幾首試聽都載入失敗，可能是網路不穩。確認網路後按重試。' : 'Apple 和 Deezer 兩個音樂資料庫都連不上。請確認網路，或過 1 分鐘再按重試。') + lookupStats(), [
     { label: '回主選單', fn: goHome },
     { label: '重試', primary: true, fn: () => { G.netError = false; G.audioError = false; G.netFails = 0; G.audioFails = 0; nextRound(true); } }
   ]);
@@ -2701,7 +2737,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, cleanSel, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, cleanSel, searchItunes, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>
