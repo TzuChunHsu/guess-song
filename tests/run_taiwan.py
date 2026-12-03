@@ -96,12 +96,13 @@ with sync_playwright() as p:
 
     c, pg = taiwan(b, p)
     pg.goto(NEW + "?debug"); pg.wait_for_selector("#home.active")
-    env = pg.evaluate("({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: navigator.language, ua: /iPhone/.test(navigator.userAgent), y: [__erg.settings.y0, __erg.settings.y1] })")
-    check("player: iPhone, zh-TW, Asia/Taipei, default years 1985 – now", env["tz"] == "Asia/Taipei" and env["lang"] == "zh-TW" and env["ua"] and env["y"][0] == 1985, env)
+    env = pg.evaluate("({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: navigator.language, ua: /iPhone/.test(navigator.userAgent), y: [__erg.settings.y0, __erg.settings.y1], cats: __erg.settings.cats })")
+    check("player: iPhone, zh-TW, Asia/Taipei; defaults 華語＋台語, 1985 – now", env["tz"] == "Asia/Taipei" and env["lang"] == "zh-TW" and env["ua"] and env["y"][0] == 1985 and env["cats"] == ["zh", "tw"], env)
     c.close()
 
     cases = [
-        ("classic, every language (a new player's default game)", None, 10, "403"),
+        ("classic, a new player's default game (華語＋台語)", None, 10, "403"),
+        ("classic, every language", {"cats": ["zh", "tw", "yue", "en", "kr", "jp", "ot"]}, 6, "403"),
         ("classic while Apple never answers", None, 4, "hang"),
         ("one singer: 李聖傑", {"by": "singer", "singers": ["李聖傑"]}, 6, "403"),
         ("theme: 日本動畫 + K-pop 女團", {"by": "theme", "themes": ["jp-anime", "kr-girl"]}, 4, "403"),

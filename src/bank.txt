@@ -97,7 +97,7 @@ Last Dance|伍佰|1996
 雨蝶|李翊君|1998
 很愛很愛你|劉若英|1998
 後來|劉若英|2000
-親愛的你怎麼不在我身邊|江美琪|1999
+親愛的你怎麼不在我身邊/親愛的你怎麼不在身邊|江美琪|1999
 擁抱|五月天|1999
 溫柔|五月天|2000
 你不是真正的快樂|五月天|2003
@@ -437,7 +437,7 @@ Mojito|周杰倫|2020
 因你而在|林俊傑|2013
 模特|李榮浩|2013
 我好想你|蘇打綠|2013
-我呸|蔡依林|2014
+Play我呸/我呸|蔡依林|2014
 喜歡你|鄧紫棋|2014
 手寫的從前|周杰倫|2015
 陪你度過漫長歲月|陳奕迅|2015|wed
@@ -554,7 +554,7 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 情網|張學友|1993
 孤枕難眠|周華健|1993
 執迷不悔|王菲|1993
-檸檬樹|蘇慧倫|1994
+檸檬樹/Lemon Tree|蘇慧倫|1994
 別問我是誰|王馨平|1994
 太委屈|陶晶瑩|1995
 天下有情人|周華健、齊豫|1995
@@ -807,7 +807,7 @@ YOYO LOVE YOU|YOYO家族藝人|2002|kids
 棒棒棒|YOYO家族藝人|2009|kids
 我是小黑|YOYO家族藝人|2009|kids
 和動物做朋友|YOYO家族藝人|2009|kids
-微笑都嚕嚕|YOYO家族藝人|2009|kids
+微笑嘟嚕嚕/微笑都嚕嚕|YOYO家族藝人|2009|kids
 叭噗冰淇淋|YOYO家族藝人|2011|kids
 小木馬|YOYO家族藝人|2011|kids
 恐龍巴士|YOYO家族藝人|2011|kids
@@ -1531,7 +1531,7 @@ Haru Haru/하루하루|BIGBANG|2008
 Gee|少女時代|2009
 Genie/소원을 말해봐|少女時代|2009
 Sorry, Sorry/Sorry Sorry|Super Junior|2009
-Mister|KARA|2009
+Mister/미스터|KARA|2009
 Bo Peep Bo Peep|T-ara|2009
 Good Day/좋은 날|IU|2010
 Mr. Simple|Super Junior|2011
@@ -1742,7 +1742,7 @@ CAN YOU CELEBRATE?/Can You Celebrate|安室奈美恵|1997|ost,wed
 長い間|Kiroro|1998
 Automatic|宇多田ヒカル|1998
 First Love|宇多田ヒカル|1999|ost
-丸の内サディスティック|椎名林檎|1999
+丸の内サディスティック/Marunouchi Sadistic|椎名林檎|1999
 SEASONS|浜崎あゆみ|2000
 涙そうそう|夏川りみ|2001|ost
 雪の華|中島美嘉|2003
@@ -1825,7 +1825,7 @@ I LOVE...|Official髭男dism|2020
 小さな恋のうた|MONGOL800|2001
 世界が終るまでは…/世界が終るまでは|WANDS|1994|anime
 君が好きだと叫びたい|BAAD|1993|anime
-ムーンライト伝説|DALI|1992|anime,x
+ムーンライト伝説/Moonlight Legend|DALI|1992|anime,x
 CHA-LA HEAD-CHA-LA|影山ヒロノブ|1989|anime
 ウィーアー!/ウィーアー|きただにひろし|1999|anime
 ブルーバード|いきものがかり|2008|anime

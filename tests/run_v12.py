@@ -47,7 +47,9 @@ with sync_playwright() as p:
     check("home: settings survive reload", [x.get_attribute("data-diff") for x in pg.locator("#seg-diff button.on").all()] == ["hard"]
           and [x.get_attribute("data-n") for x in pg.locator("#seg-n button.on").all()] == ["6"] and [x.get_attribute("data-t") for x in pg.locator("#seg-time button.on").all()] == ["10"])
     pg.click('#seg-diff button[data-diff="normal"]'); pg.click('#seg-n button[data-n="9"]'); pg.click('#seg-time button[data-t="20"]')
-    # categories
+    # categories (a new player starts with 華語 + 台語: turn the other five on first)
+    check("home: 華語 + 台語 on by default", [x.get_attribute("data-cat") for x in pg.locator("#chips-cat button.on").all()] == ["zh", "tw"])
+    for k in ["yue", "en", "kr", "jp", "ot"]: pg.click(f'#chips-cat button[data-cat="{k}"]')
     total = pg.inner_text("#yr-count")
     pg.click('#chips-cat button[data-cat="en"]'); after = pg.inner_text("#yr-count")
     check("home: category off changes count", total != after, f"{total} -> {after}")

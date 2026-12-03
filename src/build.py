@@ -3,10 +3,11 @@
 import json, os, sys, opencc
 
 ALIASES = {
+    "(G)I-DLE": ["i-dle", "여자아이들"], "The Black Eyed Peas": ["Black Eyed Peas"],
     "頑童MJ116": ["MJ116"], "宋岳庭": [], "兄弟本色": ["G.U.T.S."], "李英宏": [], "葉振棠": ["Michael Ip"],
     "Encanto Cast": ["Encanto - Cast", "Carolina Gaitán"], "Chen": ["첸", "CHEN"], "Davichi": ["다비치"], "K.Will": ["케이윌"],
     "Gummy": ["거미"], "Ailee": ["에일리"], "Soyou": ["소유"], "Heize": ["헤이즈"], "Taeyeon": ["TAEYEON", "태연"],
-    "MeloMance": ["멜로망스"], "LYn": ["린"], "T-Max": ["티맥스"], "Lee Juck": ["이적"], "Cho Jung-seok": ["조정석"], "Hyun Bin": ["현빈"],
+    "MeloMance": ["멜로망스"], "LYn": ["린"], "T-Max": ["티맥스"], "Lee Juck": ["이적"], "Cho Jung-seok": ["조정석"], "Hyun Bin": ["현빈", "玄彬"],
     "楊臣剛": ["Yang Chengang"], "曾沛慈": ["Pets Tseng"], "王艷薇": ["Evangeline Wong", "Evangeline"],
     "洪佩瑜": ["Pei-Yu Hung", "Hung Pei-Yu"], "宇宙人": ["Cosmos People"],
     "柳爽": ["Liu Shuang"], "音闕詩聽": ["Yinque Shiting"], "趙方婧": ["Zhao Fangjing"], "馬良": ["Ma Liang"], "溫奕心": ["Wen Yixin"],
@@ -15,13 +16,13 @@ ALIASES = {
     "美空ひばり": ["Hibari Misora"], "千昌夫": ["Masao Sen"], "谷村新司": ["Shinji Tanimura"], "石川さゆり": ["Sayuri Ishikawa"],
     "一青窈": ["Yo Hitoto"], "福山雅治": ["Masaharu Fukuyama"], "コブクロ": ["Kobukuro"], "森山直太朗": ["Naotaro Moriyama"],
     "中山美穂": ["Miho Nakayama"], "結束バンド": ["Kessoku Band"], "東方神起": ["TVXQ!", "TVXQ", "동방신기"], "SS501": ["더블에스501"],
-    "G-DRAGON": ["G-Dragon", "지드래곤"], "朴孝信": ["Park Hyo Shin", "박효신"], "V": ["뷔"], "Jimin": ["지민"], "CORTIS": ["코르티스"],
+    "G-DRAGON": ["G-Dragon", "지드래곤"], "朴孝信": ["Park Hyo Shin", "박효신"], "V": ["뷔", "金泰亨"], "Jimin": ["지민"], "CORTIS": ["코르티스"],
     "Crush": ["크러쉬"], "Paul Kim": ["폴킴"], "Gaho": ["가호"], "SUNMI": ["선미"], "盧巧音": ["Candy Lo"], "謝安琪": ["Kay Tse"],
     "梁漢文": ["Edmond Leung"], "陳柏宇": ["Jason Chan"], "黎瑞恩": ["Rachel Lai"], "汪明荃": ["Liza Wang"], "關正傑": ["Michael Kwan"],
     "鄭少秋": ["Adam Cheng"], "盧冠廷": ["Lowell Lo"], "張天賦": ["MC Cheung Tinfu", "MC 張天賦"], "Gareth.T": ["Gareth T", "湯令山"],
     "古巨基": ["Leo Ku"], "Sérgio Mendes": ["Sergio Mendes"], "P!nk": ["Pink"], "DISH//": ["DISH"],
     "畢書盡": ["Bii"], "汪蘇瀧": ["Silence Wang"], "理想混蛋": ["Bestards"], "老王樂隊": ["Your Woman Sleep With Others"],
-    "陳零九": ["Nine Chen"], "顏人中": ["Yan Jen Chung"], "キタニタツヤ": ["Tatsuya Kitani"], "FIFTY FIFTY": ["피프티피프티"],
+    "陳零九": ["Nine Chen", "九澤CP"], "顏人中": ["Yan Jen Chung"], "キタニタツヤ": ["Tatsuya Kitani"], "FIFTY FIFTY": ["피프티피프티"],
     "鄧麗君": ["Teresa Teng"], "蔡琴": ["Tsai Chin"], "費玉清": ["Fei Yu-Ching", "Yu-Ching Fei"],
     "蘇芮": ["Julie Sue"], "羅大佑": ["Lo Ta-Yu", "Lo Ta-You"], "鳳飛飛": ["Fong Fei-Fei"],
     "費翔": ["Kris Phillips", "Fei Xiang"], "齊秦": ["Chyi Chin"], "王傑": ["Dave Wang"],
@@ -55,7 +56,7 @@ ALIASES = {
     "齊豫": ["Chyi Yu"], "李建復": ["Lee Chien-Fu"], "崔健": ["Cui Jian"], "草蜢": ["Grasshopper"],
     "高勝美": ["Gao Sheng-Mei"], "毛寧": ["Mao Ning"], "李春波": ["Li Chunbo"], "邰正宵": ["Samuel Tai"],
     "趙詠華": ["Cyndi Chaw"], "老狼": ["Lao Lang"], "鄭鈞": ["Zheng Jun"], "范曉萱": ["Mavis Fan"],
-    "動力火車": ["Power Station"], "林曉培": ["Shino Lin"], "溫嵐": ["Landy Wen"], "許巍": ["Xu Wei"],
+    "動力火車": ["Power Station"], "林曉培": ["Shino Lin"], "溫嵐": ["Landy Wen", "温嵐"], "許巍": ["Xu Wei"],
     "龐龍": ["Pang Long"], "刀郎": ["Dao Lang"], "黃義達": ["Huang Yi-Da"], "金莎": ["Kym"],
     "郭靜": ["Claire Kuo"], "張芸京": ["Jing Chang"], "鳳凰傳奇": ["Phoenix Legend"], "筷子兄弟": ["Chopstick Brothers"],
     "魏如昀": ["Queen Wei"], "馬頔": ["Ma Di"], "謝和弦": ["R-Chord"], "李佳薇": ["Jess Lee"],
@@ -126,7 +127,7 @@ ALIASES = {
     "Red Velvet": ["레드벨벳"], "aespa": ["에스파"], "NewJeans": ["뉴진스"], "IVE": ["아이브"],
     "LE SSERAFIM": ["르세라핌"], "Jung Kook": ["정국", "Jungkook"], "ROSÉ": ["Rose", "로제"],
     # 日語
-    "坂本九": ["Kyu Sakamoto"], "竹内まりや": ["Mariya Takeuchi"], "X JAPAN": [], "小田和正": ["Kazumasa Oda"],
+    "坂本九": ["Kyu Sakamoto"], "竹内まりや": ["Mariya Takeuchi", "竹內瑪利亞"], "X JAPAN": [], "小田和正": ["Kazumasa Oda"],
     "ZARD": [], "DREAMS COME TRUE": [], "高橋洋子": ["Yoko Takahashi"], "スピッツ": ["Spitz"],
     "久保田利伸": ["Toshinobu Kubota"], "安室奈美恵": ["Namie Amuro"], "Kiroro": [], "宇多田ヒカル": ["Hikaru Utada", "Utada Hikaru"],
     "椎名林檎": ["Sheena Ringo", "Ringo Sheena"], "浜崎あゆみ": ["Ayumi Hamasaki"], "夏川りみ": ["Rimi Natsukawa"],
@@ -137,7 +138,7 @@ ALIASES = {
     "韋禮安": ["WeiBird"], "YOYO家族藝人": ["YOYO家族", "YOYO Family"], "朱主愛": [], "湯寶如": [], "陳柏霖": ["Bolin Chen"], "Auliʻi Cravalho": ["Auli'i Cravalho"], "大杉久美子": ["Kumiko Osugi"], "井上あずみ": ["Azumi Inoue"], "木村弓": ["Yumi Kimura"],
     "つじあやの": ["Ayano Tsuji"], "岩崎良美": ["Yoshimi Iwasaki"], "高橋洋樹": ["Hiroki Takahashi"], "田村直美": ["Naomi Tamura"],
     "光GENJI": ["Hikaru Genji"], "ドリーミング": ["Dreaming"], "クリスタルキング": ["Crystal King"], "B.B.クィーンズ": ["B.B.Queens"],
-    "Agust D": ["SUGA", "어거스트 디"], "Jay Park": ["박재범"], "Epik High": ["에픽하이"], "DAY6": ["데이식스"], "優客李林": ["Ukulele"], "F4": [], "Tank": [], "A-Lin": [],
+    "Agust D": ["SUGA", "어거스트 디"], "Jay Park": ["박재범", "朴宰範"], "Epik High": ["에픽하이"], "DAY6": ["데이식스"], "優客李林": ["Ukulele"], "F4": [], "Tank": [], "A-Lin": [],
 }
 
 # Bands: every song of theirs is in the 搖滾樂團 theme. Rappers: every song of theirs is in 饒舌嘻哈
@@ -156,7 +157,8 @@ Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts 頑童MJ
 # Variant forms that a plain T->S conversion does not fold together.
 VARIANTS = {"裏": "里", "祕": "秘", "癡": "痴", "姊": "姐", "爲": "为", "綫": "线", "峯": "峰",
             "衆": "众", "啓": "启", "羣": "群", "臺": "台", "眞": "真", "歎": "叹", "迴": "回",
-            "粧": "妆", "孃": "娘", "着": "着", "週": "周", "游": "游", "麽": "么"}
+            "粧": "妆", "孃": "娘", "着": "着", "週": "周", "游": "游", "麽": "么",
+            "妳": "你", "唸": "念", "範": "范", "矸": "干"}
 
 
 def main(template, bank_path, out):

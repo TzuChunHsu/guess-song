@@ -89,6 +89,13 @@ with sync_playwright() as p:
     yr = pg.evaluate("[__erg.settings.y0, __erg.settings.y1]")
     maxy = max(x["year"] for x in bank)
     check("D: a new player starts at 1985 – now", yr == [1985, maxy], yr)
+    check("D: a new player starts with 華語 + 台語", pg.evaluate("__erg.settings.cats") == ["zh", "tw"], pg.evaluate("__erg.settings.cats"))
+    pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", {"cats": ["zh", "tw", "yue", "en", "kr", "jp", "ot"]})
+    pg.reload(); pg.wait_for_selector("#home.active")
+    check("D: the old default (every language) moves to 華語 + 台語 once", pg.evaluate("__erg.settings.cats") == ["zh", "tw"], pg.evaluate("__erg.settings.cats"))
+    pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", {"cats": ["zh", "tw", "yue", "en", "kr", "jp", "ot"], "catsDef": 1})
+    pg.reload(); pg.wait_for_selector("#home.active")
+    check("D: every language chosen after the change stays", len(pg.evaluate("__erg.settings.cats")) == 7, pg.evaluate("__erg.settings.cats"))
     check("D: there's a 1985 至今 preset, lit by default", "1985 至今" in (pg.text_content("#yr-presets") or "") and pg.evaluate("document.querySelector('#yr-presets button.on')?.textContent") == "1985 至今")
     for saved_s, want, name in [({"y0": min(x["year"] for x in bank), "y1": maxy, "ySeen": [min(x["year"] for x in bank), maxy]}, 1985, "an old 「全部」 moves to 1985 once"),
                                 ({"y0": 1990, "y1": 2005}, 1990, "a chosen range stays"),

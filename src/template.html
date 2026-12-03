@@ -918,7 +918,10 @@ function jsonp(url, ms = 9000){
   });
 }
 /* Only the original studio recording counts: concert, live, karaoke, remix, demo, cover and the like are rejected. */
-const NOT_STUDIO = /(japanese ver|jpn ver|english ver|eng ver|chinese ver|korean ver|kor ver|中文版|日本語|\binst\b|off vocal|tv size|tv ver|sped up|slowed|nightcore|8d audio|ライブ|カラオケ|弾き語り|\blive\b|演唱會|演唱会|現場|现场|音樂會|音乐会|巡迴|巡回|concert|\btour\b|unplugged|不插電|不插电|\bmtv\b|\bktv\b|伴奏|伴唱|karaoke|instrumental|純音樂|纯音乐|remix|\bdemo\b|翻唱|\bcover\b|acoustic|鋼琴版|钢琴版|吉他版|piano|music ?box|八音盒|\bdj\b|劇場版|剧场版|清唱|彩排|rehearsal|a ?cappella)/i;
+const NOT_STUDIO = /(\binst\b|off vocal|tv size|tv ver|sped up|slowed|nightcore|8d audio|カラオケ|弾き語り|unplugged|不插電|不插电|\bmtv\b|\bktv\b|伴奏|伴唱|karaoke|instrumental|純音樂|纯音乐|remix|\bdemo\b|翻唱|\bcover\b|acoustic|鋼琴版|钢琴版|吉他版|piano|music ?box|オルゴール|八音盒|\bdj\b|劇場版|剧场版|清唱|彩排|rehearsal|a ?cappella|originally performed)/i;
+const LIVE = /(ライブ|\blive\b|演唱會|演唱会|現場|现场|音樂會|音乐会|巡迴|巡回|concert|\btour\b)/i;   // still the singer's own song: only when there's no studio one
+const LANG_VER = { jp: /(japanese ver|jpn ver|日本語)/i, en: /(english ver|eng ver)/i, zh: /(chinese ver|中文版)/i, kr: /(korean ver|kor ver)/i };
+const otherLang = (song, txt) => Object.entries(LANG_VER).some(([c, re]) => re.test(txt) && c !== ({ tw: 'zh', yue: 'zh' }[song.cat] || song.cat));
 function candScore(song, name, artistName, album){
   if (!name) return -1;
   const full = norm(name);
@@ -934,7 +937,10 @@ function candScore(song, name, artistName, album){
   const na = norm(artistName);
   if (song.anyArtist){ if (s < 9 || KNOWN_ARTIST_KEYS.some(k => na.includes(k))) return -1; }
   else if (!song.akeys.some(k => na.includes(k))) return -1;
-  if (NOT_STUDIO.test(name) || (album && NOT_STUDIO.test(album))) return -1;
+  const own = re => re.test(song.title);                // 〈她來聽我的演唱會〉 is a studio song
+  const tag = (re, txt) => txt && re.test(txt) && !own(re);
+  if (tag(NOT_STUDIO, name) || tag(NOT_STUDIO, album) || otherLang(song, name)) return -1;
+  if (tag(LIVE, name) || tag(LIVE, album)) return s - 6;   // 10 → 4: any studio match ranks first
   return s;
 }
 /* All studio versions that match the song, best first (several albums can carry it). */
@@ -1398,7 +1404,7 @@ const SINGERS = (() => {
   return [...m].filter(([, n]) => n >= 20).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
-const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: CATS.map(c => c[0]), stageStart: 1,
+const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: ['zh', 'tw'], stageStart: 1,
   by: 'lang', themes: [THEMES[0][0]], singers: [SINGERS[0][0]], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
 if (!['choice', 'type'].includes(settings.answer)) settings.answer = 'choice';
 if (!['tv', 'online'].includes(settings.mpm)) settings.mpm = 'online';
@@ -1417,7 +1423,9 @@ if (/[?&]daily\b/.test(location.search)) settings.mode = 'daily';              /
 // players who had every category on get the newly added categories too
 { const known = Array.isArray(settings.catsSeen) ? settings.catsSeen : ['zh', 'tw', 'en', 'kr', 'jp'];
   if (known.every(k => settings.cats.includes(k))) CATS.forEach(([k]) => { if (!known.includes(k) && !settings.cats.includes(k)) settings.cats.push(k); });
-  settings.catsSeen = CATS.map(c => c[0]); }
+  settings.catsSeen = CATS.map(c => c[0]);
+  // the default became 華語 + 台語: whoever still had the old default (everything on) moves to it, once
+  if (!settings.catsDef){ if (CATS.every(([k]) => settings.cats.includes(k))) settings.cats = ['zh', 'tw']; settings.catsDef = 1; } }
 // a year range that reached the newest (or oldest) year of an older song bank keeps reaching it as songs are added
 { const seen = Array.isArray(settings.ySeen) ? settings.ySeen : null;
   if (seen ? settings.y1 >= seen[1] : settings.y1 >= 2020) settings.y1 = MAXY;
@@ -2743,7 +2751,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, cleanSel, jsonp, searchItunes, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>
