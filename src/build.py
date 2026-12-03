@@ -4,7 +4,7 @@ import json, os, sys, opencc
 
 ALIASES = {
     "(G)I-DLE": ["i-dle", "여자아이들"], "The Black Eyed Peas": ["Black Eyed Peas"],
-    "頑童MJ116": ["MJ116"], "宋岳庭": [], "兄弟本色": ["G.U.T.S."], "李英宏": [], "葉振棠": ["Michael Ip"],
+    "頑童MJ116": ["MJ116"], "Ella": ["陳嘉樺", "Ella陳嘉樺"], "草屯囝仔": ["Tsao Tun Kids"], "屁孩Ryan": ["屁孩 Ryan"], "大支": ["Dwagie"], "蛋堡": ["Soft Lipa"], "Marz23": [], "黃路梓茵": ["LuLu", "LULU黃路梓茵"], "徐若瑄": ["Vivian Hsu"], "宋岳庭": [], "兄弟本色": ["G.U.T.S."], "李英宏": [], "葉振棠": ["Michael Ip"],
     "Encanto Cast": ["Encanto - Cast", "Carolina Gaitán"], "Chen": ["첸", "CHEN"], "Davichi": ["다비치"], "K.Will": ["케이윌"],
     "Gummy": ["거미"], "Ailee": ["에일리"], "Soyou": ["소유"], "Heize": ["헤이즈"], "Taeyeon": ["TAEYEON", "태연"],
     "MeloMance": ["멜로망스"], "LYn": ["린"], "T-Max": ["티맥스"], "Lee Juck": ["이적"], "Cho Jung-seok": ["조정석"], "Hyun Bin": ["현빈", "玄彬"],
@@ -60,7 +60,7 @@ ALIASES = {
     "龐龍": ["Pang Long"], "刀郎": ["Dao Lang"], "黃義達": ["Huang Yi-Da"], "金莎": ["Kym"],
     "郭靜": ["Claire Kuo"], "張芸京": ["Jing Chang"], "鳳凰傳奇": ["Phoenix Legend"], "筷子兄弟": ["Chopstick Brothers"],
     "魏如昀": ["Queen Wei"], "馬頔": ["Ma Di"], "謝和弦": ["R-Chord"], "李佳薇": ["Jess Lee"],
-    "周湯豪": ["Nick Chou"], "張碧晨": ["Zhang Bichen"], "周深": ["Zhou Shen", "Charlie Zhou Shen"], "大壯": ["Da Zhuang"], "八三夭": ["831"],
+    "周湯豪": ["Nick Chou", "NICKTHEREAL"], "張碧晨": ["Zhang Bichen"], "周深": ["Zhou Shen", "Charlie Zhou Shen"], "大壯": ["Da Zhuang"], "八三夭": ["831"],
     # 台語
     "葉啟田": ["Yeh Chi-Tien"], "沈文程": ["Shen Wen-Cheng"], "文夏": ["Wen Hsia"], "陳小雲": ["Chen Hsiao-Yun"],
     "江蕙": ["Jody Chiang"], "蔡秋鳳": ["Tsai Chiu-Feng"], "陳雷": ["Chen Lei"], "林強": ["Lim Giong"],
@@ -152,7 +152,7 @@ Official髭男dism King_Gnu 10-FEET MONGOL800 WANDS BAAD FLOW KANA-BOON 結束�
 JUDY_AND_MARY Dragon_Ash DAY6 Aerosmith""".split()}
 RAP = {x.replace("_", " ") for x in """熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
 Macklemore Nicki_Minaj Cardi_B Lil_Wayne B.o.B Flo_Rida 2Pac Dr._Dre Snoop_Dogg Kris_Kross Lil_Nas_X Juice_WRLD Wiz_Khalifa
-Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts 頑童MJ116 宋岳庭 兄弟本色 李英宏""".split()}
+Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts 頑童MJ116 宋岳庭 兄弟本色 李英宏 玖壹壹 草屯囝仔 屁孩Ryan 大支 蛋堡 Marz23 瘦子E.SO""".split()}
 
 # Variant forms that a plain T->S conversion does not fold together.
 VARIANTS = {"裏": "里", "祕": "秘", "癡": "痴", "姊": "姐", "爲": "为", "綫": "线", "峯": "峰",

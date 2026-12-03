@@ -65,6 +65,7 @@ def harvest(part, parts, out, mode):
                 pic = re.sub(r"/\d+x\d+bb\.[a-z]+$", "", hit.get("thumb") or "")
                 res[k] = [short(hit["u"], PRE["u"]), short(pic, PRE["a"]), tid.group(1) if tid else ""] + ([store.lower()] if store != "TW" else [])
                 log["ok"] += 1
+                log.setdefault("years", {})[k] = hit.get("y", "")     # Apple's release year, to check the bank's
             elif failed:
                 log["error"] += 1
             else:
@@ -104,8 +105,9 @@ def merge(out, files):
     doc = {"v": 1, "ts": int(time.time() * 1000), "pre": PRE, "p": merged}
     pathlib.Path(out).write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     seen = {k: v for l in logs for k, v in l.pop("seen", {}).items() if k not in merged}
+    years = {k: v for l in logs for k, v in l.pop("years", {}).items()}
     summary = {"songs": len(bank), "saved": len(merged), "found_now": len(new),
-               "missing": sorted(bank - set(merged))[:300], "apple_answered": seen, "parts": logs}
+               "missing": sorted(bank - set(merged))[:300], "apple_answered": seen, "apple_years": years, "parts": logs}
     (ROOT / "previews-log.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(merged)}/{len(bank)} songs have a saved link ({len(new)} found now)")
 

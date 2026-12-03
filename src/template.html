@@ -957,7 +957,7 @@ function pickCands(song, list, map){
 const mapIt = r => ({
   u: r.previewUrl, name: r.trackName, artist: r.artistName, album: r.collectionName || '',
   thumb: r.artworkUrl100 || '', art: (r.artworkUrl100 || '').replace(/\/\d+x\d+bb\./, '/600x600bb.'),
-  link: r.trackViewUrl || '', src: 'Apple Music'
+  link: r.trackViewUrl || '', src: 'Apple Music', y: (r.releaseDate || '').slice(0, 4)
 });
 const mapDz = r => ({
   u: r.preview, name: r.title, artist: (r.artist && r.artist.name) || '', album: (r.album && r.album.title) || '',
