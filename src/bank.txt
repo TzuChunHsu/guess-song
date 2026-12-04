@@ -1572,7 +1572,7 @@ He's a Pirate/Pirates of the Caribbean/加勒比海盜|Klaus Badelt|2003|score|�
 Star Wars Main Title/Star Wars (Main Title)/Main Title (Star Wars)/Star Wars Main Theme/Star Wars/星球大戰|John Williams|1977|score|電影:星際大戰
 Hedwig's Theme/Harry Potter|John Williams|2001|score|電影:哈利波特
 Theme from Jurassic Park/Jurassic Park|John Williams|1993|score|電影:侏羅紀公園
-Theme from Mission: Impossible/Mission: Impossible Theme/Mission Impossible/碟中諜|Adam Clayton、Larry Mullen Jr.|1996|score|電影:不可能的任務
+Mission: Impossible Theme/Mission: Impossible/Theme from Mission: Impossible/Mission Impossible/碟中諜|Lalo Schifrin|1967|score|電影:不可能的任務
 James Bond Theme|Monty Norman|1962|score|電影:007
 Love Theme from The Godfather/Speak Softly Love/The Godfather Waltz/The Godfather|Nino Rota|1972|score|電影:教父
 Gonna Fly Now/Theme from Rocky/Rocky|Bill Conti|1976|score|電影:洛基
@@ -1963,8 +1963,6 @@ Summer/菊次郎之夏|久石譲|1999|score|電影:菊次郎的夏天
 ハトと少年/Pigeons and a Boy|久石譲|1986|score|動畫電影:天空之城
 アシタカせっ記/The Legend of Ashitaka|久石譲|1997|score|動畫電影:魔法公主
 名探偵コナン メイン・テーマ/名探偵コナン メインテーマ/Detective Conan Main Theme/名偵探柯南|大野克夫|1996|score|動畫:名偵探柯南
-Overtaken/ONE PIECE/海賊王|田中公平|2002|score|動畫:航海王
-Sadness and Sorrow/NARUTO|増田俊郎|2003|score|動畫:火影忍者
 ゴジラ メインタイトル/ゴジラ/Godzilla Main Title/Godzilla/哥斯拉|伊福部昭|1954|score|電影:哥吉拉
 # 更多動畫歌曲
 心臓を捧げよ!|Linked Horizon|2017|anime|動畫:進擊的巨人
@@ -1974,7 +1972,6 @@ again|YUI|2009|anime|動畫:鋼之鍊金術師 FULLMETAL ALCHEMIST
 イマジネーション|SPYAIR|2014|anime,x|動畫:排球少年!!
 めざせポケモンマスター|松本梨香|1997|anime|動畫:精靈寶可夢
 喜劇|星野源|2022|anime|動畫:SPY×FAMILY 間諜家家酒
-胸がドキドキ|ザ・ハイロウズ|1996|anime|動畫:名偵探柯南
 魂のルフラン|高橋洋子|1997|anime|動畫電影:新世紀福音戰士劇場版
 ひこうき雲|荒井由実|1973|anime|動畫電影:風起
 崖の上のポニョ|藤岡藤巻と大橋のぞみ|2007|anime|動畫電影:崖上的波妞
@@ -2000,7 +1997,6 @@ Sleep Walking Orchestra|BUMP OF CHICKEN|2024|anime,x|動畫:迷宮飯
 遥か彼方|ASIAN KUNG-FU GENERATION|2003|anime,x|動畫:火影忍者
 ウィーゴー!|きただにひろし|2011|anime,x|動畫:航海王
 ピースサイン|米津玄師|2017|anime|動畫:我的英雄學院
-恋愛サーキュレーション|花澤香菜|2009|anime,x|動畫:化物語
 @yue
 半斤八兩|許冠傑|1976
 浪子心聲|許冠傑|1976

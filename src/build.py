@@ -3,12 +3,12 @@
 import json, os, re, sys, opencc
 
 ALIASES = {
-    "久石譲": ["Joe Hisaishi", "久石让"], "大野克夫": ["Katsuo Ono"], "田中公平": ["Kohei Tanaka"], "増田俊郎": ["Toshio Masuda"], "伊福部昭": ["Akira Ifukube"],
-    "梅林茂": ["Shigeru Umebayashi"], "譚盾": ["Tan Dun", "谭盾"], "Larry Mullen Jr.": ["Larry Mullen"],
-    "ポルノグラフィティ": ["Porno Graffitti"], "ザ・ハイロウズ": ["THE HIGH-LOWS", "ハイロウズ"], "神聖かまってちゃん": ["Shinsei Kamattechan"], "松本梨香": ["Rica Matsumoto"],
+    "久石譲": ["Joe Hisaishi", "久石让"], "大野克夫": ["Katsuo Ono"], "伊福部昭": ["Akira Ifukube"],
+    "梅林茂": ["Shigeru Umebayashi"], "譚盾": ["Tan Dun", "谭盾"],
+    "ポルノグラフィティ": ["Porno Graffitti"], "神聖かまってちゃん": ["Shinsei Kamattechan"], "松本梨香": ["Rica Matsumoto"],
     "荒井由実": ["Yumi Arai"], "藤岡藤巻と大橋のぞみ": ["藤岡藤巻", "Fujioka Fujimaki"], "本名陽子": ["Yoko Honna"], "倍賞千恵子": ["Chieko Baisho"], "米良美一": ["Yoshikazu Mera"],
     "緑黄色社会": ["Ryokuoushoku Shakai"], "小野正利": ["Masatoshi Ono"], "桜高軽音部": ["放課後ティータイム", "Ho-kago Tea Time"], "のはらしんのすけ": ["野原しんのすけ", "矢島晶子"],
-    "鈴木このみ": ["Konomi Suzuki"], "花澤香菜": ["Kana Hanazawa"],
+    "鈴木このみ": ["Konomi Suzuki"],
     "(G)I-DLE": ["i-dle", "여자아이들"], "The Black Eyed Peas": ["Black Eyed Peas"],
     "頑童MJ116": ["MJ116"], "Ella": ["陳嘉樺", "Ella陳嘉樺"], "草屯囝仔": ["Tsao Tun Kids"], "屁孩Ryan": ["屁孩 Ryan"], "大支": ["Dwagie"], "蛋堡": ["Soft Lipa"], "Marz23": [], "黃路梓茵": ["LuLu", "LULU黃路梓茵"], "徐若瑄": ["Vivian Hsu"], "宋岳庭": [], "兄弟本色": ["G.U.T.S."], "李英宏": [], "葉振棠": ["Michael Ip"],
     "Encanto Cast": ["Encanto - Cast", "Carolina Gaitán"], "Chen": ["첸", "CHEN"], "Davichi": ["다비치"], "K.Will": ["케이윌"],

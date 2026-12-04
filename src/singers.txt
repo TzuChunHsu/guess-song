@@ -819,7 +819,6 @@ Marz23|m
 徐若瑄|f
 # 電影配樂作曲家（純音樂，記 x）與新增的動畫歌手
 ASIAN KUNG-FU GENERATION|M
-Adam Clayton|x
 Alan Silvestri|x
 Bill Conti|x
 ClariS|F
@@ -833,7 +832,6 @@ John Williams|x
 Justin Hurwitz|x
 Klaus Badelt|x
 Kyle Dixon|x
-Larry Mullen Jr.|x
 Lisa Gerrard|x
 MAN WITH A MISSION|M
 Michael Giacchino|x
@@ -850,24 +848,21 @@ YUI|f
 Yann Tiersen|x
 milet|f
 のはらしんのすけ|x
-ザ・ハイロウズ|M
 ポルノグラフィティ|M
 久石譲|x
 伊福部昭|x
 倍賞千恵子|f
-増田俊郎|x
 大野克夫|x
 小野正利|m
 本名陽子|f
 松本梨香|f
 桜高軽音部|F
 梅林茂|x
-田中公平|x
 神聖かまってちゃん|M
 米良美一|m
 緑黄色社会|F
-花澤香菜|f
 荒井由実|f
 藤岡藤巻と大橋のぞみ|x
 譚盾|x
 鈴木このみ|f
+Lalo Schifrin|x
