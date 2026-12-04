@@ -484,6 +484,7 @@ function mpRankText(){
 /* the settings that decide which songs can come up (the song count doesn't) */
 function mpCfgKey(c){ return JSON.stringify([selKey(mpCfgSel(c)), +c.y0 || MINY, +c.y1 || MAXY, c.clip === 'chorus']); }   // what decides which songs can come up
 function mpNewG(c){
+  dropNext();                                                    // a battle: free the songs made ready for a solo game
   const sel = mpCfgSel(c), cats = sel.cats;
   const diff = MP_DIFF[c.diff] ? c.diff : 'normal';
   const y0 = +c.y0 || MINY, y1 = +c.y1 || MAXY;

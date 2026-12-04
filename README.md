@@ -41,6 +41,8 @@
 
 **試聽連結事先查好**：每週一（還有題庫改動時）GitHub 會自動把每首歌在 Apple Music（台灣）的試聽連結查好，存在 `previews.json`。玩家開遊戲時直接用這份連結，不用自己的網路去查歌，所以不會因為 Apple 每分鐘約 20 次的查詢上限（同一個手機網路出口的人共用）或查歌服務連不上而卡在「找歌中」。存好的連結在某支手機播不出來時，那首歌才改用即時查詢；不在 `previews.json` 裡的歌也一樣即時查。比對時錄音室版本優先；Apple 上只有現場版的老歌（例如滾石的部分歌手）才用現場版，伴奏、翻唱、鋼琴版、音樂盒版一律不用。查歌失敗的提示最後會附一行數字（預存幾首、Apple／Deezer 成功／失敗幾次），截圖給我們就看得出是哪一段出問題。
 
+**「再玩一局」不用等**：一局結束時，這局已經排好但還沒播的歌，加上下一局的前幾首，會在結算畫面先準備好；按「再玩一局」就直接開始，不會重複剛玩過的歌。回主選單改了設定的話，準備好的那局會作廢，照新設定出題（每日挑戰不預先準備）。
+
 **預設：華語＋台語、1985 至今**：新玩家，以及還停在舊預設（全部語言、全部年代）的人，都從華語＋台語、1985 年開始；其他語言點一下就能加，想聽更老的歌在「難度與更多設定」選「全部」或拉年代軸。
 
 **一位歌手也不會「題庫不夠」**：只選一位歌手（或很小的主題）時，會用一次搜尋抓下這位歌手在 Apple Music 的整份歌單（最多 200 首）來配對，不用每首歌各查一次，就不會撞到 Apple 每分鐘約 20 次的查詢上限；Apple 暫時不給查時改用 Deezer 的歌手熱門歌單，查不到的歌會稍等再試，不會直接丟掉。
@@ -179,6 +181,7 @@ python3 tests/run_options.py index.html src/bank.txt        # 干擾選項：同
 python3 tests/run_categories.py index.html src/bank.txt     # 依語言／主題／歌手出題、主題不混地區、特別題庫不外流、每日題目穩定
 python3 tests/run_singer_pool.py index.html src/bank.txt    # 只選一位歌手：歌手歌單配對、Apple 暫停時改用 Deezer、舊的查無紀錄重查
 python3 tests/run_previews.py index.html src/bank.txt       # 事先查好的試聽連結：完全不用查歌、連結播不出來改即時查、預設華語＋台語和 1985 至今
+python3 tests/run_again.py index.html src/bank.txt         # 再玩一局：結算畫面先準備好下一局、立刻開始、不重複、改設定就作廢
 python3 tests/run_taiwan.py index.html src/bank.txt [舊版資料夾]  # 模擬台灣玩家（iPhone、zh-TW、台北時區）在 Apple 查歌被擋、Deezer 查不到時照樣能玩；給舊版資料夾會先重現修正前的「找歌中」
 python3 tests/run_typing.py index.html src/bank.txt         # 打字作答：繁簡、錯字、別名、重試、不知道、提示字
 python3 tests/run_tv.py index.html src/bank.txt             # 主持模式：電視放歌、手機作答、房主控制下一首、一起玩、打字

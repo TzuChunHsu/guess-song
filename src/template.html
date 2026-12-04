@@ -1232,7 +1232,7 @@ const audioPool = {
     }
   },
   take(){ const a = this.els.find(x => !x._busy) || this.make(); a._busy = true; a.onerror = null; return a; },
-  release(a){ if (!a) return; try { a.pause(); } catch(e){} a.onerror = null; a._busy = false; },
+  release(a){ if (!a) return; try { a.pause(); } catch(e){} a.onerror = null; a._busy = false; a._g = null; },
   releaseAll(){ this.els.forEach(a => this.release(a)); }
 };
 /* Resolves 'ok' once the file is known to be playable, 'error' if it can't load,
@@ -1633,11 +1633,52 @@ function dailyOrder(list, dateKey){
   }
   return out.concat(wait);
 }
+/* ---- the next game, made ready on the result screen ----
+   「再玩一局」 used to start from nothing and the first song took a while to load. When a game ends,
+   the songs it had already lined up, plus a fresh line-up, are made ready for a game with the same
+   settings; if the settings change before it starts, it's dropped. */
+let nextG = null;
+const setupKey = () => JSON.stringify([settings.mode, settings.diff, settings.nopt, settings.y0, settings.y1, settings.answer, settings.tlimit, settings.clip, selKey(selNow())]);
+function dropNext(){
+  if (!nextG) return;
+  const n = nextG; nextG = null;
+  n.dead = true;
+  n.queue.forEach(q => audioPool.release(q.audio)); n.queue = [];
+  audioPool.els.forEach(a => { if (a._g === n) audioPool.release(a); });
+  (n.blobs || []).forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} });
+}
+function prepareNext(g){
+  dropNext();
+  if (g.daily || g.mode === 'stage' || g.mode === 'battle' || g.mode !== settings.mode || mp.code) return;
+  const n = makeGame();
+  n.key = setupKey();
+  for (const q of g.queue.splice(0)){                   // this game's unplayed songs open the next one
+    if (!n.poolIds.has(q.song.id)){ audioPool.release(q.audio); continue; }
+    q.audio._g = n;
+    n.queue.push(q); n.played.add(q.song.id);
+    const bi = (g.blobs || []).indexOf(q.audio.src);
+    if (bi >= 0){ n.blobs.push(g.blobs[bi]); g.blobs.splice(bi, 1); }
+  }
+  n.bag = n.bag.filter(s => !n.played.has(s.id));
+  nextG = n;
+  fillQueue(n);
+}
 function newGame(){
   if (mp.code) mpLeave();                                         // a solo game: out of any room first
-  audioPool.releaseAll();
-  if (G){ G.dead = true; (G.blobs || []).forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); }
+  const reuse = nextG && !nextG.dead && !nextG.netError && nextG.key === setupKey() ? nextG : null;
+  if (reuse) nextG = null; else dropNext();
+  audioPool.els.forEach(a => { if (!reuse || a._g !== reuse) audioPool.release(a); });
+  if (G && G !== reuse){ G.dead = true; (G.blobs || []).forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); }
   stopPlayback();
+  G = reuse || makeGame();
+  if (!reuse && G.mode === 'stage'){ Object.assign(G, { stage: 0, stageQ: 0, stageScore: 0, cleared: 0, stageLog: [] }); enterStage(Math.min(settings.stageStart, store.get('stageMax', 1), LEVELS.length) - 1); }
+  $('#game').classList.toggle('n9', G.nopt === 9 && !G.typing);
+  $('#game').classList.toggle('typing', !!G.typing);
+  show('game');
+  nextRound();
+  if (G.mode === 'stage') stageIntro();
+}
+function makeGame(){
   const mode = settings.mode;
   const daily = mode === 'daily';
   const sel = daily ? { by: 'lang', cats: ['zh'], themes: [], singers: [] } : selNow();
@@ -1652,7 +1693,7 @@ function newGame(){
   } else {
     bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])));
   }
-  G = {
+  return {
     mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
     rounds: MODES[mode].rounds, roundNo: 0, score: 0, combo: 0, maxCombo: 0,
     lives: mode === 'survival' ? 3 : 0, level: 0, correct: 0,
@@ -1660,12 +1701,6 @@ function newGame(){
     history: [], played: new Set(), failed: new Set(), retry: new Map(), optSeen: { ids: new Set(), artists: new Map() }, bag, poolIds: new Set(poolArr.map(s => s.id)),
     queue: [], waiters: [], filling: 0, inflight: 0, netFails: 0, audioFails: 0, skipped: 0, netError: false, audioError: false, dead: false
   };
-  if (mode === 'stage'){ Object.assign(G, { stage: 0, stageQ: 0, stageScore: 0, cleared: 0, stageLog: [] }); enterStage(Math.min(settings.stageStart, store.get('stageMax', 1), LEVELS.length) - 1); }
-  $('#game').classList.toggle('n9', G.nopt === 9 && !G.typing);
-  $('#game').classList.toggle('typing', !!G.typing);
-  show('game');
-  nextRound();
-  if (mode === 'stage') stageIntro();
 }
 
 /* ---- background queue: always keep songs resolved & buffering ahead ----
@@ -1681,8 +1716,7 @@ function markDead(song){
   delete cache[song.title + '|' + song.artist]; saveCache();
   if (chorusMap[chorusKey(song)] && !chorusMap[chorusKey(song)].reject){ delete chorusMap[chorusKey(song)]; store.set('chorus4', chorusMap); }
 }
-function fillQueue(){
-  const g = G;
+function fillQueue(g = G){
   if (!g || g.dead) return;
   const workers = g.mode === 'battle' ? 3 : 1;
   while ((g.filling || 0) < workers){
@@ -1759,6 +1793,7 @@ async function prepareSong(g, song){
     start = Math.round((0.8 + srng() * Math.max(0, 29 - baseMax - 1.2)) * 10) / 10;
   }
   const audio = audioPool.take();
+  audio._g = g;                                         // whose song this element holds (see newGame)
   audio.src = src.startsWith('blob:') ? src : src + '#t=' + start;
   const check = await verifyAudio(audio);
   if (g.dead){ audioPool.release(audio); return 'stop'; }
@@ -2394,7 +2429,6 @@ function endGame(){
   const g = G;
   g.dead = true;
   stopPlayback(); stopTimer();
-  g.queue.forEach(q => audioPool.release(q.audio)); g.queue = [];
   const grid = g.history.map(h => h.emoji).join('');
   // records
   let newRec = false;
@@ -2437,6 +2471,8 @@ function endGame(){
     </li>`).join('');
   show('result');
   countUp($('#res-score'), g.score);
+  prepareNext(g);                                       // after 'recent' is saved: the next game avoids these songs
+  g.queue.forEach(q => audioPool.release(q.audio)); g.queue = [];
 }
 function countUp(el, to){
   const t0 = performance.now(), d = 900;
@@ -2753,7 +2789,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>
