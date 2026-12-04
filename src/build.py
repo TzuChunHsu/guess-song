@@ -3,6 +3,9 @@
 import json, os, re, sys, opencc
 
 ALIASES = {
+    "小宇": ["宋念宇", "Xiao Yu"], "嚴爵": ["Yen-j"], "藍又時": ["Shadya Lan"], "王藍茵": ["Tangerine Wong"], "元若藍": ["Yuan Ruo Lan"],
+    "許紹洋": ["Ambrose Hsu"], "方雅賢": ["Fang Ya Xian"], "183 Club": ["183club", "喬傑立巨星"], "K ONE": ["KONE"],
+    "新寶島康樂隊": ["陳昇", "黃連煜"], "白鳥英美子": ["Emiko Shiratori"], "林芯儀": ["Shennio Lin"], "岑寧兒": ["Yoyo Sham"],
     "久石譲": ["Joe Hisaishi", "久石让"], "大野克夫": ["Katsuo Ono"], "伊福部昭": ["Akira Ifukube"],
     "梅林茂": ["Shigeru Umebayashi"], "譚盾": ["Tan Dun", "谭盾"],
     "ポルノグラフィティ": ["Porno Graffitti"], "神聖かまってちゃん": ["Shinsei Kamattechan"], "松本梨香": ["Rica Matsumoto"],
@@ -180,9 +183,9 @@ def main(template, bank_path, out):
         assert len(f) in (3, 4, 5), l
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
-        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "x"}, l
+        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "sad", "grad", "party", "game", "sport", "x"}, l
         src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
-        assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|電視劇|港劇|日劇|韓劇|影集):[^:|]+$", src), "source must be 類型:作品: " + l
+        assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|台劇|陸劇|古裝劇|電視劇|港劇|日劇|韓劇|影集|遊戲):[^:|]+$", src), "source must be 類型:作品: " + l
         assert "score" not in tags or src, "a film melody needs its film: " + l
         if "score" in tags: tags.add("x")                       # film melodies only come up in their own theme
         names = a.split("、")

@@ -5,6 +5,8 @@
 A  電影旋律: the choices are films, the reveal names the film and, under it, 「電影配樂〈曲名〉」
 B  the result list carries the same line for every film
 C  an anime song (動漫 theme): the reveal shows 「動畫《作品》」; a plain pop song shows nothing
+D  猜劇名: every song comes from a drama/film, the choices are different works of the same kind, the reveal names the work and the song
+E  猜劇名 isn't offered in a battle room
 """
 import re, sys, os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
@@ -56,6 +58,23 @@ with sync_playwright() as p:
     seen = play(pg, 2)
     plain = [s for s in seen if not s["work"]]
     check("C: a song from no film or drama shows no source line", plain and all(s["rv"][1] == "" for s in plain), [s["rv"] for s in seen])
+    # D: 猜劇名 (華語影視, every year)
+    setup(pg, {"mode": "classic", "by": "theme", "themes": ["zh-idol", "zh-film", "zh-cdrama"], "answer": "work", "y0": 1950, "y1": 2030, "more": True})
+    n = int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1))
+    check("D: 猜劇名 is picked and the summary says so", pg.locator('#seg-ans button.on[data-ans="work"]').count() == 1 and "猜劇名" in pg.inner_text("#pick-sum") and n >= 150, pg.inner_text("#pick-sum"))
+    seen = play(pg, 12)
+    check("D: every question asks for a work; the choices are all different works", len(seen) >= 8 and all(s["work"] and s["title"] == s["work"]["name"] and len(set(o[0] for o in s["opts"])) == len(s["opts"]) for s in seen), [s["title"] for s in seen])
+    check("D: the reveal names the work, then 「偶像劇〈歌名〉」", all(s["rv"][0] == "《" + s["work"]["name"] + "》" and s["rv"][1] == s["work"]["kind"] + "〈" + s["track"] + "〉" for s in seen), [s["rv"] for s in seen][:3])
+    pg.wait_for_selector("#result.active", timeout=60000)
+    rows = pg.locator("#result .info small").all_inner_texts()
+    check("D: the result list names each song", rows and all("〈" in r for r in rows), rows[:3])
+    same = pg.evaluate("""() => { const p = __erg.poolSel({ by: 'lang', cats: ['zh', 'tw'], ask: 'work' }, 1950, 2030);
+      let ok = 0, all = 0; for (let i = 0; i < 40; i++){ const s = p[i * 3 % p.length]; const o = __erg.buildOptions(s, 6, 'normal', Math.random, null, p); all++; if (o.filter(x => x.id !== s.id).every(x => x.work.kind === s.work.kind)) ok++; } return [ok, all, p.length, p.every(x => x.work)]; }""")
+    check("D: wrong choices are works of the same kind (偶像劇 with 偶像劇)", same[0] >= same[1] * 0.8 and same[2] >= 150 and same[3], same)
+
+    # E: no 猜劇名 in a battle
+    setup(pg, {"mode": "battle", "by": "lang", "cats": ["zh"], "answer": "work"})
+    check("E: a battle hides 猜劇名 and plays songs", pg.locator('#seg-ans button[data-ans="work"]').is_hidden() and pg.evaluate("!__erg.poolSel(JSON.parse(JSON.stringify(__erg.selNow ? __erg.selNow() : {by:'lang',cats:['zh']})), 1950, 2030)[0].asWork") , pg.inner_text("#pick-sum"))
     b.close()
 
 print(f"\n{sum(r[1] for r in results)}/{len(results)} checks passed")

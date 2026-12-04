@@ -866,3 +866,75 @@ milet|f
 譚盾|x
 鈴木このみ|f
 Lalo Schifrin|x
+# 影視、電玩、運動主題新增的歌手
+183 Club|M
+AC/DC|M
+Against The Current|f
+Aisha|f
+Blur|M
+Cailin Russo|f
+Carlinhos Brown|m
+Chrissy Costanza|f
+Claudia Leitte|f
+Cynthia Harrell|f
+Davido|m
+Era Istrefi|f
+Fall Out Boy|M
+Fort Minor|M
+Henry|m
+House of Pain|M
+JID|m
+JS|x
+Jennifer Lopez|f
+Jeremy McKinnon|m
+Jonathan Coulton|m
+K ONE|M
+K'NAAN|m
+K/DA|F
+MAX|m
+Mako|M
+Neil Diamond|m
+Nicky Jam|m
+PVRIS|f
+Pitbull|m
+Ray Chen|x
+Sting|m
+Sweety|F
+The Glitch Mob|x
+The White Stripes|x
+The Word Alive|M
+Toro|m
+Trinidad Cardona|m
+Will Smith|m
+Zedd|x
+中孝介|m
+何俊明|m
+元若藍|f
+卓文萱|f
+吳宗明|m
+吳雨霏|f
+嚴爵|m
+嚴藝丹|f
+姚貝娜|f
+小宇|m
+岑寧兒|f
+新寶島康樂隊|M
+方雅賢|f
+林芯儀|f
+梁朝偉|m
+火箭少女101|F
+王一博|m
+王藍茵|f
+白冰|f
+白鳥英美子|f
+肖戰|m
+薩頂頂|f
+藍又時|f
+許紹洋|m
+趙英俊|m
+趙麗穎|f
+錦繡二重唱|F
+阿蘭|f
+陸虎|m
+霍建華|m
+青鳥飛魚|x

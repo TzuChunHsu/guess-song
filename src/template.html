@@ -174,8 +174,8 @@ body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
 .chips.cats.themes button.on b::before{content:'✓ '}
 .chips.cats.themes span{font-size:12px;line-height:1.45;opacity:.75;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* themes: one region at a time (華語・粵語・日本…), so the list stays short on a phone */
-.chips.cats.themes .th-regions{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;margin-bottom:2px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.chips.cats.themes .th-regions button{position:relative;display:block;padding:8px 0;border:0;border-radius:9px;background:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+.chips.cats.themes .th-regions{grid-column:1/-1;display:flex;gap:2px;padding:3px;margin-bottom:2px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.chips.cats.themes .th-regions button{position:relative;display:block;flex:1 1 auto;padding:8px 3px;border:0;border-radius:9px;background:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
 .chips.cats.themes .th-regions button.cur{background:var(--cream);color:var(--bg)}
 .chips.cats.themes .th-regions i{position:absolute;top:-4px;right:-1px;font-style:normal;font-size:10.5px;font-weight:800;min-width:16px;height:16px;line-height:16px;border-radius:99px;background:var(--gold);color:var(--bg);padding:0 3px;box-shadow:0 0 0 2px var(--bg)}
 .chips.cats button.more-btn::before{content:''}
@@ -241,6 +241,9 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .net.bad .dot{background:var(--red)}
 .net.checking .dot{background:var(--gold);animation:blink .8s steps(2) infinite}
 .seg.seg2{grid-template-columns:1fr 1fr}
+.seg.seg3{grid-template-columns:1fr 1fr 1fr}
+.seg.seg3.two{grid-template-columns:1fr 1fr}
+.seg button[hidden]{display:none}
 .seg.seg5{grid-template-columns:repeat(5,1fr);gap:6px}
 .seg.seg5 button{padding:10px 2px}
 .chorus-tag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--bg);background:var(--gold);border-radius:6px;padding:1px 6px;vertical-align:2px}
@@ -538,9 +541,10 @@ body.tv-host .support-mini{display:none}
       <p class="daily-note stage-note" id="stage-note"></p>
     </div>
     <h2 class="sec step"><i>3</i>作答方式</h2>
-    <div class="seg seg2" id="seg-ans">
-      <button data-ans="choice"><b>選擇題</b><small>從選項裡點出歌名</small></button>
-      <button data-ans="type"><b>⌨ 打字輸入</b><small>自己打出歌名 · 分數 ×1.6</small></button>
+    <div class="seg seg3" id="seg-ans">
+      <button data-ans="choice"><b>選擇題</b><small>點出歌名</small></button>
+      <button data-ans="type"><b>⌨ 打字</b><small>打出歌名 · 分數 ×1.6</small></button>
+      <button data-ans="work"><b>🎬 猜劇名</b><small>聽主題曲選出劇名、片名</small></button>
     </div>
     <details class="more" id="more-opts">
     <summary><span class="more-t">難度與更多設定</span><span class="more-v" id="more-sum"></span></summary>
@@ -890,10 +894,19 @@ const BANK = BANK_RAW.split('\n').map((line, id) => {
 });
 // singers' own names: a nursery song must not be matched to a pop song that happens to share its title (孫燕姿〈天黑黑〉)
 const KNOWN_ARTIST_KEYS = [...new Set(BANK.flatMap(s => s.akeys))].filter(k => k.length >= 3);
+BANK.forEach(s => { s.key = s.title + '|' + s.artist; });     // stable name of a recording (previews, chorus spots, dead links)
 const yearText = s => s.year || '童謠';
 /* where a song comes from, shown once it's been answered: 「電影《鐵達尼號》」; a film melody: 「電影配樂〈He's a Pirate〉」 */
-const workText = s => !s.work ? '' : s.score ? `${s.work.kind}配樂〈${s.track}〉` : `${s.work.kind}《${s.work.name}》`;
-const workHtml = s => !s.work ? '' : `<span class="src-pill">${esc(s.work.kind + (s.score ? '配樂' : ''))}</span>${esc(s.score ? '〈' + s.track + '〉' : '《' + s.work.name + '》')}`;
+const workText = s => !s.work ? '' : s.score ? `${s.work.kind}配樂〈${s.track}〉` : s.asWork ? `${s.work.kind}〈${s.track}〉` : `${s.work.kind}《${s.work.name}》`;
+const workHtml = s => !s.work ? '' : `<span class="src-pill">${esc(s.work.kind + (s.score ? '配樂' : ''))}</span>${esc(s.score || s.asWork ? '〈' + s.track + '〉' : '《' + s.work.name + '》')}`;
+/* 猜劇名: the same recording, asked by the film / drama / anime it's from (the song's own name is shown after) */
+const WORK_VIEW = new Map();
+function asWork(s){
+  if (!s.work || s.score) return s;                       // a film melody already asks for its film
+  let v = WORK_VIEW.get(s.id);
+  if (!v){ v = Object.assign({}, s, { title: s.work.name, titles: [s.work.name], keys: [norm(s.work.name)], skeys: s.keys, asWork: true }); WORK_VIEW.set(s.id, v); }
+  return v;
+}
 
 /* ================= online preview lookup ================= */
 /* ---- two music sources: Apple (iTunes Search API) and Deezer ----
@@ -942,7 +955,7 @@ function candScore(song, name, artistName, album){
   const full = norm(name);
   const bt = norm(baseTitle(name)) || full;
   let s = -1;
-  for (const k of song.keys){
+  for (const k of (song.skeys || song.keys)){
     if (bt === k) s = Math.max(s, 10);
     else if (full === k) s = Math.max(s, 9);
     else if (bt.startsWith(k) && !CJK.test(bt.slice(k.length))) s = Math.max(s, 8);
@@ -1039,7 +1052,7 @@ const prePromise = (/^https?:$/.test(location.protocol)
   ? fetch('previews.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
   : Promise.resolve(null)).then(j => { if (j && j.p && !PRE) PRE = j; return PRE; });
 function preInfo(song){
-  const key = song.title + '|' + song.artist;
+  const key = song.key;
   const e = PRE && PRE.p[key];
   if (!e || !e[0] || preBad.has(key)) return null;
   const P = PRE.pre || {};
@@ -1050,7 +1063,7 @@ function preInfo(song){
 }
 const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.track; };   // K-pop: the English group name
 async function resolveSong(song, opt = {}){
-  const key = song.title + '|' + song.artist;
+  const key = song.key;
   if (!PRE) await Promise.race([prePromise, sleep(4000)]);   // only waits on the very first song
   const pre = preInfo(song);
   if (pre) return pre;
@@ -1135,7 +1148,7 @@ if (!store.get('fixReport1', false)){
   if (chorusMap[k] && chorusMap[k].reject){ delete chorusMap[k]; store.set('chorus4', chorusMap); }
   store.set('fixReport1', true);
 }
-function chorusKey(song){ return song.title + '|' + song.artist; }
+function chorusKey(song){ return song.key; }
 /* Skip songs already known to have no clear chorus in their preview, or reported by the player. */
 function chorusSkip(song){ const k = chorusKey(song), c = chorusMap[k]; return !!notChorus[k] || !!(c && c.reject); }
 /* Downloads one preview and looks for a chorus whose beginning we can actually hear. */
@@ -1383,17 +1396,24 @@ const TIME_OPTS = [0, 10, 15, 20, 30];
 const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西洋'], ['kr', '韓語'], ['jp', '日語'], ['ot', '其他語言']];
 /* themes are grouped by where the music comes from, so a theme never mixes languages */
 const hasTag = (s, t) => s.tags.includes(t);
+const fromKind = (s, ...kinds) => !!s.work && kinds.includes(s.work.kind);
 const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
-const THEME_GROUPS = [['zh', '華語'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '配樂'], ['kid', '兒童']];
+const THEME_GROUPS = [['zh', '華語'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '配樂'], ['kid', '兒童']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
-  ['zh-ost', '偶像劇・華語電影', '〈小幸運〉〈那些年〉〈曖昧〉', 'zh', s => hasTag(s, 'ost') && ZH.includes(s.cat)],
+  ['zh-idol', '台灣偶像劇・台劇', '流星花園、命中注定我愛你、想見你', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '偶像劇', '台劇', '電視劇')],
+  ['zh-film', '華語電影金曲', '〈小幸運〉〈那些年〉〈國境之南〉', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '電影', '動畫電影', '動畫')],
+  ['zh-cdrama', '古裝劇・陸劇', '還珠格格、仙劍奇俠傳、三生三世', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '古裝劇', '陸劇')],
   ['zh-rap', '中文饒舌', '玖壹壹、兄弟本色、頑童MJ116、熱狗', 'zh', s => hasTag(s, 'rap') && ZHY.includes(s.cat)],
   ['zh-band', '華語樂團', '五月天、蘇打綠、Beyond', 'zh', s => hasTag(s, 'rock') && ZHY.includes(s.cat)],
   ['zh-group', '華語團體', 'S.H.E、小虎隊、F4、玖壹壹', 'zh', s => s.group && !hasTag(s, 'rock') && ZH.includes(s.cat)],
   ['zh-duet', '華語對唱', '〈屋頂〉〈今天你要嫁給我〉', 'zh', s => s.artists.length >= 2 && !s.kids && ZHY.includes(s.cat)],
   ['zh-wed', '華語婚禮情歌', '〈今天你要嫁給我〉〈給你們〉', 'zh', s => hasTag(s, 'wed') && ZHY.includes(s.cat)],
   ['zh-cheer', '華語勵志歌', '〈倔強〉〈海闊天空〉', 'zh', s => hasTag(s, 'cheer') && ZHY.includes(s.cat)],
+  ['zh-ktv', 'KTV 必點', '〈我難過〉〈死了都要愛〉〈王妃〉', 'zh', s => hasTag(s, 'ktv') && ZH.includes(s.cat)],
+  ['zh-sad', '失戀情歌', '〈分手快樂〉〈後來〉〈說謊〉', 'zh', s => hasTag(s, 'sad') && ZH.includes(s.cat)],
+  ['zh-grad', '青春・畢業歌', '〈青春紀念冊〉〈乾杯〉〈朋友〉', 'zh', s => hasTag(s, 'grad') && ZH.includes(s.cat)],
+  ['zh-party', '派對神曲', '〈三天三夜〉〈練舞功〉〈卡路里〉', 'zh', s => hasTag(s, 'party') && ZH.includes(s.cat)],
   ['yue-ost', '港劇・港片金曲', '〈上海灘〉〈倩女幽魂〉〈當年情〉', 'yue', s => hasTag(s, 'ost') && s.cat === 'yue'],
   ['jp-anime', '日本動畫', '宮崎駿、鬼滅之刃、航海王', 'jp', s => hasTag(s, 'anime') && s.cat === 'jp'],
   ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => hasTag(s, 'ost') && s.cat === 'jp'],
@@ -1408,11 +1428,13 @@ const THEMES = [
   ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !hasTag(s, 'anime') && s.cat === 'en'],
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
+  ['en-game', '電玩・電競', '英雄聯盟、Final Fantasy、王國之心', 'en', s => hasTag(s, 'game') && s.cat === 'en'],
+  ['en-sport', '運動・世界盃', 'Waka Waka、We Are the Champions', 'en', s => hasTag(s, 'sport') && s.cat === 'en'],
   ['score', '電影旋律', '神鬼奇航、星際大戰、哈利波特、龍貓（猜電影）', 'score', s => hasTag(s, 'score')],
   ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', 'kid', s => hasTag(s, 'kids')],
 ];
 /* theme keys of older versions (saved settings, a room made with an older version) */
-const THEME_RENAME = { ost: ['zh-ost'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
+const THEME_RENAME = { ost: ['zh-idol', 'zh-film', 'zh-cdrama'], 'zh-ost': ['zh-idol', 'zh-film', 'zh-cdrama'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
 const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], group: t[3], test: t[4] }]));
 /* singers with at least 20 songs get their own category (deep cuts included) */
 const SINGERS = (() => {
@@ -1423,7 +1445,7 @@ const SINGERS = (() => {
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: ['zh', 'tw'], stageStart: 1,
   by: 'lang', themes: [THEMES[0][0]], singers: [SINGERS[0][0]], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
-if (!['choice', 'type'].includes(settings.answer)) settings.answer = 'choice';
+if (!['choice', 'type', 'work'].includes(settings.answer)) settings.answer = 'choice';
 if (!['tv', 'online'].includes(settings.mpm)) settings.mpm = 'online';
 function cleanSel(x){
   const by = ['lang', 'theme', 'singer'].includes(x.by) ? x.by : 'lang';
@@ -1433,7 +1455,7 @@ function cleanSel(x){
   if (!cats.length) cats = ['zh'];
   if (!themes.length) themes = [THEMES[0][0]];
   if (!singers.length) singers = [SINGERS[0][0]];
-  return { by, cats, themes, singers };
+  return x.ask === 'work' ? { by, cats, themes, singers, ask: 'work' } : { by, cats, themes, singers };     // ask: 'work' = 猜劇名
 }
 Object.assign(settings, cleanSel(settings));
 if (/[?&]daily\b/.test(location.search)) settings.mode = 'daily';              // a shared daily-challenge link
@@ -1469,20 +1491,25 @@ function show(id){
 }
 const inYears = (s, y0, y1) => !s.year || (s.year >= y0 && s.year <= y1);   // nursery songs have no year: always in
 function inSel(s, sel){
+  if (sel.ask === 'work' && !s.work) return false;                              // 猜劇名: only songs from a film, drama, anime or game
   if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && THEME_OF[k].test(s));
   if (sel.by === 'singer') return !s.kids && !s.score && s.artists.some(a => sel.singers.includes(a));
+  if (sel.ask === 'work') return !s.kids && sel.cats.includes(s.cat);           // 猜劇名 by language: theme songs off the beaten track too
   return isMain(s) && sel.cats.includes(s.cat);                                // kids songs and deep cuts only come up when picked
 }
-function poolSel(sel, y0, y1){ return BANK.filter(s => inSel(s, sel) && inYears(s, y0, y1)); }
+function poolSel(sel, y0, y1){ const p = BANK.filter(s => inSel(s, sel) && inYears(s, y0, y1)); return sel.ask === 'work' ? p.map(asWork) : p; }
 function poolFor(cats, y0, y1){ return poolSel({ by: 'lang', cats }, y0, y1); }
-function selNow(){ return cleanSel(settings); }
+const workMode = () => settings.answer === 'work' && settings.mode !== 'battle' && settings.mode !== 'daily';
+function selNow(){ return cleanSel(Object.assign({}, settings, { ask: workMode() ? 'work' : '' })); }
 function catLabel(cats){ return cats.length === CATS.length ? '全部語言' : CATS.filter(c => cats.includes(c[0])).map(c => c[1]).join('・'); }
-function selLabel(sel){
+function selLabel(sel){ return selLabel0(sel) + (sel.ask === 'work' ? '（猜劇名）' : ''); }
+function selLabel0(sel){
   if (sel.by === 'theme') return sel.themes.length === THEMES.length ? '全部主題' : THEMES.filter(t => sel.themes.includes(t[0])).map(t => t[1]).join('・');
   if (sel.by === 'singer') return sel.singers.length > 3 ? sel.singers.slice(0, 3).join('・') + ` 等 ${sel.singers.length} 位歌手` : sel.singers.join('・');
   return catLabel(sel.cats);
 }
-function selKey(sel){ return sel.by === 'theme' ? 't:' + sel.themes.slice().sort().join(',') : sel.by === 'singer' ? 's:' + sel.singers.slice().sort().join(',') : sel.cats.slice().sort().join(''); }
+function selKey(sel){ return (sel.ask === 'work' ? 'w:' : '') + selKey0(sel); }
+function selKey0(sel){ return sel.by === 'theme' ? 't:' + sel.themes.slice().sort().join(',') : sel.by === 'singer' ? 's:' + sel.singers.slice().sort().join(',') : sel.cats.slice().sort().join(''); }
 function rangeLabel(y0, y1){ return y0 <= MINY && y1 >= MAXY ? '全部年代' : y0 === y1 ? `${y0} 年` : y1 >= MAXY ? `${y0} 至今` : `${y0} – ${y1}`; }
 function bestKey(mode, diff, nopt, y0, y1, clip, tl, sel){ return ['best5', mode, diff, nopt === 'type' ? 'T' : nopt, y0, y1, clip || 'random', tl || 0, Array.isArray(sel) ? sel.slice().sort().join('') : selKey(sel || selNow())].join('_'); }
 function renderHome(){
@@ -1505,7 +1532,10 @@ function renderHome(){
   $('#opts-wrap').hidden = daily;
   $('#daily-note').hidden = !daily;
   const typing = settings.answer === 'type';
-  $$('#seg-ans button').forEach(b => b.classList.toggle('on', b.dataset.ans === settings.answer));
+  const ansShown = battleMode && settings.answer === 'work' ? 'choice' : settings.answer;            // 猜劇名 isn't a battle game
+  $$('#seg-ans button').forEach(b => b.classList.toggle('on', b.dataset.ans === ansShown));
+  $('#seg-ans button[data-ans="work"]').hidden = battleMode;
+  $('#seg-ans').classList.toggle('two', battleMode);
   $$('#seg-mpm button').forEach(b => b.classList.toggle('on', b.dataset.m === settings.mpm));
   $('#grp-n').hidden = typing;
   const bc = store.get(bestKey('classic', settings.diff, typing ? 'type' : settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
@@ -1646,7 +1676,7 @@ let R = null;   // round state
 /* The daily songs come from a ranking by a hash of the date and each song's title and singer,
    so adding songs to the bank only rarely changes a day's list. No singer twice in a row of five. */
 function dailyOrder(list, dateKey){
-  const h = s => hashStr('erg-daily-' + dateKey + '|' + s.title + '|' + s.artist);
+  const h = s => hashStr('erg-daily-' + dateKey + '|' + s.key);
   const ranked = list.slice().sort((a, b) => h(a) - h(b) || a.id - b.id);
   const out = [], wait = [];
   const ok = s => !out.slice(-5).some(o => o.artists.some(a => s.artists.includes(a)));
@@ -1732,12 +1762,12 @@ function makeGame(){
    that turn out unusable (no preview, no clear chorus, won't play) doesn't hold the game up. */
 const deadSongs = store.get('deadSongs', {});                // previews that wouldn't play, skipped for 3 days
 const DEAD_TTL = 3 * 864e5;
-function isDead(song){ const t = deadSongs[song.title + '|' + song.artist]; return !!t && Date.now() - t < DEAD_TTL; }
+function isDead(song){ const t = deadSongs[song.key]; return !!t && Date.now() - t < DEAD_TTL; }
 function markDead(song){
-  deadSongs[song.title + '|' + song.artist] = Date.now();
+  deadSongs[song.key] = Date.now();
   for (const k in deadSongs) if (Date.now() - deadSongs[k] > DEAD_TTL) delete deadSongs[k];
   store.set('deadSongs', deadSongs);
-  delete cache[song.title + '|' + song.artist]; saveCache();
+  delete cache[song.key]; saveCache();
   if (chorusMap[chorusKey(song)] && !chorusMap[chorusKey(song)].reject){ delete chorusMap[chorusKey(song)]; store.set('chorus4', chorusMap); }
 }
 function fillQueue(g = G){
@@ -1812,7 +1842,7 @@ async function prepareSong(g, song){
     chorus = { cs: ch.cs, ce: ch.ce, via: ch.via };
     start = ch.cs;                                       // play from the moment the chorus starts
   } else {
-    const srng = g.daily ? mulberry32(hashStr(g.dateKey + '#start#' + song.title + '|' + song.artist)) : cryptoRnd;
+    const srng = g.daily ? mulberry32(hashStr(g.dateKey + '#start#' + song.key)) : cryptoRnd;
     const baseMax = g.cfg.clips[g.cfg.clips.length - 1];
     start = Math.round((0.8 + srng() * Math.max(0, 29 - baseMax - 1.2)) * 10) / 10;
   }
@@ -1823,7 +1853,7 @@ async function prepareSong(g, song){
   if (g.dead){ audioPool.release(audio); return 'stop'; }
   if (check === 'error' && info.pre){                   // a saved link that won't play here: search the song live a bit later
     audioPool.release(audio);
-    preBad.add(song.title + '|' + song.artist);
+    preBad.add(song.key);
     g.bag.splice(Math.min(2, g.bag.length), 0, song);
     return 'skip';
   }
@@ -1947,7 +1977,8 @@ function buildOptions(song, n, diff, rng, seen, pool){
   let base = pool && pool.length ? pool.filter(s => s.id !== song.id) : [];
   if (base.length < n + 3) base = BANK.filter(s => s.id !== song.id);
   // a film melody's wrong choices are other films
-  const tiers = [s => s.cat === song.cat && s.kids === song.kids && s.score === song.score, s => s.kids === song.kids && s.score === song.score, s => s.kids === song.kids, s => s.cat === song.cat];
+  const tiers = [...(song.asWork ? [s => s.work && s.work.kind === song.work.kind && s.cat === song.cat, s => s.work && s.work.kind === song.work.kind] : []),
+    s => s.cat === song.cat && s.kids === song.kids && s.score === song.score, s => s.kids === song.kids && s.score === song.score, s => s.kids === song.kids, s => s.cat === song.cat];
   let all = base;
   for (const t of tiers){ const x = base.filter(t); if (x.length >= n + 3){ all = x; break; } }
   const mine = who(song), sameArtist = s => who(s).some(a => mine.includes(a));
@@ -2028,7 +2059,7 @@ async function nextRound(isSkip){
     return showModal('題庫不夠', `${what}目前找不到可播放的試聽` + (busy ? '：Apple Music 查歌暫時忙碌，過一兩分鐘再開一局就好。'
       : by === 'lang' ? '，換個年代試試。' : '，多選幾個或放寬年代試試。') + lookupStats(), [{ label: '回主選單', primary: true, fn: goHome }]);
   }
-  const rng = g.daily ? mulberry32(hashStr(g.dateKey + '#' + it.song.title + '|' + it.song.artist)) : cryptoRnd;
+  const rng = g.daily ? mulberry32(hashStr(g.dateKey + '#' + it.song.key)) : cryptoRnd;
   R = {
     ...it, rng, clipIdx: 0, penalty: 0, usedFree: false, played: false, answered: false, t0: 0,
     event: null, start: 0, options: [], removed: new Set()
@@ -2815,7 +2846,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

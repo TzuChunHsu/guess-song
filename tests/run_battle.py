@@ -102,7 +102,7 @@ with sync_playwright() as p:
     C.wait_for_function("/周杰倫 · 1985 至今/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
     check("a room can play one singer; guests see who", True, C.inner_text("#lb-cfg"))
     A.click('#tabs-by button[data-by="theme"]')
-    C.wait_for_function("/偶像劇・華語電影/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
+    C.wait_for_function("/台灣偶像劇・台劇/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
     check("a room can play a theme", True, C.inner_text("#lb-cfg"))
     A.click('#tabs-by button[data-by="lang"]')
     for k in ("tw", "yue", "en", "kr", "jp", "ot"):

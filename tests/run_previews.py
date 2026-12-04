@@ -1,3 +1,4 @@
+import re
 """Preview links looked up in advance (previews.json) and the 1985 default year range.
 
     python3 tests/run_previews.py index.html src/bank.txt
@@ -64,7 +65,7 @@ with sync_playwright() as p:
     got, modal = play(pg, 4)
     check("A: plays from saved links", len(got) == 4 and not modal and all(g["pre"] for g in got), (len(got), modal[:60]))
     check("A: no search at all", calls == {"it": 0, "dz": 0}, calls)
-    check("A: Apple Music link and cover rebuilt from the short form", all(g["link"].startswith("https://music.apple.com/tw/song/9") and g["art"].startswith("https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/aa/") and g["art"].endswith(".jpg/600x600bb.jpg") for g in got), got[0] if got else "")
+    check("A: Apple Music link and cover rebuilt from the short form", all(re.fullmatch(r"https://music\.apple\.com/tw/song/\d+", g["link"]) and g["art"].startswith("https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/aa/") and g["art"].endswith(".jpg/600x600bb.jpg") for g in got), got if got else "")
     c.close()
 
     # B: every saved link is broken here: live search takes over, nothing is marked unplayable
