@@ -17,7 +17,17 @@ with sync_playwright() as p:
       const E = __erg, B = E.BANK, out = {};
       out.theme = Object.fromEntries(E.THEMES.map(t => [t[0], B.filter(t[4]).length]));
       // a theme never mixes languages from different regions
-      const region = { zh: ['zh', 'tw', 'yue'], yue: ['yue'], jp: ['jp'], kr: ['kr'], en: ['en'], kid: ['zh'] };
+      const region = { zh: ['zh', 'tw', 'yue'], yue: ['yue'], jp: ['jp'], kr: ['kr'], en: ['en'], kid: ['zh'], score: ['en', 'jp', 'ot'] };   // film melodies have no words
+      // where a song comes from: 類型《作品》; a film melody's answer is the film
+      const pirate = B.find(s => s.score && s.track === "He's a Pirate"), titanic = B.find(s => s.title === 'My Heart Will Go On');
+      out.src = { pirate: pirate && [pirate.title, pirate.track, E.workText(pirate), E.appleTerm(pirate)], titanic: titanic && E.workText(titanic),
+        ost: B.filter(s => s.tags.some(t => t === 'ost' || t === 'anime')).length, ostSrc: B.filter(s => s.tags.some(t => t === 'ost' || t === 'anime') && s.work).length,
+        score: B.filter(s => s.score).length, scoreRecent: B.filter(s => s.score && s.year >= 1985).length,
+        scoreWorks: new Set(B.filter(s => s.score).map(s => s.title)).size,
+        scoreLang: E.poolSel({ by: 'lang', cats: ['zh','tw','yue','en','kr','jp','ot'] }, 1900, 2100).filter(s => s.score).length,
+        scoreSinger: E.SINGERS.some(x => x[0] === 'John Williams'),
+        scoreOpts: (() => { const p = B.filter(s => s.score); return E.buildOptions(p[0], 6, 'normal', Math.random, null, p).filter(o => !o.score).length; })(),
+        typed: pirate && [E.typedMatch('神鬼奇航', pirate), E.typedMatch("he's a pirate", pirate), E.typedMatch('加勒比海盜', pirate)] };
       out.mixed = E.THEMES.filter(t => B.filter(t[4]).some(s => !region[t[3]].includes(s.cat))).map(t => t[0]);
       out.groups = [...new Set(E.THEMES.map(t => t[3]))];
       out.renamed = E.poolSel(E.cleanSel({ by: 'theme', themes: ['anime'] }), 1900, 2100).length;   // a saved key from before
@@ -66,7 +76,13 @@ with sync_playwright() as p:
       return out;
     }""")
     check("themes: 20+ themes, each with enough songs", len(d["theme"]) >= 20 and all(v >= 18 for v in d["theme"].values()), d["theme"])
-    check("themes: grouped by region, none mixes regions", d["groups"] == ["zh", "yue", "jp", "kr", "en", "kid"] and not d["mixed"], (d["groups"], d["mixed"]))
+    check("themes: grouped by region, none mixes regions", d["groups"] == ["zh", "yue", "jp", "kr", "en", "score", "kid"] and not d["mixed"], (d["groups"], d["mixed"]))
+    SR = d["src"]
+    check("source: 主題歌標出作品（電影《鐵達尼號》），幾乎每首都有", SR["titanic"] == "電影《鐵達尼號》" and SR["ostSrc"] >= SR["ost"] - 10, SR)
+    check("電影旋律: answer is the film, the piece is searched by its own name", SR["pirate"] == ["神鬼奇航", "He's a Pirate", "電影配樂〈He's a Pirate〉", "Klaus Badelt He's a Pirate"], SR["pirate"])
+    check("電影旋律: 30+ films (20+ since 1985), one piece per film", SR["score"] >= 30 and SR["scoreRecent"] >= 20 and SR["scoreWorks"] == SR["score"], SR)
+    check("電影旋律: only in its theme (not languages, not singers); wrong choices are films", SR["scoreLang"] == 0 and not SR["scoreSinger"] and SR["scoreOpts"] == 0, SR)
+    check("電影旋律: typing the film (or the piece) counts", SR["typed"] == [True, True, True], SR["typed"])
     check("themes: the asked-for ones exist", all(k in d["theme"] for k in ["jp-anime", "disney", "zh-rap", "kr-boy", "kr-girl", "kr-ost"]) and d["theme"]["zh-rap"] >= 25 and d["theme"]["disney"] >= 30)
     check("kids songs: Taiwanese only (YOYO and friends), every song has a year", d["year0"] == 0 and len(d["kids"]) >= 35 and all(k.startswith("zh|") for k in d["kids"]) and sum("YOYO" in k for k in d["kids"]) >= 35, d["kids"][:3])
     check("kids songs never mix into the language categories", d["kidsInLang"] == 0)
@@ -91,7 +107,7 @@ with sync_playwright() as p:
     check("home: difficulty etc. folded into one line", "普通" in pg.inner_text("#more-sum") and "9 選 1" in pg.inner_text("#more-sum") and pg.locator("#seg-diff").is_hidden(), pg.inner_text("#more-sum"))
     pg.click("#more-opts summary"); check("home: the fold opens", pg.locator("#seg-diff").is_visible())
     pg.click('#tabs-by button[data-by="theme"]')
-    check("home: 依主題 shows the themes under region headings", pg.locator("#chips-cat.themes button").count() == len(d["theme"]) and pg.locator("#chips-cat .th-h").all_inner_texts() == ["華語", "粵語", "日本", "韓國", "西洋", "兒童"] and "偶像劇・華語電影" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
+    check("home: 依主題 shows the themes under region headings", pg.locator("#chips-cat.themes button").count() == len(d["theme"]) and pg.locator("#chips-cat .th-h").all_inner_texts() == ["華語", "粵語", "日本", "韓國", "西洋", "配樂", "兒童"] and "偶像劇・華語電影" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
     pg.click('#chips-cat button[data-theme="kids"]'); pg.click('#chips-cat button[data-theme="zh-ost"]')
     check("home: kids-only count", re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")) and int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1)) == d["theme"]["kids"], pg.inner_text("#pick-sum"))
     pg.click('#chips-cat button[data-theme="kids"]')

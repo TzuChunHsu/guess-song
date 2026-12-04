@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """Inject the song bank, a T->S char map and artist aliases into the game template."""
-import json, os, sys, opencc
+import json, os, re, sys, opencc
 
 ALIASES = {
+    "久石譲": ["Joe Hisaishi", "久石让"], "大野克夫": ["Katsuo Ono"], "田中公平": ["Kohei Tanaka"], "増田俊郎": ["Toshio Masuda"], "伊福部昭": ["Akira Ifukube"],
+    "梅林茂": ["Shigeru Umebayashi"], "譚盾": ["Tan Dun", "谭盾"], "Larry Mullen Jr.": ["Larry Mullen"],
+    "ポルノグラフィティ": ["Porno Graffitti"], "ザ・ハイロウズ": ["THE HIGH-LOWS", "ハイロウズ"], "神聖かまってちゃん": ["Shinsei Kamattechan"], "松本梨香": ["Rica Matsumoto"],
+    "荒井由実": ["Yumi Arai"], "藤岡藤巻と大橋のぞみ": ["藤岡藤巻", "Fujioka Fujimaki"], "本名陽子": ["Yoko Honna"], "倍賞千恵子": ["Chieko Baisho"], "米良美一": ["Yoshikazu Mera"],
+    "緑黄色社会": ["Ryokuoushoku Shakai"], "小野正利": ["Masatoshi Ono"], "桜高軽音部": ["放課後ティータイム", "Ho-kago Tea Time"], "のはらしんのすけ": ["野原しんのすけ", "矢島晶子"],
+    "鈴木このみ": ["Konomi Suzuki"], "花澤香菜": ["Kana Hanazawa"],
     "(G)I-DLE": ["i-dle", "여자아이들"], "The Black Eyed Peas": ["Black Eyed Peas"],
     "頑童MJ116": ["MJ116"], "Ella": ["陳嘉樺", "Ella陳嘉樺"], "草屯囝仔": ["Tsao Tun Kids"], "屁孩Ryan": ["屁孩 Ryan"], "大支": ["Dwagie"], "蛋堡": ["Soft Lipa"], "Marz23": [], "黃路梓茵": ["LuLu", "LULU黃路梓茵"], "徐若瑄": ["Vivian Hsu"], "宋岳庭": [], "兄弟本色": ["G.U.T.S."], "李英宏": [], "葉振棠": ["Michael Ip"],
     "Encanto Cast": ["Encanto - Cast", "Carolina Gaitán"], "Chen": ["첸", "CHEN"], "Davichi": ["다비치"], "K.Will": ["케이윌"],
@@ -171,10 +177,14 @@ def main(template, bank_path, out):
             cat = l[1:].strip()
             continue
         f = l.split("|")
-        assert len(f) in (3, 4), l
+        assert len(f) in (3, 4, 5), l
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
-        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "x"}, l
+        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "x"}, l
+        src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
+        assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|電視劇|港劇|日劇|韓劇|影集):[^:|]+$", src), "source must be 類型:作品: " + l
+        assert "score" not in tags or src, "a film melody needs its film: " + l
+        if "score" in tags: tags.add("x")                       # film melodies only come up in their own theme
         names = a.split("、")
         if any(x in ROCK for x in names):
             tags.add("rock")
@@ -182,7 +192,7 @@ def main(template, bank_path, out):
             tags.add("rap")
         int(y)
         assert int(y) > 0 or "kids" in tags, "year 0 is only for nursery songs: " + l
-        rows.append("|".join([t, a, y, cat, ",".join(sorted(tags))]))
+        rows.append("|".join([t, a, y, cat, ",".join(sorted(tags)), src]))
     seen = set()
     for l in rows:
         t, a = l.split("|")[:2]
@@ -192,11 +202,11 @@ def main(template, bank_path, out):
     artists = set()
     chars = set()
     for l in rows:
-        t, a, y, c, tg = l.split("|")
+        t, a, y, c, tg, src = l.split("|")
         assert c in ("zh", "tw", "en", "kr", "jp", "yue", "ot"), l
         for x in a.split("、"):
             artists.add(x)
-        chars.update(t + a)
+        chars.update(t + a + src)
     missing = sorted(a for a in artists if a not in ALIASES and not a.isascii() and not all(ord(ch) < 0x250 for ch in a))
     if missing:
         print("no alias entry:", missing)

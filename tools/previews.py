@@ -46,7 +46,7 @@ def harvest(part, parts, out, mode):
             # their previews play anywhere all the same)
             terms = pg.evaluate("""k => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const t = __erg.appleTerm(s);
               const home = { en: 'US', jp: 'JP', kr: 'KR', yue: 'HK', ot: 'US' }[s.cat] || 'US';
-              return [...new Set([t, __erg.toS(t), s.title])].map(x => [x, 'TW']).concat([[t, home]], home !== 'US' ? [[t, 'US']] : []); }""", k)
+              return [...new Set([t, __erg.toS(t), s.track])].map(x => [x, 'TW']).concat([[t, home]], home !== 'US' ? [[t, 'US']] : []); }""", k)
             hit, failed, store = None, 0, "TW"
             for t, store in terms:
                 for attempt in range(3):
@@ -99,8 +99,10 @@ def merge(out, files):
     for line in (ROOT / "src" / "bank.txt").read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#") or line.startswith("@"):
             continue
-        t, a = line.split("|")[:2]
-        bank.add(t.split("/")[0] + "|" + a)
+        f = line.split("|")
+        t, a = f[:2]
+        score = len(f) > 4 and "score" in f[3].split(",")      # a film melody is filed under its film (the answer)
+        bank.add((f[4].split(":", 1)[1] if score else t.split("/")[0]) + "|" + a)
     merged = {k: new.get(k) or old.get(k) for k in sorted(bank) if new.get(k) or old.get(k)}
     doc = {"v": 1, "ts": int(time.time() * 1000), "pre": PRE, "p": merged}
     pathlib.Path(out).write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

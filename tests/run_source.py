@@ -1,0 +1,62 @@
+"""Theme songs show where they come from; the 電影旋律 theme asks for the film.
+
+    python3 tests/run_source.py index.html src/bank.txt
+
+A  電影旋律: the choices are films, the reveal names the film and, under it, 「電影配樂〈曲名〉」
+B  the result list carries the same line for every film
+C  an anime song (動漫 theme): the reveal shows 「動畫《作品》」; a plain pop song shows nothing
+"""
+import re, sys, os
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
+results = []
+def check(name, cond, info=""):
+    results.append((name, bool(cond), info)); print(("PASS " if cond else "FAIL ") + name + (f"  [{info}]" if info else ""), flush=True)
+
+def setup(pg, s):
+    pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", s)
+    pg.reload(); pg.wait_for_selector("#home.active")
+
+def play(pg, n=3, right=True):
+    seen = []
+    pg.click("#btn-start"); pg.wait_for_selector("#game.active")
+    for _ in range(n):
+        pg.wait_for_function("document.querySelector('#status-text').textContent.startsWith('點唱片') || document.querySelector('#result.active')", timeout=60000)
+        if pg.locator("#result.active").count(): break
+        pg.tap("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
+        song = pg.evaluate("({ title: __erg.R.song.title, track: __erg.R.song.track, score: __erg.R.song.score, work: __erg.R.song.work, opts: __erg.R.options.map(o => [o.title, !!o.score]) })")
+        opt = pg.locator("#options .opt").nth(pg.evaluate("__erg.R.options.findIndex(o => o.id === __erg.R.song.id)") if right else 0)
+        opt.tap(); pg.wait_for_selector("#reveal:not([hidden])")
+        song["rv"] = [pg.inner_text("#rv-title"), pg.inner_text("#rv-src")]
+        seen.append(song)
+        pg.click("#btn-next")
+    return seen
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    c, pg = new_page(b)
+    pg.goto(GAME.as_uri() + "?debug"); pg.wait_for_selector("#home.active")
+
+    # A + B: 電影旋律, every year
+    setup(pg, {"mode": "classic", "by": "theme", "themes": ["score"], "y0": 1950, "y1": 2030, "more": True})
+    seen = play(pg, 12)            # a classic game: 10 films
+    check("A: every question is a film melody", len(seen) >= 3 and all(s["score"] for s in seen), [s["title"] for s in seen])
+    check("A: the choices are films", all(all(o[1] for o in s["opts"]) for s in seen), seen[0]["opts"])
+    check("A: the reveal names the film, then 「電影配樂〈曲名〉」", all(s["rv"][0] == "《" + s["title"] + "》" and s["rv"][1].endswith("配樂〈" + s["track"] + "〉") for s in seen), [s["rv"] for s in seen])
+    pg.wait_for_selector("#result.active", timeout=60000)
+    rows = pg.locator("#result .info small").all_inner_texts()
+    check("B: the result list shows 「配樂〈曲名〉」 under each film", rows and all("配樂〈" in r for r in rows), rows[:3])
+
+    # C: anime songs, then a plain pop song
+    setup(pg, {"mode": "classic", "by": "theme", "themes": ["jp-anime"], "y0": 1950, "y1": 2030, "more": True})
+    seen = play(pg, 2)
+    ok = all((s["work"] and s["rv"][1] == s["work"]["kind"] + "《" + s["work"]["name"] + "》") or (not s["work"] and s["rv"][1] == "") for s in seen)
+    check("C: an anime song's reveal shows 「動畫《作品》」", ok and any(s["work"] for s in seen), [s["rv"] for s in seen])
+    pg.evaluate("document.querySelector('#btn-quit') && document.querySelector('#btn-quit').click()")
+    setup(pg, {"mode": "classic", "by": "singer", "singers": ["周杰倫"], "y0": 1950, "y1": 2030, "more": True})
+    seen = play(pg, 2)
+    plain = [s for s in seen if not s["work"]]
+    check("C: a song from no film or drama shows no source line", plain and all(s["rv"][1] == "" for s in plain), [s["rv"] for s in seen])
+    b.close()
+
+print(f"\n{sum(r[1] for r in results)}/{len(results)} checks passed")
+print("page errors:", errors or "none")

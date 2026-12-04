@@ -377,6 +377,9 @@ body.tv-host .support-mini{display:none}
 .rv-meta{color:var(--muted);font-size:13.5px}
 .rv-flag{margin-top:6px}
 .rv-meta a{color:var(--gold);text-decoration:none;margin-left:6px;white-space:nowrap}
+.rv-src{color:var(--muted);font-size:13px;margin-top:3px}
+.rv-src:empty{display:none}
+.src-pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;margin-right:5px;border-radius:99px;border:1px solid var(--gold);color:var(--gold);vertical-align:1px}
 .controls{display:flex;gap:8px;margin:6px 0 12px}
 .ctl{flex:1;border:1px solid var(--line2);border-radius:14px;padding:9px 10px;font-size:14.5px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:opacity .2s}
 .ctl small{font-size:11px;color:var(--muted)}
@@ -654,6 +657,7 @@ body.tv-host .support-mini{display:none}
       <div class="rv-verdict" id="rv-verdict"></div>
       <div class="rv-title" id="rv-title"></div>
       <div class="rv-meta" id="rv-meta"></div>
+      <div class="rv-src" id="rv-src"></div>
       <button class="link rv-flag" id="btn-notchorus" hidden>這段不是副歌？按這裡回報</button>
     </div>
   </div>
@@ -863,22 +867,29 @@ function baseTitle(s){ return String(s || '').replace(/[(（\[【].*?[)）\]】]
 /* ================= song bank ================= */
 const ANY_ARTIST = new Set(['兒歌', 'Nursery Rhyme']);
 const BANK = BANK_RAW.split('\n').map((line, id) => {
-  const [t, a, y, cat, tg] = line.split('|');
-  const titles = t.split('/');
+  const [t, a, y, cat, tg, src] = line.split('|');
+  let titles = t.split('/');
+  const track = titles[0];                                // the recording's own name (what the search looks for)
+  const work = src ? { kind: src.slice(0, src.indexOf(':')), name: src.slice(src.indexOf(':') + 1) } : null;   // the film / anime / drama it's from
   const artists = a.split('、');
   const anyArtist = artists.length === 1 && ANY_ARTIST.has(artists[0]);          // nursery songs: any recording will do
   const akeys = anyArtist ? [] : [...new Set(artists.flatMap(x => [x, ...(ALIASES[x] || [])]).map(norm).filter(k => k.length >= 2))];
   const tags = tg ? tg.split(',') : [];
+  const score = tags.includes('score');                   // a film melody: the answer is the film, the piece's name is shown after
+  if (score) titles = [work.name, ...titles];
   const voices = new Set(artists.map(x => ({ m: 'm', M: 'm', f: 'f', F: 'f' })[VOICE[x]] || 'x'));
   const v = voices.size === 1 ? [...voices][0] : 'x';                     // a duet of a man and a woman counts as mixed
   const group = artists.length === 1 && /^[MF]$/.test(VOICE[artists[0]] || '');                  // a boy band or girl group
   // x: songs kept for a theme or a singer's own category (deep cuts, niche anime and rap); they never come up in the language categories
-  return { id, title: titles[0], titles, keys: [...new Set(titles.map(norm))], artists, artist: artists.join('、'), akeys, year: +y, cat: cat || 'zh', v, tags, kids: tags.includes('kids'),
+  return { id, title: titles[0], titles, track, work, score, keys: [...new Set(titles.map(norm))], artists, artist: artists.join('、'), akeys, year: +y, cat: cat || 'zh', v, tags, kids: tags.includes('kids'),
     extra: tags.includes('x'), group, anyArtist };
 });
 // singers' own names: a nursery song must not be matched to a pop song that happens to share its title (孫燕姿〈天黑黑〉)
 const KNOWN_ARTIST_KEYS = [...new Set(BANK.flatMap(s => s.akeys))].filter(k => k.length >= 3);
 const yearText = s => s.year || '童謠';
+/* where a song comes from, shown once it's been answered: 「電影《鐵達尼號》」; a film melody: 「電影配樂〈He's a Pirate〉」 */
+const workText = s => !s.work ? '' : s.score ? `${s.work.kind}配樂〈${s.track}〉` : `${s.work.kind}《${s.work.name}》`;
+const workHtml = s => !s.work ? '' : `<span class="src-pill">${esc(s.work.kind + (s.score ? '配樂' : ''))}</span>${esc(s.score ? '〈' + s.track + '〉' : '《' + s.work.name + '》')}`;
 
 /* ================= online preview lookup ================= */
 /* ---- two music sources: Apple (iTunes Search API) and Deezer ----
@@ -1033,7 +1044,7 @@ function preInfo(song){
   return { u: full(e[0], P.u), art: pic ? pic + '/600x600bb.jpg' : '', thumb: pic ? pic + '/100x100bb.jpg' : '',
     link: e[2] ? `https://music.apple.com/${e[3] || 'tw'}/song/${e[2]}` : '', src: 'Apple Music', alts: [], ts: Date.now(), pre: true };
 }
-const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.title; };   // K-pop: the English group name
+const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.track; };   // K-pop: the English group name
 async function resolveSong(song, opt = {}){
   const key = song.title + '|' + song.artist;
   if (!PRE) await Promise.race([prePromise, sleep(4000)]);   // only waits on the very first song
@@ -1049,11 +1060,11 @@ async function resolveSong(song, opt = {}){
   const plan = [
     ['cat', () => opt.catalog ? appleCatalog(a0) : null],    // one search for the singer's catalogue covers most of their songs
     ['it', () => searchItunes(song, term, 'TW')],
-    ['dz', () => searchDeezer(song, song.title + ' ' + (en || a0))],
-    ['dz', () => en ? searchDeezer(song, song.title + ' ' + a0) : null],
+    ['dz', () => searchDeezer(song, song.track + ' ' + (en || a0))],
+    ['dz', () => en ? searchDeezer(song, song.track + ' ' + a0) : null],
     ['cat', () => opt.catalog ? deezerCatalog(a0) : null],
     ['it2', () => toS(term) !== term ? searchItunes(song, toS(term), 'TW') : null],   // extra Apple tries only when
-    ['it2', () => searchItunes(song, song.title, 'TW')],                               // there is plenty of quota left
+    ['it2', () => searchItunes(song, song.track, 'TW')],                               // there is plenty of quota left
   ];
   let tried = 0, failed = 0, itAnswered = 0, itTried = 0;
   const keep = list => { const r = list[0]; const v = { u: r.u, art: r.art, thumb: r.thumb, link: r.link, src: r.src, alts: list.slice(1, 3).map(c => c.u), ts: Date.now() }; cache[key] = v; saveCache(); return v; };
@@ -1175,7 +1186,7 @@ async function prepareChorus(song, info, maxTries = 0){
   if (info.src !== 'Deezer'){
     const a0 = song.artists[0], en = (ALIASES[a0] || [])[0];
     let dz = [];
-    try { dz = await searchDeezer(song, song.title + ' ' + (en || a0)); srcCount.dz[0]++; } catch(e){ srcCount.dz[1]++; }
+    try { dz = await searchDeezer(song, song.track + ' ' + (en || a0)); srcCount.dz[0]++; } catch(e){ srcCount.dz[1]++; }
     for (const c of dz.slice(0, 2)){
       if (maxTries && tried >= maxTries) return { status: 'reject', partial: true };
       const res = await analyzeUrl(https(c.u)); tried++;
@@ -1369,7 +1380,7 @@ const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西
 /* themes are grouped by where the music comes from, so a theme never mixes languages */
 const hasTag = (s, t) => s.tags.includes(t);
 const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
-const THEME_GROUPS = [['zh', '華語'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['kid', '兒童']];
+const THEME_GROUPS = [['zh', '華語'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '配樂'], ['kid', '兒童']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
   ['zh-ost', '偶像劇・華語電影', '〈小幸運〉〈那些年〉〈曖昧〉', 'zh', s => hasTag(s, 'ost') && ZH.includes(s.cat)],
@@ -1393,6 +1404,7 @@ const THEMES = [
   ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !hasTag(s, 'anime') && s.cat === 'en'],
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
+  ['score', '電影旋律', '神鬼奇航、星際大戰、哈利波特、龍貓（猜電影）', 'score', s => hasTag(s, 'score')],
   ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', 'kid', s => hasTag(s, 'kids')],
 ];
 /* theme keys of older versions (saved settings, a room made with an older version) */
@@ -1401,7 +1413,7 @@ const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t
 /* singers with at least 20 songs get their own category (deep cuts included) */
 const SINGERS = (() => {
   const m = new Map();
-  BANK.forEach(s => { if (!s.kids) s.artists.forEach(a => m.set(a, (m.get(a) || 0) + 1)); });
+  BANK.forEach(s => { if (!s.kids && !s.score) s.artists.forEach(a => m.set(a, (m.get(a) || 0) + 1)); });
   return [...m].filter(([, n]) => n >= 20).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
@@ -1454,7 +1466,7 @@ function show(id){
 const inYears = (s, y0, y1) => !s.year || (s.year >= y0 && s.year <= y1);   // nursery songs have no year: always in
 function inSel(s, sel){
   if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && THEME_OF[k].test(s));
-  if (sel.by === 'singer') return !s.kids && s.artists.some(a => sel.singers.includes(a));
+  if (sel.by === 'singer') return !s.kids && !s.score && s.artists.some(a => sel.singers.includes(a));
   return isMain(s) && sel.cats.includes(s.cat);                                // kids songs and deep cuts only come up when picked
 }
 function poolSel(sel, y0, y1){ return BANK.filter(s => inSel(s, sel) && inYears(s, y0, y1)); }
@@ -1922,7 +1934,8 @@ function buildOptions(song, n, diff, rng, seen, pool){
   // nursery songs only stand beside nursery songs, or the odd one out would give the answer away
   let base = pool && pool.length ? pool.filter(s => s.id !== song.id) : [];
   if (base.length < n + 3) base = BANK.filter(s => s.id !== song.id);
-  const tiers = [s => s.cat === song.cat && s.kids === song.kids, s => s.kids === song.kids, s => s.cat === song.cat];
+  // a film melody's wrong choices are other films
+  const tiers = [s => s.cat === song.cat && s.kids === song.kids && s.score === song.score, s => s.kids === song.kids && s.score === song.score, s => s.kids === song.kids, s => s.cat === song.cat];
   let all = base;
   for (const t of tiers){ const x = base.filter(t); if (x.length >= n + 3){ all = x; break; } }
   const mine = who(song), sameArtist = s => who(s).some(a => mine.includes(a));
@@ -2277,6 +2290,7 @@ function revealAnswer(idx, ok, pts, elapsed, viaClick, gotItem){
   v.textContent = ok ? `答對了！${elapsed.toFixed(1)} 秒${G.mode === 'battle' ? ` · +${fmt(pts)}` : ''}${G.combo >= 3 ? ` · ${G.combo} 連擊` : ''}` : (idx == null ? '時間到' : `答錯了 · ${elapsed.toFixed(1)} 秒${pts < 0 ? ` · 倒扣 ${fmt(-pts)}` : ''}`);
   $('#rv-title').textContent = '《' + R.song.title + '》';
   $('#rv-meta').innerHTML = `${esc(R.song.artist)} · ${yearText(R.song)}` + (R.info.link ? `<a href="${esc(R.info.link)}" target="_blank" rel="noopener">${esc(R.info.src)} 聽完整版 ↗</a>` : '');
+  $('#rv-src').innerHTML = workHtml(R.song);
   $('#reveal').hidden = false;
   $('#btn-notchorus').hidden = !R.chorus;
   $('#btn-notchorus').textContent = '這段不是副歌？按這裡回報';
@@ -2465,7 +2479,7 @@ function endGame(){
   $('#res-list').innerHTML = g.history.map((h, i) => `
     <li class="song">
       ${h.info.thumb ? `<img src="${esc(h.info.thumb)}" alt="" loading="lazy">` : '<span class="noart"></span>'}
-      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${yearText(h.song)}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
+      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${yearText(h.song)}${h.song.work ? ' · ' + esc(workText(h.song)) : ''}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
       <span class="mark">${h.emoji}</span>
       <button class="play" data-i="${i}" aria-label="重聽">▶</button>
     </li>`).join('');
@@ -2789,7 +2803,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>
