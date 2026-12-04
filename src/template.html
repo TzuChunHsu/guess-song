@@ -167,13 +167,17 @@ body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
 .tabs button.on{background:var(--cream);color:var(--bg)}
 .chips.cats button.more-btn{border-style:dashed}
 .chips.cats.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.chips.cats.themes button{border-radius:14px;text-align:left;padding:11px 13px;display:flex;flex-direction:column;gap:4px}
+.chips.cats.themes button{border-radius:14px;text-align:left;padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.chips.cats.themes button[hidden]{display:none}
 .chips.cats.themes button::before{content:none}
-.chips.cats.themes b{font-size:15.5px}
+.chips.cats.themes b{font-size:15px;line-height:1.35}
 .chips.cats.themes button.on b::before{content:'✓ '}
-.chips.cats.themes span{font-size:12px;line-height:1.45;opacity:.75;font-weight:500}
-.chips.cats.themes .th-h{grid-column:1/-1;margin:8px 2px -2px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--dim)}
-.chips.cats.themes .th-h:first-child{margin-top:0}
+.chips.cats.themes span{font-size:12px;line-height:1.45;opacity:.75;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* themes: one region at a time (華語・粵語・日本…), so the list stays short on a phone */
+.chips.cats.themes .th-regions{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;margin-bottom:2px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.chips.cats.themes .th-regions button{position:relative;display:block;padding:8px 0;border:0;border-radius:9px;background:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+.chips.cats.themes .th-regions button.cur{background:var(--cream);color:var(--bg)}
+.chips.cats.themes .th-regions i{position:absolute;top:-4px;right:-1px;font-style:normal;font-size:10.5px;font-weight:800;min-width:16px;height:16px;line-height:16px;border-radius:99px;background:var(--gold);color:var(--bg);padding:0 3px;box-shadow:0 0 0 2px var(--bg)}
 .chips.cats button.more-btn::before{content:''}
 .pick-hint{margin:10px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.6}
 .pick-sum{margin:10px 2px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
@@ -1537,14 +1541,21 @@ function renderHome(){
   renderRange();
 }
 /* ---- what to play: by language, theme or singer ---- */
-let singersAll = false;
+let singersAll = false, themeRegion = null;
 function renderPick(){
   const by = settings.by;
   $$('#tabs-by button').forEach(b => { b.classList.toggle('on', b.dataset.by === by); b.setAttribute('aria-selected', String(b.dataset.by === by)); });
   const chip = (attr, k, name, n, on) => `<button data-${attr}="${esc(k)}" class="${on ? 'on' : ''}">${esc(name)}<small>${n}</small></button>`;
   let html = '';
-  if (by === 'theme') html = THEME_GROUPS.map(([gk, gname]) => `<h4 class="th-h">${gname}</h4>` + THEMES.filter(t => t[3] === gk)
-    .map(([k, name, desc, , test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"><b>${name}<small>${BANK.filter(test).length}</small></b><span>${desc}</span></button>`).join('')).join('');
+  if (by === 'theme'){
+    // one region's themes at a time; the number on a region says how many of its themes are picked
+    const groupOf = k => (THEMES.find(t => t[0] === k) || [])[3];
+    if (!THEME_GROUPS.some(g => g[0] === themeRegion)) themeRegion = groupOf(settings.themes[0]) || THEME_GROUPS[0][0];
+    const picked = gk => THEMES.filter(t => t[3] === gk && settings.themes.includes(t[0])).length;
+    html = `<div class="th-regions" role="tablist" aria-label="主題的地區">` + THEME_GROUPS.map(([gk, gname]) =>
+        `<button data-region="${gk}" role="tab" aria-selected="${gk === themeRegion}" class="${gk === themeRegion ? 'cur' : ''}">${gname}${picked(gk) ? `<i aria-label="已選 ${picked(gk)} 個">${picked(gk)}</i>` : ''}</button>`).join('') + `</div>`
+      + THEMES.map(([k, name, desc, gk, test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"${gk === themeRegion ? '' : ' hidden'}><b>${name}<small>${BANK.filter(test).length}</small></b><span>${desc}</span></button>`).join('');
+  }
   else if (by === 'singer'){
     const list = singersAll ? SINGERS : SINGERS.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
     html = list.map(([a, n]) => chip('singer', a, a, n, settings.singers.includes(a))).join('')
@@ -1555,7 +1566,7 @@ function renderPick(){
   $('#chips-cat').classList.toggle('themes', by === 'theme');
   const hint = $('#pick-hint');
   hint.hidden = by === 'lang';
-  hint.textContent = by === 'theme' ? '可以複選。兒歌和冷門一點的動畫、饒舌歌只在選了主題時出現，不會混進一般題庫。'
+  hint.textContent = by === 'theme' ? '可以跨地區複選。兒歌、冷門一點的動畫和饒舌歌只在選了主題時才會出。'
     : by === 'singer' ? '只出這些歌手的歌，選項也都是他們的歌，最考驗真愛粉。' : '';
 }
 function renderMoreSum(){
@@ -1609,6 +1620,7 @@ $('#seg-clip').addEventListener('click', e => { const b = e.target.closest('butt
 $('#chips-cat').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.more){ singersAll = !singersAll; renderPick(); return; }
+  if (b.dataset.region){ themeRegion = b.dataset.region; renderPick(); return; }
   const [field, k, what] = b.dataset.cat ? ['cats', b.dataset.cat, '語言'] : b.dataset.theme ? ['themes', b.dataset.theme, '主題'] : ['singers', b.dataset.singer, '歌手'];
   const list = settings[field], has = list.includes(k);
   if (has && list.length === 1){ toast(`至少要選一個${what}`); return; }

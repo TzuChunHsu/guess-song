@@ -5,6 +5,10 @@
 import re, sys, os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
 results = []
+def theme(pg, k):
+    # themes show one region at a time: open the theme's region first, then tap it
+    g = pg.evaluate("k => __erg.THEMES.find(t => t[0] === k)[3]", k)
+    pg.click(f'#chips-cat .th-regions button[data-region="{g}"]'); pg.click(f'#chips-cat button[data-theme="{k}"]')
 def check(name, cond, info=""):
     results.append((name, bool(cond), info)); print(("PASS " if cond else "FAIL ") + name + (f"  [{info}]" if info else ""))
 
@@ -107,10 +111,18 @@ with sync_playwright() as p:
     check("home: difficulty etc. folded into one line", "普通" in pg.inner_text("#more-sum") and "9 選 1" in pg.inner_text("#more-sum") and pg.locator("#seg-diff").is_hidden(), pg.inner_text("#more-sum"))
     pg.click("#more-opts summary"); check("home: the fold opens", pg.locator("#seg-diff").is_visible())
     pg.click('#tabs-by button[data-by="theme"]')
-    check("home: 依主題 shows the themes under region headings", pg.locator("#chips-cat.themes button").count() == len(d["theme"]) and pg.locator("#chips-cat .th-h").all_inner_texts() == ["華語", "粵語", "日本", "韓國", "西洋", "配樂", "兒童"] and "偶像劇・華語電影" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
-    pg.click('#chips-cat button[data-theme="kids"]'); pg.click('#chips-cat button[data-theme="zh-ost"]')
+    regions = pg.evaluate("[...document.querySelectorAll('#chips-cat .th-regions button')].map(b => b.dataset.region)")
+    shown = pg.evaluate("[...document.querySelectorAll('#chips-cat button[data-theme]')].filter(b => b.offsetParent).map(b => b.dataset.theme)")
+    check("home: 依主題 shows one region at a time (華語 first), all themes behind 7 region tabs", pg.locator("#chips-cat button[data-theme]").count() == len(d["theme"]) and regions == ["zh", "yue", "jp", "kr", "en", "score", "kid"]
+          and pg.text_content("#chips-cat .th-regions button.cur") == "華語1" and shown == pg.evaluate("__erg.THEMES.filter(t => t[3] === 'zh').map(t => t[0])") and "偶像劇・華語電影" in pg.inner_text("#pick-sum"), (regions, shown, pg.inner_text("#pick-sum")))
+    h = pg.evaluate("document.querySelector('#chips-cat').getBoundingClientRect().height")
+    check("home: the theme picker is short on a phone (under 400 px)", h < 400, h)
+    theme(pg, "kids")
+    check("home: another region shows only its themes; the region tab counts picks", pg.evaluate("[...document.querySelectorAll('#chips-cat button[data-theme]')].filter(b => b.offsetParent).map(b => b.dataset.theme)") == ["kids"]
+          and pg.text_content("#chips-cat .th-regions button.cur") == "兒童1" and pg.text_content('#chips-cat .th-regions button[data-region="zh"]') == "華語1")
+    theme(pg, "zh-ost")
     check("home: kids-only count", re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")) and int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1)) == d["theme"]["kids"], pg.inner_text("#pick-sum"))
-    pg.click('#chips-cat button[data-theme="kids"]')
+    theme(pg, "kids")
     check("home: last theme can't be turned off", pg.locator("#chips-cat button.on").count() == 1 and "至少要選一個主題" in pg.inner_text("#toast"))
     pg.click('#tabs-by button[data-by="singer"]')
     check("home: 依歌手 shows 12 singers + 更多歌手", pg.locator("#chips-cat button[data-singer]").count() == 12 and pg.locator("#chips-cat .more-btn").count() == 1)
@@ -143,9 +155,9 @@ with sync_playwright() as p:
     pg.click('#tabs-by button[data-by="theme"]')
     themes = pg.evaluate("__erg.THEMES.map(t => t[0])")
     for k in themes:
-        if (k == "kids") != ("on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or "")): pg.click(f'#chips-cat button[data-theme="{k}"]')
+        if (k == "kids") != ("on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or "")): theme(pg, k)
     for k in [t for t in themes if t != "kids"]:
-        if "on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or ""): pg.click(f'#chips-cat button[data-theme="{k}"]')
+        if "on" in (pg.get_attribute(f'#chips-cat button[data-theme="{k}"]', "class") or ""): theme(pg, k)
     check("home: kids only", pg.locator("#chips-cat button.on").count() == 1 and "YOYO 兒歌" in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
     kids = {x["title"] for x in bank if x["year"] == 0} | {"Baby Shark", "パプリカ", "ドラえもんのうた"}
     pg.click("#btn-start"); pg.wait_for_selector("#game.active")
