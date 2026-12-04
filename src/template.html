@@ -854,7 +854,11 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('erg_' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('erg_' + k, JSON.stringify(v)); } catch(e){} }
 };
-function todayKey(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+/* the daily challenge's day is Taiwan's day wherever the phone is, so a link shared from Taipei gives a friend abroad the same 5 songs */
+function todayKey(){
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+  catch (e){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+}
 function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toast').appendChild(el); setTimeout(() => el.remove(), 2500); }
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 function waitEvent(el, ev, ms){ return new Promise(res => { let t; const f = () => { clearTimeout(t); el.removeEventListener(ev, f); res(true); }; el.addEventListener(ev, f); t = setTimeout(() => { el.removeEventListener(ev, f); res(false); }, ms); }); }
@@ -903,6 +907,7 @@ const yearText = s => s.year || '童謠';
    When the answer is the work (猜劇名, 電影旋律) the big title gets the work's kind and the line under it names the song;
    otherwise the big title is the song and the line under it says where it's from. */
 const asksWork = s => !!s.work && !!(s.score || s.asWork);
+const workId = s => s.work ? s.work.kind + ':' + s.work.name : '';
 const workText = s => !s.work ? '' : asksWork(s) ? `${s.work.kind}・${s.score ? '配樂' : '歌曲'}〈${s.track}〉` : `出自${s.work.kind}《${s.work.name}》`;
 const workHtml = s => !s.work ? '' : asksWork(s)
   ? `<span class="src-pill">${s.score ? '配樂' : '歌曲'}</span>${esc('〈' + s.track + '〉')}`
@@ -1407,7 +1412,7 @@ const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西
 const hasTag = (s, t) => s.tags.includes(t);
 const fromKind = (s, ...kinds) => !!s.work && kinds.includes(s.work.kind);
 const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
-const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '其他'], ['kid', '兒童']];
+const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['kid', '兒童'], ['score', '其他']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
   ['zh-idol', '台灣偶像劇・台劇', '流星花園、命中注定我愛你、想見你', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '偶像劇', '台劇')],
@@ -1797,7 +1802,7 @@ async function fillWorker(g){
     if (!g.bag.length && !refillBag(g)) break;
     let song = g.bag.shift();
     if (g.played.has(song.id) || g.failed.has(song.id)) continue;
-    if ((g.chorus && chorusSkip(song)) || isDead(song)){ g.failed.add(song.id); continue; }   // failed: a refill never loops on them
+    if ((g.chorus && chorusSkip(song)) || isDead(song)){ failSong(g, song); continue; }   // failed: a refill never loops on them
     // this song needs a live search (slow, or impossible on some networks) and the player is waiting, or Apple
     // has been failing here: take a nearby song with a saved link first; this one is tried a few songs later
     const searchBad = srcStat.itStrikes > 0 || Date.now() < srcStat.itDownUntil;
@@ -1836,7 +1841,7 @@ async function prepareSong(g, song){
       if (small && g.bag.length < 3){ noteNet('稍等一下，Apple Music 查歌暫停中…'); await sleep(5000); if (g.dead) return 'stop'; }   // nothing else to try meanwhile
       g.bag.splice(Math.min(4, g.bag.length), 0, song); return 'skip';
     }
-    g.skipped++; g.failed.add(song.id); return 'skip';
+    g.skipped++; failSong(g, song); return 'skip';
   }
   const url = String(info.u).replace(/^http:\/\//, 'https://');
   let start, src = url, chorus = null, srcUrl = url;
@@ -1845,7 +1850,7 @@ async function prepareSong(g, song){
     if (g.dead){ if (ch.src) URL.revokeObjectURL(ch.src); return 'stop'; }
     if (ch.status !== 'ok' || ch.ce - ch.cs < g.cfg.clips[0]){      // no sure chorus here: never guess, take another song
       if (ch.src) URL.revokeObjectURL(ch.src);
-      g.skipped++; g.failed.add(song.id);
+      g.skipped++; failSong(g, song);
       if (chorusState.disabled){ g.chorus = false; g.chorusOff = true; }
       noteNet('找副歌中…（這首試聽沒有明確的副歌，換一首）');
       return 'skip';
@@ -1873,7 +1878,7 @@ async function prepareSong(g, song){
   if (check === 'error'){                               // this preview won't play: mark it, take another song now
     audioPool.release(audio);
     if (navigator.onLine !== false) markDead(song);      // offline for a moment is not the song's fault
-    g.skipped++; g.failed.add(song.id);
+    g.skipped++; failSong(g, song);
     if (++g.audioFails >= 6){ g.netError = true; g.audioError = true; return 'stop'; }
     noteNet('找歌中…（略過一首無法播放的試聽）');
     return 'skip';
@@ -1891,7 +1896,7 @@ async function prepareSong(g, song){
 function diverseOrder(list, rng, avoid, recentIds){
   rng = rng || cryptoRnd; avoid = avoid || new Map(); recentIds = recentIds || new Set();
   const groups = new Map();
-  if (list.some(s => s.asWork)){ const seen = new Set(); list = shuffle(list.slice(), rng).filter(s => !seen.has(s.title) && seen.add(s.title)); }   // 猜劇名: one song per work
+  if (list.some(s => s.asWork)){ const seen = new Set(); list = shuffle(list.slice(), rng).filter(s => !seen.has(workId(s)) && seen.add(workId(s))); }   // 猜劇名: one song per work
   for (const s of shuffle(list.slice(), rng)){
     const a = s.artists[0];
     if (!groups.has(a)) groups.set(a, []);
@@ -1926,10 +1931,17 @@ function recentArtistPenalty(){
   store.get('recentArtists', []).forEach((a, i) => { if (!m.has(a)) m.set(a, i < 20 ? .25 : .5); });
   return m;
 }
+/* a song that can't be played is never tried again in this game; in 猜劇名 another song of the same work takes its turn */
+function failSong(g, song){
+  g.failed.add(song.id);
+  if (!song.asWork) return;
+  const alt = g.poolArr.find(s => s.id !== song.id && workId(s) === workId(song) && !g.failed.has(s.id) && !g.played.has(s.id) && !g.bag.includes(s));
+  if (alt) g.bag.unshift(alt);
+}
 function refillBag(g){
   if (g.mode !== 'survival' && g.mode !== 'stage') return false;
-  const works = new Set(g.history.filter(h => h.song.asWork).map(h => h.song.title));        // 猜劇名: works already asked
-  let left = g.poolArr.filter(s => !g.played.has(s.id) && !g.failed.has(s.id) && !works.has(s.title));
+  const works = new Set(g.history.filter(h => h.song.asWork).map(h => workId(h.song)));      // 猜劇名: works already asked
+  let left = g.poolArr.filter(s => !g.played.has(s.id) && !g.failed.has(s.id) && !works.has(workId(s)));
   if (!left.length){                                     // heard everything that plays: allow repeats
     left = g.poolArr.filter(s => !g.failed.has(s.id));
     if (!left.length) return false;
@@ -1991,14 +2003,14 @@ function buildOptions(song, n, diff, rng, seen, pool){
   // nursery songs only stand beside nursery songs, or the odd one out would give the answer away
   // when the answer is a work (猜劇名, 電影旋律), every choice is a work: count works, not songs, and fill up with other works
   const workAns = asksWork(song);
-  const kinds = list => workAns ? new Set(list.map(s => s.title)).size : list.length;
+  const kinds = list => workAns ? new Set(list.filter(s => s.title !== song.title).map(s => s.title)).size : list.length;
   let base = pool && pool.length ? pool.filter(s => s.id !== song.id && (!workAns || asksWork(s))) : [];
   if (kinds(base) < n + 3) base = workAns ? BANK.filter(s => s.work && s.id !== song.id).map(asWork) : BANK.filter(s => s.id !== song.id);
   // a film melody's wrong choices are other films
   const tiers = [...(song.asWork ? [s => s.work && s.work.kind === song.work.kind && s.cat === song.cat, s => s.work && s.work.kind === song.work.kind] : []),
     s => s.cat === song.cat && s.kids === song.kids && s.score === song.score, s => s.kids === song.kids && s.score === song.score, s => s.kids === song.kids, s => s.cat === song.cat];
   let all = base;
-  for (const t of tiers){ const x = base.filter(t); if (x.length >= n + 3){ all = x; break; } }
+  for (const t of tiers){ const x = base.filter(t); if (kinds(x) >= n + 3){ all = x; break; } }
   const mine = who(song), sameArtist = s => who(s).some(a => mine.includes(a));
   const sameVoice = s => s.v === song.v;                         // male singers with male singers, female with female
   const near = s => !s.year || !song.year || Math.abs(s.year - song.year) <= 6;
@@ -2034,6 +2046,8 @@ function buildOptions(song, n, diff, rng, seen, pool){
   else take(mix(rest.filter(sameVoice)), Math.floor((n - 1 - out.length) / 2), true);
   take(mix(rest), 99, true);
   take(mix(all), 99, false);
+  if (out.length < n - 1) take(mix(base), 99, false);                                       // a narrow group ran out
+  if (out.length < n - 1) take(mix(workAns ? BANK.filter(s => s.work).map(asWork) : BANK.filter(s => s.id !== song.id)), 99, false);
   const opts = shuffle([song, ...out], rng);
   if (seen) opts.forEach(s => seen.ids.add(s.id));
   return opts;
@@ -2864,7 +2878,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

@@ -9,7 +9,7 @@ so a saved link is exactly what the game would have found by itself.
 
 previews.json: { "v": 1, "ts": ms, "pre": {prefixes}, "p": { "title|artist": [preview, artwork, trackId, store if not tw] } }
 """
-import json, re, sys, time, pathlib
+import hashlib, json, os, re, sys, time, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PRE = {"u": "https://audio-ssl.itunes.apple.com/itunes-assets/", "a": "https://is1-ssl.mzstatic.com/image/thumb/"}
@@ -96,7 +96,8 @@ def merge(out, files):
     sys.path.insert(0, str(ROOT / "src"))
     bank = set()
     sec = None
-    for line in (ROOT / "src" / "bank.txt").read_text(encoding="utf-8").splitlines():
+    bank_text = (ROOT / "src" / "bank.txt").read_text(encoding="utf-8")
+    for line in bank_text.splitlines():
         if not line.strip() or line.startswith("#") or line.startswith("@"):
             continue
         f = line.split("|")
@@ -104,11 +105,14 @@ def merge(out, files):
         score = len(f) > 4 and "score" in f[3].split(",")      # a film melody is filed under its film (the answer)
         bank.add((f[4].split(":", 1)[1] if score else t.split("/")[0]) + "|" + a)
     merged = {k: new.get(k) or old.get(k) for k in sorted(bank) if new.get(k) or old.get(k)}
-    doc = {"v": 1, "ts": int(time.time() * 1000), "pre": PRE, "p": merged}
+    bank_hash = hashlib.sha1(bank_text.encode("utf-8")).hexdigest()[:12]      # which song list these links were saved for
+    doc = {"v": 1, "ts": int(time.time() * 1000), "bank": bank_hash, "pre": PRE, "p": merged}
     pathlib.Path(out).write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     seen = {k: v for l in logs for k, v in l.pop("seen", {}).items() if k not in merged}
     years = {k: v for l in logs for k, v in l.pop("years", {}).items()}
-    summary = {"songs": len(bank), "saved": len(merged), "found_now": len(new),
+    names = {pathlib.Path(f).name for f in files}
+    parts_missing = [i for i in range(int(os.environ.get("PREVIEW_PARTS", "8"))) if f"part-{i}.json" not in names]
+    summary = {"songs": len(bank), "bank": bank_hash, "parts_missing": parts_missing, "saved": len(merged), "found_now": len(new),
                "missing": sorted(bank - set(merged))[:300], "apple_answered": seen, "apple_years": years, "parts": logs}
     (ROOT / "previews-log.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(merged)}/{len(bank)} songs have a saved link ({len(new)} found now)")

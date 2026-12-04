@@ -7,6 +7,7 @@ B  the result list carries the same line for every film
 C  an anime song (動漫 theme): the reveal shows 「動畫《作品》」; a plain pop song shows nothing
 D  猜劇名: every song comes from a drama/film, the choices are different works of the same kind, the reveal names the work and the song
 E  猜劇名 isn't offered in a battle room
+F  the daily challenge uses Taiwan's date wherever the phone is
 """
 import re, sys, os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
@@ -75,9 +76,33 @@ with sync_playwright() as p:
     fb = pg.evaluate("""() => { const p = __erg.poolSel({ by: 'singer', singers: ['周杰倫'], ask: 'work' }, 1950, 2030);
       const o = __erg.buildOptions(p[0], 9, 'normal', Math.random, null, p); return [p.length, o.length, o.every(x => x.work && (x.asWork || x.score)), new Set(o.map(x => x.title)).size]; }""")
     check("D: a small 猜劇名 pool (周杰倫) still gets 9 different works as choices, no song names", fb[0] < 12 and fb[1] == 9 and fb[2] and fb[3] == 9, fb)
+    # every 猜劇名 song, 4 / 6 / 9 choices: the right count, all different works, the answer among them
+    bad = pg.evaluate("""() => { const bad = [];
+      for (const sel of [{ by: 'lang', cats: ['zh', 'tw'] }, { by: 'lang', cats: ['jp'] }, { by: 'lang', cats: ['kr'] }, { by: 'theme', themes: ['kr-ost'] }, { by: 'theme', themes: ['zh-cdrama'] }, { by: 'singer', singers: ['周杰倫'] }]){
+        const p = __erg.poolSel(Object.assign({ ask: 'work' }, sel), 2015, 2017);         // a narrow year range: few works
+        for (const s of p) for (const n of [4, 6, 9]){
+          const o = __erg.buildOptions(s, n, 'hard', Math.random, null, p);
+          if (o.length !== n || new Set(o.map(x => x.title)).size !== n || !o.includes(s) || !o.every(x => x.asWork || x.score)) bad.push([s.title, n, o.map(x => x.title)]);
+        } }
+      return bad; }""")
+    check("D: every 猜劇名 song gets exactly 4 / 6 / 9 different works (even in a narrow year range)", not bad, bad[:3])
+    ids = pg.evaluate("""() => { const B = __erg.BANK.filter(s => s.work && s.work.name === '想見你').map(__erg.asWork);
+      const order = __erg.diverseOrder(B, Math.random); return [new Set(B.map(__erg.workId)).size, new Set(order.map(__erg.workId)).size, order.length]; }""")
+    check("D: 《想見你》 the series and the film are two works (one song each per game)", ids[0] == 2 and ids[1] == 2 and ids[2] == 2, ids)
+    alt = pg.evaluate("""() => { const p = __erg.BANK.filter(s => s.work && s.work.name === '流星花園').map(__erg.asWork);
+      const g = { poolArr: p, bag: [], failed: new Set(), played: new Set() }; __erg.failSong(g, p[0]);
+      return [p.length, g.bag.length, g.bag[0] && g.bag[0].title, g.failed.has(p[0].id)]; }""")
+    check("D: a 流星花園 song that won't play hands its turn to another 流星花園 song", alt[0] >= 2 and alt[1] == 1 and alt[2] == "流星花園" and alt[3], alt)
+
     # E: no 猜劇名 in a battle
     setup(pg, {"mode": "battle", "by": "lang", "cats": ["zh"], "answer": "work"})
     check("E: a battle hides 猜劇名 and plays songs", pg.locator('#seg-ans button[data-ans="work"]').is_hidden() and pg.evaluate("!__erg.poolSel(JSON.parse(JSON.stringify(__erg.selNow ? __erg.selNow() : {by:'lang',cats:['zh']})), 1950, 2030)[0].asWork") , pg.inner_text("#pick-sum"))
+    # the daily challenge's day is Taiwan's day, on a phone anywhere
+    import datetime, zoneinfo
+    for tz in ("America/Los_Angeles", "Asia/Taipei", "Europe/London"):
+        cx = b.new_context(timezone_id=tz); px = cx.new_page(); px.goto(GAME.as_uri() + "?debug"); px.wait_for_selector("#home.active")
+        k = px.evaluate("__erg.todayKey()"); cx.close()
+        check(f"F: daily challenge date in {tz} is Taiwan's date", k == datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Taipei")).strftime("%Y-%m-%d"), k)
     b.close()
 
 print(f"\n{sum(r[1] for r in results)}/{len(results)} checks passed")

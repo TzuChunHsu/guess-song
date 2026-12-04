@@ -93,6 +93,9 @@ with sync_playwright() as p:
     check("special songs stay out of the language categories", d["extra"] > 150 and d["extraInLang"] == 0, f'{d["extra"]} special, {d["extraInLang"]} leaked')
     check("special songs do come up in themes", d["extraInThemes"] > 30, d["extraInThemes"])
     check("singers: 周杰倫 first, only singers with 20+ songs", d["singers"][0] == "周杰倫" and len(d["singers"]) >= 33 and d["singerMin"] >= 20, (len(d["singers"]), d["singerMin"]))
+    hidden = pg.evaluate("""() => { const sing = new Set(__erg.SINGERS.map(x => x[0]));
+      return __erg.BANK.filter(s => s.extra && !s.kids && !__erg.THEMES.some(t => t[4](s)) && !s.artists.some(a => sing.has(a))).map(s => s.title + '|' + s.artist); }""")
+    check("every song kept out of the language pools still comes up in some theme or singer", not hidden, hidden[:5])
     check("singers: new ones added", all(a in d["singers"] for a in ["張惠妹", "江蕙", "田馥甄", "伍佰", "Beyond", "Ed Sheeran", "IU", "TWICE"]), d["singers"])
     check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
     check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
@@ -113,7 +116,7 @@ with sync_playwright() as p:
     pg.click('#tabs-by button[data-by="theme"]')
     regions = pg.evaluate("[...document.querySelectorAll('#chips-cat .th-regions button')].map(b => b.dataset.region)")
     shown = pg.evaluate("[...document.querySelectorAll('#chips-cat button[data-theme]')].filter(b => b.offsetParent).map(b => b.dataset.theme)")
-    check("home: 依主題 shows one region at a time (the picked theme's: 華語影視), all themes behind 9 region tabs", pg.locator("#chips-cat button[data-theme]").count() == len(d["theme"]) and regions == ["zh", "zhmood", "zhtv", "yue", "jp", "kr", "en", "score", "kid"]
+    check("home: 依主題 shows one region at a time (the picked theme's: 華語影視), all themes behind 9 region tabs", pg.locator("#chips-cat button[data-theme]").count() == len(d["theme"]) and regions == ["zh", "zhmood", "zhtv", "yue", "jp", "kr", "en", "kid", "score"]
           and pg.text_content("#chips-cat .th-regions button.cur") == "華語影視1" and shown == pg.evaluate("__erg.THEMES.filter(t => t[3] === 'zhtv').map(t => t[0])") and "台灣偶像劇・台劇" in pg.inner_text("#pick-sum"), (regions, shown, pg.inner_text("#pick-sum")))
     hs = []
     for g in regions:

@@ -95,10 +95,8 @@ A-Lin|f
 田馥甄|f
 曲婉婷|f
 鄧紫棋|f
-宋冬野|m
 薛之謙|m
 周興哲|m
-趙雷|m
 毛不易|m
 李榮浩|m
 告五人|x
@@ -149,23 +147,18 @@ A-Lin|f
 熱狗|m
 陳勢安|m
 范逸臣|m
-汪峰|m
 胡夏|m
-李健|m
 周深|m
 草東沒有派對|M
-陳華|m
 尤雅|f
 劉文正|m
 王夢麟|m
 鄭怡|f
 王芷蕾|f
-崔健|m
 甄妮|f
 潘越雲|f
 林志穎|m
 張洪量|m
-毛寧|m
 老狼|m
 裘海正|f
 巫啟賢|m
@@ -175,7 +168,6 @@ A-Lin|f
 謝霆鋒|m
 Energy|M
 阿桑|f
-胡彥斌|m
 林依晨|f
 陳小春|m
 容祖兒|f
@@ -185,33 +177,21 @@ Energy|M
 黃義達|m
 飛輪海|M
 丁噹|f
-張靚穎|f
 黃鴻升|m
 李佳薇|f
 逃跑計劃|M
-王錚亮|m
-馬頔|m
 黃明志|m
-大壯|m
 小潘潘|f
 小峰峰|m
-任然|f
 夢然|m
 吳青峰|m
-陳雪凝|f
-阿冗|m
 高爾宣|m
 瘦子E.SO|m
 艾怡良|f
 張遠|m
-小阿七|f
 詹雯婷|f
 孫盛希|f
 理想混蛋|M
-承桓|m
-菲道爾|m
-大穎|m
-盧盧快閉嘴|f
 王宇宙Leto|m
 喬浚丞|m
 派偉俊|m
@@ -220,19 +200,11 @@ Energy|M
 艾薇|f
 JOYCE就以斯|f
 美秀集團|M
-LBI利比|f
-于冬然|m
-水木年華|M
 可米小子|M
-許巍|m
 林凡|f
 梁文音|f
-許嵩|m
 張杰|m
-華晨宇|m
 郁可唯|f
-金玟岐|f
-黃霄雲|f
 姚蘇蓉|f
 潘安邦|m
 葉佳修|m
@@ -246,24 +218,17 @@ LBI利比|f
 劉歡|m
 游鴻明|m
 趙薇|f
-孫楠|m
 Lara|f
 胡歌|m
 品冠|m
 Ella|f
-李玉剛|m
 于文文|f
 袁婭維|f
-王貳浪|m
 寶石Gem|m
 吳奇隆|m
 陳曉東|m
-井朧|m
-艾辰|m
 畢書盡|m
 陳零九|m
-汪蘇瀧|m
-顏人中|m
 老王樂隊|M
 葉啟田|m
 沈文程|m
@@ -522,20 +487,15 @@ Twins|F
 張敬軒|m
 Édith Piaf|f
 Ritchie Valens|m
-Domenico Modugno|m
 Joe Dassin|m
-Umberto Tozzi|m
 Dschinghis Khan|x
-Toto Cutugno|m
 Nena|f
-Mecano|f
 Gipsy Kings|M
 Kaoma|f
 Los del Río|M
 Andrea Bocelli|m
 Céline Dion|f
 Era|x
-Khaled|m
 Rammstein|M
 Tarkan|m
 Daler Mehndi|m
@@ -548,27 +508,16 @@ Stromae|m
 Don Omar|m
 Michel Teló|m
 Indila|f
-Marc Anthony|m
 Enrique Iglesias|m
 Luis Fonsi|m
 J Balvin|m
 Willy William|m
-Maluma|m
-Bad Bunny|m
-Jhay Cortez|m
 張清芳|f
 薛岳|m
 楊臣剛|m
 曾沛慈|f
-王艷薇|f
 洪佩瑜|f
 宇宙人|M
-柳爽|m
-音闕詩聽|x
-趙方婧|f
-馬良|m
-溫奕心|f
-BY2|F
 曹雅雯|f
 Toni Braxton|f
 Plain White T's|M
@@ -643,7 +592,6 @@ Every Little Thing|F
 V|m
 朴孝信|m
 Jimin|m
-CORTIS|M
 G-DRAGON|m
 Crush|m
 Paul Kim|m
@@ -660,14 +608,8 @@ SS501|M
 關正傑|m
 鄭少秋|m
 盧冠廷|m
-張天賦|m
-Gareth.T|m
 古巨基|m
-Demi Lovato|f
-France Gall|f
-Zaz|f
 Sérgio Mendes|x
-Karol G|f
 Nicki Minaj|f
 蔡佳麟|m
 郭婷筠|f
@@ -687,7 +629,6 @@ Goose house|x
 光GENJI|M
 SIAM SHADE|M
 JUDY AND MARY|F
-Foorin|x
 Peabo Bryson|m
 Regina Belle|f
 Elton John|m
@@ -733,12 +674,7 @@ Kris Kross|M
 Jack Harlow|m
 Juice WRLD|m
 Epik High|M
-Jay Park|m
-Agust D|m
-RIP SLYME|M
-KICK THE CAN CREW|M
 Dragon Ash|M
-Def Tech|M
 DAY6|M
 Anderson .Paak|m
 Christina Perri|f
@@ -810,9 +746,7 @@ Taeyeon|f
 Cho Jung-seok|m
 MeloMance|m
 草屯囝仔|M
-屁孩Ryan|m
 大支|m
-蛋堡|m
 Marz23|m
 黃路梓茵|f
 徐若瑄|f
