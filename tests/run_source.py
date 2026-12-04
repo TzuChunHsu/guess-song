@@ -43,7 +43,7 @@ with sync_playwright() as p:
     seen = play(pg, 12)            # a classic game: 10 films
     check("A: every question is a film melody", len(seen) >= 3 and all(s["score"] for s in seen), [s["title"] for s in seen])
     check("A: the choices are films", all(all(o[1] for o in s["opts"]) for s in seen), seen[0]["opts"])
-    check("A: the reveal names the film, then 「電影配樂〈曲名〉」", all(s["rv"][0] == "《" + s["title"] + "》" and s["rv"][1].endswith("配樂〈" + s["track"] + "〉") for s in seen), [s["rv"] for s in seen])
+    check("A: the reveal names the film, then 「電影配樂〈曲名〉」", all(s["rv"][0].replace("\n", "").replace(" ", "") == (s["work"]["kind"] + "《" + s["title"] + "》").replace(" ", "") and s["rv"][1].replace("\n", "") == "配樂〈" + s["track"] + "〉" for s in seen), [s["rv"] for s in seen])
     pg.wait_for_selector("#result.active", timeout=60000)
     rows = pg.locator("#result .info small").all_inner_texts()
     check("B: the result list shows 「配樂〈曲名〉」 under each film", rows and all("配樂〈" in r for r in rows), rows[:3])
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     # C: anime songs, then a plain pop song
     setup(pg, {"mode": "classic", "by": "theme", "themes": ["jp-anime"], "y0": 1950, "y1": 2030, "more": True})
     seen = play(pg, 2)
-    ok = all((s["work"] and s["rv"][1] == s["work"]["kind"] + "《" + s["work"]["name"] + "》") or (not s["work"] and s["rv"][1] == "") for s in seen)
+    ok = all((s["work"] and s["rv"][1].replace("\n", "") == "出自" + s["work"]["kind"] + "《" + s["work"]["name"] + "》") or (not s["work"] and s["rv"][1] == "") for s in seen)
     check("C: an anime song's reveal shows 「動畫《作品》」", ok and any(s["work"] for s in seen), [s["rv"] for s in seen])
     pg.evaluate("document.querySelector('#btn-quit') && document.querySelector('#btn-quit').click()")
     setup(pg, {"mode": "classic", "by": "singer", "singers": ["周杰倫"], "y0": 1950, "y1": 2030, "more": True})
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     check("D: 猜劇名 is picked and the summary says so", pg.locator('#seg-ans button.on[data-ans="work"]').count() == 1 and "猜劇名" in pg.inner_text("#pick-sum") and n >= 150, pg.inner_text("#pick-sum"))
     seen = play(pg, 12)
     check("D: every question asks for a work; the choices are all different works", len(seen) >= 8 and all(s["work"] and s["title"] == s["work"]["name"] and len(set(o[0] for o in s["opts"])) == len(s["opts"]) for s in seen), [s["title"] for s in seen])
-    check("D: the reveal names the work, then 「偶像劇〈歌名〉」", all(s["rv"][0] == "《" + s["work"]["name"] + "》" and s["rv"][1] == s["work"]["kind"] + "〈" + s["track"] + "〉" for s in seen), [s["rv"] for s in seen][:3])
+    check("D: the reveal says 「偶像劇《劇名》」 then 「歌曲〈歌名〉」", all(s["rv"][0].replace("\n", "").replace(" ", "") == (s["work"]["kind"] + "《" + s["work"]["name"] + "》").replace(" ", "") and s["rv"][1].replace("\n", "") == "歌曲〈" + s["track"] + "〉" for s in seen), [s["rv"] for s in seen][:3])
     pg.wait_for_selector("#result.active", timeout=60000)
     rows = pg.locator("#result .info small").all_inner_texts()
     check("D: the result list names each song", rows and all("〈" in r for r in rows), rows[:3])
@@ -72,6 +72,9 @@ with sync_playwright() as p:
       let ok = 0, all = 0; for (let i = 0; i < 40; i++){ const s = p[i * 3 % p.length]; const o = __erg.buildOptions(s, 6, 'normal', Math.random, null, p); all++; if (o.filter(x => x.id !== s.id).every(x => x.work.kind === s.work.kind)) ok++; } return [ok, all, p.length, p.every(x => x.work)]; }""")
     check("D: wrong choices are works of the same kind (偶像劇 with 偶像劇)", same[0] >= same[1] * 0.8 and same[2] >= 150 and same[3], same)
 
+    fb = pg.evaluate("""() => { const p = __erg.poolSel({ by: 'singer', singers: ['周杰倫'], ask: 'work' }, 1950, 2030);
+      const o = __erg.buildOptions(p[0], 9, 'normal', Math.random, null, p); return [p.length, o.length, o.every(x => x.work && (x.asWork || x.score)), new Set(o.map(x => x.title)).size]; }""")
+    check("D: a small 猜劇名 pool (周杰倫) still gets 9 different works as choices, no song names", fb[0] < 12 and fb[1] == 9 and fb[2] and fb[3] == 9, fb)
     # E: no 猜劇名 in a battle
     setup(pg, {"mode": "battle", "by": "lang", "cats": ["zh"], "answer": "work"})
     check("E: a battle hides 猜劇名 and plays songs", pg.locator('#seg-ans button[data-ans="work"]').is_hidden() and pg.evaluate("!__erg.poolSel(JSON.parse(JSON.stringify(__erg.selNow ? __erg.selNow() : {by:'lang',cats:['zh']})), 1950, 2030)[0].asWork") , pg.inner_text("#pick-sum"))

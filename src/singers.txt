@@ -937,3 +937,61 @@ Zedd|x
 霍建華|m
 青鳥飛魚|x
 蘇永康|m
+# 第三批：韓劇、日劇、動畫、迪士尼、民歌、獨立樂團
+Anthony Gonzalez|m
+Ariana DeBose|f
+Auli'i Cravalho|f
+BoA|f
+CHAGE and ASKA|M
+Cliff Edwards|m
+Donna Murphy|f
+ECLIPSE|M
+Gael García Bernal|m
+Ha Jin|f
+Howl|m
+J|f
+Jason Weaver|m
+Jemaine Clement|m
+Jeong Sewoon|m
+Jonathan Groff|m
+Kim Na Young|f
+Koreana|x
+L'Arc~en~Ciel|M
+MAKE-UP|M
+Mad Clown|m
+Michael Bolton|m
+Oh Hyuk|m
+Park Boram|f
+Pat Carroll|f
+Ryu|m
+Sarah Brightman|f
+Sebastián Yatra|m
+Sheryl Crow|f
+SiM|M
+Sondia|f
+TM NETWORK|M
+TRUE|f
+Taeil|m
+ZONE|F
+amazarashi|M
+deca joins|M
+いとうかなこ|f
+グミ|f
+傷心欲絕|M
+劉藍溪|f
+包美聖|f
+反町隆史|m
+坂本真綾|f
+奥華子|f
+好樂團|x
+小松未歩|f
+康士坦的變化球|M
+怕胖團|M
+施孝榮|m
+橋本潮|f
+落日飛車|M
+袁鳳瑛|f
+鄭伊健|m
+陳明韶|f
+陳秋霞|f
+馬渡松子|f

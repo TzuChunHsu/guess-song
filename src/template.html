@@ -174,8 +174,9 @@ body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
 .chips.cats.themes button.on b::before{content:'✓ '}
 .chips.cats.themes span{font-size:12px;line-height:1.45;opacity:.75;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* themes: one region at a time (華語・粵語・日本…), so the list stays short on a phone */
-.chips.cats.themes .th-regions{grid-column:1/-1;display:flex;gap:2px;padding:3px;margin-bottom:2px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.chips.cats.themes .th-regions button{position:relative;display:block;flex:1 1 auto;padding:8px 3px;border:0;border-radius:9px;background:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+.chips.cats.themes .th-regions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px;padding:3px;margin-bottom:2px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.chips.cats.themes .th-regions button{position:relative;display:block;flex:1 0 auto;padding:8px 4px;border:0;border-radius:9px;background:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+.chips.cats.themes .th-regions::-webkit-scrollbar{display:none}
 .chips.cats.themes .th-regions button.cur{background:var(--cream);color:var(--bg)}
 .chips.cats.themes .th-regions i{position:absolute;top:-4px;right:-1px;font-style:normal;font-size:10.5px;font-weight:800;min-width:16px;height:16px;line-height:16px;border-radius:99px;background:var(--gold);color:var(--bg);padding:0 3px;box-shadow:0 0 0 2px var(--bg)}
 .chips.cats button.more-btn::before{content:''}
@@ -385,6 +386,7 @@ body.tv-host .support-mini{display:none}
 .rv-flag{margin-top:6px}
 .rv-meta a{color:var(--gold);text-decoration:none;margin-left:6px;white-space:nowrap}
 .rv-src{color:var(--muted);font-size:13px;margin-top:3px}
+.rv-kind{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;padding:2px 8px;margin-right:6px;border-radius:99px;background:var(--gold);color:var(--bg);vertical-align:.45em}
 .rv-src:empty{display:none}
 .src-pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;margin-right:5px;border-radius:99px;border:1px solid var(--gold);color:var(--gold);vertical-align:1px}
 .controls{display:flex;gap:8px;margin:6px 0 12px}
@@ -897,8 +899,15 @@ const KNOWN_ARTIST_KEYS = [...new Set(BANK.flatMap(s => s.akeys))].filter(k => k
 BANK.forEach(s => { s.key = s.title + '|' + s.artist; });     // stable name of a recording (previews, chorus spots, dead links)
 const yearText = s => s.year || '童謠';
 /* where a song comes from, shown once it's been answered: 「電影《鐵達尼號》」; a film melody: 「電影配樂〈He's a Pirate〉」 */
-const workText = s => !s.work ? '' : s.score ? `${s.work.kind}配樂〈${s.track}〉` : s.asWork ? `${s.work.kind}〈${s.track}〉` : `${s.work.kind}《${s.work.name}》`;
-const workHtml = s => !s.work ? '' : `<span class="src-pill">${esc(s.work.kind + (s.score ? '配樂' : ''))}</span>${esc(s.score || s.asWork ? '〈' + s.track + '〉' : '《' + s.work.name + '》')}`;
+/* Names say what they are: a work is 「電影《星際過客》」, a song 「歌曲〈光年之外〉」, a film melody 「配樂〈He's a Pirate〉」.
+   When the answer is the work (猜劇名, 電影旋律) the big title gets the work's kind and the line under it names the song;
+   otherwise the big title is the song and the line under it says where it's from. */
+const asksWork = s => !!s.work && !!(s.score || s.asWork);
+const workText = s => !s.work ? '' : asksWork(s) ? `${s.work.kind}・${s.score ? '配樂' : '歌曲'}〈${s.track}〉` : `出自${s.work.kind}《${s.work.name}》`;
+const workHtml = s => !s.work ? '' : asksWork(s)
+  ? `<span class="src-pill">${s.score ? '配樂' : '歌曲'}</span>${esc('〈' + s.track + '〉')}`
+  : `<span class="src-pill">出自${esc(s.work.kind)}</span>${esc('《' + s.work.name + '》')}`;
+const titleHtml = s => (asksWork(s) ? `<span class="rv-kind">${esc(s.work.kind)}</span>` : '') + esc('《' + s.title + '》');
 /* 猜劇名: the same recording, asked by the film / drama / anime it's from (the song's own name is shown after) */
 const WORK_VIEW = new Map();
 function asWork(s){
@@ -1398,22 +1407,25 @@ const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西
 const hasTag = (s, t) => s.tags.includes(t);
 const fromKind = (s, ...kinds) => !!s.work && kinds.includes(s.work.kind);
 const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
-const THEME_GROUPS = [['zh', '華語'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '配樂'], ['kid', '兒童']];
+const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '其他'], ['kid', '兒童']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
-  ['zh-idol', '台灣偶像劇・台劇', '流星花園、命中注定我愛你、想見你', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '偶像劇', '台劇', '電視劇')],
-  ['zh-film', '華語電影金曲', '〈小幸運〉〈那些年〉〈國境之南〉', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '電影', '動畫電影', '動畫')],
+  ['zh-idol', '台灣偶像劇・台劇', '流星花園、命中注定我愛你、想見你', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '偶像劇', '台劇')],
+  ['zh-film', '華語電影金曲', '〈小幸運〉〈那些年〉〈國境之南〉', 'zhtv', s => ZH.includes(s.cat) && !s.score && fromKind(s, '電影', '動畫電影')],
   ['zh-cdrama', '古裝劇・陸劇', '還珠格格、仙劍奇俠傳、三生三世', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '古裝劇', '陸劇')],
   ['zh-rap', '中文饒舌', '玖壹壹、兄弟本色、頑童MJ116、熱狗', 'zh', s => hasTag(s, 'rap') && ZHY.includes(s.cat)],
   ['zh-band', '華語樂團', '五月天、蘇打綠、Beyond', 'zh', s => hasTag(s, 'rock') && ZHY.includes(s.cat)],
+  ['zh-indie', '台灣獨立樂團', '告五人、草東沒有派對、落日飛車、美秀集團', 'zh', s => hasTag(s, 'indie') && ZH.includes(s.cat)],
+  ['zh-folk', '台灣校園民歌', '〈外婆的澎湖灣〉〈橄欖樹〉〈鄉間的小路〉', 'zh', s => hasTag(s, 'folk') && ZH.includes(s.cat)],
   ['zh-group', '華語團體', 'S.H.E、小虎隊、F4、玖壹壹', 'zh', s => s.group && !hasTag(s, 'rock') && ZH.includes(s.cat)],
   ['zh-duet', '華語對唱', '〈屋頂〉〈今天你要嫁給我〉', 'zh', s => s.artists.length >= 2 && !s.kids && ZHY.includes(s.cat)],
-  ['zh-wed', '華語婚禮情歌', '〈今天你要嫁給我〉〈給你們〉', 'zh', s => hasTag(s, 'wed') && ZHY.includes(s.cat)],
-  ['zh-cheer', '華語勵志歌', '〈倔強〉〈海闊天空〉', 'zh', s => hasTag(s, 'cheer') && ZHY.includes(s.cat)],
-  ['zh-ktv', 'KTV 必點', '〈我難過〉〈死了都要愛〉〈王妃〉', 'zh', s => hasTag(s, 'ktv') && ZH.includes(s.cat)],
-  ['zh-sad', '失戀情歌', '〈分手快樂〉〈後來〉〈說謊〉', 'zh', s => hasTag(s, 'sad') && ZH.includes(s.cat)],
-  ['zh-grad', '青春・畢業歌', '〈青春紀念冊〉〈乾杯〉〈朋友〉', 'zh', s => hasTag(s, 'grad') && ZH.includes(s.cat)],
-  ['zh-party', '派對神曲', '〈三天三夜〉〈練舞功〉〈卡路里〉', 'zh', s => hasTag(s, 'party') && ZH.includes(s.cat)],
+  ['zh-wed', '華語婚禮情歌', '〈今天你要嫁給我〉〈給你們〉', 'zhmood', s => hasTag(s, 'wed') && ZHY.includes(s.cat)],
+  ['zh-cheer', '華語勵志歌', '〈倔強〉〈海闊天空〉', 'zhmood', s => hasTag(s, 'cheer') && ZHY.includes(s.cat)],
+  ['zh-ktv', 'KTV 必點', '〈我難過〉〈死了都要愛〉〈王妃〉', 'zhmood', s => hasTag(s, 'ktv') && ZH.includes(s.cat)],
+  ['zh-sad', '失戀情歌', '〈分手快樂〉〈後來〉〈說謊〉', 'zhmood', s => hasTag(s, 'sad') && ZH.includes(s.cat)],
+  ['zh-grad', '青春・畢業歌', '〈青春紀念冊〉〈乾杯〉〈朋友〉', 'zhmood', s => hasTag(s, 'grad') && ZH.includes(s.cat)],
+  ['zh-crush', '暗戀・告白情歌', '〈小酒窩〉〈告白氣球〉〈暖暖〉', 'zhmood', s => hasTag(s, 'crush') && ZH.includes(s.cat)],
+  ['zh-party', '派對神曲', '〈三天三夜〉〈練舞功〉〈卡路里〉', 'zhmood', s => hasTag(s, 'party') && ZH.includes(s.cat)],
   ['yue-ost', '港劇・港片金曲', '〈上海灘〉〈倩女幽魂〉〈當年情〉', 'yue', s => hasTag(s, 'ost') && s.cat === 'yue'],
   ['jp-anime', '日本動畫', '宮崎駿、鬼滅之刃、航海王', 'jp', s => hasTag(s, 'anime') && s.cat === 'jp'],
   ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => hasTag(s, 'ost') && s.cat === 'jp'],
@@ -1422,19 +1434,20 @@ const THEMES = [
   ['kr-girl', 'K-pop 女團', 'BLACKPINK、TWICE、NewJeans', 'kr', s => s.group && s.v === 'f' && s.cat === 'kr'],
   ['kr-ost', '韓劇 OST', '太陽的後裔、鬼怪、梨泰院Class', 'kr', s => hasTag(s, 'ost') && s.cat === 'kr'],
   ['disney', '迪士尼・動畫電影', '冰雪奇緣、獅子王、阿拉丁', 'en', s => hasTag(s, 'anime') && s.cat === 'en'],
-  ['en-movie', '好萊塢電影金曲', '鐵達尼號、終極保鑣、捍衛戰士', 'en', s => hasTag(s, 'ost') && s.cat === 'en'],
+  ['en-movie', '好萊塢電影金曲', '鐵達尼號、終極保鑣、捍衛戰士', 'en', s => s.cat === 'en' && !s.score && fromKind(s, '電影')],
   ['en-rap', '西洋饒舌', 'Eminem、Drake、Kendrick Lamar', 'en', s => hasTag(s, 'rap') && s.cat === 'en'],
   ['en-rock', '西洋搖滾', 'Queen、Bon Jovi、Coldplay', 'en', s => hasTag(s, 'rock') && s.cat === 'en'],
   ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !hasTag(s, 'anime') && s.cat === 'en'],
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
-  ['en-game', '電玩・電競', '英雄聯盟、Final Fantasy、王國之心', 'en', s => hasTag(s, 'game') && s.cat === 'en'],
-  ['en-sport', '運動・世界盃', 'Waka Waka、We Are the Champions', 'en', s => hasTag(s, 'sport') && s.cat === 'en'],
+
+  ['game', '電玩・電競', '英雄聯盟、Final Fantasy、〈孤勇者〉', 'score', s => hasTag(s, 'game')],
+  ['sport', '運動・世界盃', 'Waka Waka、We Are the Champions、〈我和你〉', 'score', s => hasTag(s, 'sport')],
   ['score', '電影旋律', '神鬼奇航、星際大戰、哈利波特、龍貓（猜電影）', 'score', s => hasTag(s, 'score')],
   ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', 'kid', s => hasTag(s, 'kids')],
 ];
 /* theme keys of older versions (saved settings, a room made with an older version) */
-const THEME_RENAME = { ost: ['zh-idol', 'zh-film', 'zh-cdrama'], 'zh-ost': ['zh-idol', 'zh-film', 'zh-cdrama'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
+const THEME_RENAME = { 'en-game': ['game'], 'en-sport': ['sport'], ost: ['zh-idol', 'zh-film', 'zh-cdrama'], 'zh-ost': ['zh-idol', 'zh-film', 'zh-cdrama'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
 const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], group: t[3], test: t[4] }]));
 /* singers with at least 20 songs get their own category (deep cuts included) */
 const SINGERS = (() => {
@@ -1878,6 +1891,7 @@ async function prepareSong(g, song){
 function diverseOrder(list, rng, avoid, recentIds){
   rng = rng || cryptoRnd; avoid = avoid || new Map(); recentIds = recentIds || new Set();
   const groups = new Map();
+  if (list.some(s => s.asWork)){ const seen = new Set(); list = shuffle(list.slice(), rng).filter(s => !seen.has(s.title) && seen.add(s.title)); }   // 猜劇名: one song per work
   for (const s of shuffle(list.slice(), rng)){
     const a = s.artists[0];
     if (!groups.has(a)) groups.set(a, []);
@@ -1914,9 +1928,10 @@ function recentArtistPenalty(){
 }
 function refillBag(g){
   if (g.mode !== 'survival' && g.mode !== 'stage') return false;
-  let left = BANK.filter(s => g.poolIds.has(s.id) && !g.played.has(s.id) && !g.failed.has(s.id));
+  const works = new Set(g.history.filter(h => h.song.asWork).map(h => h.song.title));        // 猜劇名: works already asked
+  let left = g.poolArr.filter(s => !g.played.has(s.id) && !g.failed.has(s.id) && !works.has(s.title));
   if (!left.length){                                     // heard everything that plays: allow repeats
-    left = BANK.filter(s => g.poolIds.has(s.id) && !g.failed.has(s.id));
+    left = g.poolArr.filter(s => !g.failed.has(s.id));
     if (!left.length) return false;
     g.played = new Set();
   }
@@ -1974,8 +1989,11 @@ function buildOptions(song, n, diff, rng, seen, pool){
   // wrong choices come from the songs being played (a 周杰倫 game: all 周杰倫; 動漫歌曲: all anime songs),
   // same language first; without a pool, from the whole bank (nursery songs only with nursery songs)
   // nursery songs only stand beside nursery songs, or the odd one out would give the answer away
-  let base = pool && pool.length ? pool.filter(s => s.id !== song.id) : [];
-  if (base.length < n + 3) base = BANK.filter(s => s.id !== song.id);
+  // when the answer is a work (猜劇名, 電影旋律), every choice is a work: count works, not songs, and fill up with other works
+  const workAns = asksWork(song);
+  const kinds = list => workAns ? new Set(list.map(s => s.title)).size : list.length;
+  let base = pool && pool.length ? pool.filter(s => s.id !== song.id && (!workAns || asksWork(s))) : [];
+  if (kinds(base) < n + 3) base = workAns ? BANK.filter(s => s.work && s.id !== song.id).map(asWork) : BANK.filter(s => s.id !== song.id);
   // a film melody's wrong choices are other films
   const tiers = [...(song.asWork ? [s => s.work && s.work.kind === song.work.kind && s.cat === song.cat, s => s.work && s.work.kind === song.work.kind] : []),
     s => s.cat === song.cat && s.kids === song.kids && s.score === song.score, s => s.kids === song.kids && s.score === song.score, s => s.kids === song.kids, s => s.cat === song.cat];
@@ -2331,7 +2349,7 @@ function revealAnswer(idx, ok, pts, elapsed, viaClick, gotItem){
   const v = $('#rv-verdict');
   v.className = 'rv-verdict ' + (ok ? 'ok' : 'no');
   v.textContent = ok ? `答對了！${elapsed.toFixed(1)} 秒${G.mode === 'battle' ? ` · +${fmt(pts)}` : ''}${G.combo >= 3 ? ` · ${G.combo} 連擊` : ''}` : (idx == null ? '時間到' : `答錯了 · ${elapsed.toFixed(1)} 秒${pts < 0 ? ` · 倒扣 ${fmt(-pts)}` : ''}`);
-  $('#rv-title').textContent = '《' + R.song.title + '》';
+  $('#rv-title').innerHTML = titleHtml(R.song);
   $('#rv-meta').innerHTML = `${esc(R.song.artist)} · ${yearText(R.song)}` + (R.info.link ? `<a href="${esc(R.info.link)}" target="_blank" rel="noopener">${esc(R.info.src)} 聽完整版 ↗</a>` : '');
   $('#rv-src').innerHTML = workHtml(R.song);
   $('#reveal').hidden = false;
@@ -2522,7 +2540,7 @@ function endGame(){
   $('#res-list').innerHTML = g.history.map((h, i) => `
     <li class="song">
       ${h.info.thumb ? `<img src="${esc(h.info.thumb)}" alt="" loading="lazy">` : '<span class="noart"></span>'}
-      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${yearText(h.song)}${h.song.work ? ' · ' + esc(workText(h.song)) : ''}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
+      <div class="info"><b>${esc(h.song.title)}</b><small>${h.song.work ? esc(workText(h.song)) + ' · ' : ''}${esc(h.song.artist)} · ${yearText(h.song)}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
       <span class="mark">${h.emoji}</span>
       <button class="play" data-i="${i}" aria-label="重聽">▶</button>
     </li>`).join('');

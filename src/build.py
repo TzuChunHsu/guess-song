@@ -3,6 +3,10 @@
 import json, os, re, sys, opencc
 
 ALIASES = {
+    "鄭伊健": ["Ekin Cheng"], "袁鳳瑛": ["Sandy Yuen"],
+    "反町隆史": ["Takashi Sorimachi"], "奥華子": ["Hanako Oku"], "坂本真綾": ["Maaya Sakamoto"], "小松未歩": ["Miho Komatsu"], "馬渡松子": ["Matsuko Mawatari"],
+    "橋本潮": ["Ushio Hashimoto"], "いとうかなこ": ["Kanako Itou"], "グミ": ["Gumi"], "落日飛車": ["Sunset Rollercoaster"], "好樂團": ["GoodBand"],
+    "怕胖團": ["PAPUN BAND"], "康士坦的變化球": ["KST"], "傷心欲絕": ["Brokenheartbreak"],
     "小宇": ["宋念宇", "Xiao Yu"], "嚴爵": ["Yen-j"], "藍又時": ["Shadya Lan"], "王藍茵": ["Tangerine Wong"], "元若藍": ["Yuan Ruo Lan"],
     "許紹洋": ["Ambrose Hsu"], "方雅賢": ["Fang Ya Xian"], "183 Club": ["183club", "喬傑立巨星"], "K ONE": ["KONE"],
     "新寶島康樂隊": ["陳昇", "黃連煜"], "白鳥英美子": ["Emiko Shiratori"], "林芯儀": ["Shennio Lin"], "岑寧兒": ["Yoyo Sham"],
@@ -159,6 +163,8 @@ Train Maroon_5 Fool's_Garden Avril_Lavigne Bryan_Adams Plain_White_T's Sixpence_
 X_JAPAN スピッツ Mr.Children サザンオールスターズ BUMP_OF_CHICKEN B'z レミオロメン Mrs._GREEN_APPLE SEKAI_NO_OWARI SPYAIR RADWIMPS
 Official髭男dism King_Gnu 10-FEET MONGOL800 WANDS BAAD FLOW KANA-BOON 結束バンド THE_BOOM TK_from_凛として時雨 ZARD SIAM_SHADE
 JUDY_AND_MARY Dragon_Ash DAY6 Aerosmith""".split()}
+INDIE = {x.replace("_", " ") for x in """告五人 草東沒有派對 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 1976 落日飛車 deca_joins
+好樂團 怕胖團 康士坦的變化球 傷心欲絕""".split()}
 RAP = {x.replace("_", " ") for x in """熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
 Macklemore Nicki_Minaj Cardi_B Lil_Wayne B.o.B Flo_Rida 2Pac Dr._Dre Snoop_Dogg Kris_Kross Lil_Nas_X Juice_WRLD Wiz_Khalifa
 Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts 頑童MJ116 宋岳庭 兄弟本色 李英宏 玖壹壹 草屯囝仔 屁孩Ryan 大支 蛋堡 Marz23 瘦子E.SO""".split()}
@@ -183,7 +189,7 @@ def main(template, bank_path, out):
         assert len(f) in (3, 4, 5), l
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
-        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "sad", "grad", "party", "game", "sport", "x"}, l
+        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "sad", "grad", "party", "game", "sport", "folk", "crush", "x"}, l
         src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
         assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|台劇|陸劇|古裝劇|電視劇|港劇|日劇|韓劇|影集|遊戲):[^:|]+$", src), "source must be 類型:作品: " + l
         assert "score" not in tags or src, "a film melody needs its film: " + l
@@ -193,6 +199,8 @@ def main(template, bank_path, out):
             tags.add("rock")
         if any(x in RAP for x in names):
             tags.add("rap")
+        if any(x in INDIE for x in names):
+            tags.add("indie")
         int(y)
         assert int(y) > 0 or "kids" in tags, "year 0 is only for nursery songs: " + l
         rows.append("|".join([t, a, y, cat, ",".join(sorted(tags)), src]))

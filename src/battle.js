@@ -741,7 +741,7 @@ function mpTvReveal(){
   if (G.typing){ const m = $('#type-msg'); if (m) m.textContent = '答案揭曉'; }
   $('#status').hidden = true; $('#controls').hidden = true;
   $('#rv-verdict').className = 'rv-verdict ok'; $('#rv-verdict').textContent = '答案揭曉';
-  $('#rv-title').textContent = '《' + R.song.title + '》';
+  $('#rv-title').innerHTML = titleHtml(R.song);
   $('#rv-meta').innerHTML = `${esc(R.song.artist)} · ${yearText(R.song)}`;
   $('#rv-src').innerHTML = workHtml(R.song);
   $('#reveal').hidden = false; $('#btn-notchorus').hidden = true;
@@ -778,7 +778,7 @@ function mpOnRoundOver(){
   } else if (R.mpSkip){
     $('#status').hidden = true;
     $('#rv-verdict').className = 'rv-verdict no'; $('#rv-verdict').textContent = '這首在你的裝置播不出來';
-    $('#rv-title').textContent = '《' + R.song.title + '》'; $('#rv-meta').textContent = `${R.song.artist} · ${yearText(R.song)}`; $('#rv-src').innerHTML = workHtml(R.song);
+    $('#rv-title').innerHTML = titleHtml(R.song); $('#rv-meta').textContent = `${R.song.artist} · ${yearText(R.song)}`; $('#rv-src').innerHTML = workHtml(R.song);
     $('#reveal').hidden = false; $('#btn-notchorus').hidden = true;
     $$('#options .opt').forEach((b, k) => b.classList.add(R.options[k].id === R.song.id ? 'correct' : 'dim'));
   }
@@ -994,7 +994,7 @@ function mpShowFinal(){
   $('#res-list').innerHTML = g.history.map((h, i) => `
     <li class="song">
       ${h.info.thumb ? `<img src="${esc(h.info.thumb)}" alt="" loading="lazy">` : '<span class="noart"></span>'}
-      <div class="info"><b>${esc(h.song.title)}</b><small>${esc(h.song.artist)} · ${yearText(h.song)}${h.song.work ? ' · ' + esc(workText(h.song)) : ''}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
+      <div class="info"><b>${esc(h.song.title)}</b><small>${h.song.work ? esc(workText(h.song)) + ' · ' : ''}${esc(h.song.artist)} · ${yearText(h.song)}${h.info.link ? ` · <a href="${esc(h.info.link)}" target="_blank" rel="noopener">${esc(h.info.src)} ↗</a>` : ''}</small></div>
       <span class="mark">${h.emoji}</span>
       <button class="play" data-i="${i}" aria-label="重聽">▶</button>
     </li>`).join('');
