@@ -1,0 +1,149 @@
+"""Share links that carry the game setup, and the two-column layout on a computer screen.
+
+    python3 tests/run_share_link.py index.html src/bank.txt
+
+A  setupQuery / parseSetup: every kind of setup survives the trip through a link; bad values are ignored
+B  opening a link: the settings follow it, the address bar is cleaned, a card says what the friend shared;
+   a returning player can go back to their own settings; changing anything puts the card away
+C  ?daily and ?room links aren't treated as setup links
+D  the result screen shares a link with the same theme and rules; the home share button copies the current setup
+E  computer screen: home, game and result use two columns; a phone keeps one column with the start button pinned
+"""
+import re, sys, os, urllib.parse
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
+results = []
+def check(name, cond, info=""):
+    results.append((name, bool(cond), info)); print(("PASS " if cond else "FAIL ") + name + (f"  [{info}]" if info else ""), flush=True)
+
+def ctx(b, w=1440, h=900, mobile=False):
+    c = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=mobile, has_touch=mobile)
+    c.route("https://itunes.apple.com/**", apple); c.route("https://api.deezer.com/**", deezer)
+    c.route(re.compile(r"https://(audio|dz)\.mock/.*"), media); c.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
+    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
+    return c, pg
+
+def go(pg, q=""):
+    pg.goto(GAME.as_uri() + "?debug" + q); pg.wait_for_selector("#home.active"); pg.wait_for_timeout(200)
+
+def box(pg, sel):
+    return pg.locator(sel).first.bounding_box()
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    c, pg = ctx(b); go(pg)
+
+    # ---- A: round trips ----
+    cases = [
+        {"mode": "classic", "sel": {"by": "theme", "themes": ["zh-idol", "zh-film"]}, "answer": "work", "diff": "hard", "nopt": 6, "tlimit": 10, "clip": "chorus", "y0": 1995, "y1": 2010},
+        {"mode": "survival", "sel": {"by": "singer", "singers": ["周杰倫", "五月天"]}, "answer": "type", "diff": "easy", "nopt": 9, "tlimit": 0, "clip": "random", "y0": 1985, "y1": None},
+        {"mode": "stage", "sel": {"by": "lang", "cats": ["zh", "tw", "yue"]}, "answer": "choice", "diff": "normal", "nopt": 4, "tlimit": 30, "clip": "random", "y0": 1940, "y1": None},
+        {"mode": "classic", "sel": {"by": "theme", "themes": ["score"]}, "answer": "choice", "diff": "normal", "nopt": 9, "tlimit": 20, "clip": "random", "y0": None, "y1": None},
+    ]
+    for i, o in enumerate(cases):
+        r = pg.evaluate("""o => { const M = __erg.settings; const x = Object.assign({}, o, { y0: o.y0 || 1985, y1: o.y1 || 9999 });
+            x.y1 = Math.min(x.y1, Math.max(...__erg.BANK.map(s => s.year || 0)));
+            x.y0 = Math.max(x.y0, Math.min(...__erg.BANK.filter(s => s.year).map(s => s.year)));
+            const q = __erg.setupQuery(x), back = __erg.parseSetup(q);
+            const d = { mode: 'classic', answer: 'choice', diff: 'normal', nopt: 9, tlimit: 20, clip: 'random' };
+            const got = Object.assign({}, d, back);
+            const ok = ['mode', 'answer', 'diff', 'tlimit', 'clip'].every(k => got[k] === x[k]) && (x.answer === 'type' || got.nopt === x.nopt)
+              && got.by === x.sel.by && JSON.stringify(got[{ theme: 'themes', singer: 'singers', lang: 'cats' }[x.sel.by]]) === JSON.stringify(x.sel[{ theme: 'themes', singer: 'singers', lang: 'cats' }[x.sel.by]])
+              && (got.y0 || 1985) === x.y0 && (got.y1 || x.y1) === x.y1;
+            return [q, ok]; }""", o)
+        check(f"A{i+1}: setup survives a link", r[1], r[0])
+    q = pg.evaluate("__erg.setupQuery({ mode: 'classic', sel: { by: 'lang', cats: ['zh', 'tw'] }, answer: 'choice', diff: 'normal', nopt: 9, tlimit: 20, clip: 'random', y0: 1985, y1: 9999 })")
+    check("A: the default game makes a short link", q == "?lang=zh,tw", q)
+    check("A: the daily challenge link stays ?daily", pg.evaluate("__erg.setupQuery({ mode: 'daily', sel: { by: 'lang', cats: ['zh'] } })") == "?daily")
+    bad = pg.evaluate("__erg.parseSetup('?theme=nope&mode=battle&diff=zzz&opt=7&sec=12&ans=x&y=abc')")
+    check("A: values the game doesn't have are ignored", bad is None, str(bad))
+    old = pg.evaluate("__erg.parseSetup('?theme=ost')")
+    check("A: an old theme key opens its new themes", old and old.get("themes") == ["zh-idol", "zh-film", "zh-cdrama"], str(old))
+    sg = pg.evaluate("__erg.parseSetup('?singer=' + encodeURIComponent('周杰倫') + '%2C' + encodeURIComponent('五月天'))")
+    check("A: singer names, even with an encoded comma", sg and sg.get("singers") == ["周杰倫", "五月天"], str(sg))
+    yy = pg.evaluate("__erg.parseSetup('?y=2010-1990')")
+    check("A: a reversed year range is put right", yy and yy.get("y0") == 1990 and yy.get("y1") == 2010, str(yy))
+    c.close()
+
+    # ---- B: opening a link as a new visitor ----
+    c, pg = ctx(b); go(pg, "&theme=zh-idol,zh-film&ans=work&diff=hard&opt=6")
+    st = pg.evaluate("[__erg.settings.by, __erg.settings.themes.join(), __erg.settings.answer, __erg.settings.diff, __erg.settings.nopt, __erg.settings.mode]")
+    check("B: settings follow the link", st == ["theme", "zh-idol,zh-film", "work", "hard", 6, "classic"], str(st))
+    check("B: the address bar keeps only what isn't setup", pg.evaluate("location.search") == "?debug", pg.evaluate("location.search"))
+    check("B: the card names the shared themes", pg.locator("#link-card").is_visible() and "台灣偶像劇" in pg.inner_text("#link-sum") and "猜劇名" in pg.inner_text("#link-sum"), pg.inner_text("#link-sum"))
+    check("B: the card lists the rules", "地獄" in pg.inner_text("#link-sub") and "6 選 1" in pg.inner_text("#link-sub"), pg.inner_text("#link-sub"))
+    check("B: a new visitor has nothing to go back to", pg.locator("#link-undo").is_hidden())
+    check("B: the theme picker opens on the shared themes' region", pg.locator(".th-regions button.cur").inner_text().startswith("華語影視"))
+    check("B: nothing is saved just by opening the link", pg.evaluate("localStorage.getItem('erg_settings')") is None)
+    pg.click("#link-go"); pg.wait_for_selector("#game.active", timeout=15000)
+    g = pg.evaluate("[__erg.G.sel.by, __erg.G.sel.themes.join(), __erg.G.sel.ask, __erg.G.diff, __erg.G.nopt]")
+    check("B: 開始挑戰 starts the shared game", g == ["theme", "zh-idol,zh-film", "work", "hard", 6], str(g))
+    c.close()
+
+    # ---- B: a returning player ----
+    c, pg = ctx(b); go(pg)
+    pg.evaluate("localStorage.setItem('erg_settings', JSON.stringify({ mode: 'survival', by: 'lang', cats: ['en'], diff: 'easy', answer: 'type', nopt: 4 }))")
+    go(pg, "&singer=" + urllib.parse.quote("周杰倫"))
+    check("B: a returning player sees the shared singer", pg.evaluate("__erg.settings.by") == "singer" and pg.inner_text("#link-sum") == "歌手：周杰倫" and pg.evaluate("__erg.settings.mode") == "classic", pg.inner_text("#link-sum"))
+    check("B: ...and can go back to their own settings", pg.locator("#link-undo").is_visible())
+    pg.click("#link-undo"); pg.wait_for_timeout(200)
+    st = pg.evaluate("[__erg.settings.mode, __erg.settings.by, __erg.settings.cats.join(), __erg.settings.diff, __erg.settings.answer]")
+    check("B: going back restores them", st == ["survival", "lang", "en", "easy", "type"] and pg.locator("#link-card").is_hidden(), str(st))
+    go(pg, "&lang=jp")
+    pg.evaluate("document.querySelector('#seg-diff button[data-diff=\"hard\"]').click()"); pg.wait_for_timeout(100)
+    check("B: changing a setting puts the card away", pg.locator("#link-card").is_hidden())
+    c.close()
+
+    # ---- C ----
+    c, pg = ctx(b); go(pg, "&daily&theme=zh-idol")
+    check("C: a daily link stays the daily challenge", pg.evaluate("__erg.settings.mode") == "daily" and pg.locator("#link-card").is_hidden() and pg.evaluate("__erg.LINK") is None)
+    go(pg, "&room=ABCD&theme=zh-idol")
+    check("C: a room invite isn't a setup link", pg.evaluate("__erg.LINK") is None)
+    c.close()
+
+    # ---- D: sharing ----
+    c, pg = ctx(b); c.grant_permissions(["clipboard-read", "clipboard-write"]); go(pg, "&theme=jp-anime&mode=survival&diff=easy")
+    pg.click("#btn-share-setup"); pg.wait_for_timeout(300)
+    clip = pg.evaluate("navigator.clipboard.readText()")
+    check("D: the home share button copies the current setup", "?theme=jp-anime&mode=survival&diff=easy" in clip and "日本動畫" in clip, clip)
+    pg.click('.mode[data-mode="battle"]')
+    check("D: no setup share in a battle (rooms have invite links)", pg.locator("#btn-share-setup").is_hidden())
+    pg.click('.mode[data-mode="classic"]')
+    pg.click("#btn-start"); ready(pg)
+    for i in range(10):
+        ready(pg); close_modal(pg); ready(pg)
+        pg.click("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
+        pg.locator("#options .opt").nth(0).click(); pg.wait_for_timeout(150)
+        if pg.locator("#result.active").count(): break
+        pg.click("#btn-next")
+    pg.wait_for_selector("#result.active", timeout=15000)
+    u = pg.evaluate("__erg.shareUrl(__erg.G)"); t = pg.evaluate("__erg.shareText(__erg.G)")
+    check("D: the result link carries theme and rules", u.endswith("?theme=jp-anime&diff=easy"), u)
+    check("D: the share text holds that link", u in t, t.splitlines()[-1])
+    pg.click("#btn-share"); pg.wait_for_selector("#share-modal:not([hidden])", timeout=10000)
+    check("D: the share picture still draws", pg.evaluate("document.querySelector('#share-img').naturalWidth || 0") > 0 or pg.locator("#share-img").is_visible())
+
+    # ---- E: computer screen ----
+    l, r = box(pg, "#result .result-head"), box(pg, "#res-list")
+    check("E: result — score on the left, songs on the right", l["x"] + l["width"] <= r["x"] + 1 and abs(l["y"] - r["y"]) < 200, f"{l['x']:.0f}+{l['width']:.0f} / {r['x']:.0f}")
+    pg.click("#share-close"); pg.click("#btn-home"); pg.wait_for_selector("#home.active")
+    l, r, h = box(pg, ".home-l"), box(pg, ".home-r"), box(pg, ".hero")
+    check("E: home — 玩法 left, 出題範圍 right, under the title", l["x"] + l["width"] <= r["x"] and abs(l["y"] - r["y"]) < 5 and h["width"] > l["width"] + r["width"], f"{l} {r}")
+    d = box(pg, "#btn-start")
+    check("E: home — the start button is in the right column and on screen", d["x"] >= r["x"] - 1 and d["y"] + d["height"] <= 900 + 1, str(d))
+    pg.click("#btn-start"); ready(pg); pg.click("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
+    s, o = box(pg, "#game .stage"), box(pg, "#options")
+    check("E: game — record left, choices right", s["x"] + s["width"] <= o["x"] and o["y"] < s["y"] + s["height"], f"{s} {o}")
+    check("E: game — everything fits on a laptop screen", box(pg, "#items")["y"] + box(pg, "#items")["height"] <= 900)
+    c.close()
+
+    c, pg = ctx(b, 390, 844, True); go(pg)
+    l, r = box(pg, ".modes"), box(pg, "#opts-wrap")
+    check("E: phone — one column", r["y"] > l["y"] + l["height"] - 1 and abs(l["x"] - r["x"]) < 2)
+    d = box(pg, ".start-dock")
+    check("E: phone — the start button is pinned to the bottom from the top of the page", d["y"] + d["height"] <= 844 + 1 and d["y"] > 600, str(d))
+    check("E: phone — the share button sits next to it", box(pg, "#btn-share-setup")["y"] >= d["y"])
+    c.close()
+    b.close()
+
+print(f"\n{sum(r[1] for r in results)}/{len(results)} checks passed")
+print("page errors:", errors or "none")

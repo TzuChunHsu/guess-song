@@ -154,7 +154,7 @@ with sync_playwright() as p:
     check("typing: the right title scores", scores(T)["小華"]["s"] > 0 and "✓" in T.inner_text("#mp-board"), T.inner_text("#mp-board"))
     check("typing: the TV shows no input to type in", T.is_disabled("#type-in") if T.locator("#type-in").count() else True)
     # ---- leaving the room and playing solo: nothing from the battle may stay on screen ----
-    clean = "(() => { const b = document.body.classList; return document.querySelector('#mp-board').hidden && !b.contains('tv-host') && !b.contains('tv-guest') && !b.contains('tv-watch') && !__erg.mp.code && getComputedStyle(document.querySelector('#game')).display !== 'grid'; })()"
+    clean = "(() => { const b = document.body.classList; return document.querySelector('#mp-board').hidden && !b.contains('tv-host') && !b.contains('tv-guest') && !b.contains('tv-watch') && !__erg.mp.code && !getComputedStyle(document.querySelector('#game')).gridTemplateAreas.includes('event board'); })()"   # the TV's big-screen grid is gone (a computer screen has its own two columns)
     for name, pg, mode in (("phone", D, "classic"), ("TV", T, "stage")):
         pg.click("#btn-quit"); pg.click("#modal-actions button.primary"); pg.wait_for_selector("#home.active")
         pg.click(f'.mode[data-mode="{mode}"]'); pg.click('#seg-ans button[data-ans="choice"]'); pg.click("#btn-start"); pg.wait_for_selector("#game.active")

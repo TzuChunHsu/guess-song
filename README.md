@@ -6,7 +6,9 @@
 
 由 **codegi** 製作（small games, big fun.，官網 [codegi.org](https://codegi.org/)，網頁頁尾也有連結）。遊戲永遠免費；喜歡的話可以到 [codegi 的贊助頁](https://portaly.cc/codegi/support) 自由贊助，幫忙分擔伺服器、網域和維護費用。首頁和結算畫面最下面各有一行小小的贊助連結，不會擋到遊戲，也不會解鎖任何內容。品牌圖檔放在 `brand/`。意見回饋、合作或歌單建議：[hello@codegi.org](mailto:hello@codegi.org)（網頁頁尾也有）。
 
-首頁照順序選三件事：**① 玩法 → ② 出題範圍 → ③ 作答方式**，其他（片段、難度、選項數、時間、年代）收在「難度與更多設定」裡，收起來時顯示一行摘要；「開始」按鈕固定在畫面下方。
+首頁照順序選三件事：**① 玩法 → ② 出題範圍 → ③ 作答方式**，其他（片段、難度、選項數、時間、年代）收在「難度與更多設定」裡，收起來時顯示一行摘要；「開始」按鈕固定在畫面下方，旁邊的分享鈕會把目前選好的題目做成連結。
+
+用電腦（或橫放的平板，寬度 960 以上）開會換成兩欄：首頁左邊選玩法、右邊選範圍和作答方式；遊戲時唱片在左、選項在右；結算時分數在左、這局的歌在右。手機版維持一欄。
 
 ## 出題範圍
 
@@ -72,6 +74,21 @@
 | 好友對戰 | **📺 主持模式**：手機投到電視放歌，大家用手機作答；**📱 線上對戰**：各自用手機同時聽同一首 |
 
 每個模式結束都能產生**成績圖**（1080×1350，分數、對錯方格、遊戲連結和 QR code），可以直接分享到 LINE／IG、下載，或複製文字。好友對戰的圖是名次和分數；主持人的圖是全場排名。
+
+### 帶題目的分享連結
+
+成績圖的 QR code、複製的文字和首頁的分享鈕，都會帶上這局的設定，朋友打開就是同一組題目（同主題／歌手／語言、同樣的作答方式和難度）：
+
+| 參數 | 意思 | 例子 |
+| --- | --- | --- |
+| `theme` | 主題，可多個 | `?theme=zh-idol`、`?theme=zh-film,zh-cdrama` |
+| `singer` | 歌手，可多個 | `?singer=周杰倫` |
+| `lang` | 語言（zh tw yue en kr jp ot，或 all） | `?lang=zh,tw` |
+| `ans` | `type` 打字、`work` 猜劇名（不寫是選擇題） | `?theme=zh-film&ans=work` |
+| `mode` | `survival` 生存、`stage` 闖關（不寫是經典十題） | `?theme=zh-ktv&mode=survival` |
+| `diff` `opt` `sec` `clip` `y` | 難度 easy/hard、選項 4/6、秒數 0/10/15/30、`chorus` 只出副歌、年代 `1990-2005`（`1990-` 到最新） | `?lang=yue&diff=hard&y=1990-` |
+
+連結沒寫的設定一律用預設值。打開後首頁上方會出現「朋友分享的題目」卡片，可以直接開始；原本就玩過的人可以按「改用我原本的設定」，自己的設定不會被連結蓋掉（之後動了任何設定才會存）。網址列的參數讀完就拿掉，重新整理會回到自己的設定。每日挑戰還是 `?daily`，好友對戰還是房間的邀請連結。
 
 ## 主持模式（投到電視）
 
@@ -198,4 +215,5 @@ python3 tests/run_battle_versions.py index.html src/bank.txt # 房主和朋友�
 python3 tests/run_reports.py index.html src/bank.txt        # 「不是副歌」回報：當場取消、清單、全部取消
 python3 tests/run_v6.py index.html src/bank.txt             # Apple / Deezer 連不上時的備援
 python3 tests/run_refill.py index.html src/bank.txt         # 生存、闖關只剩少數歌能播時照樣出題、不卡住
+python3 tests/run_share_link.py index.html src/bank.txt     # 帶題目的分享連結（來回不走樣、朋友打開的卡片、改回自己的設定）；電腦版兩欄、手機一欄且開始鈕固定在下方
 ```

@@ -35,9 +35,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;overflow-x:hidden}
+html,body{margin:0;overflow-x:hidden;overflow-x:clip}      /* clip, not hidden: hidden turns body into a scroll box and the pinned start button stops sticking */
 body{
-  background:var(--bg);color:var(--cream);font-family:var(--sans);min-height:100vh;min-height:100dvh;overflow-x:hidden;
+  background:var(--bg);color:var(--cream);font-family:var(--sans);min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-x:clip;
   background-image:
     radial-gradient(900px 520px at 85% -8%, rgba(255,90,60,.17), transparent 62%),
     radial-gradient(700px 480px at -15% 105%, rgba(242,193,78,.10), transparent 60%);
@@ -461,6 +461,69 @@ body.tv-host .support-mini{display:none}
 @keyframes toast{0%{opacity:0;transform:translateY(12px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @media (max-height:700px){:root{--rs:min(44vw,170px,24vh)}.opt{min-height:72px;padding:10px}#game.n9 .opt{min-height:70px}.status{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.disc,.record{animation:none!important}}
+/* ---------- share this setup · a friend's shared setup ---------- */
+.home-l,.home-r,.home-b{display:contents}          /* columns only on a computer screen (below) */
+.start-dock{display:flex;gap:10px;align-items:stretch}
+.start-dock .start{flex:1;min-width:0}
+.dock-share{flex:none;width:58px;border-radius:16px;border:1px solid var(--line2);background:rgba(20,16,13,.88);color:var(--cream);display:grid;place-items:center;transition:border-color .2s,color .2s}
+.dock-share:hover{border-color:var(--gold);color:var(--gold)}
+.link-card{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:16px 0 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(242,193,78,.45);
+  background:linear-gradient(135deg,rgba(242,193,78,.13),rgba(255,90,60,.08));animation:fadein .4s ease}
+.lc-body{flex:1 1 220px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lc-k{font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.lc-body b{font-size:17px;line-height:1.35}
+.lc-body small{color:var(--muted);font-size:12.5px;line-height:1.5}
+.lc-act{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;flex:none}
+.lc-go{background:var(--red);color:#1a0d08;font-weight:900;border-radius:12px;padding:11px 20px;font-size:15px;letter-spacing:.06em}
+/* ---------- computer screens: two columns ---------- */
+@media (min-width:960px){
+  #app{max-width:1180px;padding-left:40px;padding-right:40px}
+  /* home: title across the top; 玩法 on the left; 出題範圍, 作答方式 and the start button on the right */
+  #home.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);column-gap:56px;grid-template-rows:auto auto auto 1fr;
+    grid-template-areas:"hero hero" "link link" "l r" "b r";align-items:start}
+  #home .hero{grid-area:hero}
+  #home .link-card{grid-area:link;margin-top:6px}
+  .home-l,.home-r,.home-b{display:block;min-width:0}
+  .home-l{grid-area:l}
+  .home-r{grid-area:r}
+  .home-b{grid-area:b}
+  .hero{min-height:0;padding:40px 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:48px;align-items:end}
+  .hero .kicker{grid-column:1;justify-self:start}
+  .title{grid-column:1;grid-row:2;font-size:clamp(84px,8.4vw,112px);margin:16px 0 0;white-space:nowrap}
+  .title br{display:none}
+  .sub{grid-column:2;grid-row:2;max-width:380px;margin-bottom:10px;font-size:15px}
+  .hero-clip{top:4px;right:0;width:200px;height:200px;overflow:visible}
+  .hero-disc{right:0;top:0;width:196px;height:196px}
+  .disc-label{font-size:40px}
+  .lc-act{margin-left:auto}
+  .start-dock{margin:22px 0 0;padding:12px 0 18px}
+  .home-b .howto{margin-top:30px}
+  .mode:hover{border-color:var(--line2)}
+  /* game: the record on the left, everything you press on the right */
+  body:not(.tv-host) #game.active{display:grid;max-width:1060px;margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:48px;
+    grid-template-areas:"hud hud" "timer timer" "event event" "stage controls" "stage options" "stage board" "stage items" "stage next" "stage ." "kbd kbd" "foot foot";
+    grid-template-rows:repeat(8,auto) 1fr auto auto}
+  body:not(.tv-host):not(.tv-guest) #game.active{--rs:min(300px,36vh,24vw)}
+  body:not(.tv-host) #game .hud{grid-area:hud}
+  body:not(.tv-host) #game .timer{grid-area:timer;margin-bottom:24px}
+  body:not(.tv-host) #game .event{grid-area:event;margin:-10px auto 14px}
+  body:not(.tv-host) #game .stage{grid-area:stage;align-self:start;padding-top:0}
+  body:not(.tv-host) #game .controls{grid-area:controls;margin:0 0 12px}
+  body:not(.tv-host) #game .options{grid-area:options}
+  body:not(.tv-host) #game #mp-board{grid-area:board}
+  body:not(.tv-host) #game .items{grid-area:items}
+  body:not(.tv-host) #game #btn-next{grid-area:next}
+  body:not(.tv-host) #game .kbd-hint{grid-area:kbd;margin-top:22px}
+  body:not(.tv-host) #game .foot{grid-area:foot}
+  body:not(.tv-host) #game .opt{min-height:104px}
+  body:not(.tv-host) #game.n9 .opt .t{font-size:19px}
+  body:not(.tv-host) #game .reveal,body:not(.tv-host) #game .status{max-width:420px}
+  /* result and battle room: the score (room number) stays on the left, the lists scroll on the right */
+  body:not(.tv-host) #result.active,body:not(.tv-host) #lobby.active{display:grid;max-width:1060px;margin:0 auto;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:56px;
+    grid-template-rows:repeat(12,auto) 1fr;align-items:start}
+  body:not(.tv-host) #result > *,body:not(.tv-host) #lobby > *{grid-column:2}
+  body:not(.tv-host) #result > .result-head,body:not(.tv-host) #lobby > .result-head{grid-column:1;grid-row:1 / -1;position:sticky;top:24px;padding-top:34px}
+}
 </style>
 </head>
 <body>
@@ -475,6 +538,12 @@ body.tv-host .support-mini{display:none}
     <p class="sub">聽一小段旋律，猜出是哪首歌。<br>收錄 <b id="bank-count">0</b> 首華語、台語、粵語、西洋、日韓金曲，也能依主題（影視、動漫、YOYO 兒歌…）或單一歌手出題，還能投到電視開派對。</p>
   </div>
 
+  <div class="link-card" id="link-card" hidden>
+    <div class="lc-body"><span class="lc-k">🔗 朋友分享的題目</span><b id="link-sum"></b><small id="link-sub"></small></div>
+    <div class="lc-act"><button class="lc-go" id="link-go" type="button">開始挑戰</button><button class="link" id="link-undo" type="button" hidden>改用我原本的設定</button></div>
+  </div>
+
+  <div class="home-l">
   <h2 class="sec step"><i>1</i>選擇玩法</h2>
   <div class="modes" role="radiogroup" aria-label="玩法">
     <div class="mode-group" role="presentation">一個人玩</div>
@@ -526,7 +595,9 @@ body.tv-host .support-mini{display:none}
     </div>
     <p class="daily-note" id="mp-off" hidden>好友對戰需要先設定線上資料庫，目前這個網站還沒設定好。</p>
   </div>
+  </div>
 
+  <div class="home-r">
   <div id="opts-home-slot"><div id="opts-wrap">
     <h2 class="sec step"><i>2</i>出題範圍 · 可複選</h2>
     <div class="tabs" id="tabs-by" role="tablist" aria-label="出題範圍">
@@ -597,8 +668,10 @@ body.tv-host .support-mini{display:none}
   <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段。今天每個人聽到的是同一組 5 首歌，片段位置也一樣，每天第一次的成績可以上排行榜。</p>
   <ol class="mpboard" id="home-daily-board" hidden></ol>
 
-  <div class="start-dock"><button class="start" id="btn-start">開始遊戲</button></div>
+  <div class="start-dock"><button class="dock-share" id="btn-share-setup" type="button" aria-label="分享這組題目給朋友" title="分享這組題目給朋友"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="start" id="btn-start">開始遊戲</button></div>
+  </div>
 
+  <div class="home-b">
   <details class="howto">
     <summary>怎麼玩</summary>
     <h4>基本玩法</h4>
@@ -626,6 +699,7 @@ body.tv-host .support-mini{display:none}
       <li><b>每日挑戰</b>：每天大家同一組 5 首，第一次的成績可以上排行榜，結束後能產生成績圖分享。</li>
       <li><b>好友對戰 · 主持模式</b>：房主手機投到電視（或用電腦、電視瀏覽器開），電視放歌、顯示題目和排行，大家用自己手機作答，房主控制下一首，也可以一起計分。</li>
       <li><b>好友對戰 · 線上對戰</b>：每個人用自己的手機同時聽同一首，不用在同一個地方。</li>
+      <li><b>分享題目</b>：開始按鈕旁的分享鈕、成績圖上的 QR code 都會帶上這局的主題和規則，朋友打開就是同一組題目。</li>
     </ul>
   </details>
   <a class="support-mini" id="support-home" href="https://portaly.cc/codegi/support" target="_blank" rel="noopener">
@@ -638,6 +712,7 @@ body.tv-host .support-mini{display:none}
     試聽音源來自 Apple Music 與 Deezer 的公開 30 秒試聽，需要連網。<br>
     <a class="contact" id="site-link" href="https://codegi.org/" target="_blank" rel="noopener">codegi.org</a> · <a class="contact" href="mailto:hello@codegi.org?subject=%E8%80%B3%E7%86%9F%E8%83%BD%E8%A9%B3%20%E6%84%8F%E8%A6%8B%E5%9B%9E%E9%A5%8B">✉ hello@codegi.org</a><br><span id="ver"></span><span id="reports-wrap" hidden> · <button class="link" id="btn-reports"></button></span>
   </p>
+  </div>
 </section>
 
 <!-- ================= GAME ================= -->
@@ -1501,6 +1576,76 @@ settings.nopt = +settings.nopt;
 settings.y0 = Math.max(MINY, Math.min(MAXY, +settings.y0 || MINY));
 settings.y1 = Math.max(settings.y0, Math.min(MAXY, +settings.y1 || MAXY));
 
+/* ---- share links that carry the game setup ----
+   ?theme=zh-idol,zh-film · ?singer=周杰倫 · ?lang=zh,tw, plus ans=type|work, mode=survival|stage, diff=easy|hard,
+   opt=4|6, sec=0|10|15|30, clip=chorus, y=1990-2005 (y=1990- : up to the newest song).
+   Whoever opens one gets the same game (what the link leaves out goes back to the default); their own saved settings stay saved. */
+const SETUP_KEYS = ['theme', 'singer', 'lang', 'ans', 'mode', 'diff', 'opt', 'sec', 'clip', 'y'];
+function setupQuery(o){
+  if (o.mode === 'daily') return '?daily';
+  const sel = o.sel || {}, q = [], list = a => a.map(encodeURIComponent).join(',');
+  if (sel.by === 'theme') q.push('theme=' + list(sel.themes));
+  else if (sel.by === 'singer') q.push('singer=' + list(sel.singers));
+  else if (sel.cats) q.push('lang=' + list(sel.cats));
+  if (o.answer === 'type' || o.answer === 'work') q.push('ans=' + o.answer);
+  if (o.mode === 'survival' || o.mode === 'stage') q.push('mode=' + o.mode);
+  if (o.diff && o.diff !== 'normal' && DIFF[o.diff]) q.push('diff=' + o.diff);
+  if (o.answer !== 'type' && (+o.nopt === 4 || +o.nopt === 6)) q.push('opt=' + o.nopt);
+  if (o.tlimit != null && TIME_OPTS.includes(+o.tlimit) && +o.tlimit !== 20) q.push('sec=' + o.tlimit);
+  if (o.clip === 'chorus') q.push('clip=chorus');
+  if (o.y0 && o.y1 && (o.y0 !== Y_DEF || o.y1 < MAXY)) q.push('y=' + o.y0 + '-' + (o.y1 >= MAXY ? '' : o.y1));
+  return q.length ? '?' + q.join('&') : '';
+}
+function parseSetup(search){
+  const p = {};
+  String(search || '').replace(/^\?/, '').split('&').forEach(kv => {
+    const i = kv.indexOf('='), k = (i < 0 ? kv : kv.slice(0, i)).toLowerCase();
+    if (SETUP_KEYS.includes(k)) p[k] = i < 0 ? '' : kv.slice(i + 1);
+  });
+  const dec = v => { let x = String(v || '').replace(/\+/g, ' '); try { x = decodeURIComponent(x); } catch(e){} return x.trim(); };
+  const list = v => dec(v).split(/[,，、]/).map(x => x.trim()).filter(Boolean);
+  const o = {};
+  const themes = [...new Set(list(p.theme).flatMap(k => THEME_RENAME[k] || [k]))].filter(k => THEME_OF[k]);
+  const singers = [...new Set(list(p.singer).map(x => (SINGERS.find(k => k[0].toLowerCase() === x.toLowerCase()) || [])[0]).filter(Boolean))];
+  const langs = list(p.lang).map(x => x.toLowerCase()), cats = langs.includes('all') ? CATS.map(k => k[0]) : CATS.map(k => k[0]).filter(k => langs.includes(k));
+  if (themes.length) Object.assign(o, { by: 'theme', themes });
+  else if (singers.length) Object.assign(o, { by: 'singer', singers });
+  else if (cats.length) Object.assign(o, { by: 'lang', cats });
+  const ans = dec(p.ans).toLowerCase(); if (['choice', 'type', 'work'].includes(ans)) o.answer = ans;
+  const mode = dec(p.mode).toLowerCase(); if (['classic', 'survival', 'stage'].includes(mode)) o.mode = mode;
+  const diff = { easy: 'easy', normal: 'normal', hard: 'hard', hell: 'hard' }[dec(p.diff).toLowerCase()]; if (diff) o.diff = diff;
+  if (['4', '6', '9'].includes(dec(p.opt))) o.nopt = +dec(p.opt);
+  if (dec(p.sec) !== '' && TIME_OPTS.includes(+dec(p.sec))) o.tlimit = +dec(p.sec);
+  if (['chorus', 'random'].includes(dec(p.clip))) o.clip = dec(p.clip);
+  const y = /^(\d{4})?\s*[-~]?\s*(\d{4})?$/.exec(dec(p.y));
+  if (y && (y[1] || y[2])){
+    const c = v => Math.max(MINY, Math.min(MAXY, +v));
+    let a = y[1] ? c(y[1]) : MINY, b = y[2] ? c(y[2]) : MAXY;
+    if (a > b) [a, b] = [b, a];
+    Object.assign(o, { y0: a, y1: b });
+  }
+  return Object.keys(o).length ? o : null;
+}
+const LINK = (() => {
+  const qs = location.search;
+  if (/[?&](daily|room)\b/.test(qs)) return null;
+  const o = parseSetup(qs);
+  if (!o) return null;
+  const mine = store.get('settings', null) ? JSON.parse(JSON.stringify(settings)) : null;
+  Object.assign(settings, { mode: 'classic', diff: 'normal', nopt: 9, tlimit: 20, clip: 'random', answer: 'choice', y0: Y_DEF, y1: MAXY }, o);
+  // take the setup out of the address bar: a reload shows the player's own settings again
+  try {
+    const rest = qs.replace(/^\?/, '').split('&').filter(kv => kv && !SETUP_KEYS.includes(kv.split('=')[0].toLowerCase())).join('&');
+    history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  } catch(e){}
+  return { mine, shown: true };
+})();
+function curSetup(){ return { mode: settings.mode, sel: selNow(), answer: settings.answer, diff: settings.diff, nopt: settings.nopt, tlimit: settings.tlimit, clip: settings.clip, y0: settings.y0, y1: settings.y1 }; }
+function gameSetup(g){
+  return { mode: g.daily ? 'daily' : g.mode === 'battle' ? 'classic' : g.mode, sel: g.sel, answer: g.sel && g.sel.ask === 'work' ? 'work' : g.typing ? 'type' : 'choice',
+    diff: g.diff, nopt: g.nopt, tlimit: g.tlimit, clip: g.chorus ? 'chorus' : 'random', y0: g.y0, y1: g.y1 };
+}
+
 /* ================= home screen ================= */
 function show(id){
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -1586,7 +1731,9 @@ function renderHome(){
   $('#best-battle').textContent = mp.code ? '房號 ' + mp.code : '';
   $('#btn-start').textContent = battle ? mpStartLabel() : '開始 · ' + MODES[settings.mode].name;
   $('#btn-sfx').textContent = '音效：' + (sfx.on ? '開' : '關');
+  $('#btn-share-setup').hidden = battle;                    // a battle is shared with its room link
   renderRange();
+  renderLinkCard();
 }
 /* ---- what to play: by language, theme or singer ---- */
 let singersAll = false, themeRegion = null;
@@ -1677,7 +1824,32 @@ $('#chips-cat').addEventListener('click', e => {
 });
 $('#chips-level').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled){ settings.stageStart = +b.dataset.lv; saveSettings(); } });
 $('#seg-n').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.nopt = +b.dataset.n; saveSettings(); } });
-function saveSettings(){ store.set('settings', settings); renderHome(); mpSettingsChanged(); }
+function saveSettings(){ if (LINK) LINK.shown = false; store.set('settings', settings); renderHome(); mpSettingsChanged(); }
+/* a friend's shared setup: what it is, start it in one tap, or go back to your own settings */
+function renderLinkCard(){
+  const on = !!(LINK && LINK.shown) && settings.mode !== 'battle' && settings.mode !== 'daily';
+  $('#link-card').hidden = !on;
+  if (!on) return;
+  const sel = selNow();
+  $('#link-sum').textContent = (sel.by === 'theme' ? '主題：' : sel.by === 'singer' ? '歌手：' : '語言：') + selLabel(sel);
+  $('#link-sub').textContent = [MODES[settings.mode].name, settings.answer === 'type' ? '打字作答' : settings.answer === 'work' ? '' : '選擇題', $('#more-sum').textContent].filter(Boolean).join(' · ');
+  $('#link-undo').hidden = !LINK.mine;
+}
+$('#link-go').addEventListener('click', () => $('#btn-start').click());
+$('#link-undo').addEventListener('click', () => {
+  if (!LINK || !LINK.mine) return;
+  Object.assign(settings, LINK.mine); LINK.shown = false; themeRegion = null;
+  renderHome(); toast('已改回你原本的設定');
+});
+/* share what's picked right now: the link opens the game with the same theme / singer / languages and rules */
+$('#btn-share-setup').addEventListener('click', async () => {
+  const url = siteUrl() + setupQuery(curSetup());
+  const text = settings.mode === 'daily' ? '🎵 耳熟能詳 每日挑戰：今天的 5 首換你來猜 👉' : `🎵 耳熟能詳 猜歌挑戰：${selLabel(selNow())}，換你來猜 👉`;
+  if (navigator.share && matchMedia('(pointer:coarse)').matches){
+    try { await navigator.share({ title: '耳熟能詳', text, url }); return; } catch(e){ if (e && e.name === 'AbortError') return; }
+  }
+  toast(await copyText(text + ' ' + url) ? '已複製連結，朋友打開就是同一組題目' : '複製失敗');
+});
 $$('.mode').forEach(b => b.addEventListener('click', () => { settings.mode = b.dataset.mode; saveSettings(); }));
 $('#seg-diff').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.diff = b.dataset.diff; saveSettings(); } });
 $('#btn-sfx').addEventListener('click', () => { sfx.on = !sfx.on; store.set('sfx', sfx.on); renderHome(); });
@@ -2583,7 +2755,7 @@ $('#res-list').addEventListener('click', e => {
 /* ---- share: a picture of the result (score, grid, game link + QR code), or the same as text ---- */
 const SITE_URL = 'https://tzuchunhsu.github.io/guess-song/';
 function siteUrl(){ const u = location.href.split(/[?#]/)[0]; return /^https:\/\//.test(u) ? u : SITE_URL; }
-function shareUrl(g){ return siteUrl() + (g.daily ? '?daily' : ''); }
+function shareUrl(g){ return siteUrl() + setupQuery(gameSetup(g)); }      // the friend gets the same theme, singer or languages and the same rules
 function shareText(g){
   const f = g.mpFinal;
   if (f){
@@ -2608,8 +2780,10 @@ function drawShareFooter(x, g, W, H, round, fitText, SERIF, SANS){
   const url = shareUrl(g);
   x.textAlign = 'left';
   x.fillStyle = '#f4ead8'; x.font = `900 54px ${SERIF}`; x.fillText(g.daily ? '今天的 5 首換你挑戰' : g.mpFinal ? '揪朋友來一局！' : '換你來挑戰！', 72, 1112);
-  x.fillStyle = '#a8977f'; fitText('掃描 QR code 或打開連結，聽前奏猜歌名', 680, 28, 500, SANS); x.fillText('掃描 QR code 或打開連結，聽前奏猜歌名', 72, 1162);
-  x.fillStyle = '#ff5a3c'; fitText(url.replace(/^https:\/\//, ''), 680, 30, 700, SANS); x.fillText(url.replace(/^https:\/\//, ''), 72, 1218);
+  const inv = g.daily ? '掃描 QR code 或打開連結，聽前奏猜歌名' : '掃描 QR code，直接玩同一組題目';
+  x.fillStyle = '#a8977f'; fitText(inv, 680, 28, 500, SANS); x.fillText(inv, 72, 1162);
+  const shown = siteUrl().replace(/^https:\/\//, '').replace(/\/$/, '');          // the QR code carries the whole link, the text just the site
+  x.fillStyle = '#ff5a3c'; fitText(shown, 680, 30, 700, SANS); x.fillText(shown, 72, 1218);
   const credit = `華語・台語・粵語・西洋・日韓・動漫・兒歌 ${Math.floor(BANK.length / 100) * 100}+ 首 · codegi 出品`;
   x.fillStyle = '#6f6253'; fitText(credit, 670, 24, 500, SANS); x.fillText(credit, 72, 1268);
   const qs = 236, qx = W - 72 - qs, qy = 1050;
@@ -2878,7 +3052,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, shareUrl, shareText, siteUrl, LINK, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>
