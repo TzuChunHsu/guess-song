@@ -6,7 +6,7 @@ A  電影旋律: the choices are films, the reveal names the film and, under it,
 B  the result list carries the same line for every film
 C  an anime song (動漫 theme): the reveal shows 「動畫《作品》」; a plain pop song shows nothing
 D  猜劇名: every song comes from a drama/film, the choices are different works of the same kind, the reveal names the work and the song
-E  猜劇名 isn't offered in a battle room
+E  猜劇名 is offered in a battle room too, but not in the daily challenge (tests/run_battle_work.py plays one)
 F  the daily challenge uses Taiwan's date wherever the phone is
 """
 import re, sys, os
@@ -94,9 +94,11 @@ with sync_playwright() as p:
       return [p.length, g.bag.length, g.bag[0] && g.bag[0].title, g.failed.has(p[0].id)]; }""")
     check("D: a 流星花園 song that won't play hands its turn to another 流星花園 song", alt[0] >= 2 and alt[1] == 1 and alt[2] == "流星花園" and alt[3], alt)
 
-    # E: no 猜劇名 in a battle
+    # E: 猜劇名 in a battle, never in the daily challenge
     setup(pg, {"mode": "battle", "by": "lang", "cats": ["zh"], "answer": "work"})
-    check("E: a battle hides 猜劇名 and plays songs", pg.locator('#seg-ans button[data-ans="work"]').is_hidden() and pg.evaluate("!__erg.poolSel(JSON.parse(JSON.stringify(__erg.selNow ? __erg.selNow() : {by:'lang',cats:['zh']})), 1950, 2030)[0].asWork") , pg.inner_text("#pick-sum"))
+    check("E: a battle offers 猜劇名 and asks the works", pg.locator('#seg-ans button[data-ans="work"]').is_visible() and pg.evaluate("__erg.poolSel(__erg.selNow(), 1950, 2030)[0].asWork === true"), pg.inner_text("#pick-sum"))
+    setup(pg, {"mode": "daily", "by": "lang", "cats": ["zh"], "answer": "work"})
+    check("E: the daily challenge stays songs", pg.evaluate("!__erg.selNow().ask"))
     # the daily challenge's day is Taiwan's day, on a phone anywhere
     import datetime, zoneinfo
     for tz in ("America/Los_Angeles", "Asia/Taipei", "Europe/London"):

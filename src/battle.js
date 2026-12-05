@@ -5,7 +5,7 @@
    each question to the room; every device plays the preview itself, starting together at a time
    given in server time. Room layout (rooms/CODE):
      v, bv (song bank version), host (player id), nm (room name, optional), ts, st ('lobby' | 'play' | 'end'), gk (game id),
-     cfg { cats, y0, y1, diff, n, t, clip, r }, cur (question index), at (server ms the question starts),
+     cfg { by, cats, themes, singers, y0, y1, diff, n, t, clip, r, m ('tv' | 'online'), ans ('choice' | 'type' | 'work' = 猜劇名), hp }, cur (question index), at (server ms the question starts),
      q/nI { s song id, u preview, st clip start, o option ids, op options as [id, title, artist, year] (room v2+),
             src, art, th, lk, alt, ch, ce },
      From v2 every question carries its own titles, so players on different versions of the song
@@ -177,7 +177,7 @@ function mpCfgFromSettings(){
   const diff = DIFF[settings.diff] ? settings.diff : 'normal';
   const sel = selNow();
   return { by: sel.by, cats: sel.cats, themes: sel.themes, singers: sel.singers, y0: settings.y0, y1: settings.y1, diff, n: settings.nopt, t: MP_TIMES.includes(settings.tlimit) ? settings.tlimit : 20, clip: settings.clip, r,
-    m: settings.mpm === 'tv' ? 'tv' : 'online', ans: settings.answer === 'type' ? 'type' : 'choice', hp: settings.hostPlays === false ? 0 : 1 };
+    m: settings.mpm === 'tv' ? 'tv' : 'online', ans: ['type', 'work'].includes(settings.answer) ? settings.answer : 'choice', hp: settings.hostPlays === false ? 0 : 1 };
 }
 /* 主持模式: the host's screen goes on the TV and is the only one that plays music; everyone answers on a phone.
    The host may play along (choices only: a title typed on the TV would be seen by all). */
@@ -191,7 +191,7 @@ function mpCfgN(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return [4, 6,
 function mpCfgT(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return MP_TIMES.includes(+c.t) ? +c.t : MP_DIFF[d].t; }
 function mpCfgCats(c){ const a = mpArr(c.cats).filter(k => CATS.some(x => x[0] === k)); return a.length ? a : ['zh']; }
 /* which songs the room plays: by language (rooms from older versions only have cats), theme or singer */
-function mpCfgSel(c){ return cleanSel({ by: c.by, cats: mpCfgCats(c), themes: mpArr(c.themes), singers: mpArr(c.singers) }); }
+function mpCfgSel(c){ return cleanSel({ by: c.by, cats: mpCfgCats(c), themes: mpArr(c.themes), singers: mpArr(c.singers), ask: c.ans === 'work' ? 'work' : '' }); }   // ask: 猜劇名
 function mpCfgText(c){
   const sel = mpCfgSel(c), d = MP_DIFF[c.diff] ? c.diff : 'normal';
   return `${mpTv(c) ? '📺 主持模式' : '📱 線上對戰'} · ${selLabel(sel)} · ${rangeLabel(+c.y0 || MINY, +c.y1 || MAXY)} · ${c.clip === 'chorus' ? '只出副歌' : '隨機片段'} · ${MP_DIFF[d].name}${MP_DIFF[d].wrong ? `（答錯倒扣 ${MP_DIFF[d].wrong}）` : ''} · ${mpTyping(c) ? '打字輸入' : mpCfgN(c) + ' 選 1'} · 限時 ${mpCfgT(c)} 秒 · ${+c.r || 10} 首 · 共 ${poolSel(sel, +c.y0 || MINY, +c.y1 || MAXY).length} 首可抽`;
@@ -209,7 +209,8 @@ function mpPlaceOpts(){
 }
 function mpAdoptCfg(){
   const c = (mp.room && mp.room.cfg) || {};
-  Object.assign(settings, mpCfgSel(c));
+  const { by, cats, themes, singers } = mpCfgSel(c);
+  Object.assign(settings, { by, cats, themes, singers });
   settings.y0 = Math.max(MINY, Math.min(MAXY, +c.y0 || MINY));
   settings.y1 = Math.max(settings.y0, Math.min(MAXY, +c.y1 || MAXY));
   settings.diff = DIFF[c.diff] ? c.diff : 'normal';
@@ -217,7 +218,7 @@ function mpAdoptCfg(){
   settings.tlimit = mpCfgT(c);
   settings.clip = c.clip === 'chorus' ? 'chorus' : 'random';
   settings.mpm = mpTv(c) ? 'tv' : 'online';
-  settings.answer = mpTyping(c) ? 'type' : 'choice';
+  settings.answer = c.ans === 'work' ? 'work' : mpTyping(c) ? 'type' : 'choice';
   settings.hostPlays = c.hp == null ? true : !!+c.hp;
   settings.mode = 'battle';
   store.set('settings', settings);
@@ -506,7 +507,7 @@ function mpPrewarm(room){
   if (G && !G.dead){ G.dead = true; G.queue.forEach(q => audioPool.release(q.audio)); G.queue = []; }
   G = mpNewG(c);
   G.mpPre = key;
-  G.bag = diverseOrder(BANK.filter(s => G.poolIds.has(s.id)), cryptoRnd, null, new Set(store.get('recent', [])));
+  G.bag = diverseOrder(G.poolArr.slice(), cryptoRnd, null, new Set(store.get('recent', [])));   // 猜劇名: the pool holds the works' views, one song per work
   fillQueue();
 }
 function mpStartLocal(room){
@@ -630,7 +631,7 @@ function mpSetupRound(i, q){
   G.roundNo = i + 1;
   // the question's own titles (rooms v2+); older rooms only have ids into the host's song list
   const own = mpArr(q.op).map(o => mpArr(o)).filter(o => o.length >= 2).map(([id, title, artist, year]) => {
-    const local = BANK[+id];
+    const b = BANK[+id], local = b && b.work && b.title !== title && b.work.name === title ? asWork(b) : b;     // 猜劇名: the choice is the song's film / drama
     const artists = String(artist || '').split('、').filter(Boolean);
     return local && local.title === title && local.artist === artist ? local : { id: +id, title: String(title), artist: String(artist || ''), artists, year: +year || 0, keys: [norm(title)], cat: 'zh', v: 'x', tags: [], kids: false, foreign: true };
   });
@@ -832,14 +833,10 @@ function mpEnsureProducer(){
   if (mp.producer || !G || G.mode !== 'battle') return;
   mp.producer = true;
   // songs already asked in this game, matched by title and singer (the old host may run another version)
-  const used = Object.values((mp.room && mp.room.q) || {}).filter(Boolean).map(q => {
-    const me = mpArr(q.op).map(o => mpArr(o)).find(o => +o[0] === +q.s);
-    if (!me) return +q.s;
-    const hit = BANK.find(x => x.title === me[1] && x.artist === me[2]);
-    return hit ? hit.id : null;
-  }).filter(x => x != null);
+  const used = Object.values((mp.room && mp.room.q) || {}).filter(Boolean).map(q => { const hit = mpQSong(q); return hit ? hit.id : null; }).filter(x => x != null);
   G.played = new Set(used);
-  const left = BANK.filter(s => G.poolIds.has(s.id) && !G.played.has(s.id));
+  const asked = new Set(G.poolArr.filter(s => s.asWork && G.played.has(s.id)).map(workId));         // 猜劇名: works already asked
+  const left = G.poolArr.filter(s => !G.played.has(s.id) && !(s.asWork && asked.has(workId(s))));
   G.bag = diverseOrder(left, cryptoRnd, null, new Set(store.get('recent', [])));
 }
 function mpHostDuties(now){
@@ -864,6 +861,13 @@ function mpHostDuties(now){
     else mpPatchRoom({ cur: i + 1, at: hasQ(i + 1) ? now + MP_LEAD : null });
   }
 }
+/* the song a question asks, matched by title and singer: song ids differ between versions of the song list.
+   A 猜劇名 question carries the work's name as its title. */
+function mpQSong(q){
+  const me = mpArr(q.op).map(o => mpArr(o)).find(o => +o[0] === +q.s);
+  if (!me) return BANK[+q.s] || null;
+  return BANK.find(x => x.artist === me[2] && (x.title === me[1] || (x.id === +q.s && x.work && x.work.name === me[1]))) || null;
+}
 function mpSwapBad(room, i, now){
   const bad = room.bad || {};
   for (const key of Object.keys(bad)){
@@ -874,9 +878,8 @@ function mpSwapBad(room, i, now){
     // a report about a song that was already swapped, or a device that can't play anything (3 swaps is enough): it sits out
     if (!who.length || !who.some(id => (mp.swaps[id] || 0) < 3)){ mpPatchRoom({ [`bad/${key}`]: null }); continue; }
     who.forEach(id => { mp.swaps[id] = (mp.swaps[id] || 0) + 1; });
-    const op = mpArr(q.op).map(o => mpArr(o)).find(o => +o[0] === +q.s);
-    const song = op ? BANK.find(x => x.title === op[1] && x.artist === op[2]) : BANK[+q.s];
-    if (song){ markDead(song); if (G) G.failed.add(song.id); }
+    const song = mpQSong(q);
+    if (song){ markDead(song); if (G) failSong(G, G.sel && G.sel.ask === 'work' && song.work ? asWork(song) : song); }   // 猜劇名: another song of the same work comes next
     if (mp.local[k]){ audioPool.release(mp.local[k].audio); delete mp.local[k]; }
     if (mp.aud[k]){ audioPool.release(mp.aud[k].audio); delete mp.aud[k]; }
     const upd = { [`q/n${k}`]: null, [`bad/${key}`]: null };
@@ -972,7 +975,7 @@ function mpShowFinal(){
   const rankOf = p => 1 + ps.filter(x => better(x, p)).length;
   const me = ps.find(p => p.id === mp.pid) || { s: g.score, c: g.correct };
   const myRank = rankOf(me), many = ps.length > 1;
-  $('#res-kicker').textContent = `好友對戰 · ${tv ? '主持模式' : '線上對戰'} · ${room.nm ? room.nm + ' · ' : ''}房號 ${mp.code} · ${MP_DIFF[g.diff].name}${g.typing ? ' · 打字' : ''} · ${g.rounds} 首`;
+  $('#res-kicker').textContent = `好友對戰 · ${tv ? '主持模式' : '線上對戰'} · ${room.nm ? room.nm + ' · ' : ''}房號 ${mp.code} · ${MP_DIFF[g.diff].name}${g.typing ? ' · 打字' : ''}${g.sel && g.sel.ask === 'work' ? ' · 猜劇名' : ''} · ${g.rounds} 首`;
   const okTimes = g.history.filter(h => h.ok).map(h => h.time);
   const avgT = okTimes.length ? okTimes.reduce((a, b) => a + b, 0) / okTimes.length : 0;
   const top = ps[0];

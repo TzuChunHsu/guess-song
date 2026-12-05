@@ -243,7 +243,6 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .net.checking .dot{background:var(--gold);animation:blink .8s steps(2) infinite}
 .seg.seg2{grid-template-columns:1fr 1fr}
 .seg.seg3{grid-template-columns:1fr 1fr 1fr}
-.seg.seg3.two{grid-template-columns:1fr 1fr}
 .seg button[hidden]{display:none}
 .seg.seg5{grid-template-columns:repeat(5,1fr);gap:6px}
 .seg.seg5 button{padding:10px 2px}
@@ -1663,7 +1662,7 @@ function inSel(s, sel){
 }
 function poolSel(sel, y0, y1){ const p = BANK.filter(s => inSel(s, sel) && inYears(s, y0, y1)); return sel.ask === 'work' ? p.map(asWork) : p; }
 function poolFor(cats, y0, y1){ return poolSel({ by: 'lang', cats }, y0, y1); }
-const workMode = () => settings.answer === 'work' && settings.mode !== 'battle' && settings.mode !== 'daily';
+const workMode = () => settings.answer === 'work' && settings.mode !== 'daily';          // 猜劇名: solo games and battles (the daily five are the same for everyone)
 function selNow(){ return cleanSel(Object.assign({}, settings, { ask: workMode() ? 'work' : '' })); }
 function catLabel(cats){ return cats.length === CATS.length ? '全部語言' : CATS.filter(c => cats.includes(c[0])).map(c => c[1]).join('・'); }
 function selLabel(sel){ return selLabel0(sel) + (sel.ask === 'work' ? '（猜劇名）' : ''); }
@@ -1696,10 +1695,7 @@ function renderHome(){
   $('#opts-wrap').hidden = daily;
   $('#daily-note').hidden = !daily;
   const typing = settings.answer === 'type';
-  const ansShown = battleMode && settings.answer === 'work' ? 'choice' : settings.answer;            // 猜劇名 isn't a battle game
-  $$('#seg-ans button').forEach(b => b.classList.toggle('on', b.dataset.ans === ansShown));
-  $('#seg-ans button[data-ans="work"]').hidden = battleMode;
-  $('#seg-ans').classList.toggle('two', battleMode);
+  $$('#seg-ans button').forEach(b => b.classList.toggle('on', b.dataset.ans === settings.answer));
   $$('#seg-mpm button').forEach(b => b.classList.toggle('on', b.dataset.m === settings.mpm));
   $('#grp-n').hidden = typing;
   const bc = store.get(bestKey('classic', settings.diff, typing ? 'type' : settings.nopt, settings.y0, settings.y1, settings.clip, settings.tlimit, selNow()), null);
