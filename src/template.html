@@ -434,7 +434,8 @@ body.tv-host .support-mini{display:none}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
 .stat b{display:block;font-size:22px;font-family:var(--serif);font-weight:900}
 .stat small{color:var(--muted);font-size:12px}
-.grid-emoji{font-size:21px;letter-spacing:2px;margin:18px 0 4px;white-space:nowrap}
+.grid-emoji{font-size:21px;letter-spacing:2px;margin:18px 0 4px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:100%}
+.grid-emoji span{white-space:nowrap}                   /* long games wrap a group at a time: a stage (5 songs) or 10 songs */
 .share{margin-top:10px}
 .songlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .song{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px}
@@ -2710,7 +2711,9 @@ function endGame(){
   $('#res-rank').textContent = rank;
   $('#res-rank-sub').textContent = sub;
   $('#res-newrec').innerHTML = newRec ? '<span class="newrec">新紀錄！</span>' : '';
-  $('#res-grid').textContent = grid;
+  const per = g.mode === 'stage' ? STAGE_Q : 10, rows = [];
+  for (let i = 0; i < g.history.length; i += per) rows.push(g.history.slice(i, i + per).map(h => h.emoji).join(''));
+  $('#res-grid').innerHTML = rows.map(r => `<span>${r}</span>`).join('');
   const oks = g.history.filter(h => h.ok);
   const okTimes = g.history.filter(h => h.ok).map(h => h.time);
   const avgT = okTimes.length ? okTimes.reduce((a, b) => a + b, 0) / okTimes.length : 0;
@@ -3052,7 +3055,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, shareUrl, shareText, siteUrl, LINK, mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

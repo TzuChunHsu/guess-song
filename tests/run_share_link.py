@@ -7,7 +7,8 @@ B  opening a link: the settings follow it, the address bar is cleaned, a card sa
    a returning player can go back to their own settings; changing anything puts the card away
 C  ?daily and ?room links aren't treated as setup links
 D  the result screen shares a link with the same theme and rules; the home share button copies the current setup
-E  computer screen: home, game and result use two columns; a phone keeps one column with the start button pinned
+E  computer screen: home, game and result use two columns; a phone keeps one column with the start button pinned;
+   a long 闖關 result wraps its squares a stage at a time
 """
 import re, sys, os, urllib.parse
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
@@ -143,6 +144,20 @@ with sync_playwright() as p:
     check("E: phone — the start button is pinned to the bottom from the top of the page", d["y"] + d["height"] <= 844 + 1 and d["y"] > 600, str(d))
     check("E: phone — the share button sits next to it", box(pg, "#btn-share-setup")["y"] >= d["y"])
     c.close()
+
+    # a long 闖關 game: the squares wrap a stage at a time instead of running off the screen
+    for w, h, m in ((1440, 900, False), (390, 844, True)):
+        c, pg = ctx(b, w, h, m); go(pg, "&lang=zh,tw&mode=stage")
+        pg.click("#btn-start"); pg.wait_for_selector("#game.active"); close_modal(pg); ready(pg)
+        pg.click("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000); pg.locator("#options .opt").nth(0).click(); pg.wait_for_timeout(300)
+        pg.evaluate("""(() => { const G = __erg.G, h = G.history[0];
+            for (let i = 1; i < 50; i++) G.history.push(Object.assign({}, h, { emoji: i % 4 ? '🟩' : '🟥' }));
+            G.cleared = 10; G.stage = 9; __erg.endGame(); })()""")
+        pg.wait_for_selector("#result.active", timeout=10000); close_modal(pg); pg.wait_for_timeout(300)
+        gb, hb = box(pg, "#res-grid"), box(pg, "#result .result-head")
+        fits = pg.evaluate("(() => { const g = document.querySelector('#res-grid'); return [...g.children].every(s => { const r = s.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) && g.scrollWidth <= g.clientWidth + 1; })()")
+        check(f"E: {w}px — 50 闖關 squares stay on screen, one stage per group", fits and pg.locator("#res-grid span").count() == 10 and gb["x"] >= hb["x"] - 1 and gb["x"] + gb["width"] <= hb["x"] + hb["width"] + 1, str(gb))
+        c.close()
     b.close()
 
 print(f"\n{sum(r[1] for r in results)}/{len(results)} checks passed")
