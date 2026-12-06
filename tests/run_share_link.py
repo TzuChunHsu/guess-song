@@ -88,7 +88,7 @@ with sync_playwright() as p:
     check("B: ...and can go back to their own settings", pg.locator("#link-undo").is_visible())
     pg.click("#link-undo"); pg.wait_for_timeout(200)
     st = pg.evaluate("[__erg.settings.mode, __erg.settings.by, __erg.settings.cats.join(), __erg.settings.diff, __erg.settings.answer]")
-    check("B: going back restores them", st == ["survival", "lang", "en", "easy", "type"] and pg.locator("#link-card").is_hidden(), str(st))
+    check("B: going back restores them (a visit always opens on 經典十題)", st == ["classic", "lang", "en", "easy", "type"] and pg.locator("#link-card").is_hidden(), str(st))
     go(pg, "&lang=jp")
     pg.evaluate("document.querySelector('#seg-diff button[data-diff=\"hard\"]').click()"); pg.wait_for_timeout(100)
     check("B: changing a setting puts the card away", pg.locator("#link-card").is_hidden())

@@ -89,6 +89,7 @@ with sync_playwright() as p:
     c, pg = page(b)
     pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('erg_settings')); s.mode = 'daily'; localStorage.setItem('erg_settings', JSON.stringify(s)); }")
     pg.reload(); pg.wait_for_selector("#home.active")
+    pg.click('.mode[data-mode="daily"]')                  # every visit opens on 經典十題
     pg.click("#btn-start"); pg.wait_for_selector("#game.active")
     play_out(pg)
     pg.wait_for_timeout(500)

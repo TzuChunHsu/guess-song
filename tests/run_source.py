@@ -18,6 +18,7 @@ def check(name, cond, info=""):
 def setup(pg, s):
     pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", s)
     pg.reload(); pg.wait_for_selector("#home.active")
+    if s.get("mode") and s["mode"] != "classic": pg.click(f'.mode[data-mode="{s["mode"]}"]')     # every visit opens on 經典十題
 
 def play(pg, n=3, right=True):
     seen = []

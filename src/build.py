@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inject the song bank, a T->S char map and artist aliases into the game template."""
-import json, os, re, sys, opencc
+import json, os, re, sys, unicodedata, opencc
 
 ALIASES = {
     "鄭伊健": ["Ekin Cheng"], "袁鳳瑛": ["Sandy Yuen"],
@@ -207,7 +207,7 @@ def main(template, bank_path, out):
     seen = set()
     for l in rows:
         t, a = l.split("|")[:2]
-        k = (t.split("/")[0], a)
+        k = (unicodedata.normalize("NFKC", t.split("/")[0]).lower().replace(" ", ""), a)     # 戀愛ING and 戀愛ing are one song
         assert k not in seen, "listed twice: " + l
         seen.add(k)
     artists = set()

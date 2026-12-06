@@ -174,23 +174,26 @@ body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
 .chips.cats.themes button.on b::before{content:'✓ '}
 .chips.cats.themes span{font-size:12px;line-height:1.45;opacity:.75;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* themes: one region at a time (華語・粵語・日本…), so the list stays short on a phone */
-.chips.cats.themes .th-regions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px;padding:3px;margin-bottom:2px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.chips.cats.themes .th-regions button{position:relative;display:block;flex:1 0 auto;padding:8px 4px;border:0;border-radius:9px;background:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+.chips.cats.themes .th-regions{grid-column:1/-1;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;padding:6px 3px 3px;margin-bottom:2px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.chips.cats.themes .th-regions.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}   /* more regions off to the right */
+.chips.cats.themes .th-regions button{position:relative;display:block;flex:1 0 auto;padding:8px 7px;border:0;border-radius:9px;background:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
 .chips.cats.themes .th-regions::-webkit-scrollbar{display:none}
 .chips.cats.themes .th-regions button.cur{background:var(--cream);color:var(--bg)}
-.chips.cats.themes .th-regions i{position:absolute;top:-4px;right:-1px;font-style:normal;font-size:10.5px;font-weight:800;min-width:16px;height:16px;line-height:16px;border-radius:99px;background:var(--gold);color:var(--bg);padding:0 3px;box-shadow:0 0 0 2px var(--bg)}
+.chips.cats.themes .th-regions i{position:absolute;top:-5px;right:-1px;font-style:normal;font-size:10.5px;font-weight:800;min-width:16px;height:16px;line-height:16px;border-radius:99px;background:var(--gold);color:var(--bg);padding:0 3px;box-shadow:0 0 0 2px var(--bg)}
 .chips.cats button.more-btn::before{content:''}
 .pick-hint{margin:10px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.6}
 .pick-sum{margin:10px 2px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
 .pick-sum b{color:var(--cream)}
 .pick-sum.warn b{color:var(--red)}
+.pick-sum.nudge{animation:nudge .5s ease 2;color:var(--cream)}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 details.more{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 details.more>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;-webkit-user-select:none;user-select:none}
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:'▾';color:var(--muted);font-size:13px;transition:transform .2s}
 details.more[open]>summary::after{transform:rotate(180deg)}
 .more-t{font-weight:700;font-size:15px;white-space:nowrap}
-.more-v{flex:1;min-width:0;text-align:right;color:var(--gold);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more-v{flex:1;min-width:0;text-align:right;color:var(--gold);font-size:12.5px;line-height:1.45}
 .more-body{padding:0 14px 16px;border-top:1px solid var(--line)}
 .more-body .seg button{background:var(--card2)}
 .more-body .yr{background:var(--card2)}
@@ -456,7 +459,7 @@ body.tv-host .support-mini{display:none}
 .modal-actions{display:flex;gap:10px}
 .modal-actions button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line2);font-weight:700}
 .modal-actions button.primary{background:var(--red);border-color:var(--red);color:#1a0d08}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
 .toast{background:var(--cream);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:toast 2.4s ease forwards;text-align:center}
 @keyframes toast{0%{opacity:0;transform:translateY(12px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @media (max-height:700px){:root{--rs:min(44vw,170px,24vh)}.opt{min-height:72px;padding:10px}#game.n9 .opt{min-height:70px}.status{min-height:44px}}
@@ -1545,13 +1548,19 @@ function cleanSel(x){
   let cats = (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.some(k => k[0] === c));
   let themes = [...new Set((Array.isArray(x.themes) ? x.themes : []).flatMap(t => THEME_RENAME[t] || [t]))].filter(t => THEME_OF[t]);
   let singers = (Array.isArray(x.singers) ? x.singers : []).filter(a => SINGERS.some(k => k[0] === a));
-  if (!cats.length) cats = ['zh'];
-  if (!themes.length) themes = [THEMES[0][0]];
-  if (!singers.length) singers = [SINGERS[0][0]];
+  if (!cats.length) cats = ['zh'];                // themes and singers may be empty: 依主題／依歌手 start with nothing picked
   return x.ask === 'work' ? { by, cats, themes, singers, ask: 'work' } : { by, cats, themes, singers };     // ask: 'work' = 猜劇名
 }
 Object.assign(settings, cleanSel(settings));
-if (/[?&]daily\b/.test(location.search)) settings.mode = 'daily';              // a shared daily-challenge link
+// themes and singers used to come with one already picked; whoever never used 依主題／依歌手 starts with nothing picked
+if (!settings.pickDef){
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  if (settings.by !== 'theme' && (same(settings.themes, ['zh-idol']) || same(settings.themes, ['zh-idol', 'zh-film', 'zh-cdrama']))) settings.themes = [];
+  if (settings.by !== 'singer' && same(settings.singers, [SINGERS[0][0]])) settings.singers = [];
+  settings.pickDef = 1;
+}
+// every visit opens on 經典十題; a daily-challenge link opens the daily challenge (a room link, or a reload inside a room, switches to 好友對戰 in battle.js)
+settings.mode = /[?&]daily\b/.test(location.search) ? 'daily' : 'classic';
 // players who had every category on get the newly added categories too
 { const known = Array.isArray(settings.catsSeen) ? settings.catsSeen : ['zh', 'tw', 'en', 'kr', 'jp'];
   if (known.every(k => settings.cats.includes(k))) CATS.forEach(([k]) => { if (!known.includes(k) && !settings.cats.includes(k)) settings.cats.push(k); });
@@ -1651,7 +1660,36 @@ function show(id){
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   if (id !== 'result') $('#share-modal').hidden = true;          // a share picture never stays over another screen
   mpPlaceOpts(); window.scrollTo(0, 0);
+  navSync(id);
 }
+/* the phone's back button or swipe-back steps back inside the game instead of leaving the site:
+   leaving home adds one history entry, and going back from another screen does what that screen's own way out does */
+let navIn = false, navSkip = false;
+function navSync(id){
+  try {
+    if (id !== 'home' && !navIn){ history.pushState({ erg: 1 }, ''); navIn = true; }
+    else if (id === 'home' && navIn){ navIn = false; navSkip = true; history.back(); }      // home again by a button: drop that entry
+  } catch(e){}
+}
+function navStay(){ try { history.pushState({ erg: 1 }, ''); navIn = true; } catch(e){} }
+addEventListener('popstate', () => {
+  if (navSkip){ navSkip = false; return; }
+  if (!navIn) return;                                             // on home: the browser leaves as usual
+  navIn = false;
+  const cur = ($('.screen.active') || {}).id;
+  if (!$('#share-modal').hidden){ $('#share-modal').hidden = true; return navStay(); }
+  if (!$('#modal').hidden){ const b = $('#modal-actions button:not(.primary)'); b ? b.click() : hideModal(); return navStay(); }   // back = 繼續玩 / 取消
+  if (cur === 'game'){ navStay(); return $('#btn-quit').click(); }
+  if (cur === 'lobby'){
+    navStay();
+    return showModal('要離開房間嗎？', '離開後要再輸入房號才能回來。', [{ label: '留在房間' }, { label: '離開房間', primary: true, fn: () => $('#lb-leave').click() }]);
+  }
+  if (cur === 'result' && G && G.mode === 'battle' && mp.code){
+    navStay();
+    return showModal('要離開房間嗎？', '想再玩一局就按「再玩一局」。', [{ label: '留在房間' }, { label: '離開房間', primary: true, fn: () => $('#btn-home').click() }]);
+  }
+  if (cur && cur !== 'home') $('#btn-home').click();            // the result: back to the menu
+});
 const inYears = (s, y0, y1) => !s.year || (s.year >= y0 && s.year <= y1);   // nursery songs have no year: always in
 function inSel(s, sel){
   if (sel.ask === 'work' && !s.work) return false;                              // 猜劇名: only songs from a film, drama, anime or game
@@ -1667,6 +1705,8 @@ function selNow(){ return cleanSel(Object.assign({}, settings, { ask: workMode()
 function catLabel(cats){ return cats.length === CATS.length ? '全部語言' : CATS.filter(c => cats.includes(c[0])).map(c => c[1]).join('・'); }
 function selLabel(sel){ return selLabel0(sel) + (sel.ask === 'work' ? '（猜劇名）' : ''); }
 function selLabel0(sel){
+  if (sel.by === 'theme' && !sel.themes.length) return '還沒選主題';
+  if (sel.by === 'singer' && !sel.singers.length) return '還沒選歌手';
   if (sel.by === 'theme') return sel.themes.length === THEMES.length ? '全部主題' : THEMES.filter(t => sel.themes.includes(t[0])).map(t => t[1]).join('・');
   if (sel.by === 'singer') return sel.singers.length > 3 ? sel.singers.slice(0, 3).join('・') + ` 等 ${sel.singers.length} 位歌手` : sel.singers.join('・');
   return catLabel(sel.cats);
@@ -1734,10 +1774,20 @@ function renderHome(){
 }
 /* ---- what to play: by language, theme or singer ---- */
 let singersAll = false, themeRegion = null;
+/* how many songs a single pick gives: within the years set, or — when that's too few and picking it would open the
+   years up (a theme of older songs such as 校園民歌) — over all the years */
+function chipPool(x, y0 = settings.y0, y1 = settings.y1){ return poolSel(Object.assign({ cats: [], themes: [], singers: [], ask: workMode() ? 'work' : '' }, x), y0, y1).length; }
+function chipCount(x){
+  const n = chipPool(x);
+  if (n >= MIN_POOL || x.by === 'lang') return n;
+  const all = chipPool(x, MINY, MAXY);
+  return all >= MIN_POOL ? all : n;
+}
 function renderPick(){
   const by = settings.by;
   $$('#tabs-by button').forEach(b => { b.classList.toggle('on', b.dataset.by === by); b.setAttribute('aria-selected', String(b.dataset.by === by)); });
   const chip = (attr, k, name, n, on) => `<button data-${attr}="${esc(k)}" class="${on ? 'on' : ''}">${esc(name)}<small>${n}</small></button>`;
+  const count = x => chipCount(x);
   let html = '';
   if (by === 'theme'){
     // one region's themes at a time; the number on a region says how many of its themes are picked
@@ -1746,15 +1796,21 @@ function renderPick(){
     const picked = gk => THEMES.filter(t => t[3] === gk && settings.themes.includes(t[0])).length;
     html = `<div class="th-regions" role="tablist" aria-label="主題的地區">` + THEME_GROUPS.map(([gk, gname]) =>
         `<button data-region="${gk}" role="tab" aria-selected="${gk === themeRegion}" class="${gk === themeRegion ? 'cur' : ''}">${gname}${picked(gk) ? `<i aria-label="已選 ${picked(gk)} 個">${picked(gk)}</i>` : ''}</button>`).join('') + `</div>`
-      + THEMES.map(([k, name, desc, gk, test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"${gk === themeRegion ? '' : ' hidden'}><b>${name}<small>${BANK.filter(test).length}</small></b><span>${desc}</span></button>`).join('');
+      + THEMES.map(([k, name, desc, gk, test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"${gk === themeRegion ? '' : ' hidden'}><b>${name}<small>${count({ by: 'theme', themes: [k] })}</small></b><span>${desc}</span></button>`).join('');
   }
   else if (by === 'singer'){
     const list = singersAll ? SINGERS : SINGERS.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
-    html = list.map(([a, n]) => chip('singer', a, a, n, settings.singers.includes(a))).join('')
+    html = list.map(([a]) => chip('singer', a, a, count({ by: 'singer', singers: [a] }), settings.singers.includes(a))).join('')
       + (SINGERS.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : `更多歌手（${SINGERS.length - SINGER_SHOW}）`}</button>` : '');
   }
-  else html = CATS.map(([k, name]) => chip('cat', k, name, BANK.filter(s => s.cat === k && isMain(s)).length, settings.cats.includes(k))).join('');
+  else html = CATS.map(([k, name]) => chip('cat', k, name, count({ by: 'lang', cats: [k] }), settings.cats.includes(k))).join('');
   $('#chips-cat').innerHTML = html;
+  const rg = $('#chips-cat .th-regions');
+  if (rg){
+    const cur = rg.querySelector('.cur'), edge = () => rg.classList.toggle('more-r', rg.scrollLeft + rg.clientWidth < rg.scrollWidth - 4);
+    if (cur && (cur.offsetLeft + cur.offsetWidth > rg.clientWidth)) rg.scrollLeft = cur.offsetLeft - 40;
+    rg.addEventListener('scroll', edge, { passive: true }); edge();
+  }
   $('#chips-cat').classList.toggle('themes', by === 'theme');
   const hint = $('#pick-hint');
   hint.hidden = by === 'lang';
@@ -1789,13 +1845,26 @@ function renderRange(){
   const c = $('#yr-count');
   c.textContent = n >= MIN_POOL ? `共 ${n} 首` : `只有 ${n} 首，至少要 ${MIN_POOL} 首`;
   c.classList.toggle('warn', n < MIN_POOL);
-  const ps = $('#pick-sum');
-  ps.innerHTML = `出題：<b>${esc(selLabel(selNow()))}</b> · ${esc(rangeLabel(settings.y0, settings.y1))} · ` + (n >= MIN_POOL ? `共 <b>${n}</b> 首` : `<b>只有 ${n} 首</b>，至少要 ${MIN_POOL} 首，多選幾個或放寬年代`);
+  const ps = $('#pick-sum'), sel = selNow(), none = (sel.by === 'theme' && !sel.themes.length) || (sel.by === 'singer' && !sel.singers.length);
+  ps.innerHTML = none ? `出題：<b>${esc(selLabel(sel))}</b> · 點上面選一個或多個`
+    : `出題：<b>${esc(selLabel(sel))}</b> · ${esc(rangeLabel(settings.y0, settings.y1))} · ` + (n >= MIN_POOL ? `共 <b>${n}</b> 首` : `<b>只有 ${n} 首</b>，至少要 ${MIN_POOL} 首，多選幾個或放寬年代`);
   ps.classList.toggle('warn', n < MIN_POOL);
   renderMoreSum();
   $$('#yr-presets button').forEach(b => b.classList.toggle('on', +b.dataset.a === settings.y0 && +b.dataset.b === settings.y1));
   const inRoom = settings.mode === 'battle' && !!mp.code;
-  $('#btn-start').disabled = !inRoom && ((settings.mode !== 'daily' && n < MIN_POOL) || (settings.mode === 'battle' && !FB));
+  $('#btn-start').disabled = !inRoom && settings.mode === 'battle' && !FB;     // a pick that can't start yet still answers a tap: it says what's missing
+}
+/* why this pick can't start yet ('' = it can) */
+function pickProblem(sel = selNow(), y0 = settings.y0, y1 = settings.y1){
+  if (sel.by === 'theme' && !sel.themes.length) return '先選一個主題才能開始（可以複選）';
+  if (sel.by === 'singer' && !sel.singers.length) return '先選一位歌手才能開始（可以複選）';
+  const n = poolSel(sel, y0, y1).length;
+  return n < MIN_POOL ? `只有 ${n} 首歌，至少要 ${MIN_POOL} 首：多選幾個或放寬年代` : '';
+}
+function nudgePick(msg){
+  toast(msg);
+  $('#tabs-by').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  const ps = $('#pick-sum'); ps.classList.remove('nudge'); void ps.offsetWidth; ps.classList.add('nudge');
 }
 function onRange(which){
   let a = +yrA.value, b = +yrB.value;
@@ -1815,8 +1884,12 @@ $('#chips-cat').addEventListener('click', e => {
   if (b.dataset.region){ themeRegion = b.dataset.region; renderPick(); return; }
   const [field, k, what] = b.dataset.cat ? ['cats', b.dataset.cat, '語言'] : b.dataset.theme ? ['themes', b.dataset.theme, '主題'] : ['singers', b.dataset.singer, '歌手'];
   const list = settings[field], has = list.includes(k);
-  if (has && list.length === 1){ toast(`至少要選一個${what}`); return; }
+  if (has && list.length === 1 && field === 'cats'){ toast('至少要選一個語言'); return; }
   settings[field] = has ? list.filter(c => c !== k) : [...list, k];
+  if (!has && field !== 'cats'){            // a theme or singer whose songs are mostly outside the years: open the years up
+    const x = field === 'themes' ? { by: 'theme', themes: [k] } : { by: 'singer', singers: [k] };
+    if (chipPool(x) < MIN_POOL && chipPool(x, MINY, MAXY) >= MIN_POOL){ settings.y0 = MINY; settings.y1 = MAXY; toast('這些歌大多比較早，年代改成「全部」'); }
+  }
   saveSettings();
 });
 $('#chips-level').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled){ settings.stageStart = +b.dataset.lv; saveSettings(); } });
@@ -1840,6 +1913,7 @@ $('#link-undo').addEventListener('click', () => {
 });
 /* share what's picked right now: the link opens the game with the same theme / singer / languages and rules */
 $('#btn-share-setup').addEventListener('click', async () => {
+  const why = settings.mode !== 'daily' && pickProblem(); if (why) return nudgePick(why);
   const url = siteUrl() + setupQuery(curSetup());
   const text = settings.mode === 'daily' ? '🎵 耳熟能詳 每日挑戰：今天的 5 首換你來猜 👉' : `🎵 耳熟能詳 猜歌挑戰：${selLabel(selNow())}，換你來猜 👉`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches){
@@ -1850,7 +1924,10 @@ $('#btn-share-setup').addEventListener('click', async () => {
 $$('.mode').forEach(b => b.addEventListener('click', () => { settings.mode = b.dataset.mode; saveSettings(); }));
 $('#seg-diff').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.diff = b.dataset.diff; saveSettings(); } });
 $('#btn-sfx').addEventListener('click', () => { sfx.on = !sfx.on; store.set('sfx', sfx.on); renderHome(); });
-$('#btn-start').addEventListener('click', () => { sfx.init(); audioPool.unlock(); if (settings.mode === 'battle') mpStartButton(); else newGame(); });
+$('#btn-start').addEventListener('click', () => {
+  if (settings.mode !== 'daily' && !(settings.mode === 'battle' && mp.code)){ const why = pickProblem(); if (why) return nudgePick(why); }
+  sfx.init(); audioPool.unlock(); if (settings.mode === 'battle') mpStartButton(); else newGame();
+});
 $('#btn-beep').addEventListener('click', () => {
   beep().then(() => toast('有聽到「嗶」一聲嗎？沒有的話請檢查靜音開關和音量'))
         .catch(() => toast('這個瀏覽器擋下了聲音播放，請換 Safari 或 Chrome'));
@@ -3036,9 +3113,11 @@ $('#btn-quit').addEventListener('click', () => {
     { label: '繼續玩' },
     { label: '離開房間', primary: true, fn: () => { mpLeave(); goHome(); } }
   ]);
-  showModal('要離開這局嗎？', '目前的進度和分數不會保留。', [
+  const n = G ? G.history.length : 0;
+  if (!n) return showModal('要離開這局嗎？', '還沒答任何一首，離開後回到首頁。', [{ label: '繼續玩' }, { label: '離開', primary: true, fn: goHome }]);
+  showModal('要提早結束嗎？', `用已經答過的 ${n} 首結算分數${G.daily ? '，今天的每日挑戰就算玩過了' : ''}。`, [
     { label: '繼續玩' },
-    { label: G && G.history.length ? '結算這局' : '離開', primary: true, fn: () => { if (G && G.history.length) endGame(); else goHome(); } }
+    { label: '結算這局', primary: true, fn: endGame }
   ]);
 });
 document.addEventListener('keydown', e => {

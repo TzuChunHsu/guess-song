@@ -116,8 +116,12 @@ with sync_playwright() as p:
     pg.click('#tabs-by button[data-by="theme"]')
     regions = pg.evaluate("[...document.querySelectorAll('#chips-cat .th-regions button')].map(b => b.dataset.region)")
     shown = pg.evaluate("[...document.querySelectorAll('#chips-cat button[data-theme]')].filter(b => b.offsetParent).map(b => b.dataset.theme)")
-    check("home: 依主題 shows one region at a time (the picked theme's: 華語影視), all themes behind 9 region tabs", pg.locator("#chips-cat button[data-theme]").count() == len(d["theme"]) and regions == ["zh", "zhmood", "zhtv", "yue", "jp", "kr", "en", "kid", "score"]
-          and pg.text_content("#chips-cat .th-regions button.cur") == "華語影視1" and shown == pg.evaluate("__erg.THEMES.filter(t => t[3] === 'zhtv').map(t => t[0])") and "台灣偶像劇・台劇" in pg.inner_text("#pick-sum"), (regions, shown, pg.inner_text("#pick-sum")))
+    check("home: 依主題 starts with nothing picked, one region at a time (華語 first), all themes behind 9 region tabs", pg.locator("#chips-cat button[data-theme]").count() == len(d["theme"]) and regions == ["zh", "zhmood", "zhtv", "yue", "jp", "kr", "en", "kid", "score"]
+          and pg.text_content("#chips-cat .th-regions button.cur") == "華語" and pg.locator("#chips-cat button[data-theme].on").count() == 0
+          and shown == pg.evaluate("__erg.THEMES.filter(t => t[3] === 'zh').map(t => t[0])") and "還沒選主題" in pg.inner_text("#pick-sum"), (regions, shown, pg.inner_text("#pick-sum")))
+    pg.click("#btn-start"); pg.wait_for_timeout(300)
+    check("home: start with no theme says to pick one and doesn't start", "先選一個主題" in pg.inner_text("#toast") and pg.locator("#home.active").count() == 1 and not pg.is_disabled("#btn-start"), pg.inner_text("#toast"))
+    theme(pg, "zh-idol")
     hs = []
     for g in regions:
         pg.click(f'#chips-cat .th-regions button[data-region="{g}"]'); hs.append(pg.evaluate("document.querySelector('#chips-cat').getBoundingClientRect().height"))
@@ -128,12 +132,13 @@ with sync_playwright() as p:
     theme(pg, "zh-idol")
     check("home: kids-only count", re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")) and int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1)) == d["theme"]["kids"], pg.inner_text("#pick-sum"))
     theme(pg, "kids")
-    check("home: last theme can't be turned off", pg.locator("#chips-cat button.on").count() == 1 and "至少要選一個主題" in pg.inner_text("#toast"))
+    check("home: every theme can be turned off again", pg.locator("#chips-cat button[data-theme].on").count() == 0 and "還沒選主題" in pg.inner_text("#pick-sum"))
     pg.click('#tabs-by button[data-by="singer"]')
     check("home: 依歌手 shows 12 singers + 更多歌手", pg.locator("#chips-cat button[data-singer]").count() == 12 and pg.locator("#chips-cat .more-btn").count() == 1)
     pg.click("#chips-cat .more-btn")
     check("home: 更多歌手 shows all", pg.locator("#chips-cat button[data-singer]").count() == len(d["singers"]))
-    pg.click('#chips-cat button[data-singer="五月天"]'); pg.click('#chips-cat button[data-singer="周杰倫"]')
+    check("home: 依歌手 starts with nothing picked", pg.locator("#chips-cat button[data-singer].on").count() == 0 and "還沒選歌手" in pg.inner_text("#pick-sum"))
+    pg.click('#chips-cat button[data-singer="五月天"]')
     check("home: summary names the singer", "五月天" in pg.inner_text("#pick-sum") and "周杰倫" not in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
     pg.reload(); pg.wait_for_selector("#home.active")
     check("home: choice and open fold are remembered", pg.locator("#tabs-by button.on").inner_text() == "依歌手" and pg.locator("#chips-cat button.on").all_inner_texts()[0].startswith("五月天") and pg.locator("#seg-diff").is_visible())

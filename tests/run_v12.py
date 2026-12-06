@@ -73,7 +73,8 @@ with sync_playwright() as p:
         check(f"home: preset {name}", pg.locator("#yr-presets button.on").all_inner_texts() == [name], pg.inner_text("#yr-label") + " " + pg.inner_text("#yr-count"))
     pg.evaluate("""() => { const a = document.querySelector('#yr-a'), b = document.querySelector('#yr-b');
       a.value = 1962; a.dispatchEvent(new Event('input')); b.value = 1966; b.dispatchEvent(new Event('input')); b.dispatchEvent(new Event('change')); }""")
-    check("home: tiny range disables start", pg.is_disabled("#btn-start"), pg.inner_text("#yr-count"))
+    pg.click("#btn-start"); pg.wait_for_timeout(300)
+    check("home: tiny range — start says why and doesn't start", "至少要" in pg.inner_text("#toast") and pg.locator("#home.active").count() == 1, pg.inner_text("#yr-count"))
     pg.click('#yr-presets button:has-text("全部")'); check("home: start enabled again", not pg.is_disabled("#btn-start"))
     # old saved range that ended at the old newest year now reaches the new newest year
     maxy = int(pg.inner_text("#yr-max"))

@@ -263,7 +263,7 @@ async function mpCreate(){
   if (!FB || mp.busy) return;
   const name = mpName();
   if (!name) return;
-  if (poolSel(selNow(), settings.y0, settings.y1).length < MIN_POOL) return toast('題目太少，多選幾個類別或放寬年代');
+  const why = pickProblem(); if (why) return nudgePick(why);
   const rn = [...($('#mp-room').value || '').normalize('NFKC').trim().replace(/\s+/g, ' ')].slice(0, 16).join('');
   const named = rn ? mpCodeFor(rn) : null;      // a 4-letter name such as "test" simply becomes the room code TEST
   if (rn && !named) return toast('房間名稱至少要 2 個字');
@@ -467,10 +467,10 @@ function mpRenderLobby(now){
   $('#lb-wait').hidden = mp.isHost;
   $('#lb-wait').textContent = room.st === 'end' ? '這局結束了，等房主開下一局…' : '等房主按開始…';
   $$('#lb-rounds button').forEach(b => b.classList.toggle('on', +b.dataset.r === (+c.r || 10)));
-  const pool = poolSel(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY).length;
-  $('#lb-start').disabled = pool < MIN_POOL;
+  const why = pickProblem(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY);
+  $('#lb-start').disabled = !!why;
   const np = mpPlaying(room, ps).length;
-  $('#lb-start').textContent = pool < MIN_POOL ? `題目太少（${pool} 首），放寬類別或年代` : tv && !np ? '等玩家用手機加入…' : np > 1 || (tv && np) ? `開始對戰 · ${np} 人` : '開始（朋友還沒進來，也可以先自己試玩）';
+  $('#lb-start').textContent = why ? why.replace(/：.*$/, '') : tv && !np ? '等玩家用手機加入…' : np > 1 || (tv && np) ? `開始對戰 · ${np} 人` : '開始（朋友還沒進來，也可以先自己試玩）';
   if (tv && !np) $('#lb-start').disabled = true;
 }
 function mpRankText(){

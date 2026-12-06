@@ -55,6 +55,7 @@ def start(pg, base, settings=None, daily=False):
     if settings:
         pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('erg_settings') || '{}'), s)))", settings)
         pg.reload(); pg.wait_for_selector("#home.active")
+        if settings.get("mode"): pg.click(f'.mode[data-mode="{settings["mode"]}"]')     # every visit opens on 經典十題
     pg.click("#btn-start"); pg.wait_for_selector("#game.active")
 
 def play(pg, rounds, limit=40):
