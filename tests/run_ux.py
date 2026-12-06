@@ -27,7 +27,7 @@ def stored(pg, s):
     pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", s); pg.reload(); pg.wait_for_selector("#home.active"); pg.wait_for_timeout(200)
 def total(pg):
     m = re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")); return int(m.group(1)) if m else None
-def toast(pg): return pg.inner_text("#toast")
+def toast(pg): return pg.inner_text("#toast-top") + pg.inner_text("#toast")
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -82,9 +82,13 @@ with sync_playwright() as p:
     pg.click('#chips-cat .th-regions button[data-region="score"]'); pg.wait_for_timeout(150)
     cur = pg.locator("#chips-cat .th-regions button.cur").bounding_box()
     check("C: the picked region scrolls into view", cur["x"] >= rb["x"] - 1 and cur["x"] + cur["width"] <= rb["x"] + rb["width"] + 1, f"{cur} in {rb}")
-    pg.evaluate("scrollTo(0, 0)"); pg.click("#btn-start"); pg.wait_for_timeout(250)
+    pg.click('#tabs-by button[data-by="lang"]'); pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(200)
+    pg.click("#btn-share-setup"); pg.wait_for_timeout(250)
     tb, db = pg.locator("#toast .toast").last.bounding_box(), pg.locator(".start-dock .start").bounding_box()
     check("C: a message shows above the pinned start button", tb["y"] + tb["height"] <= db["y"] + 1, f"{tb} / {db}")
+    pg.click('#tabs-by button[data-by="theme"]'); pg.click("#btn-start"); pg.wait_for_timeout(700)
+    tb, db = pg.locator("#toast-top .toast").last.bounding_box(), pg.locator(".start-dock .start").bounding_box()
+    check("C: the pick-a-theme reminder shows at the top, clear of the start button", tb["y"] < 60 and (tb["y"] + tb["height"] <= db["y"] or tb["y"] >= db["y"] + db["height"]), f"{tb} / {db}")
     c.close()
 
     # ---- D ----

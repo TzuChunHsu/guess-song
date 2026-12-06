@@ -459,6 +459,7 @@ body.tv-host .support-mini{display:none}
 .modal-actions{display:flex;gap:10px}
 .modal-actions button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line2);font-weight:700}
 .modal-actions button.primary{background:var(--red);border-color:var(--red);color:#1a0d08}
+#toast-top{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
 .toast{background:var(--cream);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:toast 2.4s ease forwards;text-align:center}
 @keyframes toast{0%{opacity:0;transform:translateY(12px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
@@ -906,7 +907,7 @@ body.tv-host .support-mini{display:none}
   </div>
   <div class="modal-actions"><button class="primary" id="tvhelp-close">知道了</button></div>
 </div></div>
-<div id="toast" aria-live="polite"></div>
+<div id="toast" aria-live="polite"></div><div id="toast-top" aria-live="polite"></div>
 <div class="mp-net" id="mp-net" hidden>連線中斷，重新連線中…</div>
 
 <script>/*__QR__*/</script>
@@ -937,7 +938,7 @@ function todayKey(){
   try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
   catch (e){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 }
-function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toast').appendChild(el); setTimeout(() => el.remove(), 2500); }
+function toast(msg, top){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $(top ? '#toast-top' : '#toast').appendChild(el); setTimeout(() => el.remove(), 2500); }
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 function waitEvent(el, ev, ms){ return new Promise(res => { let t; const f = () => { clearTimeout(t); el.removeEventListener(ev, f); res(true); }; el.addEventListener(ev, f); t = setTimeout(() => { el.removeEventListener(ev, f); res(false); }, ms); }); }
 
@@ -1862,8 +1863,8 @@ function pickProblem(sel = selNow(), y0 = settings.y0, y1 = settings.y1){
   return n < MIN_POOL ? `只有 ${n} 首歌，至少要 ${MIN_POOL} 首：多選幾個或放寬年代` : '';
 }
 function nudgePick(msg){
-  toast(msg);
-  $('#tabs-by').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  toast(msg, true);                                    // at the top: down by the start button it could sit on the button itself
+  $('#chips-cat').scrollIntoView({ block: 'center', behavior: 'smooth' });
   const ps = $('#pick-sum'); ps.classList.remove('nudge'); void ps.offsetWidth; ps.classList.add('nudge');
 }
 function onRange(which){

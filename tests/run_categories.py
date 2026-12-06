@@ -120,7 +120,7 @@ with sync_playwright() as p:
           and pg.text_content("#chips-cat .th-regions button.cur") == "華語" and pg.locator("#chips-cat button[data-theme].on").count() == 0
           and shown == pg.evaluate("__erg.THEMES.filter(t => t[3] === 'zh').map(t => t[0])") and "還沒選主題" in pg.inner_text("#pick-sum"), (regions, shown, pg.inner_text("#pick-sum")))
     pg.click("#btn-start"); pg.wait_for_timeout(300)
-    check("home: start with no theme says to pick one and doesn't start", "先選一個主題" in pg.inner_text("#toast") and pg.locator("#home.active").count() == 1 and not pg.is_disabled("#btn-start"), pg.inner_text("#toast"))
+    check("home: start with no theme says to pick one and doesn't start", "先選一個主題" in pg.inner_text("#toast-top") and pg.locator("#home.active").count() == 1 and not pg.is_disabled("#btn-start"), pg.inner_text("#toast"))
     theme(pg, "zh-idol")
     hs = []
     for g in regions:
