@@ -251,15 +251,19 @@ with sync_playwright() as p:
     c.close()
 
     # ================= DAILY =================
-    c, pg = new_page(b); pg.goto(GAME.as_uri() + "?debug"); pg.wait_for_selector("#home.active")    # ?debug: to read the points of each song
+    c, pg = new_page(b)
+    # a day on the 10,000 scale (from Taiwan's 12/10; 12/9 kept the old 7,800 since its board had begun)
+    c.add_init_script("(() => { const D = Date, off = Math.max(0, D.UTC(2026, 11, 15, 4) - D.now()); class FD extends D { constructor(...a){ a.length ? super(...a) : super(D.now() + off); } static now(){ return D.now() + off; } } window.Date = FD; })()")
+    pg.goto(GAME.as_uri() + "?debug"); pg.wait_for_selector("#home.active")    # ?debug: to read the points of each song
     pg.click('.mode[data-mode="daily"]'); start(pg)
     bare = []
     for i in range(5):
         play(pg); bare.append(pg.locator("#items").is_hidden() and pg.locator("#event").is_hidden()); pick(pg, True); pg.click("#btn-next")
     check("daily: no items and no random events on any of the 5 songs", all(bare), bare)
     pts = pg.evaluate("__erg.G.history.map(h => [h.ok, h.time, h.pts])")
-    want = [int((300 + 700 * max(0, 1 - t / 20)) * 1.2 * 1.3 / 10 + .5) * 10 if ok else 0 for ok, t, _ in pts]   # as Math.round
-    check("daily: every song scores by speed alone, ×1.2 whatever the streak (1,560 at most)", [x[2] for x in pts] == want, [pts, want])
+    want = [int((300 + 700 * max(0, 1 - t / 20)) * 2 / 10 + .5) * 10 if ok else 0 for ok, t, _ in pts]   # as Math.round
+    check("daily: every song scores by speed alone, whatever the streak (2,000 at most, 10,000 in all)", [x[2] for x in pts] == want, [pts, want])
+    check("daily: the home note says full marks are 10,000", "滿分 10,000" in pg.evaluate("document.querySelector('#daily-note').textContent"))
     pg.wait_for_selector("#result.active")
     check("daily: 5 songs and daily result", pg.inner_text("#res-kicker").startswith("每日挑戰") and len(pg.inner_text("#res-grid")) == 5)
     pg.click("#btn-share"); pg.wait_for_function("document.querySelector('#share-img').naturalWidth > 0")
