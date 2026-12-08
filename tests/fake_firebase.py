@@ -1,7 +1,7 @@
 """A small stand-in for the Firebase Realtime Database REST API, for tests.
 
 Supports GET / PUT / PATCH (multi-path keys) / DELETE on /<path>.json, {".sv": "timestamp"},
-queries (orderBy "$key" or a child, startAt / endAt, limitToFirst / limitToLast),
+queries (orderBy "$key" or a child, startAt / endAt, limitToFirst / limitToLast, shallow),
 server-sent-event streaming (put / patch / keep-alive / cancel), CORS, the security rules of
 database.rules.json written out by hand (room fields and sizes, the daily board read only through its
 top-10 / places-above queries, write-once entries, the player count raised by exactly one), and serves
@@ -16,6 +16,7 @@ TREE = {}
 LOCK = threading.RLock()
 LISTENERS = []                     # (path parts, queue)
 LOG = []                           # (method, path) for tests
+READS = []                         # every plain read: {path, query, bytes, st (the room's state, for reads in a room), full (the room's size then)}
 DELAY = {"ms": 0}                  # artificial latency for writes
 NO_STREAM = {"on": False}          # pretend event streams are blocked on this network
 KEEPALIVE = {"s": 10}              # seconds between keep-alives (a stream that was closed is noticed at the next one)
@@ -312,7 +313,14 @@ class H(BaseHTTPRequestHandler):
                 if arg("limitToLast") is not None:
                     items = items[-arg("limitToLast"):]
                 v = dict(items)
-            return self.reply(200, out(v))
+            if qs.get("shallow", [""])[0] == "true" and isinstance(v, dict):
+                v = {k: True for k in v}
+            body = json.dumps(out(v), ensure_ascii=False).encode()
+            room = get_at(p[:2]) if len(p) >= 2 and p[0] == "rooms" else None
+            READS.append({"path": "/".join(p), "query": urllib.parse.urlparse(self.path).query, "bytes": len(body),
+                          "st": room.get("st") if isinstance(room, dict) else None,
+                          "full": len(json.dumps(out(room), ensure_ascii=False).encode()) if isinstance(room, dict) else 0})
+            return self.reply(200, body)
 
     def stream(self, p):
         self.send_response(200)

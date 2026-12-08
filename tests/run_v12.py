@@ -173,7 +173,7 @@ with sync_playwright() as p:
     check("result: share shows a 1080×1350 picture", pg.evaluate("[document.querySelector('#share-img').naturalWidth, document.querySelector('#share-img').naturalHeight]") == [1080, 1350])
     pg.click("#share-copy"); pg.wait_for_timeout(300)
     txt = pg.evaluate("navigator.clipboard.readText()")
-    check("result: copy gives score text and the game link", txt.startswith("🎵") and "分" in txt and "https://tzuchunhsu.github.io/guess-song/" in txt and "?daily" not in txt, txt)
+    check("result: copy gives score text and the game link", txt.startswith("🎵") and "分" in txt and "https://songla.codegi.org/" in txt and "?daily" not in txt, txt)
     pg.click("#share-close"); check("result: share picture closes", pg.locator("#share-modal").is_hidden())
     pg.locator("#res-list .play").nth(2).click(); pg.wait_for_timeout(300)
     on1 = pg.locator("#res-list .play.on").count(); pg.locator("#res-list .play").nth(2).click(); pg.wait_for_timeout(200)
@@ -251,11 +251,15 @@ with sync_playwright() as p:
     c.close()
 
     # ================= DAILY =================
-    c, pg = new_page(b); pg.click('.mode[data-mode="daily"]'); start(pg)
+    c, pg = new_page(b); pg.goto(GAME.as_uri() + "?debug"); pg.wait_for_selector("#home.active")    # ?debug: to read the points of each song
+    pg.click('.mode[data-mode="daily"]'); start(pg)
     bare = []
     for i in range(5):
         play(pg); bare.append(pg.locator("#items").is_hidden() and pg.locator("#event").is_hidden()); pick(pg, True); pg.click("#btn-next")
     check("daily: no items and no random events on any of the 5 songs", all(bare), bare)
+    pts = pg.evaluate("__erg.G.history.map(h => [h.ok, h.time, h.pts])")
+    want = [int((300 + 700 * max(0, 1 - t / 20)) * 1.2 * 1.3 / 10 + .5) * 10 if ok else 0 for ok, t, _ in pts]   # as Math.round
+    check("daily: every song scores by speed alone, ×1.2 whatever the streak (1,560 at most)", [x[2] for x in pts] == want, [pts, want])
     pg.wait_for_selector("#result.active")
     check("daily: 5 songs and daily result", pg.inner_text("#res-kicker").startswith("每日挑戰") and len(pg.inner_text("#res-grid")) == 5)
     pg.click("#btn-share"); pg.wait_for_function("document.querySelector('#share-img').naturalWidth > 0")
@@ -264,7 +268,7 @@ with sync_playwright() as p:
     png = base64.b64decode(b64); open("/tmp/share-daily.png", "wb").write(png)
     img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
     qr = cv2.QRCodeDetector().detectAndDecode(img)[0]
-    check("daily: share picture's QR code opens today's challenge", qr == "https://tzuchunhsu.github.io/guess-song/?daily", qr)
+    check("daily: share picture's QR code opens today's challenge", qr == "https://songla.codegi.org/?daily", qr)
     pg.click("#share-close")
     pg.click("#btn-home"); check("daily: home shows today's result", "5/5" in pg.inner_text("#best-daily"), pg.inner_text("#best-daily"))
     c.close()

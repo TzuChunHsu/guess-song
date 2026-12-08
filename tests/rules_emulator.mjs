@@ -60,6 +60,21 @@ await expect('start the song', 'ok', patch('rooms/AB2C', { at: Date.now() + 3000
 await expect('an answer', 'ok', patch('rooms/AB2C', { [`a/n0/${A}`]: { k: 1234, t: 3.42, p: 810 }, [`p/${A}/s`]: 810, [`p/${A}/c`]: 1, [`p/${A}/tt`]: 3.42 }));
 await expect('a typed wrong answer', 'ok', patch('rooms/AB2C', { [`a/n0/${B}`]: { k: 1235, t: 5.1, p: -200, g: '猜錯的歌名' }, [`p/${B}/s`]: 0, [`p/${B}/c`]: 0, [`p/${B}/tt`]: 0 }));
 await expect('time up / can\'t play', 'ok', patch('rooms/AB2C', { [`a/n1/${B}`]: { k: -2, t: 0, p: 0 } }));
+// a page that can't get the live stream polls the room in parts (src/battle.js mpPollRoom): the database must
+// answer these reads, and order the room's keys the way the poll counts on (questions and answers left out)
+{
+  const mid = await get('rooms/AB2C', { orderBy: '$key', startAt: 'at', endAt: 'p' });
+  const end = await get('rooms/AB2C', { orderBy: '$key', startAt: 'r' });
+  const keys = await get('rooms/AB2C/q', { shallow: true });
+  const ans = await get('rooms/AB2C/a/n0');
+  const one = await get('rooms/AB2C/q/n0');
+  const m = mid.body || {}, e = end.body || {};
+  const ok = [mid, end, keys, ans, one].every(r => r.status === 200) && m.p && m.cfg && m.host && m.gk && 'cur' in m && m.at
+    && !('q' in m) && !('a' in m) && !('st' in m) && e.st === 'play' && e.v === 2 && !('q' in e) && Object.keys(e).every(k => ['st', 'ts', 'v'].includes(k))
+    && keys.body && keys.body.n0 === true && keys.body.n1 === true && ans.body && ans.body[A] && one.body && one.body.s;
+  ok ? pass++ : fail++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} polling reads the room in parts${ok ? '' : `  [${JSON.stringify({ mid: [mid.status, Object.keys(m)], end: [end.status, e], keys: [keys.status, keys.body] }).slice(0, 300)}]`}`);
+}
 await expect('a preview that won\'t play', 'ok', patch('rooms/AB2C', { [`bad/n1/${B}`]: '1234' }));
 await expect('the host swaps it', 'ok', patch('rooms/AB2C', { 'q/n1': null, [`bad/n1/${B}`]: null }));
 await expect('TV: listen longer', 'ok', patch('rooms/AB2C', { 'ext/n0/e1': TS }));

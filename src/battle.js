@@ -25,16 +25,16 @@ const FB = (() => {
 })();
 const SV_TS = { '.sv': 'timestamp' };
 const fb = {
-  url: p => FB + '/' + p + '.json',
-  async req(method, p, body){
+  url: (p, q) => FB + '/' + p + '.json' + (q ? '?' + Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&') : ''),
+  async req(method, p, body, q){
     const init = { method, cache: 'no-store' };
     if (body !== undefined) init.body = JSON.stringify(body);
-    const r = await fetch(fb.url(p), init);
+    const r = await fetch(fb.url(p, q), init);
     if (!r.ok) throw new Error('http ' + r.status);
     const t = await r.text();
     return t ? JSON.parse(t) : null;
   },
-  get: p => fb.req('GET', p),
+  get: (p, q) => fb.req('GET', p, undefined, q),
   put: (p, v) => fb.req('PUT', p, v),
   patch: (p, v) => fb.req('PATCH', p, v),
   del: p => fb.req('DELETE', p)
@@ -61,9 +61,10 @@ function treeSet(root, path, val){
 /* follow a path live; onData gets the whole subtree after every change.
    Some networks (proxies, school or office Wi-Fi) break event streams, and a database at its connection
    limit turns new ones away: if no data comes through, ask for the subtree now and then instead.
-   Polling downloads everything each time, so it stays the exception: one request at a time, every
+   Polling costs far more than the stream, so it stays the exception: one poll at a time, every
    opts.pollMs() ms (2 s by default), slower after each failure, and every minute or so the stream is
-   tried again, taking over the moment it delivers. */
+   tried again, taking over the moment it delivers. opts.poll(path, last tree) can ask for only the parts
+   that changed (a battle room does: mpPollRoom); without it each poll downloads the whole subtree. */
 const FB_POLL_MAX = 30000;                         // slowest poll after failures in a row
 const FB_PROBE = 60000, FB_PROBE_MAX = 300000;     // how soon a polling page tries the stream again (doubling up to 5 min)
 function fbListen(path, onData, onState, opts = {}){
@@ -75,7 +76,7 @@ function fbListen(path, onData, onState, opts = {}){
     pollTimer = 0;
     if (closed || !polling) return;
     try {
-      const v = await fb.get(path);
+      const v = await (opts.poll ? opts.poll(path, tree) : fb.get(path));
       pollFails = 0;
       if (closed || !polling) return;
       tree = v; onState('open'); onData(tree);
@@ -310,15 +311,15 @@ async function mpCreate(){
     const pid = mpPid();
     let code = null;
     if (named){
-      const ex = await fb.get(`rooms/${named.code}`);
+      const ex = { p: await fb.get(`rooms/${named.code}/p`) };     // who is in it is all that matters here
       if (ex && mpRoomBusy(ex) && !(ex.p && ex.p[pid])) return toast(`「${rn}」這個房間名稱正在使用中，換一個名稱`);
       code = named.code;
       store.set('mpRoomName', rn);
     } else {
       for (let i = 0; i < 6 && !code; i++){
         const c = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => MP_ALPHA[b % MP_ALPHA.length]).join('');
-        const ex = await fb.get(`rooms/${c}`);
-        if (!ex || !mpRoomBusy(ex)) code = c;                          // unused, or abandoned
+        const ex = { p: await fb.get(`rooms/${c}/p`) };
+        if (!mpRoomBusy(ex)) code = c;                                 // unused, or abandoned
       }
     }
     if (!code) throw new Error('no code');
@@ -341,7 +342,7 @@ async function mpJoin(raw){
   try {
     if (mp.code) await mpLeave();
     const pid = mpPid();
-    const room = await fb.get(`rooms/${code}`);
+    const room = await mpRoomLite(`rooms/${code}`);                  // without the questions and answers of a game under way
     if (!room || !room.host || (target.name && !mpSameName(room.nm, target.name))) return toast(target.name ? `找不到「${target.name}」這個房間，確認一下名稱或改用房號` : '找不到這個房間，確認一下房號');
     const taken = new Set(mpPlayers(room).filter(p => p.id !== pid && Date.now() - (+p.hb || 0) < 60000).map(p => String(p.n || '').toLowerCase()));
     if (taken.has(name.toLowerCase())){
@@ -457,7 +458,66 @@ function mpTick(){
    Mid-game a page keeps going much longer. The TV host's screen never lets go: it is the party's
    screen and plays the music, and if it went quiet a phone would take over as host. */
 const MP_PAUSE = { hidden: 60000, hiddenPlay: 5 * 60000, idle: 15 * 60000 };
-const MP_LISTEN = { pollMs: () => mp.room && mp.room.st === 'play' ? 2000 : 4000 };   // when streams don't get through
+const MP_LISTEN = { pollMs: () => mp.room && mp.room.st === 'play' ? 2000 : 4000, poll: (path, last) => mpPollRoom(path, last) };   // when streams don't get through
+
+/* ---- polling a room without downloading all of it ----
+   Late in a game a room is 15–30 KB, nearly all of it the questions (about 1.2 KB each) and the answers to
+   songs already over, none of which changes any more. Asking for the whole room every 2 s cost a polling
+   player 25 MB or more an hour (pages before 12/8 asked every second, and that was most of the bill).
+   A poll now asks for the parts that change: the room's own fields and the players, the answers to the song
+   being played, which questions exist (keys only), and a question itself only when it is new to this page
+   or becomes the one being played (the host may have swapped it meanwhile): a few KB at most.
+   The small lobby is still read whole. Room keys sort as:  a | at bad bv cfg cur ext gk host nm p | q | st ts v */
+const ROOM_MID = { orderBy: '"$key"', startAt: '"at"', endAt: '"p"' };     // everything between the answers and the questions
+const ROOM_END = { orderBy: '"$key"', startAt: '"r"' };                    // st, ts, v
+async function mpRoomLite(path){
+  const [mid, end] = await Promise.all([fb.get(path, ROOM_MID), fb.get(path, ROOM_END)]);
+  return mid || end ? Object.assign({}, mid, end) : null;
+}
+async function mpPollRoom(path, prev){
+  if (!prev || typeof prev !== 'object' || !prev.host || prev.st === 'lobby') return fb.get(path);   // the first look, and the lobby: all of it
+  const was = +prev.cur || 0, playing = prev.st === 'play';
+  const rounds = r => Math.max(1, Math.min(30, +((r.cfg || {}).r) || 10));
+  const win = (r, c) => [...Array(MP_AHEAD).keys()].map(d => c + d).filter(k => k < rounds(r));   // the questions written ahead
+  const gaps = playing && win(prev, was).some(k => !(prev.q && prev.q['n' + k]));
+  // a poll is usually three small reads: the room without its questions and answers (two key ranges), and
+  // the answers to the song being played; which questions exist is asked only while one is still missing here
+  const [lite, ans0, keys0] = await Promise.all([
+    mpRoomLite(path),
+    playing ? fb.get(`${path}/a/n${was}`) : null,
+    gaps ? fb.get(`${path}/q`, { shallow: 'true' }) : null
+  ]);
+  if (!lite || !lite.host) return lite;                                     // the room was closed
+  const room = Object.assign({}, lite);
+  const fresh = lite.gk !== prev.gk || lite.st === 'lobby';                 // a new game, or back in the lobby: nothing carries over
+  room.q = fresh ? {} : Object.assign({}, prev.q);
+  room.a = fresh ? {} : Object.assign({}, prev.a);
+  if (lite.st !== 'play') return room;                                      // the final scores need only the players
+  const cur = +lite.cur || 0, setA = (k, v) => { if (v) room.a['n' + k] = v; else delete room.a['n' + k]; };
+  let keys = gaps && !fresh ? keys0 : undefined;
+  const more = [];
+  if (playing && !fresh) setA(was, ans0);                                   // the song that was being played, as it stands now
+  if (!playing || fresh || cur !== was) more.push(fb.get(`${path}/a/n${cur}`).then(v => setA(cur, v)));
+  if (keys === undefined && win(lite, cur).some(k => !room.q['n' + k])) more.push(fb.get(`${path}/q`, { shallow: 'true' }).then(v => { keys = v; }));
+  await Promise.all(more);
+  if (keys !== undefined){
+    const have = keys && typeof keys === 'object' ? keys : {};
+    // swapped out (but not a question this host has just written and the database may not show yet)
+    for (const n of Object.keys(room.q)) if (!have[n] && !(mp.isHost && mp.local[+n.slice(1)])) delete room.q[n];
+    for (const k of win(lite, cur)) if (have['n' + k] && !room.q['n' + k]) room.q['n' + k] = null;   // there now: fetched below
+  }
+  const started = !!lite.at && srvNow() >= +lite.at;
+  const get = [];
+  for (const k of win(lite, cur)){
+    const n = 'n' + k;
+    if (!(n in room.q)) continue;
+    const renew = k === cur && (fresh || cur !== was || lite.at !== prev.at);   // it is the song now (again): the host may have swapped it
+    const failed = mp.aud[k] && mp.aud[k].ok === false && !(k === cur && started);   // won't play here: wait for the host's swap
+    if (!room.q[n] || renew || failed) get.push(fb.get(`${path}/q/${n}`).then(v => { if (v) room.q[n] = v; else delete room.q[n]; }));
+  }
+  await Promise.all(get);
+  return room;
+}
 const mpSeen = { hiddenAt: document.visibilityState === 'hidden' ? Date.now() : 0, input: Date.now() };
 function mpPauseDue(now){
   const room = mp.room;

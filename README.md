@@ -2,7 +2,7 @@
 
 聽一小段歌，猜出歌名。收錄 2556 首歌：華語、台語、粵語、西洋、韓語、日語和其他語言的熱門歌曲，也能依主題（台灣偶像劇、古裝劇・陸劇、KTV 必點、日本動畫、迪士尼、電影旋律、電玩、K-pop、YOYO 兒歌…）或單一歌手出題。可以選答案、自己打出歌名，或聽主題曲猜劇名；可以一個人玩，也能開房間跟朋友對戰，或把手機投到電視當派對主持人。
 
-**線上玩：https://tzuchunhsu.github.io/guess-song/**
+**線上玩：https://songla.codegi.org/**
 
 由 **codegi** 製作（small games, big fun.，官網 [codegi.org](https://codegi.org/)，網頁頁尾也有連結）。遊戲永遠免費；喜歡的話可以到 [codegi 的贊助頁](https://portaly.cc/codegi/support) 自由贊助，幫忙分擔伺服器、網域和維護費用。首頁和結算畫面最下面各有一行小小的贊助連結，不會擋到遊戲，也不會解鎖任何內容。品牌圖檔放在 `brand/`。意見回饋、合作或歌單建議：[hello@codegi.org](mailto:hello@codegi.org)（網頁頁尾也有）。
 
@@ -70,7 +70,7 @@
 | 經典十題 | 10 首歌，拚速度、拚連擊 |
 | 生存模式 | 3 條命，答錯扣一條；越往後片段越短 |
 | 闖關模式 | 10 關，每關分數達標才能進下一關 |
-| 每日挑戰 | 每天所有人同一組 5 首華語歌，成績可以上**今日排行榜**。只有 5 首，所以**沒有道具、沒有隨機事件**（雙倍、極速、寶箱），比的只有聽歌的快和準。**一天只能挑戰一次**：聽到第一首就算開始，中途關掉也算（記到答過的那幾首），結算畫面沒有「再玩一局」，首頁的開始鈕會變成「今天已挑戰 · 明天再來」。「今天」一律照台灣時間算（台灣零點換題），人在國外也和台灣朋友同一組 |
+| 每日挑戰 | 每天所有人同一組 5 首華語歌，成績可以上**今日排行榜**。只有 5 首，所以**沒有道具、沒有隨機事件**（雙倍、極速、寶箱），**每首配分一樣**：一般玩法的連擊加成讓後面的歌越來越值錢（5 首是 ×1.0～1.4），每日挑戰改成每首固定 ×1.2（就是那五個的平均），滿分一樣是 7,800，第 1 首答錯和第 5 首答錯扣得一樣多。**一天只能挑戰一次**：聽到第一首就算開始，中途關掉也算（記到答過的那幾首），結算畫面沒有「再玩一局」，首頁的開始鈕會變成「今天已挑戰 · 明天再來」。「今天」一律照台灣時間算（台灣零點換題），人在國外也和台灣朋友同一組 |
 | 好友對戰 | **📺 主持模式**：手機投到電視放歌，大家用手機作答；**📱 線上對戰**：各自用手機同時聽同一首 |
 
 每個模式結束都能產生**成績圖**（1080×1350，分數、對錯方格、遊戲連結和 QR code），可以直接分享到 LINE／IG、下載，或複製文字。好友對戰的圖是名次和分數；主持人的圖是全場排名。
@@ -160,7 +160,7 @@
 
 | 路徑 | 內容 |
 | --- | --- |
-| `index.html` | 遊戲本體（單一檔案，GitHub Pages 直接提供） |
+| `index.html` | 遊戲本體（單一檔案，Cloudflare Pages 直接提供） |
 | `og.png`、`icon-*.png`、`apple-touch-icon.png`、`manifest.webmanifest` | 分享預覽圖、圖示、加到主畫面用 |
 | `codegi.png`、`brand/` | codegi 品牌標誌（網站用 256px 版本；`brand/` 是大圖） |
 | `src/template.html` | 遊戲畫面和單人模式程式 |
@@ -183,7 +183,7 @@ python3 build.py template.html bank.txt ../index.html
 python3 make_assets.py ..        # 只有改圖示或預覽圖時需要
 ```
 
-建好 `index.html` 後 push 到 GitHub 的 `main`，GitHub Pages 和 Netlify 都會自動更新，不用另外上傳。GitHub 的排程會自己 commit `previews.json`，所以 push 前先 `git pull --rebase`。
+建好 `index.html` 後 push 到 GitHub 的 `main`，Cloudflare Pages（songla.codegi.org）會自動更新，不用另外上傳。GitHub Pages 已關閉，所以分享預覽圖（`og:image`）和分享連結都指向 songla.codegi.org。GitHub 的排程會自己 commit `previews.json`，所以 push 前先 `git pull --rebase`。
 
 ## 測試
 

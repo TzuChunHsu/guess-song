@@ -10,8 +10,8 @@
 <meta property="og:site_name" content="耳熟能詳">
 <meta property="og:title" content="耳熟能詳 · 猜歌王｜好友連線對戰">
 <meta property="og:description" content="聽一小段旋律，猜出是哪首歌。開房間把房號傳給朋友一起搶答，或把手機投到電視開猜歌派對！">
-<meta property="og:url" content="https://tzuchunhsu.github.io/guess-song/">
-<meta property="og:image" content="https://tzuchunhsu.github.io/guess-song/og.png">
+<meta property="og:url" content="https://songla.codegi.org/">
+<meta property="og:image" content="https://songla.codegi.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -845,7 +845,7 @@ body.tv-host .support-mini{display:none}
     </div>
     </details>
   </div></div>
-  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段，沒有道具和隨機事件。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
+  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段，沒有道具和隨機事件，每首配分一樣（答得越快越高，不看連擊）。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
   <ol class="mpboard" id="home-daily-board" hidden></ol>
 
   <div class="start-dock"><button class="dock-share" id="btn-share-setup" type="button" aria-label="分享這組題目給朋友" title="分享這組題目給朋友"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="start" id="btn-start">開始遊戲</button></div>
@@ -858,7 +858,7 @@ body.tv-host .support-mini{display:none}
     <ul>
       <li>點<b>唱片</b>播放一小段試聽，選出（或打出）歌名。<b>答得越快分數越高</b>，連續答對有連擊加成，最高 ×2。</li>
       <li>聽不出來可以按<b>「聽長一點」</b>，這題分數打折（×0.6、×0.35）。每局有三種道具：刪去一半（打字模式是提示字）、免費延長、換一首。</li>
-      <li>隨機事件：🔥 雙倍分數、⚡ 極速題（片段減半 ×1.5）、🎁 寶箱題（答對送道具）。<b>每日挑戰</b>只有 5 首，不用道具也沒有隨機事件，比的是真本事。</li>
+      <li>隨機事件：🔥 雙倍分數、⚡ 極速題（片段減半 ×1.5）、🎁 寶箱題（答對送道具）。<b>每日挑戰</b>只有 5 首，不用道具、沒有隨機事件，每首配分一樣（固定 ×1.2，不看連擊），滿分和以前一樣是 7,800。</li>
     </ul>
     <h4>出題範圍</h4>
     <ul>
@@ -1704,6 +1704,10 @@ const Y_DEF = 1985;                      // default year range: 1985 – the new
 const MIN_POOL = 10;
 const OPT_MULT = { 4: 1, 6: 1.15, 9: 1.3 };
 const TYPE_MULT = 1.6;                                   // typing the title scores more than picking it
+/* 每日挑戰: every song weighs the same. Elsewhere the streak raises later songs (×1.0, 1.1 … 1.4 over five);
+   the daily gives each of its five songs that average, ×1.2, so a perfect day still tops out at the same
+   7,800 as before and a miss on song 1 costs no more than a miss on song 5. */
+const DAILY_MULT = 1.2;
 const GIVE_UP = { id: -3, title: '（不知道）', artist: '', artists: [], keys: [], tags: [] };
 const PRESETS = [['1985 至今', Y_DEF, MAXY], ['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
 const TIME_OPTS = [0, 10, 15, 20, 30];
@@ -2825,7 +2829,7 @@ function answer(idx, viaClick){
   if (ok){
     const T = G.tlimit || 30;                               // faster answers score more
     const base = 300 + 700 * Math.max(0, 1 - elapsed / T);
-    const comboMult = 1 + Math.min(G.combo, 10) * .1;
+    const comboMult = G.daily ? DAILY_MULT : 1 + Math.min(G.combo, 10) * .1;
     const evMult = R.event ? EVENTS[R.event].mult : 1;
     pts = G.mode === 'battle' ? mpScore(elapsed) : Math.round(base * EXT_MULT[R.penalty] * comboMult * evMult * G.cfg.mult * (G.typing ? TYPE_MULT : OPT_MULT[G.nopt] || 1) / 10) * 10;
     G.score += pts; G.combo++; G.correct++;
@@ -3014,7 +3018,7 @@ function renderHud(pop){
   const hidden = G.mode === 'battle' && R && R.mpPending;
   $('#hud-score').textContent = fmt(G.score - (hidden ? R.mpPending.pts : 0));
   const c = $('#hud-combo');
-  c.textContent = hidden ? '' : G.mode === 'battle' ? (G.combo >= 2 ? `${G.combo} 連對` : '') : G.combo >= 2 ? `${G.combo} 連擊 · ×${(1 + Math.min(G.combo, 10) * .1).toFixed(1)}` : '';
+  c.textContent = hidden ? '' : G.mode === 'battle' ? (G.combo >= 2 ? `${G.combo} 連對` : '') : G.combo >= 2 ? (G.daily ? `${G.combo} 連擊` : `${G.combo} 連擊 · ×${(1 + Math.min(G.combo, 10) * .1).toFixed(1)}`) : '';
   if (pop && G.combo >= 2){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
 }
 
@@ -3101,7 +3105,7 @@ $('#res-list').addEventListener('click', e => {
   playRange(ra, 0, 30, { onEnd: () => { b.classList.remove('on'); b.textContent = '▶'; }, onError: () => { b.classList.remove('on'); b.textContent = '▶'; toast('試聽載入失敗'); } });
 });
 /* ---- share: a picture of the result (score, grid, game link + QR code), or the same as text ---- */
-const SITE_URL = 'https://tzuchunhsu.github.io/guess-song/';
+const SITE_URL = 'https://songla.codegi.org/';                // GitHub Pages is off: links and the share picture must not point there
 function siteUrl(){ const u = location.href.split(/[?#]/)[0]; return /^https:\/\//.test(u) ? u : SITE_URL; }
 function shareUrl(g){ return siteUrl() + setupQuery(gameSetup(g)); }      // the friend gets the same theme, singer or languages and the same rules
 function shareText(g){

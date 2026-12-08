@@ -2,9 +2,11 @@
 and while the next song is late, the last one keeps playing.
 
     python3 tests/run_battle_swap.py index.html src/bank.txt
+    python3 tests/run_battle_swap.py index.html src/bank.txt --no-stream   # the same with both phones polling
 """
 import os, pathlib, re, shutil, sys, tempfile, time
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_battle.py"), encoding="utf-8").read().split("with sync_playwright() as p:")[0])
+if "--no-stream" in sys.argv: FF.NO_STREAM["on"] = True
 
 BAD = {"seen": [], "ids": set()}
 def bad_media(r):
@@ -60,7 +62,8 @@ with sync_playwright() as p:
         opts = pg.locator("#options .opt .t").all_inner_texts(); pg.locator("#options .opt").nth(opts.index(title)).click()
     pick(A); time.sleep(.3)
     a1 = A.evaluate("({ t: __erg.R.audio.currentTime, paused: __erg.R.audio.paused, end: __erg.R.start + __erg.R.lens[__erg.R.clipIdx] })")
-    check("after answering, the clip keeps playing", a1["paused"] is False and a1["t"] < a1["end"], a1)
+    # (polling: the start time reaches the host up to 2 s late, so the short clip can be over before the pick)
+    if not FF.NO_STREAM["on"]: check("after answering, the clip keeps playing", a1["paused"] is False and a1["t"] < a1["end"], a1)
     A.wait_for_function("__erg.R.audio.paused", timeout=10000)
     a2 = A.evaluate("({ t: __erg.R.audio.currentTime, paused: __erg.R.audio.paused })")
     check("…and stops at the end of the clip, not later", abs(a2["t"] - a1["end"]) < 0.8, (a1["end"], a2["t"]))
