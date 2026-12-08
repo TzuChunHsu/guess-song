@@ -227,7 +227,7 @@ details.more[open]>summary::after{transform:rotate(180deg)}
   body.tv-host #game .typebox input{font-size:max(16px,3vh)}
   body.tv-host #lobby.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4vw;align-content:start}
   body.tv-host #lobby .result-head{grid-column:1;grid-row:1 / span 8}
-  body.tv-host #lobby > :not(.result-head){grid-column:2}
+  body.tv-host #lobby > :not(.result-head),body.tv-host #lobby .lb-r > *{grid-column:2}
   body.tv-host #lobby .room-code{font-size:min(16vh,120px)}
   body.tv-host .tv-join canvas{width:min(34vh,260px);height:min(34vh,260px)}
   body.tv-host .tv-join-t b{font-size:max(16px,3vh)}
@@ -479,55 +479,235 @@ body.tv-host .support-mini{display:none}
 .lc-body small{color:var(--muted);font-size:12.5px;line-height:1.5}
 .lc-act{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;flex:none}
 .lc-go{background:var(--red);color:#1a0d08;font-weight:900;border-radius:12px;padding:11px 20px;font-size:15px;letter-spacing:.06em}
-/* ---------- computer screens: two columns ---------- */
+/* ---------- computer screens (960px and wider): a record sleeve ----------
+   a cream obi strip with the title set vertically, the modes as a tracklist (A 面 / B 面),
+   thin rules instead of boxes; red is kept for what's playing and the start button. Phones never see any of this. */
+.obi-copy,.obi-foot{display:none}
+.play-r,.res-r,.lb-r{display:contents}
 @media (min-width:960px){
-  #app{max-width:1180px;padding-left:40px;padding-right:40px}
-  /* home: title across the top; 玩法 on the left; 出題範圍, 作答方式 and the start button on the right */
-  #home.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);column-gap:56px;grid-template-rows:auto auto auto 1fr;
-    grid-template-areas:"hero hero" "link link" "l r" "b r";align-items:start}
-  #home .hero{grid-area:hero}
-  #home .link-card{grid-area:link;margin-top:6px}
+  :root{--obi:clamp(128px,11.5vw,168px);--hair:rgba(244,234,216,.12);--paper:#efe4cf;--ink:#1d140e}
+  #app{max-width:1440px;padding-left:clamp(20px,3vw,48px);padding-right:clamp(20px,3vw,48px)}
+  .emo{display:none}
+  .sec{font-size:12px;letter-spacing:.22em;color:var(--muted);margin:26px 0 10px}
+  .seg{gap:6px}
+  .seg button{border-radius:6px;background:transparent;border-color:var(--line2);padding:12px 8px;transition:border-color .15s,background .15s}
+  .seg button:hover{border-color:rgba(244,234,216,.38)}
+  .seg button.on{background:rgba(242,193,78,.09)}
+  .more-body .seg button,.more-body .yr{background:transparent}
+  .chips button{border-radius:6px;transition:border-color .15s,background .15s}
+  .chips button:not(.on):hover{border-color:rgba(244,234,216,.42);color:var(--cream)}
+  .yr{background:transparent;border-color:var(--hair);border-radius:6px}
+  .daily-note{background:transparent;border:1px solid var(--hair);border-radius:6px}
+  .mp-box{background:transparent;border-color:var(--hair);border-radius:8px}
+  .mp-box input,#mp-join{border-radius:6px}
+  .start{border-radius:8px;box-shadow:none;letter-spacing:.14em}
+  .start:not(:disabled):hover{filter:brightness(1.07)}
+  .start.ghost:not(:disabled):hover{border-color:rgba(244,234,216,.45);filter:none}
+  .ctl,.item,.type-go,.type-skip,.typebox input{border-radius:8px}
+  .howto{background:none;border:0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);border-radius:0;padding:0 2px}
+  .howto summary{padding:15px 0}
+  .players,.mpboard{gap:0}
+  body:not(.tv-host) .pl{background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:12px 6px}
+  body:not(.tv-host) .pl.me{background:rgba(242,193,78,.07)}
+  body:not(.tv-host) .mpboard .mp-head{text-align:left;padding:0 6px 8px;border-bottom:1px solid var(--hair)}
+
+  /* ===== home: obi | tracklist | what to play ===== */
+  #home.active{display:grid;grid-template-columns:var(--obi) minmax(0,1fr) minmax(0,1.14fr);column-gap:clamp(28px,4.2vw,68px);
+    grid-template-rows:auto auto 1fr;grid-template-areas:"obi link link" "obi l r" "obi b r";align-items:start;margin-top:10px}
   .home-l,.home-r,.home-b{display:block;min-width:0}
   .home-l{grid-area:l}
   .home-r{grid-area:r}
   .home-b{grid-area:b}
-  .hero{min-height:0;padding:40px 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:48px;align-items:end}
-  .hero .kicker{grid-column:1;justify-self:start}
-  .title{grid-column:1;grid-row:2;font-size:clamp(84px,8.4vw,112px);margin:16px 0 0;white-space:nowrap}
-  .title br{display:none}
-  .sub{grid-column:2;grid-row:2;max-width:380px;margin-bottom:10px;font-size:15px}
-  .hero-clip{top:4px;right:0;width:200px;height:200px;overflow:visible}
-  .hero-disc{right:0;top:0;width:196px;height:196px}
-  .disc-label{font-size:40px}
-  .lc-act{margin-left:auto}
-  .start-dock{margin:22px 0 0;padding:12px 0 18px}
-  .home-b .howto{margin-top:30px}
-  .mode:hover{border-color:var(--line2)}
-  /* game: the record on the left, everything you press on the right */
-  body:not(.tv-host) #game.active{display:grid;max-width:1060px;margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:48px;
-    grid-template-areas:"hud hud" "timer timer" "event event" "stage controls" "stage options" "stage board" "stage items" "stage next" "stage ." "kbd kbd" "foot foot";
-    grid-template-rows:repeat(8,auto) 1fr auto auto}
-  body:not(.tv-host):not(.tv-guest) #game.active{--rs:min(300px,36vh,24vw)}
-  body:not(.tv-host) #game .hud{grid-area:hud}
-  body:not(.tv-host) #game .timer{grid-area:timer;margin-bottom:24px}
-  body:not(.tv-host) #game .event{grid-area:event;margin:-10px auto 14px}
-  body:not(.tv-host) #game .stage{grid-area:stage;align-self:start;padding-top:0}
-  body:not(.tv-host) #game .controls{grid-area:controls;margin:0 0 12px}
-  body:not(.tv-host) #game .options{grid-area:options}
-  body:not(.tv-host) #game #mp-board{grid-area:board}
-  body:not(.tv-host) #game .items{grid-area:items}
-  body:not(.tv-host) #game #btn-next{grid-area:next}
-  body:not(.tv-host) #game .kbd-hint{grid-area:kbd;margin-top:22px}
-  body:not(.tv-host) #game .foot{grid-area:foot}
-  body:not(.tv-host) #game .opt{min-height:104px}
-  body:not(.tv-host) #game.n9 .opt .t{font-size:19px}
-  body:not(.tv-host) #game .reveal,body:not(.tv-host) #game .status{max-width:420px}
-  /* result and battle room: the score (room number) stays on the left, the lists scroll on the right */
-  body:not(.tv-host) #result.active,body:not(.tv-host) #lobby.active{display:grid;max-width:1060px;margin:0 auto;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:56px;
-    grid-template-rows:repeat(12,auto) 1fr;align-items:start}
-  body:not(.tv-host) #result > *,body:not(.tv-host) #lobby > *{grid-column:2}
-  body:not(.tv-host) #result > .result-head,body:not(.tv-host) #lobby > .result-head{grid-column:1;grid-row:1 / -1;position:sticky;top:24px;padding-top:34px}
+
+  /* the obi: a paper strip, title set top to bottom */
+  .hero{grid-area:obi;position:sticky;top:24px;height:calc(100vh - 48px);min-height:540px;padding:24px 0 20px;
+    display:grid;grid-template-columns:1fr auto auto auto 1fr;grid-template-rows:auto 1fr auto;
+    grid-template-areas:". disc disc disc ." ". copy title kick ." "foot foot foot foot foot";
+    color:var(--ink);border-radius:3px;box-shadow:0 26px 50px -24px rgba(0,0,0,.75);
+    background:linear-gradient(90deg,transparent 11px,rgba(29,20,14,.07) 11px 12px,transparent 12px),var(--paper)}   /* the fold where it wraps the sleeve */
+  .hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.16;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .hero .hero-clip{grid-area:disc;position:relative;top:auto;right:auto;width:auto;height:auto;overflow:visible;justify-self:center;margin:0 0 28px}
+  .hero .hero-disc{position:relative;right:auto;top:auto;width:calc(var(--obi) * .58);height:calc(var(--obi) * .58)}
+  .hero-disc .disc{box-shadow:0 7px 16px rgba(29,20,14,.35),inset 0 0 0 1px rgba(255,255,255,.05);animation-duration:9s}
+  .hero .disc-label{width:34%;height:34%;font-size:0;box-shadow:inset 0 0 0 3px rgba(0,0,0,.1)}
+  .hero .disc-label::after{content:"";width:16%;height:16%;border-radius:50%;background:var(--paper)}
+  .hero .kicker{grid-area:kick;writing-mode:vertical-rl;align-self:start;border:0;padding:0;border-radius:0;margin:4px 0 0 12px;
+    color:var(--red);font-size:12.5px;font-weight:700;letter-spacing:.42em}
+  .hero .title{grid-area:title;writing-mode:vertical-rl;align-self:start;margin:0;font-size:clamp(52px,min(9.2vh,6.6vw),86px);line-height:1;letter-spacing:.03em;
+    color:var(--ink);text-shadow:none;white-space:nowrap}
+  .hero .title br{display:none}
+  .hero .sub{display:none}
+  .obi-copy{display:block;grid-area:copy;writing-mode:vertical-rl;align-self:end;margin:0 10px 6px 0;font-size:13.5px;letter-spacing:.34em;line-height:1.6;color:rgba(29,20,14,.72)}
+  .obi-foot{grid-area:foot;display:flex;flex-direction:column;align-items:center;gap:5px;margin:22px 16px 0;padding-top:14px;border-top:1px solid rgba(29,20,14,.22);
+    font-size:11.5px;letter-spacing:.12em;color:rgba(29,20,14,.66);text-align:center}
+  .obi-n{white-space:nowrap}
+  .obi-n b{font-family:var(--serif);font-weight:900;font-size:calc(var(--obi) * .155);letter-spacing:.02em;color:var(--ink);margin:0 4px;vertical-align:-3px;font-variant-numeric:tabular-nums}
+  .obi-price{color:var(--red);font-weight:700}
+
+  /* step headings: a numeral, a label, a rule */
+  .sec.step{display:flex;align-items:baseline;gap:12px;margin:2px 0 16px;font-size:15px;letter-spacing:.16em;color:var(--cream)}
+  .sec.step i{display:block;width:auto;height:auto;background:none;border-radius:0;color:var(--gold);font-size:28px;line-height:.9;letter-spacing:0}
+  .sec.step::after{content:"";flex:1;height:1px;background:var(--hair);align-self:center;margin-left:4px}
+  #home .home-r .sec.step{margin-top:2px}
+  #home #seg-ans{margin-bottom:0}
+  #opts-wrap > .sec.step:not(:first-child){margin-top:34px}
+
+  /* the modes as a tracklist; the one picked is "now playing" */
+  .modes{gap:0}
+  .mode-group{display:flex;align-items:baseline;gap:12px;margin:24px 0 4px;padding:0 4px 9px;border-bottom:1px solid var(--hair);font-size:12.5px;letter-spacing:.22em;color:var(--muted)}
+  .mode-group:first-child{margin-top:0}
+  .mode-group::before{font-family:var(--serif);font-size:19px;font-weight:900;letter-spacing:.04em;color:var(--cream)}
+  .modes .mode-group:nth-of-type(1)::before{content:"A 面"}
+  .modes .mode-group:nth-of-type(2)::before{content:"B 面"}
+  .mode{gap:16px;background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:14px 8px 14px 4px;transition:background .15s}
+  .mode:active{transform:none}
+  .mode:hover{background:rgba(244,234,216,.035)}
+  .mode[aria-checked="true"]{background:rgba(255,90,60,.075);border-color:var(--hair)}
+  .mode:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .mode-no{width:30px;flex:none;align-self:flex-start;padding-top:2px;font-size:0;color:var(--dim)}
+  .mode-no::before{font-size:16px;letter-spacing:.02em}
+  .mode[data-mode="classic"] .mode-no::before{content:"A1"}
+  .mode[data-mode="survival"] .mode-no::before{content:"A2"}
+  .mode[data-mode="stage"] .mode-no::before{content:"A3"}
+  .mode[data-mode="daily"] .mode-no::before{content:"A4"}
+  .mode[data-mode="battle"] .mode-no::before{content:"B1"}
+  .mode[aria-checked="true"] .mode-no::before{content:"";display:block;width:16px;height:15px;margin-top:2px;
+    background:linear-gradient(var(--red),var(--red)) 0 100%/4px 60% no-repeat,linear-gradient(var(--red),var(--red)) 6px 100%/4px 100% no-repeat,linear-gradient(var(--red),var(--red)) 12px 100%/4px 45% no-repeat;
+    animation:eqbars 1.1s ease-in-out infinite}
+  @keyframes eqbars{0%,100%{background-size:4px 60%,4px 100%,4px 45%}33%{background-size:4px 100%,4px 38%,4px 80%}66%{background-size:4px 30%,4px 72%,4px 100%}}
+  .mode-body{gap:4px}
+  .mode-body b{font-size:18px;color:#ddd0ba}
+  .mode-body small{font-size:13px}
+  .mode[aria-checked="true"] .mode-body b{color:var(--cream)}
+  .mode-best{align-self:center;font-size:12.5px;font-variant-numeric:tabular-nums}
+  #battle-wrap{padding:4px 0 0 50px}
+  #battle-wrap > .sec:first-child{margin-top:18px}
+
+  /* what to play */
+  .tabs{display:flex;gap:28px;background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:0;margin:0 0 16px}
+  .tabs button{position:relative;padding:4px 0 12px;border-radius:0;font-size:15px;color:var(--muted)}
+  .tabs button:hover{color:var(--cream)}
+  .tabs button.on{background:none;color:var(--cream)}
+  .tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--cream)}
+  .chips.cats.themes .th-regions{flex-wrap:wrap;overflow:visible;gap:4px 2px;padding:0 0 6px;margin-bottom:4px;background:none;border:0;border-radius:0;-webkit-mask-image:none;mask-image:none}
+  .chips.cats.themes .th-regions button{flex:none;padding:6px 10px;border-radius:6px;font-size:13.5px}
+  .chips.cats.themes .th-regions button:not(.cur):hover{color:var(--cream)}
+  .chips.cats.themes .th-regions button.cur{background:rgba(244,234,216,.1);color:var(--cream)}
+  .chips.cats.themes .th-regions i{box-shadow:none;top:-4px}
+  .chips.cats.themes button{border-radius:6px;padding:10px 12px}
+  .pick-sum{margin-top:14px}
+  details.more{margin-top:28px;background:none;border:0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);border-radius:0}
+  details.more>summary{padding:16px 2px}
+  details.more>summary:hover .more-t{color:var(--gold)}
+  .more-body{padding:2px 0 22px;border-top:0}
+  .more-body > .sec:first-child{margin-top:8px}
+  .start-dock{margin:26px 0 0;padding:14px 0 20px;background:linear-gradient(180deg,rgba(20,16,13,0),var(--bg) 32%)}
+  .start-dock .start{font-size:19px;padding:19px}
+  #btn-start::before{content:"";display:inline-block;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-right:14px;vertical-align:0}
+  .dock-share{width:64px;border-radius:8px;background:var(--bg)}
+  #home-daily-board{margin-top:18px}
+  #home #daily-note{margin:0;padding:0;border:0;font-size:14px;line-height:1.8}
+  #home #daily-note::before{content:"今天的五首";display:block;margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--hair);font-size:15px;font-weight:700;letter-spacing:.16em;color:var(--cream)}
+
+  /* a friend's shared setup: a ticket across both columns */
+  #home .link-card{grid-area:link;margin:0 0 30px;padding:18px 22px;border:0;border-radius:4px;background:var(--paper);color:var(--ink);gap:14px 26px}
+  #home .lc-k{color:#c2401f}
+  #home .lc-body b{font-size:18px}
+  #home .lc-body small{color:rgba(29,20,14,.66)}
+  #home .lc-act{margin-left:auto;align-self:stretch;padding-left:24px;border-left:2px dashed rgba(29,20,14,.25)}
+  #home .lc-go{border-radius:6px}
+  #home .link-card .link{color:rgba(29,20,14,.7)}
+
+  /* the small print under the tracklist */
+  .home-b .howto{margin-top:36px}
+  .support-mini{margin:0;padding:14px 4px;border:0;border-bottom:1px solid var(--hair);border-radius:0;transition:background .15s}
+  .support-mini:hover{background:rgba(244,234,216,.03)}
+  .support-mini img{width:36px;height:36px;border-radius:8px}
+  .home-b .foot{text-align:left;margin-top:16px;padding-left:4px}
+
+  /* ===== game: the record in the middle of the screen, the answers beside it ===== */
+  body:not(.tv-host) #game.active{display:grid;max-width:clamp(1040px,72vw,1260px);margin:0 auto;min-height:calc(100vh - 36px);
+    grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);column-gap:clamp(40px,5.5vw,88px);
+    grid-template-rows:auto auto minmax(40px,auto) 1fr auto 1fr auto auto;
+    grid-template-areas:"hud hud" "timer timer" "event event" ". ." "stage play" ". ." "kbd kbd" "foot foot";align-items:center}
+  body:not(.tv-host):not(.tv-guest) #game.active{--rs:clamp(250px,min(46vh,29vw),490px)}
+  body:not(.tv-host) #game .hud{grid-area:hud;height:auto;padding:4px 0 12px}
+  body:not(.tv-host) #game .hud-quit{border-radius:8px;border-color:var(--line2)}
+  body:not(.tv-host) #game .hud-quit:hover{color:var(--cream)}
+  body:not(.tv-host) #game #hud-round{font-size:16px;letter-spacing:.04em}
+  body:not(.tv-host) #game #hud-score{font-size:30px}
+  body:not(.tv-host) #game .timer{grid-area:timer;height:3px;margin:0}
+  body:not(.tv-host) #game .event{grid-area:event;margin:14px auto 0;align-self:start}
+  body:not(.tv-host) #game .stage{grid-area:stage;align-self:center;padding-top:0;min-height:calc(var(--rs) + 26px + 124px)}
+  body:not(.tv-host) #game .status{min-height:64px;padding-top:12px;font-size:15px}
+  body:not(.tv-host) #game .reveal{padding-top:14px;max-width:460px}
+  body:not(.tv-host) #game .rv-title{font-size:30px;margin:6px 0 4px}
+  body:not(.tv-host) #game .rv-meta{font-size:14.5px}
+  body:not(.tv-host) #game .float-pts{font-size:46px}
+  body:not(.tv-host) .play-r{display:block;grid-area:play;min-width:0}
+  body:not(.tv-host) #game .controls{margin:0 0 12px}
+  body:not(.tv-host) #game .ctl{padding:10px;flex-direction:row;justify-content:center;gap:10px}
+  body:not(.tv-host) #game .ctl:not(:disabled):hover{border-color:rgba(244,234,216,.42)}
+  body:not(.tv-host) #game .opt{min-height:100px;border-radius:8px;background:rgba(244,234,216,.03);padding:22px 14px 16px}
+  body:not(.tv-host) #game .options:not(.done):not(.locked) .opt:not(.removed):hover{border-color:rgba(244,234,216,.5);background:rgba(244,234,216,.065)}
+  body:not(.tv-host) #game .opt.correct{background:rgba(62,207,142,.16)}
+  body:not(.tv-host) #game .opt.wrong{background:rgba(255,90,60,.14)}
+  body:not(.tv-host) #game .opt.picked{background:rgba(242,193,78,.12)}
+  body:not(.tv-host) #game .opt .k{display:block;left:11px;right:auto;top:9px;font-family:var(--serif);font-weight:900;font-size:12px;color:var(--dim)}
+  body:not(.tv-host) #game.n9 .opt{min-height:94px;padding:22px 10px 14px}
+  body:not(.tv-host) #game.n9 .opt .t{font-size:18.5px}
+  body:not(.tv-host) #game .items{margin-top:14px}
+  body:not(.tv-host) #game .item:not(:disabled):hover{border-color:var(--line2)}
+  body:not(.tv-host) #game #btn-next{margin-top:14px}
+  body:not(.tv-host) #game #mp-board{margin-top:16px}
+  body:not(.tv-host) #game .kbd-hint{grid-area:kbd;margin-top:18px}
+  body:not(.tv-host) #game .foot{grid-area:foot;margin-top:8px}
+
+  /* ===== result: the score and what's next on the left, this game's tracklist on the right ===== */
+  body:not(.tv-host) #result.active{display:grid;max-width:1160px;margin:0 auto;padding-top:26px;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:clamp(40px,5.5vw,88px);
+    grid-template-rows:auto auto auto 1fr;grid-template-areas:"head list" "again list" "home list" "sup list";align-items:start}
+  body:not(.tv-host) .res-r{display:block;grid-area:list;min-width:0}
+  body:not(.tv-host) #result .result-head{grid-area:head;text-align:left;padding:0}
+  body:not(.tv-host) #result #btn-again{grid-area:again;margin-top:24px}
+  body:not(.tv-host) #result #btn-home{grid-area:home}
+  body:not(.tv-host) #result #support-result{grid-area:sup;margin-top:18px;border-top:1px solid var(--hair)}
+  body:not(.tv-host) #result .kicker{display:block;border:0;border-radius:0;padding:0;margin:0 0 8px;font-size:12.5px;letter-spacing:.12em;line-height:1.7}
+  body:not(.tv-host) #result .rank{font-size:52px;margin:0 0 4px}
+  body:not(.tv-host) #result .rank-sub{margin:0 0 22px}
+  body:not(.tv-host) #result .bigscore{font-size:112px;letter-spacing:-.01em}
+  body:not(.tv-host) #result .grid-emoji{justify-content:flex-start;font-size:19px;margin:20px 0 0}
+  body:not(.tv-host) #result .stats{gap:0;margin-top:24px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+  body:not(.tv-host) #result .stat{background:none;border:0;border-radius:0;text-align:left;padding:14px 4px 14px 16px;border-left:1px solid var(--hair)}
+  body:not(.tv-host) #result .stat:first-child{border-left:0;padding-left:4px}
+  body:not(.tv-host) #result .stat b{font-size:26px}
+  body:not(.tv-host) #result .share{margin-top:16px}
+  body:not(.tv-host) #result .res-r > .sec:first-child,body:not(.tv-host) #result .res-r > div:not([hidden]) + .sec{margin-top:6px}
+  body:not(.tv-host) #result .res-r .sec{margin-top:6px}
+  #res-list{gap:0;counter-reset:trk;border-top:1px solid var(--hair)}
+  .song{gap:14px;background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:10px 4px;counter-increment:trk;transition:background .15s}
+  .song:hover{background:rgba(244,234,216,.03)}
+  .song::before{content:counter(trk,decimal-leading-zero);flex:none;width:24px;font-family:var(--serif);font-weight:900;font-size:15px;color:var(--dim)}
+  .song img,.song .noart{width:46px;height:46px;border-radius:3px}
+  .song .play:hover{border-color:var(--gold);color:var(--gold)}
+  .song .play.on:hover{color:var(--bg)}
+
+  /* ===== battle room: room number and the buttons on the left, players and settings on the right ===== */
+  body:not(.tv-host) #lobby.active{display:grid;max-width:1160px;margin:0 auto;padding-top:26px;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:clamp(40px,5.5vw,88px);
+    grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"head r" "start r" "wait r" "leave r" ". r";align-items:start}
+  body:not(.tv-host) .lb-r{display:block;grid-area:r;min-width:0}
+  body:not(.tv-host) #lobby .result-head{grid-area:head;text-align:left;padding:0}
+  body:not(.tv-host) #lobby .room-code{padding-left:0;font-size:96px}
+  body:not(.tv-host) #lobby .kicker{border:0;border-radius:0;padding:0;margin:0;font-size:12.5px;letter-spacing:.2em}
+  body:not(.tv-host) #lobby .tv-join{justify-content:flex-start}
+  body:not(.tv-host) #lobby #lb-start{grid-area:start;margin-top:24px}
+  body:not(.tv-host) #lobby #lb-wait{grid-area:wait;margin-top:24px}
+  body:not(.tv-host) #lobby #lb-leave{grid-area:leave}
+  body:not(.tv-host) #lobby .lb-r > .sec:first-child{margin-top:6px}
 }
+@media (min-width:960px) and (prefers-reduced-motion:reduce){.mode[aria-checked="true"] .mode-no::before{animation:none}}
 </style>
 </head>
 <body>
@@ -540,6 +720,8 @@ body.tv-host .support-mini{display:none}
     <div class="kicker">華語金曲 · 猜歌王</div>
     <h1 class="title">耳熟<br><em>能詳</em></h1>
     <p class="sub">聽一小段旋律，猜出是哪首歌。<br>收錄 <b id="bank-count">0</b> 首華語、台語、粵語、西洋、日韓金曲，也能依主題（影視、動漫、YOYO 兒歌…）或單一歌手出題，還能投到電視開派對。</p>
+    <p class="obi-copy">聽一小段旋律，猜出是哪首歌</p>
+    <div class="obi-foot"><span class="obi-n">收錄<b class="bank-n">0</b>首</span><span class="obi-price">定價　免費</span><span class="obi-by">codegi 出品</span></div>
   </div>
 
   <div class="link-card" id="link-card" hidden>
@@ -582,8 +764,8 @@ body.tv-host .support-mini{display:none}
   <div id="battle-wrap" hidden>
     <h2 class="sec">對戰方式</h2>
     <div class="seg seg2" id="seg-mpm">
-      <button data-m="tv"><b>📺 主持模式</b><small>手機投到電視放歌，大家用手機作答</small></button>
-      <button data-m="online"><b>📱 線上對戰</b><small>各自用手機聽歌、作答，不用同一個地方</small></button>
+      <button data-m="tv"><b><span class="emo">📺 </span>主持模式</b><small>手機投到電視放歌，大家用手機作答</small></button>
+      <button data-m="online"><b><span class="emo">📱 </span>線上對戰</b><small>各自用手機聽歌、作答，不用同一個地方</small></button>
     </div>
     <button class="link tv-help-link" id="btn-tv-help" type="button">📺 怎麼投到電視？看主持模式說明</button>
     <div class="mp-box">
@@ -620,8 +802,8 @@ body.tv-host .support-mini{display:none}
     <h2 class="sec step"><i>3</i>作答方式</h2>
     <div class="seg seg3" id="seg-ans">
       <button data-ans="choice"><b>選擇題</b><small>點出歌名</small></button>
-      <button data-ans="type"><b>⌨ 打字</b><small>打出歌名 · 分數 ×1.6</small></button>
-      <button data-ans="work"><b>🎬 猜劇名</b><small>聽主題曲選出劇名、片名</small></button>
+      <button data-ans="type"><b><span class="emo">⌨ </span>打字</b><small>打出歌名 · 分數 ×1.6</small></button>
+      <button data-ans="work"><b><span class="emo">🎬 </span>猜劇名</b><small>聽主題曲選出劇名、片名</small></button>
     </div>
     <details class="more" id="more-opts">
     <summary><span class="more-t">難度與更多設定</span><span class="more-v" id="more-sum"></span></summary>
@@ -750,6 +932,7 @@ body.tv-host .support-mini{display:none}
       <button class="link rv-flag" id="btn-notchorus" hidden>這段不是副歌？按這裡回報</button>
     </div>
   </div>
+  <div class="play-r">
   <div class="controls" id="controls">
     <button class="ctl" id="btn-replay" disabled>↺ 重播</button>
     <button class="ctl ctl-ext" id="btn-extend" disabled><b>＋ 聽長一點</b><small id="ext-sub"></small></button>
@@ -762,6 +945,7 @@ body.tv-host .support-mini{display:none}
     <button class="item" data-item="skip">↻ 換一首 <b>1</b></button>
   </div>
   <button class="start next" id="btn-next" hidden>下一首 →</button>
+  </div>
   <div class="kbd-hint">空白鍵 播放 · 1–9 選答案 · E 聽長一點 · Enter 下一首</div>
   <p class="foot"><button class="link" id="btn-diag">沒聲音？點這裡檢查</button></p>
 </section>
@@ -779,6 +963,7 @@ body.tv-host .support-mini{display:none}
     </div>
     <button class="start ghost share" id="lb-share">邀請朋友（複製連結）</button>
   </div>
+  <div class="lb-r">
   <h2 class="sec" id="lb-count">玩家</h2>
   <ul class="players" id="lb-players"></ul>
   <h2 class="sec">這局的設定</h2>
@@ -787,8 +972,8 @@ body.tv-host .support-mini{display:none}
     <p class="mp-hint" style="margin:10px 2px 0">房主可以直接在下面調整，所有人會同步看到。</p>
     <h2 class="sec">對戰方式</h2>
     <div class="seg seg2" id="lb-mpm">
-      <button data-m="tv"><b>📺 主持模式</b><small>這台投到電視放歌，大家用手機作答</small></button>
-      <button data-m="online"><b>📱 線上對戰</b><small>各自用手機聽歌、作答</small></button>
+      <button data-m="tv"><b><span class="emo">📺 </span>主持模式</b><small>這台投到電視放歌，大家用手機作答</small></button>
+      <button data-m="online"><b><span class="emo">📱 </span>線上對戰</b><small>各自用手機聽歌、作答</small></button>
     </div>
     <label class="check" id="lb-hp-wrap"><input type="checkbox" id="lb-hp"><span><b>房主也一起作答計分</b><small id="lb-hp-note">在大螢幕上點選項，畫面不會標出你選哪個</small></span></label>
     <button class="link tv-help-link" id="lb-tv-help" type="button">📺 怎麼投到電視？看說明</button>
@@ -815,6 +1000,7 @@ body.tv-host .support-mini{display:none}
     <li>同分時，答對首數多的人贏；再同分，答對花的總時間短的人贏。</li>
   </ul>
   </details>
+  </div>
   <button class="start" id="lb-start">開始對戰</button>
   <p class="daily-note" id="lb-wait" hidden>等房主按開始…</p>
   <button class="start ghost" id="lb-leave">離開房間</button>
@@ -832,6 +1018,7 @@ body.tv-host .support-mini{display:none}
     <div class="stats" id="res-stats"></div>
     <button class="start ghost share" id="btn-share" hidden>分享成績圖</button>
   </div>
+  <div class="res-r">
   <div id="res-board-wrap" hidden>
     <h2 class="sec">最終排名</h2>
     <ol class="mpboard final" id="res-board"></ol>
@@ -847,6 +1034,7 @@ body.tv-host .support-mini{display:none}
   </div>
   <h2 class="sec">這局的歌 · 點 ▶ 重聽</h2>
   <ul class="songlist" id="res-list"></ul>
+  </div>
   <button class="start" id="btn-again">再玩一局</button>
   <button class="start ghost" id="btn-home">回主選單</button>
   <a class="support-mini" id="support-result" href="https://portaly.cc/codegi/support" target="_blank" rel="noopener">
@@ -1718,6 +1906,7 @@ function rangeLabel(y0, y1){ return y0 <= MINY && y1 >= MAXY ? '全部年代' : 
 function bestKey(mode, diff, nopt, y0, y1, clip, tl, sel){ return ['best5', mode, diff, nopt === 'type' ? 'T' : nopt, y0, y1, clip || 'random', tl || 0, Array.isArray(sel) ? sel.slice().sort().join('') : selKey(sel || selNow())].join('_'); }
 function renderHome(){
   $('#bank-count').textContent = BANK.length;
+  $$('.bank-n').forEach(e => { e.textContent = BANK.length; });
   $('#ver').textContent = `版本 ${BUILD}`;
   const nRep = Object.keys(notChorus).length;
   $('#reports-wrap').hidden = !nRep;

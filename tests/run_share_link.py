@@ -7,7 +7,7 @@ B  opening a link: the settings follow it, the address bar is cleaned, a card sa
    a returning player can go back to their own settings; changing anything puts the card away
 C  ?daily and ?room links aren't treated as setup links
 D  the result screen shares a link with the same theme and rules; the home share button copies the current setup
-E  computer screen: home, game and result use two columns; a phone keeps one column with the start button pinned;
+E  computer screen: home has the title strip and two columns, game and result two columns; a phone keeps one column with the start button pinned;
    a long 闖關 result wraps its squares a stage at a time
 """
 import re, sys, os, urllib.parse
@@ -128,7 +128,7 @@ with sync_playwright() as p:
     check("E: result — score on the left, songs on the right", l["x"] + l["width"] <= r["x"] + 1 and abs(l["y"] - r["y"]) < 200, f"{l['x']:.0f}+{l['width']:.0f} / {r['x']:.0f}")
     pg.click("#share-close"); pg.click("#btn-home"); pg.wait_for_selector("#home.active")
     l, r, h = box(pg, ".home-l"), box(pg, ".home-r"), box(pg, ".hero")
-    check("E: home — 玩法 left, 出題範圍 right, under the title", l["x"] + l["width"] <= r["x"] and abs(l["y"] - r["y"]) < 5 and h["width"] > l["width"] + r["width"], f"{l} {r}")
+    check("E: home — the title strip on the left, then 玩法, then 出題範圍, all from the top", h["x"] + h["width"] <= l["x"] and l["x"] + l["width"] <= r["x"] and abs(l["y"] - r["y"]) < 5 and h["y"] <= l["y"] + 5, f"{h} {l} {r}")
     d = box(pg, "#btn-start")
     check("E: home — the start button is in the right column and on screen", d["x"] >= r["x"] - 1 and d["y"] + d["height"] <= 900 + 1, str(d))
     pg.click("#btn-start"); ready(pg); pg.click("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
