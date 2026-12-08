@@ -7,6 +7,8 @@ B  opening a link: the settings follow it, the address bar is cleaned, a card sa
    a returning player can go back to their own settings; changing anything puts the card away
 C  ?daily and ?room links aren't treated as setup links
 D  the result screen shares a link with the same theme and rules; the home share button copies the current setup
+F  a result link carries the songs and a seed: the friend gets the same songs in the same order, with the
+   same clips, choices and events; only their first game; and not once they change the setup
 E  computer screen: home has a masthead over two columns, game and result two columns; a phone keeps one column with the start button pinned;
    a long 闖關 result wraps its squares a stage at a time
 """
@@ -118,15 +120,69 @@ with sync_playwright() as p:
         pg.click("#btn-next")
     pg.wait_for_selector("#result.active", timeout=15000)
     u = pg.evaluate("__erg.shareUrl(__erg.G)"); t = pg.evaluate("__erg.shareText(__erg.G)")
-    check("D: the result link carries theme and rules", u.endswith("?theme=jp-anime&diff=easy"), u)
+    check("D: the result link carries theme and rules", "?theme=jp-anime&diff=easy&q=" in u, u)
     check("D: the share text holds that link", u in t, t.splitlines()[-1])
     pg.click("#btn-share"); pg.wait_for_selector("#share-modal:not([hidden])", timeout=10000)
     check("D: the share picture still draws", pg.evaluate("document.querySelector('#share-img').naturalWidth || 0") > 0 or pg.locator("#share-img").is_visible())
 
+    pg.click("#share-close")
+    c.close()
+
+    # ---- F: the same songs ----
+    def play_round(pg, log):
+        ready(pg); close_modal(pg); ready(pg)
+        log.append(pg.evaluate("[__erg.R.song.key, __erg.R.options.map(o => o.key).join('/'), __erg.R.start, __erg.R.event || '']"))
+        pg.click("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
+        pg.locator("#options .opt").nth(len(log) % 3).click(); pg.wait_for_timeout(120)
+    def play_game(pg):
+        log = []
+        pg.click("#btn-start"); pg.wait_for_selector("#game.active")
+        for i in range(10):
+            play_round(pg, log)
+            pg.click("#btn-next")
+        pg.wait_for_selector("#result.active", timeout=15000); close_modal(pg)
+        return log
+    c, pg = ctx(b); go(pg, "&theme=zh-idol,zh-film&diff=easy")
+    mine = play_game(pg)
+    url = pg.evaluate("__erg.shareUrl(__erg.G)")
+    q = url[url.index("?") + 1:]
+    check("F: the result link carries the 10 songs and a seed", re.search(r"[?&]q=([0-9a-z]+\.){9}[0-9a-z]+(&|$)", url) and re.search(r"[?&]s=[0-9a-z]+", url), url)
+    check("F: every song has its own code", pg.evaluate("new Set(__erg.BANK.map(__erg.songCode)).size === __erg.BANK.length"))
+    pg.click("#btn-again"); pg.wait_for_selector("#game.active"); ready(pg); close_modal(pg); ready(pg)
+    nxt = pg.evaluate("__erg.R.song.key")
+    c.close()
+    c, pg = ctx(b); go(pg, "&" + q)
+    check("F: the friend's card says it's the same songs", "同樣的 10 首歌" in pg.inner_text("#link-sub"), pg.inner_text("#link-sub"))
+    theirs = play_game(pg)
+    check("F: same songs in the same order", [m[0] for m in mine] == [t[0] for t in theirs], str([(m[0], t[0]) for m, t in zip(mine, theirs) if m[0] != t[0]][:3]))
+    check("F: same choices", [m[1] for m in mine] == [t[1] for t in theirs])
+    check("F: same clips", [m[2] for m in mine] == [t[2] for t in theirs], str([(m[2], t[2]) for m, t in zip(mine, theirs)][:4]))
+    check("F: same events", [m[3] for m in mine] == [t[3] for t in theirs], str([m[3] for m in mine]))
+    u2 = pg.evaluate("__erg.shareUrl(__erg.G)")
+    check("F: the friend's own result shares that same game", u2[u2.index("?") + 1:] == q, u2)
+    pg.click("#btn-again"); pg.wait_for_selector("#game.active"); ready(pg); close_modal(pg); ready(pg)
+    again = pg.evaluate("__erg.G.history.length === 0 && __erg.G.bag.slice(0, 10).map(s => s.key)")
+    check("F: 再玩一局 after it is a new game", pg.evaluate("__erg.R.song.key") not in [m[0] for m in mine], pg.evaluate("__erg.R.song.key"))
+    c.close()
+    c, pg = ctx(b); go(pg, "&" + q)
+    pg.click('#tabs-by button[data-by="lang"]')
+    pg.click("#btn-start"); pg.wait_for_selector("#game.active"); ready(pg); close_modal(pg); ready(pg)
+    check("F: a friend who changes the setup first gets their own songs", pg.evaluate("__erg.G.seed") not in q and pg.evaluate("__erg.R.song.key") != mine[0][0] or pg.evaluate("__erg.G.sel.by") == "lang", pg.evaluate("[__erg.G.sel.by, __erg.G.seed]"))
+    c.close()
+
+    c, pg = ctx(b); go(pg, "&theme=jp-anime&diff=easy")
+    pg.click("#btn-start"); pg.wait_for_selector("#game.active")
+    for i in range(10):
+        ready(pg); close_modal(pg); ready(pg)
+        pg.click("#record"); pg.wait_for_selector("#options:not(.locked)", timeout=8000)
+        pg.locator("#options .opt").nth(0).click(); pg.wait_for_timeout(150)
+        pg.click("#btn-next")
+    pg.wait_for_selector("#result.active", timeout=15000)
+
     # ---- E: computer screen ----
     l, r = box(pg, "#result .result-head"), box(pg, "#res-list")
     check("E: result — score on the left, songs on the right", l["x"] + l["width"] <= r["x"] + 1 and abs(l["y"] - r["y"]) < 200, f"{l['x']:.0f}+{l['width']:.0f} / {r['x']:.0f}")
-    pg.click("#share-close"); pg.click("#btn-home"); pg.wait_for_selector("#home.active")
+    pg.click("#btn-home"); pg.wait_for_selector("#home.active")
     l, r, h = box(pg, ".home-l"), box(pg, ".home-r"), box(pg, ".hero")
     check("E: home — a masthead across the top, 玩法 left and 出題範圍 right under it", h["y"] + h["height"] <= l["y"] and l["x"] + l["width"] <= r["x"] and abs(l["y"] - r["y"]) < 5 and h["width"] > l["width"] + r["width"] and h["height"] < 160, f"{h} {l} {r}")
     d = box(pg, "#btn-start")

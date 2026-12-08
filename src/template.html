@@ -1573,12 +1573,21 @@ function playRange(audio, from, to, cb = {}){
   audio.muted = false;
   try { audio.volume = 1; } catch(e){}
   if (audio.readyState >= 1){ [from, to] = fitRange(audio, from, to); try { audio.currentTime = from; } catch(e){} }
-  let p;
+  const at0 = +audio.currentTime || 0;
+  let p, started = false;
   try { p = audio.play(); } catch(e){ p = Promise.reject(e); }
-  const slow = setTimeout(() => { if (token === player.token && cb.onSlow) cb.onSlow(); }, 6000);
-  Promise.resolve(p).then(async () => {
-    clearTimeout(slow);
-    if (token !== player.token) return;
+  /* Some phones (iPhone Safari on a slow connection) start the sound but never settle play()'s promise:
+     then the question sat on 「音樂載入較慢」 with the answers locked while the whole 30 s preview played.
+     The sound itself starting — the 'playing' event, or the time moving on — counts as started too. */
+  const moving = () => !audio.paused && audio.readyState >= 2 && audio.currentTime > at0 + .05;
+  const onEv = e => { if (token !== player.token) return off(); if (e && e.type === 'playing' ? !audio.paused : moving()) begin(); };
+  const poll = setInterval(onEv, 250);
+  const off = () => { clearInterval(poll); audio.removeEventListener('playing', onEv); audio.removeEventListener('timeupdate', onEv); };
+  audio.addEventListener('playing', onEv); audio.addEventListener('timeupdate', onEv);
+  const slow = setTimeout(() => { if (token !== player.token || started) return; if (moving()) begin(); else if (cb.onSlow) cb.onSlow(); }, 6000);
+  const begin = async () => {
+    if (started || token !== player.token) return;
+    started = true; off(); clearTimeout(slow);
     [from, to] = fitRange(audio, from, to);
     if (audio.currentTime < from - .4 || audio.currentTime > from + 1.5){ audio.currentTime = from; await waitEvent(audio, 'seeked', 4000); }
     if (token !== player.token) return;
@@ -1594,9 +1603,10 @@ function playRange(audio, from, to, cb = {}){
       player.raf = requestAnimationFrame(tick);
     };
     tick();
-  }).catch(err => {
-    clearTimeout(slow);
-    if (token !== player.token) return;
+  };
+  Promise.resolve(p).then(begin).catch(err => {
+    if (started || token !== player.token) return;                // it's playing anyway, or another clip took over
+    off(); clearTimeout(slow);
     cb.onError && cb.onError(err);
   });
 }
@@ -1770,7 +1780,13 @@ settings.y1 = Math.max(settings.y0, Math.min(MAXY, +settings.y1 || MAXY));
    ?theme=zh-idol,zh-film · ?singer=周杰倫 · ?lang=zh,tw, plus ans=type|work, mode=survival|stage, diff=easy|hard,
    opt=4|6, sec=0|10|15|30, clip=chorus, y=1990-2005 (y=1990- : up to the newest song).
    Whoever opens one gets the same game (what the link leaves out goes back to the default); their own saved settings stay saved. */
-const SETUP_KEYS = ['theme', 'singer', 'lang', 'ans', 'mode', 'diff', 'opt', 'sec', 'clip', 'y'];
+const SETUP_KEYS = ['theme', 'singer', 'lang', 'ans', 'mode', 'diff', 'opt', 'sec', 'clip', 'y', 'q', 's'];
+/* A song's code in a link: a hash of its title and singer, so it stays the same when songs are added to the bank. */
+const songCode = s => hashStr('song|' + s.key).toString(36);
+let BY_CODE = null;
+function songByCode(c){ if (!BY_CODE) BY_CODE = new Map(BANK.map(s => [songCode(s), s])); return BY_CODE.get(c) || null; }
+const LINK_SONGS = 20;                                       // a long 生存／闖關 game shares its first 20 songs
+const randSeed = () => Math.floor(cryptoRnd() * 2176782336).toString(36);
 function setupQuery(o){
   if (o.mode === 'daily') return '?daily';
   const sel = o.sel || {}, q = [], list = a => a.map(encodeURIComponent).join(',');
@@ -1784,6 +1800,8 @@ function setupQuery(o){
   if (o.tlimit != null && TIME_OPTS.includes(+o.tlimit) && +o.tlimit !== 20) q.push('sec=' + o.tlimit);
   if (o.clip === 'chorus') q.push('clip=chorus');
   if (o.y0 && o.y1 && (o.y0 !== Y_DEF || o.y1 < MAXY)) q.push('y=' + o.y0 + '-' + (o.y1 >= MAXY ? '' : o.y1));
+  if (o.songs && o.songs.length) q.push('q=' + o.songs.slice(0, LINK_SONGS).map(songCode).join('.'));   // the same songs, in the same order
+  if (o.seed) q.push('s=' + o.seed);                                                                     // ...with the same clips, choices and events
   return q.length ? '?' + q.join('&') : '';
 }
 function parseSetup(search){
@@ -1807,6 +1825,9 @@ function parseSetup(search){
   if (['4', '6', '9'].includes(dec(p.opt))) o.nopt = +dec(p.opt);
   if (dec(p.sec) !== '' && TIME_OPTS.includes(+dec(p.sec))) o.tlimit = +dec(p.sec);
   if (['chorus', 'random'].includes(dec(p.clip))) o.clip = dec(p.clip);
+  const songs = dec(p.q).split(/[.,]/).map(c => songByCode(c.trim().toLowerCase())).filter(Boolean);
+  if (songs.length) o.songs = songs.slice(0, LINK_SONGS);
+  if (/^[0-9a-z]{1,12}$/.test(dec(p.s).toLowerCase())) o.seed = dec(p.s).toLowerCase();
   const y = /^(\d{4})?\s*[-~]?\s*(\d{4})?$/.exec(dec(p.y));
   if (y && (y[1] || y[2])){
     const c = v => Math.max(MINY, Math.min(MAXY, +v));
@@ -1822,18 +1843,26 @@ const LINK = (() => {
   const o = parseSetup(qs);
   if (!o) return null;
   const mine = store.get('settings', null) ? JSON.parse(JSON.stringify(settings)) : null;
-  Object.assign(settings, { mode: 'classic', diff: 'normal', nopt: 9, tlimit: 20, clip: 'random', answer: 'choice', y0: Y_DEF, y1: MAXY }, o);
+  const { songs, seed, ...rules } = o;
+  Object.assign(settings, { mode: 'classic', diff: 'normal', nopt: 9, tlimit: 20, clip: 'random', answer: 'choice', y0: Y_DEF, y1: MAXY }, rules);
   // take the setup out of the address bar: a reload shows the player's own settings again
   try {
     const rest = qs.replace(/^\?/, '').split('&').filter(kv => kv && !SETUP_KEYS.includes(kv.split('=')[0].toLowerCase())).join('&');
     history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
   } catch(e){}
-  return { mine, shown: true };
+  return { mine, shown: true, songs: songs || null, seed: seed || null, q: null, used: false };   // q: the setup as a link, set on the first home render
 })();
 function curSetup(){ return { mode: settings.mode, sel: selNow(), answer: settings.answer, diff: settings.diff, nopt: settings.nopt, tlimit: settings.tlimit, clip: settings.clip, y0: settings.y0, y1: settings.y1 }; }
 function gameSetup(g){
   return { mode: g.daily ? 'daily' : g.mode === 'battle' ? 'classic' : g.mode, sel: g.sel, answer: g.sel && g.sel.ask === 'work' ? 'work' : g.typing ? 'type' : 'choice',
-    diff: g.diff, nopt: g.nopt, tlimit: g.tlimit, clip: g.chorus ? 'chorus' : 'random', y0: g.y0, y1: g.y1 };
+    diff: g.diff, nopt: g.nopt, tlimit: g.tlimit, clip: g.chorus ? 'chorus' : 'random', y0: g.y0, y1: g.y1,
+    songs: (g.history || []).map(h => h.song), seed: g.seed || null };
+}
+/* the friend's songs, when the game about to start is the one the link shared (and only for its first game) */
+function linkSongsFor(sel, poolArr){
+  if (!LINK || !LINK.songs || LINK.used || LINK.q !== setupQuery(curSetup())) return null;
+  LINK.used = true;
+  return LINK.songs.map(s => poolArr.find(x => x.id === s.id) || (sel.ask === 'work' && s.work ? asWork(s) : s));
 }
 
 /* ================= home screen ================= */
@@ -2079,12 +2108,14 @@ $('#seg-n').addEventListener('click', e => { const b = e.target.closest('button'
 function saveSettings(){ if (LINK) LINK.shown = false; store.set('settings', settings); renderHome(); mpSettingsChanged(); }
 /* a friend's shared setup: what it is, start it in one tap, or go back to your own settings */
 function renderLinkCard(){
+  if (LINK && LINK.q == null) LINK.q = setupQuery(curSetup());
   const on = !!(LINK && LINK.shown) && settings.mode !== 'battle' && settings.mode !== 'daily';
   $('#link-card').hidden = !on;
   if (!on) return;
   const sel = selNow();
   $('#link-sum').textContent = (sel.by === 'theme' ? '主題：' : sel.by === 'singer' ? '歌手：' : '語言：') + selLabel(sel);
-  $('#link-sub').textContent = [MODES[settings.mode].name, settings.answer === 'type' ? '打字作答' : settings.answer === 'work' ? '' : '選擇題', $('#more-sum').textContent].filter(Boolean).join(' · ');
+  const same = LINK.songs ? (settings.mode === 'classic' && LINK.songs.length >= 10 ? '同樣的 10 首歌' : `和朋友一樣的 ${LINK.songs.length} 首歌開場`) : '';
+  $('#link-sub').textContent = [MODES[settings.mode].name, same, settings.answer === 'type' ? '打字作答' : settings.answer === 'work' ? '' : '選擇題', $('#more-sum').textContent].filter(Boolean).join(' · ');
   $('#link-undo').hidden = !LINK.mine;
 }
 $('#link-go').addEventListener('click', () => $('#btn-start').click());
@@ -2147,6 +2178,12 @@ function dropNext(){
   audioPool.els.forEach(a => { if (a._g === n) audioPool.release(a); });
   (n.blobs || []).forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} });
 }
+/* where a random clip starts: the same for everyone playing the same daily challenge or shared game */
+function clipStart(g, song){
+  const sk = g.daily ? g.dateKey : g.seed, srng = sk ? mulberry32(hashStr(sk + '#start#' + song.key)) : cryptoRnd;
+  const baseMax = g.cfg.clips[g.cfg.clips.length - 1];
+  return Math.round((0.8 + srng() * Math.max(0, 29 - baseMax - 1.2)) * 10) / 10;
+}
 function prepareNext(g){
   dropNext();
   if (g.daily || g.mode === 'stage' || g.mode === 'battle' || g.mode !== settings.mode || mp.code) return;
@@ -2155,6 +2192,7 @@ function prepareNext(g){
   for (const q of g.queue.splice(0)){                   // this game's unplayed songs open the next one
     if (!n.poolIds.has(q.song.id)){ audioPool.release(q.audio); continue; }
     q.audio._g = n;
+    if (!q.chorus) q.start = clipStart(n, q.song);      // its clip follows the next game's seed
     n.queue.push(q); n.played.add(q.song.id);
     const bi = (g.blobs || []).indexOf(q.audio.src);
     if (bi >= 0){ n.blobs.push(g.blobs[bi]); g.blobs.splice(bi, 1); }
@@ -2187,14 +2225,20 @@ function makeGame(){
   const nopt = daily ? 9 : settings.nopt;
   const y0 = daily ? MINY : settings.y0, y1 = daily ? MAXY : settings.y1;
   const poolArr = daily ? BANK.filter(s => s.cat === 'zh' && isMain(s) && !hasTag(s, 'anime')) : poolSel(sel, y0, y1);
-  let bag;
+  let bag, seed = null;
   if (daily){
     bag = dailyOrder(poolArr, todayKey());
   } else {
     bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])));
+    const first = linkSongsFor(sel, poolArr);                       // a friend's shared game: their songs, in their order
+    if (first){
+      const same = x => first.some(f => f.id === x.id || (x.asWork && f.work && workId(f) === workId(x)));
+      bag = first.concat(bag.filter(x => !same(x)));
+    }
+    seed = (first && LINK.seed) || randSeed();                      // clip starts, choices and events follow it, so a shared game plays the same
   }
   return {
-    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
+    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, seed, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
     rounds: MODES[mode].rounds, roundNo: 0, score: 0, combo: 0, maxCombo: 0,
     lives: mode === 'survival' ? 3 : 0, level: 0, correct: 0,
     items: { cut: 1, free: 1, skip: 1 },
@@ -2288,9 +2332,7 @@ async function prepareSong(g, song){
     chorus = { cs: ch.cs, ce: ch.ce, via: ch.via };
     start = ch.cs;                                       // play from the moment the chorus starts
   } else {
-    const srng = g.daily ? mulberry32(hashStr(g.dateKey + '#start#' + song.key)) : cryptoRnd;
-    const baseMax = g.cfg.clips[g.cfg.clips.length - 1];
-    start = Math.round((0.8 + srng() * Math.max(0, 29 - baseMax - 1.2)) * 10) / 10;
+    start = clipStart(g, song);
   }
   const audio = audioPool.take();
   audio._g = g;                                         // whose song this element holds (see newGame)
@@ -2519,7 +2561,7 @@ async function nextRound(isSkip){
     return showModal('題庫不夠', `${what}目前找不到可播放的試聽` + (busy ? '：Apple Music 查歌暫時忙碌，過一兩分鐘再開一局就好。'
       : by === 'lang' ? '，換個年代試試。' : '，多選幾個或放寬年代試試。') + lookupStats(), [{ label: '回主選單', primary: true, fn: goHome }]);
   }
-  const rng = g.daily ? mulberry32(hashStr(g.dateKey + '#' + it.song.key)) : cryptoRnd;
+  const sk = g.daily ? g.dateKey : g.seed, rng = sk ? mulberry32(hashStr(sk + '#' + it.song.key)) : cryptoRnd;   // choices and events: the same in a shared game
   R = {
     ...it, rng, clipIdx: 0, penalty: 0, usedFree: false, played: false, answered: false, t0: 0,
     event: null, start: 0, options: [], removed: new Set()
@@ -2744,7 +2786,7 @@ function answer(idx, viaClick){
     if (G.mode === 'stage') G.stageScore += pts;
     G.maxCombo = Math.max(G.maxCombo, G.combo);
     if (G.mode !== 'battle') sfx.ok();
-    if (R.event === 'chest'){ gotItem = randomItem(); }
+    if (R.event === 'chest'){ gotItem = randomItem(R.rng); }
   } else {
     G.combo = 0;
     if (G.mode === 'battle' && idx != null && G.mpWrong){ pts = -Math.min(G.mpWrong, G.score); G.score += pts; }   // hard mode: a wrong guess costs points
@@ -2830,7 +2872,7 @@ function revealAnswer(idx, ok, pts, elapsed, viaClick, gotItem){
     playRange(a, R.start, Math.min(R.start + 14, 30), { onProgress: setRing, onEnd: () => setRing(1), onError: () => {} });
   }
 }
-function randomItem(){ const keys = Object.keys(G.items); const k = keys[Math.floor(cryptoRnd() * keys.length)]; G.items[k]++; return k; }
+function randomItem(r = cryptoRnd){ const keys = Object.keys(G.items); const k = keys[Math.floor(r() * keys.length)]; G.items[k]++; return k; }
 
 /* ---- items ---- */
 function renderItems(disableAll){
@@ -3312,7 +3354,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

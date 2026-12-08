@@ -55,7 +55,7 @@ with sync_playwright() as p:
     check("result: says 猜劇名", "猜劇名" in B.inner_text("#res-kicker"), B.inner_text("#res-kicker"))
     lst = B.inner_text("#res-list")
     check("result: the list names each work", all(w in lst for w in all_works), lst[:200])
-    check("result: the share link carries 猜劇名", B.evaluate("__erg.shareUrl(__erg.G)").endswith("ans=work"), B.evaluate("__erg.shareUrl(__erg.G)"))
+    check("result: the share link carries 猜劇名", "&ans=work&q=" in B.evaluate("__erg.shareUrl(__erg.G)"), B.evaluate("__erg.shareUrl(__erg.G)"))
     b.close()
 
 fails = [r for r in results if not r]

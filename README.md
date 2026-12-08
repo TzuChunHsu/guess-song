@@ -77,7 +77,7 @@
 
 ### 帶題目的分享連結
 
-成績圖的 QR code、複製的文字和首頁的分享鈕，都會帶上這局的設定，朋友打開就是同一組題目（同主題／歌手／語言、同樣的作答方式和難度）：
+成績圖的 QR code、複製的文字和首頁的分享鈕，都會帶上這局的設定（同主題／歌手／語言、同樣的作答方式和難度）：
 
 | 參數 | 意思 | 例子 |
 | --- | --- | --- |
@@ -87,6 +87,9 @@
 | `ans` | `type` 打字、`work` 猜劇名（不寫是選擇題） | `?theme=zh-film&ans=work` |
 | `mode` | `survival` 生存、`stage` 闖關（不寫是經典十題） | `?theme=zh-ktv&mode=survival` |
 | `diff` `opt` `sec` `clip` `y` | 難度 easy/hard、選項 4/6、秒數 0/10/15/30、`chorus` 只出副歌、年代 `1990-2005`（`1990-` 到最新） | `?lang=yue&diff=hard&y=1990-` |
+| `q` `s` | 這局的歌（每首一個代碼，照出題順序）和種子：片段從哪裡開始、選項、事件都跟著種子走 | 成績圖的連結會自動帶 |
+
+成績圖和結算的分享連結還會帶上這局的歌和種子，朋友打開玩到的是**同一組題目**：同樣的歌、同樣的順序、同樣的片段、同樣的選項和事件（生存、闖關最多帶前 20 首，之後照常出題）。只有打開連結後的第一局是這組歌，「再玩一局」或先改了設定就照常出題。首頁的分享鈕還沒玩過，只帶設定。歌的代碼是歌名＋歌手算出來的，題庫加歌也不會變。
 
 連結沒寫的設定一律用預設值。打開後首頁上方會出現「朋友分享的題目」卡片，可以直接開始；原本就玩過的人可以按「改用我原本的設定」，自己的設定不會被連結蓋掉（之後動了任何設定才會存）。網址列的參數讀完就拿掉，重新整理會回到自己的設定。每日挑戰還是 `?daily`，好友對戰還是房間的邀請連結。
 
@@ -216,6 +219,7 @@ python3 tests/run_battle_work.py index.html src/bank.txt    # 好友對戰猜劇
 python3 tests/run_reports.py index.html src/bank.txt        # 「不是副歌」回報：當場取消、清單、全部取消
 python3 tests/run_v6.py index.html src/bank.txt             # Apple / Deezer 連不上時的備援
 python3 tests/run_refill.py index.html src/bank.txt         # 生存、闖關只剩少數歌能播時照樣出題、不卡住
+python3 tests/run_playback.py index.html src/bank.txt      # 手機已經在播、但 play() 一直沒回應時照樣開始計時和作答，片段長度到了就停（不會整首 30 秒播完）
 python3 tests/run_ux.py index.html src/bank.txt            # 每次打開從經典十題開始、主題／歌手一開始不選且按開始會提醒、數字和「共 N 首」對得上、返回鍵不會離開網站
 python3 tests/run_share_link.py index.html src/bank.txt     # 帶題目的分享連結（來回不走樣、朋友打開的卡片、改回自己的設定）；電腦版刊頭＋兩欄、手機一欄且開始鈕固定在下方
 ```
