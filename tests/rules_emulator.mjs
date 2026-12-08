@@ -19,10 +19,10 @@ async function req(method, path, body, query = {}, owner = false){
   return { status: r.status, body: t ? JSON.parse(t) : null };
 }
 async function expect(name, want, p){
-  const { status } = await p;
+  const { status, body } = await p;
   const ok = want === 'ok' ? status === 200 : status === 401 || status === 403;
   ok ? pass++ : fail++;
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : `  [got ${status}, wanted ${want}]`}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : `  [got ${status}, wanted ${want}: ${JSON.stringify(body).slice(0, 200)}]`}`);
 }
 const get = (p, q) => req('GET', p, undefined, q);
 const put = (p, v) => req('PUT', p, v);
@@ -113,7 +113,10 @@ await expect('an older page posts', 'ok', put(`board/${day}_dabcdefgh01`, { n: '
 await expect('...once', 'no', put(`board/${day}_dabcdefgh01`, { n: '阿明', s: 9999, c: 5, g: '', ts: TS }));
 await expect('...and reads its day', 'ok', get('board', { orderBy: '$key', startAt: `${day}_`, endAt: `${day}_~` }));
 await expect('the old board, whole', 'no', get('board'));
-await expect('the old board, every day', 'no', get('board', { orderBy: '$key', startAt: '', endAt: '~' }));
+// (startAt '' is refused by the database itself as a bad query, before the rules: these are real queries the rules must refuse)
+await expect('the old board, every day', 'no', get('board', { orderBy: '$key', startAt: '2', endAt: '2~' }));
+await expect('the old board, a whole month', 'no', get('board', { orderBy: '$key', startAt: day.slice(0, 6), endAt: day.slice(0, 6) + '~' }));
+await expect('the old board, a day-long prefix that spans days', 'no', get('board', { orderBy: '$key', startAt: day.slice(0, 7) + '0~', endAt: day.slice(0, 7) + '9~' }));
 await expect('the old board, extra fields', 'no', put(`board/${day}_dabcdefgh09`, { n: 'x', s: 1, ts: TS, junk: 'x' }));
 
 console.log(`\n${pass}/${pass + fail} checks passed`);
