@@ -3,6 +3,9 @@
 import json, os, re, sys, unicodedata, opencc
 
 ALIASES = {
+    "張天賦": ["MC 張天賦", "MC Cheung"], "姜濤": ["Keung To"], "林家謙": ["Terence Lam"], "衛蘭": ["Janice Vidal", "Janice M. Vidal"], "薛凱琪": ["Fiona Sit"],
+    "林峯": ["Raymond Lam"], "吳雨霏": ["Kary Ng"], "方力申": ["Alex Fong"], "周柏豪": ["Pakho Chau"], "鄭融": ["Stephanie Cheng"], "張智霖": ["Chilam Cheung"],
+    "許秋怡": [], "鄭欣宜": ["Joyce Cheng"],
     "鄭伊健": ["Ekin Cheng"], "袁鳳瑛": ["Sandy Yuen"],
     "反町隆史": ["Takashi Sorimachi"], "奥華子": ["Hanako Oku"], "坂本真綾": ["Maaya Sakamoto"], "小松未歩": ["Miho Komatsu"], "馬渡松子": ["Matsuko Mawatari"],
     "橋本潮": ["Ushio Hashimoto"], "いとうかなこ": ["Kanako Itou"], "グミ": ["Gumi"], "落日飛車": ["Sunset Rollercoaster"], "好樂團": ["GoodBand"],
