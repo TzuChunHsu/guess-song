@@ -29,7 +29,13 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     const match = /^\/(api|probe)\/(rooms|daily)\/([^/]+)(\/.*)?$/.exec(url.pathname);
     let res;
-    if (url.pathname === '/health') res = json({ service: 'guess-song-cf-preview', now: Date.now() });
+    if (url.pathname === '/health') {
+      res = json({
+        service: 'guess-song-cf-preview',
+        versionId: env.CF_VERSION_METADATA.id,
+        now: Date.now(),
+      });
+    }
     else if (
       match &&
       !(

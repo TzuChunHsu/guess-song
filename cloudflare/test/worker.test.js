@@ -18,6 +18,11 @@ async function send(path, method = 'GET', p, data, expected = 200) {
   assert.equal(r.status, expected, method + ' ' + path + ' ' + text.slice(0, 200));
   return JSON.parse(text);
 }
+test('health identifies the deployed Worker version', async () => {
+  const health = await send('/health');
+  assert.equal(health.service, 'guess-song-cf-preview');
+  assert.ok(typeof health.versionId === 'string' && health.versionId.length > 0);
+});
 function lobby(p) {
   return {
     host: p.id,
