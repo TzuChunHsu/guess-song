@@ -71,19 +71,45 @@ with sync_playwright() as p:
     E.click("#btn-quit"); E.click("#modal-actions button.primary"); E.wait_for_selector("#home.active")
     check("one try a day: leaving before the first song doesn't use it up", "明天再來" not in E.inner_text("#btn-start") and "今天還沒玩" in E.inner_text("#best-daily"))
     c5.close()
-    keys = [k for k in (FF.get_at(["board"]) or {})]
+    day = next(iter(FF.get_at(["daily"]) or {}), "")
+    keys = list((FF.get_at(["daily", day]) or {}).keys())
     check("one entry per device per day", len(keys) == 2, keys)
+    check("the player count went up once per entry", FF.get_at(["dailyN", day]) == 2, FF.get_at(["dailyN", day]))
+    import urllib.request, urllib.error, urllib.parse, json
+    def http(method, path, body=None, query=""):
+        req = urllib.request.Request(f"{BASE}/{path}.json" + (("?" + query) if query else ""), method=method,
+                                     data=None if body is None else json.dumps(body).encode())
+        try:
+            with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read() or b"null")
+        except urllib.error.HTTPError as e: return e.code, None
+    q = lambda **kw: "&".join(f"{k}={urllib.parse.quote(json.dumps(v))}" for k, v in kw.items())
     # a forged write over someone else's entry is refused by the rules
-    import urllib.request, json
-    req = urllib.request.Request(f"{BASE}/board/{keys[0]}.json", data=json.dumps({"n": "x", "s": 1, "ts": 1}).encode(), method="PUT")
-    try: urllib.request.urlopen(req); refused = False
-    except Exception: refused = True
-    check("entries can't be overwritten", refused)
-    # home screen of a third device shows the top of today's board
+    check("entries can't be overwritten", http("PUT", f"daily/{day}/{keys[0]}", {"n": "x", "s": 1, "c": 0, "k": 10, "ts": 1})[0] == 401)
+    check("a score that doesn't match its sort key is refused",
+          http("PATCH", "", {f"daily/{day}/dzzzzzzzzz1": {"n": "x", "s": 100, "c": 1, "k": 99999, "ts": 1}, f"dailyN/{day}": 3})[0] == 401)
+    check("the count can't be raised by more than one", http("PUT", f"dailyN/{day}", 10)[0] == 401)
+    check("the whole board can't be downloaded", http("GET", f"daily/{day}")[0] == 401 and http("GET", "daily")[0] == 401)
+    check("...nor more than the top 10 at once", http("GET", f"daily/{day}", query=q(orderBy="k", limitToLast=50))[0] == 401)
+    check("old pages' board: one day only", http("GET", "board", query=q(orderBy="$key", startAt="", endAt="~"))[0] == 401
+          and http("GET", "board", query=q(orderBy="$key", startAt=day + "_", endAt=day + "_~"))[0] == 200)
+    # a busy day: 30 more players, most of them above 小美 and 阿明
+    for i in range(30):
+        st, n = http("GET", f"dailyN/{day}")
+        sc = 19000 - i * 10
+        assert http("PATCH", "", {f"daily/{day}/dseed{i:06d}": {"n": f"玩家{i}", "s": sc, "c": 5, "k": sc * 10 + 5, "ts": 1}, f"dailyN/{day}": (n or 0) + 1})[0] == 200
+    FF.LOG.clear()
     c3, C = player(b)
     C.click('.mode[data-mode="daily"]')
-    C.wait_for_function("document.querySelector('#home-daily-board').textContent.includes('小美')", timeout=10000)
-    check("home shows the leaders", "2 人" in C.inner_text("#home-daily-board"))
+    C.wait_for_function("document.querySelector('#home-daily-board').textContent.includes('32 人')", timeout=10000)
+    check("home shows the top 5 and the day's player count", C.locator("#home-daily-board .pl").count() == 5 and "32 人" in C.inner_text("#home-daily-board"), C.inner_text("#home-daily-board")[:80])
+    gets = [x for x in FF.LOG if x[0] == "GET" and x[1].startswith("daily/")]
+    check("only the top of the board is asked for", gets == [("GET", f"daily/{day}")], gets)
+    B.click('.mode[data-mode="daily"]'); B.evaluate("__erg.daily.cache = {}")
+    B.reload(); B.wait_for_selector("#home.active"); B.click('.mode[data-mode="daily"]')
+    B.wait_for_function("document.querySelector('#home-daily-board .pl.me')", timeout=10000)
+    me = B.inner_text("#home-daily-board .pl.me")
+    check("a player outside the top 10 still sees their own place", me.startswith("31") and "小美" in me, me)
+    c3.close()
     check("page errors: none", not errors, errors[:3])
     b.close()
 print(f"\n{sum(results)}/{len(results)} checks passed")

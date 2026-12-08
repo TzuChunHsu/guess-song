@@ -59,48 +59,86 @@ function treeSet(root, path, val){
   return root;
 }
 /* follow a path live; onData gets the whole subtree after every change.
-   Some networks (proxies, school or office Wi-Fi) break event streams: if no data comes through,
-   fall back to asking for the room once a second. */
-function fbListen(path, onData, onState){
-  let tree = null, es = null, closed = false, got = false, fails = 0, poll = 0, watchdog = 0;
+   Some networks (proxies, school or office Wi-Fi) break event streams, and a database at its connection
+   limit turns new ones away: if no data comes through, ask for the subtree now and then instead.
+   Polling downloads everything each time, so it stays the exception: one request at a time, every
+   opts.pollMs() ms (2 s by default), slower after each failure, and every minute or so the stream is
+   tried again, taking over the moment it delivers. */
+const FB_POLL_MAX = 30000;                         // slowest poll after failures in a row
+const FB_PROBE = 60000, FB_PROBE_MAX = 300000;     // how soon a polling page tries the stream again (doubling up to 5 min)
+function fbListen(path, onData, onState, opts = {}){
+  let tree = null, es = null, closed = false, got = false, fails = 0, watchdog = 0;
+  const probeFirst = +opts.probeMs || FB_PROBE;
+  let polling = false, pollTimer = 0, pollFails = 0, probeTimer = 0, probeWait = probeFirst;
+  const pollGap = () => Math.min(FB_POLL_MAX, Math.max(1000, +(opts.pollMs && opts.pollMs()) || 2000) * 2 ** Math.min(pollFails, 4));
+  const tick = async () => {
+    pollTimer = 0;
+    if (closed || !polling) return;
+    try {
+      const v = await fb.get(path);
+      pollFails = 0;
+      if (closed || !polling) return;
+      tree = v; onState('open'); onData(tree);
+    } catch(e){
+      if (++pollFails >= 3) onState('error');
+      if (/http 40[13]/.test(String(e.message))) onState('denied');
+    }
+    if (!closed && polling) pollTimer = setTimeout(tick, pollGap());
+  };
   const startPolling = () => {
-    if (closed || poll) return;
+    if (closed || polling) return;
     if (es){ es.close(); es = null; }
+    clearTimeout(watchdog);
+    polling = true; pollFails = 0;
     onState('polling');
-    const tick = async () => {
-      if (closed) return;
-      try { tree = await fb.get(path); fails = 0; onState('open'); onData(tree); }
-      catch(e){ if (++fails >= 3) onState('error'); if (/http 40[13]/.test(String(e.message))) onState('denied'); }
-    };
-    tick(); poll = setInterval(tick, 1000);
+    tick();
+    probeTimer = setTimeout(probe, probeWait);
+  };
+  const stopPolling = () => { polling = false; clearTimeout(pollTimer); pollTimer = 0; clearTimeout(probeTimer); probeTimer = 0; probeWait = probeFirst; };
+  /* still polling: see whether a stream gets through now (polling carries on meanwhile) */
+  const probe = () => { probeTimer = 0; if (!closed && polling && !es) open(); };
+  const giveUp = s => {                            // this stream never delivered anything
+    if (es !== s) return;
+    if (s) s.close();
+    es = null; clearTimeout(watchdog);
+    if (!polling) return startPolling();
+    probeWait = Math.min(FB_PROBE_MAX, probeWait * 2);
+    if (!closed) probeTimer = setTimeout(probe, probeWait);
   };
   const open = () => {
-    if (closed || poll) return;
-    try { es = new EventSource(fb.url(path)); } catch(e){ return startPolling(); }
+    if (closed || es) return;
+    let s;
+    try { s = new EventSource(fb.url(path)); } catch(e){ return polling ? giveUp(null) : startPolling(); }
+    es = s; got = false;                           // fails carries over: streams that keep breaking end in polling
     clearTimeout(watchdog);
-    watchdog = setTimeout(() => { if (!got) startPolling(); }, 7000);     // nothing arrived: the stream doesn't work here
-    es.addEventListener('put', e => {
+    watchdog = setTimeout(() => { if (es === s && !got) giveUp(s); }, 7000);     // nothing arrived: the stream doesn't work here
+    s.addEventListener('put', e => {
+      if (es !== s) return;
       let m; try { m = JSON.parse(e.data); } catch(err){ return; }
-      got = true; fails = 0;
+      if (!got){ got = true; clearTimeout(watchdog); if (polling){ stopPolling(); onState('open'); } }   // the stream works (again): stop polling
+      fails = 0;
       tree = m.path === '/' ? m.data : treeSet(tree, m.path, m.data);
       onData(tree);
     });
-    es.addEventListener('patch', e => {
+    s.addEventListener('patch', e => {
+      if (es !== s) return;
       let m; try { m = JSON.parse(e.data); } catch(err){ return; }
       for (const k in m.data) tree = treeSet(tree, m.path.replace(/\/$/, '') + '/' + k, m.data[k]);
       onData(tree);
     });
-    es.addEventListener('cancel', () => onState('denied'));
-    es.onopen = () => onState('open');
-    es.onerror = () => {
-      if (closed || poll) return;
+    s.addEventListener('cancel', () => { if (es === s) onState('denied'); });
+    s.onopen = () => { if (es === s && !polling) onState('open'); };
+    s.onerror = () => {
+      if (closed || es !== s) return;
+      if (polling){ if (!got) giveUp(s); return; }               // a trial stream that doesn't get through yet
       onState('error');
-      if (++fails >= 4 && !got) return startPolling();
-      if (es.readyState === 2){ es.close(); setTimeout(open, 2500); }   // the browser gave up: reconnect ourselves
+      got = false;                                               // after a break the stream must deliver again before it counts
+      if (++fails >= 4) return giveUp(s);
+      if (s.readyState === 2){ s.close(); es = null; setTimeout(open, 2500); }   // the browser gave up: reconnect ourselves
     };
   };
   open();
-  return { close(){ closed = true; clearTimeout(watchdog); clearInterval(poll); if (es) es.close(); }, polling: () => !!poll };
+  return { close(){ closed = true; clearTimeout(watchdog); stopPolling(); if (es){ es.close(); es = null; } }, polling: () => polling };
 }
 
 /* ---- server clock: every device counts down to the same server time ---- */
@@ -326,7 +364,8 @@ function mpEnter(code, pid){
   try { sessionStorage.setItem('erg_mp_room', code); } catch(e){}
   try { history.replaceState(null, '', mpLink(code)); } catch(e){}
   $('#mp-code').value = code;
-  mp.sub = fbListen(`rooms/${code}`, mpOnRoom, mpOnNet);
+  mpSeen.input = Date.now();
+  mp.sub = fbListen(`rooms/${code}`, mpOnRoom, mpOnNet, MP_LISTEN);
   mp.hb = setInterval(mpHeartbeat, 4000);
   mp.tick = setInterval(mpTick, 250);
   $('#lb-code').textContent = code;
@@ -338,6 +377,7 @@ function mpEnter(code, pid){
 function mpStop(clearUrl){
   if (mp.sub) mp.sub.close();
   clearInterval(mp.hb); clearInterval(mp.tick); clearTimeout(mp.netTimer);
+  mp.paused = ''; $('#mp-pause').hidden = true;
   if (G && G.mode === 'battle'){ G.dead = true; G.queue.forEach(q => audioPool.release(q.audio)); G.queue = []; }
   Object.values(mp.aud).forEach(a => audioPool.release(a.audio));
   Object.values(mp.local).forEach(it => audioPool.release(it.audio));
@@ -403,10 +443,66 @@ function mpPatchRoom(v){
 }
 function mpTick(){
   if (!mp.code || !mp.room) return;
+  const why = mpPauseDue(Date.now());
+  if (why) return mpPause(why);
   const now = srvNow();
   mpMaybeTakeOver(now);
   mpRender();
 }
+
+/* ---- let go of the room while nobody is looking ----
+   Every open room page holds one of the database's simultaneous connections (the free plan has 100),
+   so a page left in the background, or left alone in the lobby or on the final scores, closes its
+   stream and stops its heartbeat; it joins back the moment the page is looked at or tapped again.
+   Mid-game a page keeps going much longer. The TV host's screen never lets go: it is the party's
+   screen and plays the music, and if it went quiet a phone would take over as host. */
+const MP_PAUSE = { hidden: 60000, hiddenPlay: 5 * 60000, idle: 15 * 60000 };
+const MP_LISTEN = { pollMs: () => mp.room && mp.room.st === 'play' ? 2000 : 4000 };   // when streams don't get through
+const mpSeen = { hiddenAt: document.visibilityState === 'hidden' ? Date.now() : 0, input: Date.now() };
+function mpPauseDue(now){
+  const room = mp.room;
+  if (!mp.code || mp.paused || !room || (mpTv(room.cfg) && mp.isHost)) return '';
+  const play = room.st === 'play';
+  if (mpSeen.hiddenAt && now - mpSeen.hiddenAt > (play ? MP_PAUSE.hiddenPlay : MP_PAUSE.hidden)) return 'hidden';
+  if (!play && now - mpSeen.input > MP_PAUSE.idle) return 'idle';
+  return '';
+}
+function mpPause(why){
+  if (!mp.code || mp.paused) return;
+  mp.paused = why;
+  if (mp.sub){ mp.sub.close(); mp.sub = null; }
+  clearInterval(mp.hb); clearInterval(mp.tick); mp.hb = mp.tick = 0;
+  clearTimeout(mp.netTimer); mp.netTimer = 0; $('#mp-net').hidden = true;
+  $('#mp-pause').hidden = false;
+}
+async function mpResume(){
+  if (!mp.code || !mp.paused) return;
+  mp.paused = '';
+  mpSeen.input = Date.now();
+  $('#mp-pause').hidden = true;
+  const code = mp.code;
+  mp.sub = fbListen(`rooms/${code}`, mpOnRoom, mpOnNet, MP_LISTEN);
+  mp.hb = setInterval(mpHeartbeat, 4000);
+  mp.tick = setInterval(mpTick, 250);
+  // a new game drops players who were away: join again (unless the room has closed, which the stream will say)
+  try {
+    if (!(await fb.get(`rooms/${code}/host`)) || code !== mp.code) return;
+    const me = await fb.get(`rooms/${code}/p/${mp.pid}`);
+    if (code !== mp.code || mp.paused) return;
+    const name = store.get('mpName', '') || '玩家', t0 = Date.now();
+    const v = await fb.patch(`rooms/${code}/p/${mp.pid}`, me ? { n: name, hb: SV_TS } : { n: name, j: SV_TS, hb: SV_TS, s: 0, c: 0 });
+    if (code === mp.code) clockSample(t0, Date.now(), v && v.hb);
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden'){ mpSeen.hiddenAt = Date.now(); return; }
+  mpSeen.hiddenAt = 0; mpSeen.input = Date.now();
+  if (mp.paused) mpResume();
+});
+['pointerdown', 'keydown', 'touchstart'].forEach(t => document.addEventListener(t, () => {
+  mpSeen.input = Date.now();
+  if (mp.paused) mpResume();
+}, { capture: true, passive: true }));
 function mpMaybeTakeOver(now){
   const room = mp.room;
   if (mp.isHost || mp.patching) return;
@@ -1071,42 +1167,68 @@ $('#lb-share').addEventListener('click', async () => {
 
 /* ================= 每日挑戰排行榜 =================
    Everyone gets the same 5 songs each day, so the first try of the day can go on a shared board:
-   board/YYYYMMDD_DEVICE = { n name, s score, c correct, g emoji grid, ts }. Entries can't be overwritten. */
+   daily/YYYYMMDD/DEVICE = { n name, s score, c correct, g emoji grid, k = s × 10 + c, ts }, written once.
+   Only the top of the board is ever downloaded: the database sorts by k and sends the best 10, so a look
+   at the board costs the same whether 10 or 10,000 people played. dailyN/YYYYMMDD counts the players
+   (raised by one in the same write as each new entry). A player outside the top 10 asks only for the
+   entries just above their own (at most 100) to know their place.
+   (Pages before this used board/YYYYMMDD_DEVICE and downloaded the whole day each time.) */
+const DAILY_TOP = 10, DAILY_ABOVE = 100;
 function devId(){
   let id = store.get('devId', '');
   if (!/^d[a-z0-9]{8,20}$/.test(id)){ id = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join(''); store.set('devId', id); }
   return id;
 }
 const dayKey = dk => String(dk).replace(/-/g, '');
+const dailyUpKey = dk => 'dailyUp_' + dk;                 // this device has posted that day's score
 const daily = { cache: {}, at: {} };
+const dailyQ = q => Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+function dailyEntry(id, e){
+  if (!e || typeof e !== 'object') return null;
+  const x = { id, n: [...String(e.n || '')].slice(0, 12).join(''), s: +e.s || 0, c: +e.c || 0, g: [...String(e.g || '')].slice(0, 10).join('') };
+  return x.n && x.s >= 0 && x.s <= 20000 ? x : null;                // drop anything no real game can score
+}
+const dailyK = e => e.s * 10 + e.c;
+/* the day's top 10, how many played, and (if this device posted but isn't in the top 10) its own entry and place */
 async function dailyFetch(dk, fresh){
   const k = dayKey(dk);
   if (!fresh && daily.cache[k] && Date.now() - daily.at[k] < 30000) return daily.cache[k];
-  const q = `orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent(`"${k}_"`)}&endAt=${encodeURIComponent(`"${k}_~"`)}`;
-  const r = await fetch(`${FB}/board.json?${q}`, { cache: 'no-store' });
-  if (!r.ok) throw new Error('http ' + r.status);
-  const v = await r.json();
-  const list = Object.entries(v || {}).filter(([, e]) => e && typeof e === 'object')
-    .map(([id, e]) => ({ id, n: [...String(e.n || '')].slice(0, 12).join(''), s: +e.s || 0, c: +e.c || 0, g: [...String(e.g || '')].slice(0, 10).join('') }))
-    .filter(e => e.n && e.s >= 0 && e.s <= 20000)                      // drop anything no real game can score
+  const [top, count] = await Promise.all([
+    fetch(`${FB}/daily/${k}.json?${dailyQ({ orderBy: '"k"', limitToLast: DAILY_TOP })}`, { cache: 'no-store' }),
+    fetch(`${FB}/dailyN/${k}.json`, { cache: 'no-store' }).catch(() => null)
+  ]);
+  if (!top.ok) throw new Error('http ' + top.status);
+  const list = Object.entries((await top.json()) || {}).map(([id, e]) => dailyEntry(id, e)).filter(Boolean)
     .sort((a, b) => b.s - a.s || b.c - a.c);
-  daily.cache[k] = list; daily.at[k] = Date.now();
-  return list;
+  const n = count && count.ok ? +(await count.json().catch(() => 0)) || 0 : 0;
+  const id = devId(), res = { list, n: Math.max(n, list.length), me: null, above: 0 };
+  if (!list.some(e => e.id === id) && store.get(dailyUpKey(dk), false)){
+    try {
+      res.me = dailyEntry(id, await fb.get(`daily/${k}/${id}`));
+      if (res.me){
+        const r = await fetch(`${FB}/daily/${k}.json?${dailyQ({ orderBy: '"k"', startAt: dailyK(res.me) + 1, limitToFirst: DAILY_ABOVE })}`, { cache: 'no-store' });
+        if (r.ok) res.above = Object.keys((await r.json()) || {}).length;
+        else res.me = null;
+      }
+    } catch(e){ res.me = null; }
+  }
+  daily.cache[k] = res; daily.at[k] = Date.now();
+  return res;
 }
-function dailyRows(list, mine, top){
+function dailyRows({ list, me, above }, mine, top){
   const rankOf = e => 1 + list.filter(x => x.s > e.s || (x.s === e.s && x.c > e.c)).length;
   const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r;
-  const rows = list.slice(0, top);
-  const me = list.find(e => e.id === mine);
-  if (me && !rows.includes(me)) rows.push(me);
-  return rows.map(e => `<li class="pl${e.id === mine ? ' me' : ''}"><span class="pl-rank">${medal(rankOf(e))}</span><span class="pl-name">${esc(e.n)}${e.id === mine ? '<small>你</small>' : ''}</span><span class="pl-round">${esc(e.g)} ${e.c}/5</span><b class="pl-total">${fmt(e.s)}</b></li>`).join('');
+  const rows = list.slice(0, top).map(e => [e, medal(rankOf(e))]);
+  const inList = list.find(e => e.id === mine);
+  if (inList && !rows.some(([e]) => e === inList)) rows.push([inList, medal(rankOf(inList))]);
+  else if (!inList && me) rows.push([me, above >= DAILY_ABOVE ? DAILY_ABOVE + '+' : medal(above + 1)]);
+  return rows.map(([e, r]) => `<li class="pl${e.id === mine ? ' me' : ''}"><span class="pl-rank">${r}</span><span class="pl-name">${esc(e.n)}${e.id === mine ? '<small>你</small>' : ''}</span><span class="pl-round">${esc(e.g)} ${e.c}/5</span><b class="pl-total">${fmt(e.s)}</b></li>`).join('');
 }
 async function dailyShow(el, dk, top, note, fresh){
   if (!FB){ el.hidden = true; return; }
-  const mine = dayKey(dk) + '_' + devId();
   try {
-    const list = await dailyFetch(dk, fresh);
-    el.innerHTML = list.length ? `<li class="mp-head">${esc(note)} · ${list.length} 人</li>` + dailyRows(list, mine, top) : `<li class="mp-head">${esc(note)} · 今天還沒有人上榜</li>`;
+    const b = await dailyFetch(dk, fresh);
+    el.innerHTML = b.list.length ? `<li class="mp-head">${esc(note)} · ${b.n} 人</li>` + dailyRows(b, devId(), top) : `<li class="mp-head">${esc(note)} · 今天還沒有人上榜</li>`;
   } catch(e){ el.innerHTML = '<li class="mp-head">排行榜暫時讀不到</li>'; }
   el.hidden = false;
 }
@@ -1120,11 +1242,27 @@ function dailyResult(g){
   if (!g.daily || !FB){ wrap.hidden = true; return; }
   wrap.hidden = false;
   const rec = store.get('daily_' + g.dateKey, null);
-  const done = store.get('dailyUp_' + g.dateKey, false);
+  const done = store.get(dailyUpKey(g.dateKey), false);
   $('#daily-name').value = store.get('mpName', '');
   $('#daily-submit').hidden = !rec || done;
   $('#daily-first').hidden = !rec || done || (rec.score === g.score && rec.correct === g.correct);
   dailyShow($('#daily-board'), g.dateKey, 10, '今日排行榜', true);
+}
+/* post this device's score: the entry and the raised count go in one write, so the count can't be
+   raised twice by one entry; when someone else posts at the same moment the count was stale and the
+   write is refused, so read it again and retry */
+async function dailyPost(dk, entry){
+  const k = dayKey(dk), id = devId();
+  for (let i = 0; i < 5; i++){
+    const n = +(await fb.get(`dailyN/${k}`)) || 0;
+    try { await fb.patch('', { [`daily/${k}/${id}`]: entry, [`dailyN/${k}`]: n + 1 }); return 'ok'; }
+    catch(e){
+      if (!/http 40[13]/.test(String(e.message))) throw e;
+      if (await fb.get(`daily/${k}/${id}`)) return 'dup';             // already posted (another tab, or a reply that got lost)
+      await sleep(200 + Math.random() * 600);
+    }
+  }
+  throw new Error('busy');
 }
 $('#btn-daily-submit').addEventListener('click', async () => {
   const g = G; if (!g || !g.daily) return;
@@ -1133,14 +1271,13 @@ $('#btn-daily-submit').addEventListener('click', async () => {
   if (!n){ toast('先輸入暱稱'); $('#daily-name').focus(); return; }
   store.set('mpName', n);
   const btn = $('#btn-daily-submit'); btn.disabled = true;
+  const s = Math.max(0, Math.round(+rec.score || 0)), c = Math.max(0, Math.min(5, Math.round(+rec.correct || 0)));
   try {
-    await fb.put(`board/${dayKey(g.dateKey)}_${devId()}`, { n, s: rec.score, c: rec.correct, g: rec.grid || '', ts: SV_TS });
-    store.set('dailyUp_' + g.dateKey, true); toast('上榜了！');
-  } catch(e){
-    if (/401|403/.test(String(e.message))){ store.set('dailyUp_' + g.dateKey, true); toast('這台裝置今天已經上傳過了'); }
-    else toast('上傳失敗，請確認網路後再試');
-  }
+    const r = await dailyPost(g.dateKey, { n, s, c, g: [...String(rec.grid || '')].slice(0, 10).join(''), k: s * 10 + c, ts: SV_TS });
+    store.set(dailyUpKey(g.dateKey), true);
+    toast(r === 'dup' ? '這台裝置今天已經上傳過了' : '上榜了！');
+  } catch(e){ toast('上傳失敗，請確認網路後再試'); }
   btn.disabled = false;
-  $('#daily-submit').hidden = !!store.get('dailyUp_' + g.dateKey, false);
+  $('#daily-submit').hidden = !!store.get(dailyUpKey(g.dateKey), false);
   dailyShow($('#daily-board'), g.dateKey, 10, '今日排行榜', true);
 });
