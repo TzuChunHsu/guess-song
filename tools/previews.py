@@ -47,18 +47,23 @@ def harvest(part, parts, out, mode):
             terms = pg.evaluate("""k => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const t = __erg.appleTerm(s);
               const home = { en: 'US', jp: 'JP', kr: 'KR', yue: 'HK', ot: 'US' }[s.cat] || 'US';
               return [...new Set([t, __erg.toS(t), s.track])].map(x => [x, 'TW']).concat([[t, home]], home !== 'US' ? [[t, 'US']] : []); }""", k)
+            # stop at the first plain studio match; a live, re-recorded or other named version (score under 10)
+            # keeps looking in the other stores and the best one found wins: 宇多田ヒカル〈光〉 is only live in Taiwan's store
             hit, failed, store = None, 0, "TW"
-            for t, store in terms:
+            for t, st in terms:
+                one = None
                 for attempt in range(3):
                     time.sleep(GAP)
                     try:
-                        hit = pg.evaluate("async ([k, t, c]) => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const r = await __erg.searchItunes(s, t, c); return r.length ? r[0] : null; }", [k, t, store])
+                        one = pg.evaluate("async ([k, t, c]) => { const s = __erg.BANK.find(x => x.title + '|' + x.artist === k); const r = await __erg.searchItunes(s, t, c); return r.length ? r[0] : null; }", [k, t, st])
                         break
                     except Exception as e:                       # refused (rate limit) or timed out: rest, try again
                         failed += 1
                         log["errors"].append(f"{k} / {t}: {str(e).splitlines()[0][:120]}")
                         time.sleep(30 * (attempt + 1))
-                if hit:
+                if one and (not hit or one.get("sc", 0) > hit.get("sc", 0)):
+                    hit, store = one, st
+                if hit and hit.get("sc", 0) >= 10:
                     break
             if hit and hit.get("u"):
                 tid = re.search(r"[?&]i=(\d+)", hit.get("link") or "")

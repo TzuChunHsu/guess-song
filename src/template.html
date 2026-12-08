@@ -845,7 +845,7 @@ body.tv-host .support-mini{display:none}
     </div>
     </details>
   </div></div>
-  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
+  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段，沒有道具和隨機事件。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
   <ol class="mpboard" id="home-daily-board" hidden></ol>
 
   <div class="start-dock"><button class="dock-share" id="btn-share-setup" type="button" aria-label="分享這組題目給朋友" title="分享這組題目給朋友"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="start" id="btn-start">開始遊戲</button></div>
@@ -858,7 +858,7 @@ body.tv-host .support-mini{display:none}
     <ul>
       <li>點<b>唱片</b>播放一小段試聽，選出（或打出）歌名。<b>答得越快分數越高</b>，連續答對有連擊加成，最高 ×2。</li>
       <li>聽不出來可以按<b>「聽長一點」</b>，這題分數打折（×0.6、×0.35）。每局有三種道具：刪去一半（打字模式是提示字）、免費延長、換一首。</li>
-      <li>隨機事件：🔥 雙倍分數、⚡ 極速題（片段減半 ×1.5）、🎁 寶箱題（答對送道具）。</li>
+      <li>隨機事件：🔥 雙倍分數、⚡ 極速題（片段減半 ×1.5）、🎁 寶箱題（答對送道具）。<b>每日挑戰</b>只有 5 首，不用道具也沒有隨機事件，比的是真本事。</li>
     </ul>
     <h4>出題範圍</h4>
     <ul>
@@ -1222,10 +1222,33 @@ function jsonp(url, ms = 9000){
   });
 }
 /* Only the original studio recording counts: concert, live, karaoke, remix, demo, cover and the like are rejected. */
-const NOT_STUDIO = /(\binst\b|off vocal|tv size|tv ver|sped up|slowed|nightcore|8d audio|カラオケ|弾き語り|unplugged|不插電|不插电|\bmtv\b|\bktv\b|伴奏|伴唱|karaoke|instrumental|純音樂|纯音乐|remix|\bdemo\b|翻唱|\bcover\b|acoustic|鋼琴版|钢琴版|吉他版|piano|music ?box|オルゴール|八音盒|\bdj\b|劇場版|剧场版|清唱|彩排|rehearsal|a ?cappella|originally performed)/i;
-const LIVE = /(ライブ|\blive\b|演唱會|演唱会|現場|现场|音樂會|音乐会|巡迴|巡回|concert|\btour\b)/i;   // still the singer's own song: only when there's no studio one
-const LANG_VER = { jp: /(japanese ver|jpn ver|日本語)/i, en: /(english ver|eng ver)/i, zh: /(chinese ver|中文版)/i, kr: /(korean ver|kor ver)/i };
-const otherLang = (song, txt) => Object.entries(LANG_VER).some(([c, re]) => re.test(txt) && c !== ({ tw: 'zh', yue: 'zh' }[song.cat] || song.cat));
+const NOT_STUDIO = /(\binst\b|off vocal|tv size|tv ver|sped up|slowed|nightcore|8d audio|カラオケ|弾き語り|unplugged|不插電|不插电|\bmtv\b|\bktv\b|伴奏|伴唱|karaoke|instrumental|純音樂|纯音乐|remix|\bdemo\b|翻唱|\bcover\b|acoustic|鋼琴版|钢琴版|吉他版|piano|music ?box|オルゴール|八音盒|\bdj\b|劇場版|剧场版|清唱|彩排|rehearsal|a ?cappella|originally performed|演奏版|演奏曲|tvサイズ)/i;
+const LIVE = /(ライブ|ライヴ|\blive\b|演唱會|演唱会|現場|现场|音樂會|音乐会|巡迴|巡回|concert|\btour\b)/i;   // still the singer's own song: only when there's no studio one
+/* A recording in another language than the song's own: 〈償還 (日文)〉 and an album 「Best 20 (日文專輯)」 are 鄧麗君's
+   Japanese ones, 〈拒絕再玩 (國)〉 is 張國榮's Mandarin one, 〈Kill This Love (Japan Version)〉 BLACKPINK's Japanese one.
+   Each marker names the categories whose songs it fits. */
+const LANG_VER = [
+  [/(japan(ese)? ver|\bjpn? ver|日本語|日文|日語|日语)/i, ['jp']],
+  [/(english ver|\beng ver)/i, ['en']],
+  [/(korean ver|\bkor ver|韓文|韓語|韩语)/i, ['kr']],
+  [/(國語|国语|[(（](國|国)[)）]|普通話|普通话|mandarin|華語版|华语版)/i, ['zh']],
+  [/(粵語|粤语|[(（](粵|粤)[)）]|廣東話|广东话|cantonese)/i, ['yue']],
+  [/(台語版|台语版|閩南語|闽南语|hokkien|taiwanese ver)/i, ['tw']],
+  [/(chinese ver|中文版)/i, ['zh', 'tw', 'yue']],
+  [/(spanish ver|versión en español)/i, ['ot']],
+  [/(portuguese ver|versão em português)/i, []]                                   // 〈Bailando〉 is Spanish
+];
+const otherLang = (song, txt) => {
+  const hits = txt ? LANG_VER.filter(([re]) => re.test(txt) && !re.test(song.title)) : [];
+  return hits.length > 0 && hits.every(([, ok]) => !ok.includes(song.cat));      // 「國語粵語金曲」 holds both: no telling
+};
+/* a later re-recording ranks under the original when both are there: 〈世界が終るまでは… [WANDS 第5期 ver.]〉, 〈(2005 Version)〉 */
+const REDO = /(re-?record|\b(19|20)\d\d (re-?)?ver|\bver(sion)?\.? ?(19|20)\d\d|21st ?century|new version|第\d期|オーケストラ|orchestra|弦樂版|弦乐版|交響版|交响版|\b(19|20)\d\d (radio )?mix)/i;
+/* any other named version ranks just under the plain recording: 〈(節奏版)〉, 〈(movie ver.)〉. 〈(Single Version)〉 and 〈(原版)〉 are the plain one,
+   and a version named in the song's own language ranks just above it: 〈執迷不悔 (國語版)〉 is the Mandarin song, the plain title the Cantonese one */
+const ALT = /(\bver(sion)?\b|[(（【\[][^)）】\]]*版[)）】\]])/i;
+const PLAIN = /(original|single|原版|原唱|正式版|完整版)/i;
+const ownLang = (song, txt) => LANG_VER.some(([re, ok]) => re.test(txt) && ok.includes(song.cat) && !re.test(song.title));
 function candScore(song, name, artistName, album){
   if (!name) return -1;
   const full = norm(name);
@@ -1244,8 +1267,11 @@ function candScore(song, name, artistName, album){
   const own = re => re.test(song.title);                // 〈她來聽我的演唱會〉 is a studio song
   const feat = t => (t || '').replace(/[(\[（【][^)\]）】]*\b(feat|ft|with)\b[^)\]）】]*[)\]）】]/gi, ' ');   // 「(feat. DJ SODA)」 is a guest, not a DJ remix
   const tag = (re, txt) => txt && re.test(feat(txt)) && !own(re);
-  if (tag(NOT_STUDIO, name) || tag(NOT_STUDIO, album) || otherLang(song, name)) return -1;
+  if (tag(NOT_STUDIO, name) || tag(NOT_STUDIO, album) || otherLang(song, name) || otherLang(song, album)) return -1;
   if (tag(LIVE, name) || tag(LIVE, album)) return s - 6;   // 10 → 4: any studio match ranks first
+  if (tag(REDO, name)) return s - 2;
+  if (ownLang(song, name)) return s + .3;
+  if (tag(ALT, name) && !PLAIN.test(name)) return s - 1;
   return s;
 }
 /* All studio versions that match the song, best first (several albums can carry it).
@@ -2259,7 +2285,7 @@ function makeGame(){
     mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, seed, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
     rounds: MODES[mode].rounds, roundNo: 0, score: 0, combo: 0, maxCombo: 0,
     lives: mode === 'survival' ? 3 : 0, level: 0, correct: 0,
-    items: { cut: 1, free: 1, skip: 1 },
+    items: daily ? { cut: 0, free: 0, skip: 0 } : { cut: 1, free: 1, skip: 1 },   // 每日挑戰: five songs, the same for everyone, so no items
     history: [], played: new Set(), failed: new Set(), retry: new Map(), optSeen: { ids: new Set(), artists: new Map() }, bag, poolIds: new Set(poolArr.map(s => s.id)),
     queue: [], waiters: [], filling: 0, inflight: 0, netFails: 0, audioFails: 0, skipped: 0, netError: false, audioError: false, dead: false
   };
@@ -2560,7 +2586,7 @@ async function nextRound(isSkip){
   $('#options').innerHTML = '';
   $('#options').className = 'options locked';
   $('#controls').hidden = false;
-  $('#items').hidden = false;
+  $('#items').hidden = !!g.daily;
   $('#btn-next').hidden = true;
   $('#mp-board').hidden = true; $('#mp-board').innerHTML = '';   // nothing left over from a battle
   $('#btn-replay').disabled = $('#btn-extend').disabled = true;
@@ -2590,9 +2616,10 @@ async function nextRound(isSkip){
     g.chorusOffShown = true;
     showModal('副歌模式在這個瀏覽器無法使用', '這個瀏覽器不允許讀取試聽的聲音內容，所以找不出副歌在哪裡。為了不播錯段落，這局改用隨機片段。\n\n可以換 Chrome 或 Safari 再試一次副歌模式。', [{ label: '知道了', primary: true }]);
   }
-  // random event (never on the very first song)
+  // random event (never on the very first song). Not in 每日挑戰: with only five songs one 🔥 song would
+  // decide the day's board, and ⚡ would turn a fair song into a coin toss for everyone at once.
   const roll = rng();
-  if (g.roundNo > 1 || isSkip){
+  if (!g.daily && (g.roundNo > 1 || isSkip)){
     R.event = roll < .10 ? 'double' : roll < .18 ? 'speed' : roll < .26 ? 'chest' : null;
   }
   const lens = clipLens();

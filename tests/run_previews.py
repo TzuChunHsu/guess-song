@@ -7,6 +7,8 @@ A  with saved links, a game needs no search at all (Apple and Deezer are never a
 B  a saved link that won't play on this device: the song is looked up live instead
 C  the error message shows the lookup numbers (for a screenshot)
 D  years: 1985 – now for a new player; an old 「全部」 moves to 1985 once; a chosen range stays
+E  a song never takes another language's recording (〈償還 (日文)〉, an album 「(日文專輯)」, 〈拒絕再玩 (國)〉, 〈Kill This Love (Japan Version)〉);
+   a live, re-recorded or otherwise named version ranks under the plain one, a version named in the song's own language above it
 """
 import json, re, sys, os, urllib.parse
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
@@ -104,6 +106,28 @@ with sync_playwright() as p:
         pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", saved_s)
         pg.reload(); pg.wait_for_selector("#home.active")
         check("D: " + name, pg.evaluate("__erg.settings.y0") == want, pg.evaluate("[__erg.settings.y0, __erg.settings.y1]"))
+
+    # E: 鄧麗君〈償還〉 is a Mandarin song; Apple also sells her Japanese 〈つぐない〉 under the same title
+    sc = pg.evaluate("""() => { const s = __erg.BANK.find(x => x.title === '償還' && x.artist === '鄧麗君');
+      return [['償還', '君之日和 鄧麗君'], ['償還 (日文)', '君天籟之音101'], ['償還 (日語)', '天國的情人'], ['償還', '復黑: Teresa Teng Best 20 (日文專輯)'], ['償還', '君之千言萬語 - 日語3']]
+        .map(([n, a]) => __erg.candScore(s, n, '鄧麗君', a)); }""")
+    check("E: 〈償還〉 takes the Mandarin recording", sc[0] >= 10, sc)
+    check("E: 〈償還〉 never takes a Japanese one (title or album says 日文/日語)", all(x < 0 for x in sc[1:]), sc)
+    jp = pg.evaluate("""() => { const s = __erg.BANK.find(x => x.cat === 'jp'); return __erg.candScore(s, s.title + ' (日文)', s.artist, ''); }""")
+    check("E: a Japanese song still takes a 「(日文)」 recording", jp > 0, jp)
+    sc = pg.evaluate("""() => { const f = (t, a) => __erg.BANK.find(x => x.title === t && x.artist === a), c = (s, n, al) => __erg.candScore(s, n, s.artist, al || '');
+      const leslie = f('拒絕再玩', '張國榮'), faye = f('執迷不悔', '王菲'), bp = f('Kill This Love', 'BLACKPINK'), rose = f('九百九十九朵玫瑰', '邰正宵'), dz = f('謝謝你的愛', '劉德華');
+      return { yueMandarin: [c(leslie, '拒絕再玩 (國)'), c(leslie, '拒絕再玩', '復黑王: 拒絕再玩 (國)'), c(leslie, '拒絕再玩')],
+               zhMandarin: [c(faye, '執迷不悔 (國語版)'), c(faye, '執迷不悔'), c(dz, '謝謝你的愛 (國)')],
+               mixed: c(faye, '執迷不悔', '國語粵語金曲'),
+               kr: [c(bp, 'Kill This Love (Japan Version)'), c(bp, 'Kill This Love (JP ver.)'), c(bp, 'Kill This Love')],
+               alt: [c(rose, '九百九十九朵玫瑰'), c(rose, '九百九十九朵玫瑰(深情搖滾版)'), c(rose, '九百九十九朵玫瑰 (2011 Version)'), c(rose, '九百九十九朵玫瑰 (ライヴver.)'), c(rose, '九百九十九朵玫瑰 (Single Version)')] }; }""")
+    check("E: a Cantonese song never takes the Mandarin 「(國)」 recording, nor one off a 「(國)」 album", sc["yueMandarin"][0] < 0 and sc["yueMandarin"][1] < 0 and sc["yueMandarin"][2] >= 10, sc["yueMandarin"])
+    check("E: a Mandarin song prefers 「(國語版)」 to the plain (Cantonese) title", sc["zhMandarin"][0] > sc["zhMandarin"][1] and sc["zhMandarin"][2] > 10, sc["zhMandarin"])
+    check("E: an album of both languages says nothing either way", sc["mixed"] >= 10, sc["mixed"])
+    check("E: a Korean song never takes its Japan / JP version", sc["kr"][0] < 0 and sc["kr"][1] < 0 and sc["kr"][2] >= 10, sc["kr"])
+    a = sc["alt"]
+    check("E: plain > named version (深情搖滾版) > re-recording (2011 Version) > live (ライヴ); 〈(Single Version)〉 counts as plain", a[0] > a[1] > a[2] > a[3] > 0 and a[4] == a[0], a)
     c.close()
     b.close()
 

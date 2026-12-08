@@ -252,8 +252,10 @@ with sync_playwright() as p:
 
     # ================= DAILY =================
     c, pg = new_page(b); pg.click('.mode[data-mode="daily"]'); start(pg)
+    bare = []
     for i in range(5):
-        play(pg); pick(pg, True); pg.click("#btn-next")
+        play(pg); bare.append(pg.locator("#items").is_hidden() and pg.locator("#event").is_hidden()); pick(pg, True); pg.click("#btn-next")
+    check("daily: no items and no random events on any of the 5 songs", all(bare), bare)
     pg.wait_for_selector("#result.active")
     check("daily: 5 songs and daily result", pg.inner_text("#res-kicker").startswith("每日挑戰") and len(pg.inner_text("#res-grid")) == 5)
     pg.click("#btn-share"); pg.wait_for_function("document.querySelector('#share-img').naturalWidth > 0")
