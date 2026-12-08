@@ -70,7 +70,7 @@
 | 經典十題 | 10 首歌，拚速度、拚連擊 |
 | 生存模式 | 3 條命，答錯扣一條；越往後片段越短 |
 | 闖關模式 | 10 關，每關分數達標才能進下一關 |
-| 每日挑戰 | 每天所有人同一組 5 首華語歌，第一次的成績可以上**今日排行榜**；「今天」一律照台灣時間算（台灣零點換題），人在國外也和台灣朋友同一組 |
+| 每日挑戰 | 每天所有人同一組 5 首華語歌，成績可以上**今日排行榜**。**一天只能挑戰一次**：聽到第一首就算開始，中途關掉也算（記到答過的那幾首），結算畫面沒有「再玩一局」，首頁的開始鈕會變成「今天已挑戰 · 明天再來」。「今天」一律照台灣時間算（台灣零點換題），人在國外也和台灣朋友同一組 |
 | 好友對戰 | **📺 主持模式**：手機投到電視放歌，大家用手機作答；**📱 線上對戰**：各自用手機同時聽同一首 |
 
 每個模式結束都能產生**成績圖**（1080×1350，分數、對錯方格、遊戲連結和 QR code），可以直接分享到 LINE／IG、下載，或複製文字。好友對戰的圖是名次和分數；主持人的圖是全場排名。
@@ -202,7 +202,7 @@ python3 tests/run_v12.py index.html src/bank.txt            # 單人模式完整
 python3 tests/run_battle.py index.html src/bank.txt         # 三人連線對戰（含斷線、中途加入、房主接手）
 python3 tests/run_battle_chorus.py index.html src/bank.txt  # 副歌模式對戰；加 --no-stream 測輪詢備援
 python3 tests/run_battle_swap.py index.html src/bank.txt    # 朋友載不出的歌先換掉；下一首晚到時上一首繼續播
-python3 tests/run_board.py index.html src/bank.txt          # 每日挑戰排行榜
+python3 tests/run_board.py index.html src/bank.txt          # 每日挑戰排行榜；一天只能挑戰一次（中途關掉也算、聽到第一首前離開不算）
 python3 tests/run_rand.py index.html src/bank.txt           # 出題隨機性與歌手分散
 python3 tests/run_options.py index.html src/bank.txt        # 干擾選項：同歌手、同性別、同年代
 python3 tests/run_categories.py index.html src/bank.txt     # 依語言／主題／歌手出題、主題不混地區、特別題庫不外流、每日題目穩定、電影旋律

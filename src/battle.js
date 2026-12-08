@@ -1001,7 +1001,7 @@ function mpShowFinal(){
       <span class="mark">${h.emoji}</span>
       <button class="play" data-i="${i}" aria-label="重聽">▶</button>
     </li>`).join('');
-  $('#btn-again').textContent = mp.isHost ? '再來一局（同一個房間）' : '回房間等下一局';
+  $('#btn-again').hidden = false; $('#btn-again').textContent = mp.isHost ? '再來一局（同一個房間）' : '回房間等下一局';
   $('#btn-home').textContent = '離開房間';
   if (room.bv === BANK_VER){                      // song ids only mean the same songs on the same version
     const recent = store.get('recent', []).filter(id => !g.history.some(h => h.song.id === id));

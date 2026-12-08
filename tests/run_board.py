@@ -48,12 +48,29 @@ with sync_playwright() as p:
     rows = B.locator("#daily-board .pl .pl-name").all_inner_texts()
     check("board is sorted by score", [r.replace("你", "") for r in rows] == ["小美", "阿明"], rows)
     check("my row is highlighted", B.locator("#daily-board .pl.me").count() == 1)
-    # a second try the same day: board keeps the first score, no second post
-    B.click("#btn-again")
-    for i in range(5):
-        answer_song(B, correct=False); B.click("#btn-next")
-    B.wait_for_selector("#result.active", timeout=20000)
-    check("replay: no second post", B.locator("#daily-submit").is_hidden())
+    # one try a day: no 再玩一局, and Start on the home screen says to come back tomorrow
+    check("one try a day: the result has no 再玩一局", B.locator("#btn-again").is_hidden())
+    B.click("#btn-home"); B.wait_for_selector("#home.active")
+    check("one try a day: Start says it's been played today", "明天再來" in B.inner_text("#btn-start"), B.inner_text("#btn-start"))
+    B.click("#btn-start"); B.wait_for_timeout(400)
+    check("one try a day: tapping it says so and doesn't start", "一天只能玩一次" in B.inner_text("#toast-top") and B.locator("#home.active").count() == 1, B.inner_text("#toast-top"))
+    B.goto(URL + "&daily"); B.wait_for_selector("#home.active")
+    B.click("#btn-start"); B.wait_for_timeout(300)
+    check("one try a day: a daily link the same day doesn't start it either", B.locator("#home.active").count() == 1 and "明天再來" in B.inner_text("#btn-start"))
+    # leaving halfway still uses up the day
+    c4, D = player(b)
+    D.click('.mode[data-mode="daily"]'); D.click("#btn-start")
+    answer_song(D, correct=True); D.wait_for_timeout(300)
+    D.reload(); D.wait_for_selector("#home.active"); D.click('.mode[data-mode="daily"]')
+    check("one try a day: closing the page halfway counts as the try", "明天再來" in D.inner_text("#btn-start") and "今日 1/5 · 沒玩完" in D.inner_text("#best-daily"), D.inner_text("#best-daily"))
+    D.click("#btn-start"); D.wait_for_timeout(300)
+    check("one try a day: ...so it can't start again", D.locator("#home.active").count() == 1)
+    c4.close()
+    c5, E = player(b)
+    E.click('.mode[data-mode="daily"]'); E.click("#btn-start"); E.wait_for_selector("#game.active"); E.wait_for_timeout(500)
+    E.click("#btn-quit"); E.click("#modal-actions button.primary"); E.wait_for_selector("#home.active")
+    check("one try a day: leaving before the first song doesn't use it up", "明天再來" not in E.inner_text("#btn-start") and "今天還沒玩" in E.inner_text("#best-daily"))
+    c5.close()
     keys = [k for k in (FF.get_at(["board"]) or {})]
     check("one entry per device per day", len(keys) == 2, keys)
     # a forged write over someone else's entry is refused by the rules

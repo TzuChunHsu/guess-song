@@ -159,6 +159,7 @@ body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
 #yr-presets{gap:7px}
 #yr-presets button{font-size:13px;padding:7px 11px}
 .start:disabled{opacity:.35;box-shadow:none}
+.start.done,#home .start.done{background:var(--card);color:var(--muted);border:1px solid var(--line2);box-shadow:none}   /* 每日挑戰 already played today */
 .chips.cats button{padding:9px 15px;font-size:15px}
 .chips.cats button::before{content:'＋ ';opacity:.6}
 .chips.cats button.on::before{content:'✓ ';opacity:1}
@@ -843,7 +844,7 @@ body.tv-host .support-mini{display:none}
     </div>
     </details>
   </div></div>
-  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段。今天每個人聽到的是同一組 5 首歌，片段位置也一樣，每天第一次的成績可以上排行榜。</p>
+  <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
   <ol class="mpboard" id="home-daily-board" hidden></ol>
 
   <div class="start-dock"><button class="dock-share" id="btn-share-setup" type="button" aria-label="分享這組題目給朋友" title="分享這組題目給朋友"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="start" id="btn-start">開始遊戲</button></div>
@@ -1971,13 +1972,14 @@ function renderHome(){
   const dd = store.get('daily_' + todayKey(), null);
   $('#best-classic').textContent = bc ? '最佳 ' + fmt(bc.score) : '';
   $('#best-survival').textContent = bs ? '最佳 ' + bs.correct + ' 首' : '';
-  $('#best-daily').textContent = dd ? '今日 ' + dd.correct + '/5 ✓' : '今天還沒玩';
+  $('#best-daily').textContent = !dd ? '今天還沒玩' : dd.partial ? `今日 ${dd.correct}/5 · 沒玩完` : `今日 ${dd.correct}/5 ✓`;
   const battle = settings.mode === 'battle';
   $('#battle-wrap').hidden = !battle;
   $('#mp-off').hidden = !battle || !!FB;
   $('#mp-join').disabled = !FB;
   $('#best-battle').textContent = mp.code ? '房號 ' + mp.code : '';
-  $('#btn-start').textContent = battle ? mpStartLabel() : '開始 · ' + MODES[settings.mode].name;
+  $('#btn-start').textContent = battle ? mpStartLabel() : settings.mode === 'daily' && dd ? '今天已挑戰 · 明天再來' : '開始 · ' + MODES[settings.mode].name;
+  $('#btn-start').classList.toggle('done', settings.mode === 'daily' && !!dd);
   $('#btn-sfx').textContent = '音效：' + (sfx.on ? '開' : '關');
   $('#btn-share-setup').hidden = battle;                    // a battle is shared with its room link
   renderRange();
@@ -2138,6 +2140,7 @@ $$('.mode').forEach(b => b.addEventListener('click', () => { settings.mode = b.d
 $('#seg-diff').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.diff = b.dataset.diff; saveSettings(); } });
 $('#btn-sfx').addEventListener('click', () => { sfx.on = !sfx.on; store.set('sfx', sfx.on); renderHome(); });
 $('#btn-start').addEventListener('click', () => {
+  if (settings.mode === 'daily' && dailyDone()) return toast(DAILY_AGAIN, true);
   if (settings.mode !== 'daily' && !(settings.mode === 'battle' && mp.code)){ const why = pickProblem(); if (why) return nudgePick(why); }
   sfx.init(); audioPool.unlock(); if (settings.mode === 'battle') mpStartButton(); else newGame();
 });
@@ -2201,7 +2204,17 @@ function prepareNext(g){
   nextG = n;
   fillQueue(n);
 }
+/* 每日挑戰 is one try a day: the day counts as played from the first song heard, and that try is
+   saved as it goes, so closing the page halfway doesn't give another go */
+const dailyKey = (dk = todayKey()) => 'daily_' + dk;
+const dailyDone = () => !!store.get(dailyKey(), null);
+const DAILY_AGAIN = '每日挑戰一天只能玩一次，明天再來！';
+function dailySave(g, final){
+  if (!g.daily || !g.dailyOwn) return;
+  store.set(dailyKey(g.dateKey), { score: g.score, correct: g.correct, grid: g.history.map(h => h.emoji).join(''), ...(final ? {} : { partial: true }) });
+}
 function newGame(){
+  if (settings.mode === 'daily' && dailyDone()){ toast(DAILY_AGAIN, true); return renderHome(); }
   if (mp.code) mpLeave();                                         // a solo game: out of any room first
   const reuse = nextG && !nextG.dead && !nextG.netError && nextG.key === setupKey() ? nextG : null;
   if (reuse) nextG = null; else dropNext();
@@ -2621,6 +2634,7 @@ function playClip(){
       R.start = from;
       $('#status-text').textContent = `播放中 · ${len} 秒${R.chorus ? '（副歌）' : ''}`;
       if (!R.played){ R.played = true; if (G.mode === 'battle') R.limit = mpLimit(); startTimer(); unlockAnswers(); }
+      if (G.daily && !G.dailyOwn && !dailyDone()){ G.dailyOwn = true; dailySave(G); }     // today's one try has begun
     },
     onProgress: setRing,
     onSlow: () => { if (R && !R.answered) $('#status-text').textContent = '音樂載入較慢…等一下，或按「換一首」'; },
@@ -2796,6 +2810,7 @@ function answer(idx, viaClick){
   if (G.mode === 'stage') G.stageQ++;
   const emoji = ok ? (R.penalty === 0 && !R.usedFree ? '🟩' : '🟨') : (idx == null ? '⬛' : '🟥');
   G.history.push({ song: R.song, info: R.info, url: R.url || (R.audio && R.audio.src) || '', ok, pts, emoji, picked: chosen, chorus: R.chorus, time: elapsed, guess: G.typing ? (ok ? $('#type-in').value.trim() : R.guess || '') : '' });
+  dailySave(G);
   if (G.mode === 'battle'){
     const a = { k: chosen ? chosen.id : -1, t: Math.round(elapsed * 100) / 100, p: pts };
     if (G.typing && !ok && R.guess) a.g = [...R.guess].slice(0, 20).join('');
@@ -2992,8 +3007,8 @@ function endGame(){
   // records
   let newRec = false;
   if (g.daily){
-    const k = 'daily_' + g.dateKey;
-    if (!store.get(k, null)) store.set(k, { score: g.score, correct: g.correct, grid });
+    if (!store.get(dailyKey(g.dateKey), null)) g.dailyOwn = true;
+    dailySave(g, true);
   } else {
     const k = g.mode === 'stage' ? bestKey('stage', '', g.typing ? 'type' : 0, g.y0, g.y1, g.chorus ? 'chorus' : 'random', 0, g.sel) : bestKey(g.mode, g.diff, g.typing ? 'type' : g.nopt, g.y0, g.y1, g.chorus ? 'chorus' : 'random', g.tlimit, g.sel);
     const prev = store.get(k, null);
@@ -3022,6 +3037,7 @@ function endGame(){
   $('#btn-share').hidden = false;
   $('#res-board-wrap').hidden = true;
   $('#btn-again').textContent = '再玩一局'; $('#btn-home').textContent = '回主選單';
+  $('#btn-again').hidden = !!g.daily;                               // 每日挑戰 is one try a day
   dailyResult(g);
   $('#res-list').innerHTML = g.history.map((h, i) => `
     <li class="song">
