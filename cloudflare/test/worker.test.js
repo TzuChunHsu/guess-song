@@ -1,0 +1,103 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const base = 'http://127.0.0.1:8787';
+const key = () => crypto.randomUUID().replaceAll('-', '');
+const player = () => ({ id: 'u' + key().slice(0, 9), token: key() });
+const code = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => String.fromCharCode(65 + (n % 26))).join(
+    '',
+  );
+async function send(path, method = 'GET', p, data, expected = 200) {
+  const r = await fetch(base + path, {
+    method,
+    headers: p ? { 'X-Player': p.id, 'X-Session': p.token } : {},
+    body: JSON.stringify(data),
+  });
+  const text = await r.text();
+  assert.equal(r.status, expected, method + ' ' + path + ' ' + text.slice(0, 200));
+  return JSON.parse(text);
+}
+function lobby(p) {
+  return {
+    host: p.id,
+    st: 'lobby',
+    cfg: { r: 5 },
+    v: 2,
+    bv: 'test',
+    ts: 0,
+    p: { [p.id]: { n: 'Owner', s: 0, c: 0, j: 0, hb: 0 } },
+  };
+}
+test('origin, invalid room, date, payload bounds', async () => {
+  assert.equal(
+    (await fetch(base + '/health', { headers: { Origin: 'https://other.example' } })).status,
+    403,
+  );
+  await send('/api/rooms/1234', 'GET', null, undefined, 400);
+  await send('/api/daily/20260229?id=d00000000', 'GET', null, undefined, 400);
+  await send('/api/rooms/' + code(), 'PUT', player(), { x: 'a'.repeat(35000) }, 400);
+});
+test('atomic room ownership, validation, lifecycle and namespace isolation', async () => {
+  const a = player(),
+    b = player(),
+    path = '/api/rooms/' + code();
+  const r = await send(path, 'PUT', a, lobby(a));
+  assert.ok(r.ts > 0);
+  await send(path, 'PUT', b, lobby(b), 409);
+  assert.equal(await send(path.replace('/api/', '/probe/')), null);
+  await send(path + '/p/' + b.id, 'PATCH', b, { n: 'B' });
+  await send(path + '/p/' + a.id, 'PATCH', { ...a, token: key() }, { n: 'fake' }, 403);
+  await send(path, 'PATCH', b, { ['p/' + b.id + '/s']: 30, st: 'end' }, 403);
+  assert.equal((await send(path)).p[b.id].s, 0);
+  await send(path, 'PATCH', b, { host: b.id }, 403);
+  await send(path, 'PATCH', a, { '__proto__/polluted': 1 }, 403);
+  await send(path, 'PATCH', a, { cfg: { bogus: 42 } }, 403);
+  await send(path, 'PATCH', a, {
+    st: 'play',
+    cur: 0,
+    at: null,
+    q: null,
+    a: null,
+    bad: null,
+    ext: null,
+    gk: 'round',
+    ts: { '.sv': 'timestamp' },
+  });
+  await send(path + '/q/n0', 'PUT', b, { s: 7, u: '' }, 403);
+  await send(path + '/q/n0', 'PUT', a, { s: 7, u: '', o: [7, 8] });
+  await send(path, 'PATCH', b, { ['a/n0/' + b.id]: { k: 7, t: 1, p: 100 }, ['p/' + b.id + '/s']: 100 });
+  assert.equal((await send(path)).p[b.id].s, 100);
+  await send(path, 'PATCH', a, { st: 'end' });
+  await send(path, 'DELETE', a, undefined, 409);
+  await send(path, 'PATCH', a, { host: b.id, ['p/' + a.id]: null });
+  await send(path, 'PATCH', a, { st: 'play' }, 403);
+  await send(path, 'DELETE', b);
+  assert.equal(await send(path), null);
+});
+test('daily atomic duplicate suppression, top ten, ties, rank, score cap and day isolation', async () => {
+  const day =
+    '20' +
+    String(Math.floor(Math.random() * 90) + 10) +
+    String(Math.floor(Math.random() * 12) + 1).padStart(2, '0') +
+    String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+  const ids = Array.from({ length: 15 }, () => 'd' + key().slice(0, 10));
+  const url = (i) => '/api/daily/' + day + '?id=' + ids[i];
+  const score = (s) => ({ n: 'Test', s, c: 1, k: s * 10 + 1, ts: 0 });
+  const n = (await send(url(0))).n;
+  await send(url(0), 'PUT', null, score(10001), 400);
+  await send(url(0), 'PUT', null, { ...score(100), k: 0 }, 400);
+  const results = await Promise.all(
+    Array.from({ length: 10 }, () => send(url(0), 'PUT', null, score(1))),
+  );
+  assert.equal(results.filter((x) => x === 'ok').length, 1);
+  await Promise.all(ids.slice(1).map((_, i) => send(url(i + 1), 'PUT', null, score(i === 0 ? 1 : 100 + i))));
+  const board = await send(url(0));
+  assert.equal(board.n, n + 15);
+  assert.equal(board.list.length, 10);
+  assert.equal(board.me.s, 1);
+  assert.ok(board.above >= 13);
+  assert.equal(board.above, (await send(url(1))).above);
+  assert.ok(board.list.every((e, i, a) => i === 0 || e.k <= a[i - 1].k));
+  assert.equal((await send(url(0).replace(day, '20010101'))).me, null);
+});

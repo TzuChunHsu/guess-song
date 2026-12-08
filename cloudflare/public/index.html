@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>耳熟能詳｜連線測試</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #14110f;
+      color: #faf2e6;
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 620px;
+      margin: 6vh auto;
+      padding: 24px;
+    }
+    header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 750;
+    }
+    small,
+    .muted {
+      color: #c7b9aa;
+    }
+    header small {
+      letter-spacing: 2px;
+      font-size: 11px;
+    }
+    h1 {
+      font-size: clamp(29px, 6vw, 40px);
+      margin: 24px 0 4px;
+    }
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        #191512 10%,
+        #ffc376 12% 28%,
+        #191512 30% 42%,
+        #65472f 45% 46%,
+        #191512 48% 60%,
+        #65472f 61%
+      );
+      border: 2px solid #ffb467;
+    }
+    p {
+      margin: 0 0 22px;
+    }
+    label {
+      font-size: 14px;
+    }
+    input,
+    button,
+    a {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+      padding: 14px;
+      font: inherit;
+    }
+    input {
+      margin: 6px 0 12px;
+      background: #231e19;
+      border: 1px solid #665546;
+      color: inherit;
+      font-size: 16px;
+    }
+    button,
+    a {
+      background: #ffb469;
+      font-weight: bold;
+      color: #281709;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    button:disabled {
+      opacity: 0.65;
+    }
+    a {
+      background: #30271e;
+      color: #ffbc7d;
+    }
+    ol {
+      padding: 6px 20px;
+      border-radius: 18px;
+      background: #231e19;
+      list-style: none;
+      margin: 22px 0;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0;
+    }
+    li + li {
+      border-top: 1px solid #43362b;
+    }
+    li b {
+      margin-left: auto;
+      font-size: 14px;
+      white-space: nowrap;
+      color: #c7b9aa;
+    }
+    li:before {
+      content: '';
+      border: 2px solid #877664;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    li.ok:before {
+      background: #89e5ad;
+      border-color: #89e5ad;
+    }
+    .ok b {
+      color: #89e5ad;
+    }
+    .bad b,
+    #error {
+      color: #ff9986;
+    }
+    #error {
+      overflow-wrap: anywhere;
+    }
+    [hidden] {
+      display: none;
+    }
+    footer {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #b7a99b;
+    }
+  </style>
+  <main>
+    <header><i class="mark"></i>耳熟能詳 <small>／ CLOUDFLARE PREVIEW</small></header>
+    <h1>多人連線測試</h1>
+    <p class="muted">用兩個模擬玩家測試同一間房。全程使用測試資料，不會寫入正式排行榜。</p>
+    <form>
+      <label for="url">Worker 網址</label
+      ><input
+        id="url"
+        type="url"
+        placeholder="https://guess-song-cf-preview.….workers.dev"
+        required
+        autocomplete="off"
+      />
+      <button>開始測試</button>
+    </form>
+    <ol aria-live="polite">
+      <li>Worker 回應<b>待測試</b></li>
+      <li>建立房間與加入<b>待測試</b></li>
+      <li>兩個 WebSocket 即時同步<b>待測試</b></li>
+      <li>斷線重連與房主交接<b>待測試</b></li>
+      <li>排行榜讀寫與重複提交<b>待測試</b></li>
+    </ol>
+    <p role="alert" id="error"></p>
+    <a hidden id="game">開啟好友對戰測試版 →</a>
+    <footer>看見五個「通過」後，可在兩台裝置開啟測試版，用相同房號加入。請勿在此輸入 API Token。</footer>
+  </main>
+  <script type="module" src="./check.js"></script>
+</html>

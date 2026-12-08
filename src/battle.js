@@ -17,8 +17,76 @@
      correct = 500 + up to 500 for speed (× 0.6 / × 0.35 after listening longer), +100 per song in a row
      (up to +300), fastest correct answer of the song +200, the last song counts double,
      hard mode costs 200 for a wrong answer; ties go to more correct answers, then the faster total time. */
+// Cloudflare is opt-in on the isolated preview. Never fall back to production on failure.
+const cfPreview = location.hostname === 'cloudflare-preview.songla.pages.dev';
+const cfParam = new URLSearchParams(location.search).get('cf');
+const cfLocal = ['localhost','127.0.0.1'].includes(location.hostname);
+const cfEnabled = cfPreview || (cfLocal && cfParam !== null);
+const cfBase = cfEnabled && (/^https:\/\/guess-song-cf-preview\.[a-z0-9-]+\.workers\.dev$/.test(cfParam) ||
+  (cfLocal && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(cfParam))) ? cfParam + '/api' : '';
+function cfToken(){
+  const key = 'cf_session_' + cfBase + '_' + mpPid();
+  let token = sessionStorage.getItem(key);
+  if (!token){
+    token = crypto.randomUUID().replaceAll('-', '');
+    sessionStorage.setItem(key, token);
+  }
+  return token;
+}
+async function cfRequest(method, path, value){
+  const init = { method, cache: 'no-store', signal: AbortSignal.timeout(10000) };
+  if (method !== 'GET' && path.startsWith('rooms/')) init.headers = { 'X-Player':mpPid(), 'X-Session':cfToken() };
+  if (value !== undefined) init.body = JSON.stringify(value);
+  const r = await fetch(cfBase + '/' + path, init);
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+function cfListen(path, onData, onState){
+  let ws, tree, retry, timeout, lastSeen, stopped = false, delay = 500, synced = false;
+  function connect(){
+    if (stopped) return;
+    const socket = ws = new WebSocket(cfBase.replace(/^http/, 'ws') + '/' + path + '/ws', ['songla',mpPid(),cfToken()]);
+    function reconnect(){
+      if (stopped || ws !== socket) return;
+      ws = null;
+      clearTimeout(timeout);
+      synced = false; onState('error');
+      socket.close();
+      retry = setTimeout(connect, delay + Math.random()*250);
+      delay = Math.min(delay*2,15000);
+    }
+    socket.onclose = socket.onerror = reconnect;
+    timeout = setTimeout(reconnect, 9000);
+    socket.checkAlive = () => {
+      if (socket.readyState !== WebSocket.OPEN || Date.now()-lastSeen > 12000) reconnect();
+      else socket.send('hb');
+    };
+    socket.onmessage = e => {
+      if (stopped || ws !== socket) return;
+      lastSeen = Date.now();
+      const event = JSON.parse(e.data);
+      if ('room' in event){
+        tree = event.room;
+        clearTimeout(timeout);
+        synced = true; delay = 500; onState('open');
+      } else if (synced){
+        for (const [key,v] of Object.entries(event.patch)) tree = treeSet(tree,key,v);
+      } else return;
+      onData(tree);
+    };
+  }
+  connect();
+  return {
+    heartbeat(){
+      if (synced) ws?.checkAlive();
+    },
+    close(){ stopped = true; clearTimeout(timeout); clearTimeout(retry); ws?.close(); },
+    polling: () => false
+  };
+}
+if (cfEnabled && !cfBase) location.replace('/cloudflare/public/');
 const FB_DEFAULT = 'https://guess-song-f9971-default-rtdb.firebaseio.com';   // the Firebase Realtime Database URL, e.g. https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app
-const FB = (() => {
+const FB = cfEnabled ? cfBase : (() => {
   const ok = u => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(u);
   let q = ''; try { q = new URLSearchParams(location.search).get('fb') || ''; } catch(e){}
   return [q, FB_DEFAULT].map(u => String(u || '').trim().replace(/\/+$/, '')).find(ok) || '';
@@ -27,6 +95,7 @@ const SV_TS = { '.sv': 'timestamp' };
 const fb = {
   url: (p, q) => FB + '/' + p + '.json' + (q ? '?' + Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&') : ''),
   async req(method, p, body, q){
+    if (cfEnabled) return cfRequest(method,p,body);
     const init = { method, cache: 'no-store' };
     if (body !== undefined) init.body = JSON.stringify(body);
     const r = await fetch(fb.url(p, q), init);
@@ -68,6 +137,7 @@ function treeSet(root, path, val){
 const FB_POLL_MAX = 30000;                         // slowest poll after failures in a row
 const FB_PROBE = 60000, FB_PROBE_MAX = 300000;     // how soon a polling page tries the stream again (doubling up to 5 min)
 function fbListen(path, onData, onState, opts = {}){
+  if (cfEnabled) return cfListen(path,onData,onState);
   let tree = null, es = null, closed = false, got = false, fails = 0, watchdog = 0;
   const probeFirst = +opts.probeMs || FB_PROBE;
   let polling = false, pollTimer = 0, pollFails = 0, probeTimer = 0, probeWait = probeFirst;
@@ -202,7 +272,7 @@ function mpName(){
 }
 function mpLink(code){
   const u = new URL(location.href);
-  [...u.searchParams.keys()].filter(k => k !== 'fb' && k !== 'debug').forEach(k => u.searchParams.delete(k));
+  [...u.searchParams.keys()].filter(k => k !== 'fb' && k !== 'cf' && k !== 'debug').forEach(k => u.searchParams.delete(k));
   if (code) u.searchParams.set('room', code);
   u.hash = '';
   return u.toString();
@@ -416,6 +486,7 @@ async function mpHeartbeat(){
   if (!mp.code) return;
   const code = mp.code, t0 = Date.now();
   mp.hbSent = t0;
+  if (cfEnabled) return mp.sub?.heartbeat();
   try { const v = await fb.patch(`rooms/${code}/p/${mp.pid}`, { n: store.get('mpName', '') || '玩家', hb: SV_TS }); if (code === mp.code) clockSample(t0, Date.now(), v && v.hb); } catch(e){}
 }
 function mpOnNet(state){
@@ -471,6 +542,7 @@ const MP_LISTEN = { pollMs: () => mp.room && mp.room.st === 'play' ? 2000 : 4000
 const ROOM_MID = { orderBy: '"$key"', startAt: '"at"', endAt: '"p"' };     // everything between the answers and the questions
 const ROOM_END = { orderBy: '"$key"', startAt: '"r"' };                    // st, ts, v
 async function mpRoomLite(path){
+  if (cfEnabled) return fb.get(path);
   const [mid, end] = await Promise.all([fb.get(path, ROOM_MID), fb.get(path, ROOM_END)]);
   return mid || end ? Object.assign({}, mid, end) : null;
 }
@@ -1174,7 +1246,7 @@ let mpChecked = null;
 function mpCheckDb(){
   if (!FB || mpChecked) return;
   mpChecked = 'checking';
-  fetch(fb.url('rooms/ZZZZ'), { cache: 'no-store' }).then(async r => {
+  fetch(cfEnabled ? cfParam + '/health' : fb.url('rooms/ZZZZ'), { cache: 'no-store' }).then(async r => {
     if (r.ok){ mpChecked = 'ok'; return; }
     const t = await r.text().catch(() => '');
     mpChecked = 'bad';
@@ -1253,6 +1325,11 @@ const dailyK = e => e.s * 10 + e.c;
 async function dailyFetch(dk, fresh){
   const k = dayKey(dk);
   if (!fresh && daily.cache[k] && Date.now() - daily.at[k] < 30000) return daily.cache[k];
+  if (cfEnabled){
+    const board = await cfRequest('GET', 'daily/' + k + '?id=' + devId());
+    daily.cache[k] = board; daily.at[k] = Date.now();
+    return board;
+  }
   const [top, count] = await Promise.all([
     fetch(`${FB}/daily/${k}.json?${dailyQ({ orderBy: '"k"', limitToLast: DAILY_TOP })}`, { cache: 'no-store' }),
     fetch(`${FB}/dailyN/${k}.json`, { cache: 'no-store' }).catch(() => null)
@@ -1313,6 +1390,7 @@ function dailyResult(g){
    write is refused, so read it again and retry */
 async function dailyPost(dk, entry){
   const k = dayKey(dk), id = devId();
+  if (cfEnabled) return cfRequest('PUT', 'daily/' + k + '?id=' + id, entry);
   for (let i = 0; i < 5; i++){
     const n = +(await fb.get(`dailyN/${k}`)) || 0;
     try { await fb.patch('', { [`daily/${k}/${id}`]: entry, [`dailyN/${k}`]: n + 1 }); return 'ok'; }

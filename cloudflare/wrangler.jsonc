@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "guess-song-cf-preview",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public" },
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "731604", "simple": { "limit": 300, "period": 60 } },
+  ],
+  "vars": { "PAGES_ORIGIN": "https://cloudflare-preview.songla.pages.dev" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "BOARDS", "class_name": "Board" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Board"] }],
+}
