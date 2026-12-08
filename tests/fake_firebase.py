@@ -1,9 +1,11 @@
 """A small stand-in for the Firebase Realtime Database REST API, for tests.
 
 Supports GET / PUT / PATCH (multi-path keys) / DELETE on /<path>.json, {".sv": "timestamp"},
-server-sent-event streaming (put / patch / keep-alive / cancel), CORS, the same security rules
-as the real database (rooms/<4 chars> readable and writable, board write-once), and serves the
-game's static files from a folder so the page and the database share one origin.
+queries (orderBy "$key" or a child, startAt / endAt, limitToFirst / limitToLast),
+server-sent-event streaming (put / patch / keep-alive / cancel), CORS, the security rules of
+database.rules.json written out by hand (room fields and sizes, the daily board read only through its
+top-10 / places-above queries, write-once entries, the player count raised by exactly one), and serves
+the game's static files from a folder so the page and the database share one origin.
 
     python3 fake_firebase.py <static-dir> [port]
 """
@@ -16,6 +18,7 @@ LISTENERS = []                     # (path parts, queue)
 LOG = []                           # (method, path) for tests
 DELAY = {"ms": 0}                  # artificial latency for writes
 NO_STREAM = {"on": False}          # pretend event streams are blocked on this network
+KEEPALIVE = {"s": 10}              # seconds between keep-alives (a stream that was closed is noticed at the next one)
 ROOM = re.compile(r"^[A-Z2-9]{4}$")
 
 
@@ -80,19 +83,151 @@ def out(v):
     return v
 
 
-def can_read(p):
-    return (len(p) >= 2 and p[0] == "rooms" and bool(ROOM.match(p[1]))) or (len(p) >= 1 and p[0] == "board")
+NUM = (int, float)
+PID = re.compile(r"^u[a-z0-9]{6,16}$")
+QN = re.compile(r"^n[0-9]{1,2}$")
+DAY = re.compile(r"^20[0-9]{6}$")
+DEV = re.compile(r"^d[a-z0-9]{8,20}$")
+IDX1, IDX2 = re.compile(r"^[0-9]$"), re.compile(r"^[0-9]{1,2}$")
 
 
-def can_write(p, value):
-    if len(p) >= 2 and p[0] == "rooms" and ROOM.match(p[1]):
-        return True
-    if len(p) == 2 and p[0] == "board":
-        if get_at(p) is not None:
+def is_num(v):
+    return isinstance(v, NUM) and not isinstance(v, bool)
+
+
+def is_str(v, n):
+    return isinstance(v, str) and len(v.encode("utf-16-le")) // 2 <= n
+
+
+def kids(v, key_re, ok):
+    """an object whose keys all match key_re and whose values all pass ok"""
+    if isinstance(v, list):
+        v = {str(i): x for i, x in enumerate(v) if x is not None}
+    return isinstance(v, dict) and all(key_re.match(k) and ok(x) for k, x in v.items())
+
+
+def valid_room(r):
+    if not isinstance(r, dict):
+        return False
+    cfg_k = re.compile(r"^(by|y0|y1|diff|n|t|clip|r|m|ans|hp)$")
+    def cfg(c):
+        if not isinstance(c, dict):
             return False
-        v = value if isinstance(value, dict) else {}
-        return isinstance(v.get("n"), str) and len(v["n"]) <= 20 and isinstance(v.get("s"), (int, float)) and "ts" in v
+        for k, x in c.items():
+            if k in ("cats", "themes", "singers"):
+                if not kids(x, IDX2, lambda y, n={"cats": 8, "themes": 32, "singers": 60}[k]: is_str(y, n)):
+                    return False
+            elif not (cfg_k.match(k) and (is_num(x) or isinstance(x, bool) or is_str(x, 16))):
+                return False
+        return True
+    def question(q):
+        if not isinstance(q, dict) or "s" not in q or "u" not in q:
+            return False
+        checks = {"s": is_num, "u": lambda x: is_str(x, 800), "st": is_num,
+                  "o": lambda x: kids(x, IDX1, is_num),
+                  "op": lambda x: kids(x, IDX1, lambda o: kids(o, re.compile(r"^[0-3]$"), lambda y: is_num(y) or is_str(y, 200))),
+                  "src": lambda x: is_str(x, 40), "art": lambda x: is_str(x, 800), "th": lambda x: is_str(x, 800),
+                  "lk": lambda x: is_str(x, 800), "alt": lambda x: kids(x, IDX1, lambda y: is_str(y, 800)), "ch": is_num, "ce": is_num}
+        return all(k in checks and checks[k](x) for k, x in q.items())
+    def answer(a):
+        checks = {"k": is_num, "t": is_num, "p": is_num, "g": lambda x: is_str(x, 40)}
+        return isinstance(a, dict) and "k" in a and all(k in checks and checks[k](x) for k, x in a.items())
+    def player(p):
+        checks = {"n": lambda x: is_str(x, 30), "j": is_num, "hb": is_num, "s": is_num, "c": is_num, "tt": is_num}
+        return isinstance(p, dict) and all(k in checks and checks[k](x) for k, x in p.items())
+    checks = {"v": is_num, "bv": lambda x: is_str(x, 16), "host": lambda x: is_str(x, 24), "nm": lambda x: is_str(x, 40),
+              "ts": is_num, "st": lambda x: x in ("lobby", "play", "end"), "gk": lambda x: is_str(x, 32),
+              "cur": lambda x: is_num(x) and 0 <= x < 100, "at": is_num, "cfg": cfg,
+              "q": lambda x: kids(x, QN, question), "a": lambda x: kids(x, QN, lambda y: kids(y, PID, answer)),
+              "bad": lambda x: kids(x, QN, lambda y: kids(y, PID, lambda z: is_str(z, 12))),
+              "ext": lambda x: kids(x, QN, lambda y: kids(y, re.compile(r"^e[0-9]{1,2}$"), is_num)),
+              "p": lambda x: kids(x, PID, player)}
+    return all(k in checks and checks[k](x) for k, x in r.items())
+
+
+def valid_daily(e):
+    if not isinstance(e, dict) or not all(k in e for k in ("n", "s", "c", "k", "ts")):
+        return False
+    ok = {"n": lambda x: is_str(x, 30) and len(x) >= 1, "s": lambda x: is_num(x) and 0 <= x <= 20000,
+          "c": lambda x: is_num(x) and 0 <= x <= 5, "k": lambda x: is_num(x) and x == e["s"] * 10 + e["c"],
+          "g": lambda x: is_str(x, 40), "ts": lambda x: is_num(x) and x <= time.time() * 1000 + 1000}
+    return all(k in ok and ok[k](x) for k, x in e.items())
+
+
+def valid_board(e):
+    ok = {"n": lambda x: is_str(x, 20), "s": is_num, "c": is_num, "g": lambda x: is_str(x, 40), "ts": is_num}
+    return isinstance(e, dict) and all(k in e for k in ("n", "s", "ts")) and all(k in ok and ok[k](x) for k, x in e.items())
+
+
+def can_read(p, qs=None):
+    qs = qs or {}
+    q = lambda k: json.loads(qs[k][0]) if k in qs else None
+    if len(p) >= 2 and p[0] == "rooms":
+        return bool(ROOM.match(p[1]))
+    if len(p) == 3 and p[0] == "daily":
+        return True
+    if len(p) == 2 and p[0] == "daily":
+        return q("orderBy") == "k" and ((q("limitToLast") is not None and q("limitToLast") <= 10) or (q("limitToFirst") is not None and q("limitToFirst") <= 100))
+    if len(p) == 2 and p[0] == "dailyN":
+        return True
+    if p == ["board"]:
+        a, b = q("startAt"), q("endAt")
+        return q("orderBy") == "$key" and isinstance(a, str) and len(a) == 9 and b == a + "~"
     return False
+
+
+def area(p):
+    """the node whose rules decide a write at p: (its path, kind)"""
+    if len(p) >= 2 and p[0] == "rooms" and ROOM.match(p[1]):
+        return p[:2], "room"
+    if len(p) >= 3 and p[0] == "daily":
+        return p[:3], "daily"
+    if len(p) == 2 and p[0] == "dailyN":
+        return p[:2], "count"
+    if len(p) >= 2 and p[0] == "board":
+        return p[:2], "board"
+    return None, None
+
+
+def can_write(writes):
+    """writes: [(path, resolved value)] applied together; checks them against the rules before any is applied"""
+    import copy
+    global TREE
+    old = TREE
+    for p, _ in writes:
+        a, kind = area(p)
+        if a is None:
+            return False
+        if kind == "daily" and (len(p) != 3 or get_at(p) is not None or not DAY.match(p[1]) or not DEV.match(p[2])):
+            return False
+        if kind == "count" and (p != a or not DAY.match(p[1])):
+            return False
+        if kind == "board" and (len(p) != 2 or get_at(p) is not None):
+            return False
+    new = copy.deepcopy(old)
+    TREE = new
+    try:
+        for p, v in writes:
+            set_at(p, v)
+        new = TREE                                  # set_at may have replaced the tree object
+        for p, v in writes:
+            a, kind = area(p)
+            after = get_at(a)
+            if kind == "room" and after is not None and not valid_room(after):
+                return False
+            if kind == "daily" and not valid_daily(after):
+                return False
+            if kind == "board" and not valid_board(after):
+                return False
+            if kind == "count":
+                TREE = old
+                before = get_at(a)
+                TREE = new
+                if not (is_num(after) and after == (before or 0) + 1):
+                    return False
+        return True
+    finally:
+        TREE = old
 
 
 def notify(write_parts, patch_obj=None):
@@ -158,13 +293,25 @@ class H(BaseHTTPRequestHandler):
             if NO_STREAM["on"]:
                 return self.reply(503, {"error": "streams blocked"})
             return self.stream(p)
-        if not can_read(p):
+        if not can_read(p, qs):
             return self.reply(401, {"error": "Permission denied"})
         with LOCK:
             v = get_at(p)
-            if qs.get("orderBy") == ['"$key"'] and isinstance(v, dict):
-                lo = json.loads(qs.get("startAt", ['""'])[0]); hi = json.loads(qs.get("endAt", ['""'])[0])
-                v = {k: x for k, x in v.items() if lo <= k <= hi}
+            ob = json.loads(qs["orderBy"][0]) if "orderBy" in qs else None
+            if ob and isinstance(v, dict):
+                arg = lambda k: json.loads(qs[k][0]) if k in qs else None
+                key = (lambda kv: kv[0]) if ob == "$key" else (lambda kv: (kv[1].get(ob) if isinstance(kv[1], dict) else None, kv[0]))
+                val = (lambda kv: kv[0]) if ob == "$key" else (lambda kv: kv[1].get(ob) if isinstance(kv[1], dict) else None)
+                items = sorted(v.items(), key=key)
+                if arg("startAt") is not None:
+                    items = [kv for kv in items if val(kv) is not None and val(kv) >= arg("startAt")]
+                if arg("endAt") is not None:
+                    items = [kv for kv in items if val(kv) is not None and val(kv) <= arg("endAt")]
+                if arg("limitToFirst") is not None:
+                    items = items[:arg("limitToFirst")]
+                if arg("limitToLast") is not None:
+                    items = items[-arg("limitToLast"):]
+                v = dict(items)
             return self.reply(200, out(v))
 
     def stream(self, p):
@@ -180,7 +327,7 @@ class H(BaseHTTPRequestHandler):
             self.wfile.flush()
 
         try:
-            if not can_read(p):
+            if not can_read(p, {}):
                 send("cancel", None)
                 return
             with LOCK:
@@ -188,7 +335,7 @@ class H(BaseHTTPRequestHandler):
                 send("put", {"path": "/", "data": out(get_at(p))})
             while True:
                 try:
-                    ev, data = q.get(timeout=10)
+                    ev, data = q.get(timeout=KEEPALIVE["s"])
                 except queue.Empty:
                     ev, data = "keep-alive", None
                 if ev == "close":
@@ -218,20 +365,16 @@ class H(BaseHTTPRequestHandler):
                     for b in keys:
                         if a != b and (b + "/").startswith(a.rstrip("/") + "/"):
                             return self.reply(400, {"error": "Invalid data; path overlap"})
-                res = {}
-                for k, v in val.items():
-                    sub = p + parts(k)
-                    if not can_write(sub, v):
-                        return self.reply(401, {"error": "Permission denied"})
-                for k, v in val.items():
-                    rv = resolve(v)
-                    set_at(p + parts(k), rv)
-                    res[k] = rv
+                res = {k: resolve(v) for k, v in val.items()}
+                if not can_write([(p + parts(k), v) for k, v in res.items()]):
+                    return self.reply(401, {"error": "Permission denied"})
+                for k, v in res.items():
+                    set_at(p + parts(k), v)
                 notify(p, res)
                 return self.reply(200, out(res))
-            if not can_write(p, val):
-                return self.reply(401, {"error": "Permission denied"})
             rv = resolve(val)
+            if not can_write([(p, rv)]):
+                return self.reply(401, {"error": "Permission denied"})
             set_at(p, rv)
             notify(p)
             return self.reply(200, out(rv))

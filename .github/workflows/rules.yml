@@ -1,0 +1,24 @@
+# Checks database.rules.json on Firebase's own database emulator (see tests/rules_emulator.mjs):
+# every write the game makes passes, the abuse the rules are there for is refused.
+name: 資料庫規則測試
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['database.rules.json', 'tests/rules_emulator.mjs', '.github/workflows/rules.yml']
+  push:
+    branches: [main]
+    paths: ['database.rules.json', 'tests/rules_emulator.mjs', '.github/workflows/rules.yml']
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npx -y firebase-tools@latest emulators:exec --only database --project demo-guess-song "node tests/rules_emulator.mjs"

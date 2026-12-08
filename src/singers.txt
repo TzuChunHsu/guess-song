@@ -926,3 +926,22 @@ deca joins|M
 鄭伊健|m
 陳秋霞|f
 馬渡松子|f
+# 西洋電子樂：DJ／製作人以本人記（純音樂與客串主唱不另計）
+Calvin Harris|m
+Marshmello|m
+Bastille|M
+Daft Punk|M
+Major Lazer|M
+Kygo|m
+Martin Garrix|m
+Anne-Marie|f
+Bebe Rexha|f
+Maren Morris|f
+Grey|M
+Lil Jon|m
+Swedish House Mafia|M
+Zara Larsson|f
+Lost Frequencies|m
+Darude|m
+Eiffel 65|M
+Alice Deejay|F

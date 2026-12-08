@@ -301,6 +301,7 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .mpboard .mp-head{font-size:12px;letter-spacing:.16em;color:var(--dim);font-weight:700;text-align:center;padding:2px 0}
 .mpboard.final .pl-rank{font-size:20px}
 .mp-net{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:45;background:var(--red);color:#1a0d08;font-weight:700;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.mp-net.mp-pause{background:var(--card2);color:var(--cream);border:1px solid var(--line2);font-weight:500;cursor:pointer}
 #lobby .result-head{padding-top:18px}
 .lb-actions{display:grid;gap:0}
 .seg.seg4{grid-template-columns:repeat(4,1fr)}
@@ -1090,6 +1091,7 @@ body.tv-host .support-mini{display:none}
 </div></div>
 <div id="toast" aria-live="polite"></div><div id="toast-top" aria-live="polite"></div>
 <div class="mp-net" id="mp-net" hidden>連線中斷，重新連線中…</div>
+<div class="mp-net mp-pause" id="mp-pause" hidden>已暫停連線（節省線上名額）· 點一下就接回房間</div>
 
 <script>/*__QR__*/</script>
 <script>
@@ -1246,14 +1248,16 @@ function candScore(song, name, artistName, album){
   if (tag(LIVE, name) || tag(LIVE, album)) return s - 6;   // 10 → 4: any studio match ranks first
   return s;
 }
-/* All studio versions that match the song, best first (several albums can carry it). */
+/* All studio versions that match the song, best first (several albums can carry it).
+   Among equal matches the one released in the song's own year wins: 〈K歌之王〉 is on a Cantonese album (2000)
+   and a Mandarin one (2001) under the same title, and the bank's year says which is meant. */
 function pickCands(song, list, map){
   const out = [], seen = new Set();
   for (const r of list){
     const m = map(r);
     if (!m.u || seen.has(m.u)) continue;
     const sc = candScore(song, m.name, m.artist, m.album);
-    if (sc > 0){ m.sc = sc; out.push(m); seen.add(m.u); }
+    if (sc > 0){ m.sc = sc + (m.y && +m.y === song.year ? .5 : 0); out.push(m); seen.add(m.u); }
   }
   return out.sort((a, b) => b.sc - a.sc);
 }
@@ -1712,6 +1716,7 @@ const THEMES = [
   ['en-movie', '好萊塢電影金曲', '鐵達尼號、終極保鑣、捍衛戰士', 'en', s => s.cat === 'en' && !s.score && fromKind(s, '電影')],
   ['en-rap', '西洋饒舌', 'Eminem、Drake、Kendrick Lamar', 'en', s => hasTag(s, 'rap') && s.cat === 'en'],
   ['en-rock', '西洋搖滾', 'Queen、Bon Jovi、Coldplay', 'en', s => hasTag(s, 'rock') && s.cat === 'en'],
+  ['en-edm', '西洋電子樂', 'Avicii、Alan Walker、The Chainsmokers、Daft Punk', 'en', s => hasTag(s, 'edm') && s.cat === 'en'],
   ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !hasTag(s, 'anime') && s.cat === 'en'],
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
@@ -3370,7 +3375,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, daily, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

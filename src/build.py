@@ -168,6 +168,9 @@ INDIE = {x.replace("_", " ") for x in """告五人 草東沒有派對 理想混�
 RAP = {x.replace("_", " ") for x in """熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
 Macklemore Nicki_Minaj Cardi_B Lil_Wayne B.o.B Flo_Rida 2Pac Dr._Dre Snoop_Dogg Kris_Kross Lil_Nas_X Juice_WRLD Wiz_Khalifa
 Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts 頑童MJ116 宋岳庭 兄弟本色 李英宏 玖壹壹 草屯囝仔 屁孩Ryan 大支 蛋堡 Marz23 瘦子E.SO""".split()}
+# DJs and producers: every song of theirs is in 西洋電子樂 (other electronic songs carry the edm tag in bank.txt)
+EDM = {x.replace("_", " ") for x in """Avicii Alan_Walker The_Chainsmokers Marshmello Martin_Garrix Kygo Zedd Calvin_Harris David_Guetta Daft_Punk
+Major_Lazer DJ_Snake Swedish_House_Mafia Clean_Bandit Lost_Frequencies Darude Eiffel_65 Alice_Deejay""".split()}
 
 # Variant forms that a plain T->S conversion does not fold together.
 VARIANTS = {"裏": "里", "祕": "秘", "癡": "痴", "姊": "姐", "爲": "为", "綫": "线", "峯": "峰",
@@ -189,7 +192,7 @@ def main(template, bank_path, out):
         assert len(f) in (3, 4, 5), l
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
-        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "sad", "grad", "party", "game", "sport", "folk", "crush", "x"}, l
+        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "x"}, l
         src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
         assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|台劇|陸劇|古裝劇|電視劇|港劇|日劇|韓劇|影集|遊戲):[^:|]+$", src), "source must be 類型:作品: " + l
         assert "score" not in tags or src, "a film melody needs its film: " + l
@@ -201,6 +204,8 @@ def main(template, bank_path, out):
             tags.add("rap")
         if any(x in INDIE for x in names):
             tags.add("indie")
+        if any(x in EDM for x in names):
+            tags.add("edm")
         int(y)
         assert int(y) > 0 or "kids" in tags, "year 0 is only for nursery songs: " + l
         rows.append("|".join([t, a, y, cat, ",".join(sorted(tags)), src]))

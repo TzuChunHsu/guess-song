@@ -191,6 +191,7 @@ Super Star|S.H.E|2003|ktv,party
 曖昧|楊丞琳|2005|crush,ktv,ost|偶像劇:惡魔在身邊
 雨愛|楊丞琳|2009|ktv,ost|偶像劇:海派甜心
 你是我的眼|蕭煌奇|2005|ktv
+末班車|蕭煌奇|2011
 小情歌|蘇打綠|2006|crush,ktv
 寶貝|張懸|2006
 三國戀|Tank|2006
@@ -438,7 +439,6 @@ Mojito|周杰倫|2020
 模特|李榮浩|2013
 我好想你|蘇打綠|2013|ost|電影:小時代
 Play我呸/我呸|蔡依林|2014|party
-喜歡你|鄧紫棋|2014
 手寫的從前|周杰倫|2015
 陪你度過漫長歲月|陳奕迅|2015|wed
 你曾是少年|S.H.E|2015|grad
@@ -580,7 +580,7 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 下沙|游鴻明|1999
 黑色幽默|周杰倫|2000
 愛情萬歲|五月天|2000
-K歌之王|陳奕迅|2000
+K歌之王|陳奕迅|2001
 蒙娜麗莎的眼淚|林志炫|2000
 威廉古堡|周杰倫|2001|rap
 依然愛你|王力宏|2001
@@ -861,7 +861,6 @@ Angel|李聖傑|2006|x
 不可能錯過你|王力宏|1998|x
 再見|鄧紫棋|2015|x
 新的心跳|鄧紫棋|2015|x
-有心人|鄧紫棋|2016|x
 桃花諾|鄧紫棋|2017|ost,x|古裝劇:上古情歌
 差不多姑娘|鄧紫棋|2019|x
 Walk on Water|鄧紫棋|2019|x
@@ -869,6 +868,30 @@ Walk on Water|鄧紫棋|2019|x
 岩石裡的花|鄧紫棋|2018|x
 單行的軌道|鄧紫棋|2015|x
 瞬間|鄧紫棋|2015|x
+盲點|鄧紫棋|2015|x
+一路逆風|鄧紫棋|2015|x
+於是|鄧紫棋|2015|x
+多美麗|鄧紫棋|2019|x
+你不是第一個離開的人|鄧紫棋|2022|x
+GLORIA|鄧紫棋|2022|x
+夜的盡頭|鄧紫棋|2022|x
+冰河時代|鄧紫棋|2022|x
+意外|薛之謙|2013|x
+方圓幾里|薛之謙|2013|x
+其實|薛之謙|2013|x
+有沒有|薛之謙|2013|x
+一半|薛之謙|2016|x
+初學者|薛之謙|2016|x
+我好像在哪見過你|薛之謙|2016|x
+下雨了|薛之謙|2016|x
+動物世界|薛之謙|2017|x
+違背的青春|薛之謙|2018|x
+怪咖|薛之謙|2018|x
+木偶人|薛之謙|2019|x
+慢半拍|薛之謙|2019|x
+這麼久沒見|薛之謙|2019|x
+天外來物|薛之謙|2020|x
+耗盡|薛之謙|2020|x
 明天我要嫁給你|周華健|1993|wed,x
 愛相隨|周華健|1990|x
 怕黑|周華健|1993|x
@@ -1217,7 +1240,6 @@ My Jinji|落日飛車|2016|x
 紅線|江蕙|2002
 好膽你就來|阿密特|2009|party
 當時欲嫁|江蕙|2010
-末班車|蕭煌奇|2012
 島嶼天光|滅火器|2014|cheer
 浪流連|茄子蛋|2018
 萬千花蕊慈母悲哀|珂拉琪|2021
@@ -1433,7 +1455,7 @@ Lose Yourself|Eminem|2002|cheer,ost|電影:街頭痞子
 Boulevard of Broken Dreams|Green Day|2004
 Hips Don't Lie|Shakira|2006
 Bleeding Love|Leona Lewis|2007
-Party Rock Anthem|LMFAO|2011|rap
+Party Rock Anthem|LMFAO|2011|edm,rap
 Call Me Maybe|Carly Rae Jepsen|2012
 Let It Go|Idina Menzel|2013|anime|動畫電影:冰雪奇緣
 Chandelier|Sia|2014
@@ -1811,6 +1833,51 @@ Real Gone|Sheryl Crow|2006|anime,x|動畫電影:汽車總動員
 Lost in the Woods|Jonathan Groff|2019|anime,x|動畫電影:冰雪奇緣2
 Shiny|Jemaine Clement|2016|anime,x|動畫電影:海洋奇緣
 Hand in Hand|Koreana|1988|sport,x
+# ---- 西洋電子樂（DJ／製作人的歌由 build.py 的 EDM 名單自動加 edm 標籤）----
+Get Lucky|Daft Punk、Pharrell Williams|2013
+Lean On|Major Lazer、DJ Snake|2015|party
+This Is What You Came For|Calvin Harris、Rihanna|2016
+We Found Love|Rihanna、Calvin Harris|2011
+Happier|Marshmello、Bastille|2018
+Blue (Da Ba Dee)|Eiffel 65|1998|party
+Levels|Avicii|2011|x
+Hey Brother|Avicii|2013|x
+The Nights|Avicii|2014|x
+Waiting for Love|Avicii|2015|x
+Sing Me to Sleep|Alan Walker|2016|x
+The Spectre|Alan Walker|2017|x
+Darkside|Alan Walker|2018|x
+On My Way|Alan Walker、Sabrina Carpenter|2019|x
+Friends|Marshmello、Anne-Marie|2018|x
+Silence|Marshmello、Khalid|2017|x
+Animals|Martin Garrix|2013|x
+Scared to Be Lonely|Martin Garrix、Dua Lipa|2017|x
+In the Name of Love|Martin Garrix、Bebe Rexha|2016|x
+Firestone|Kygo|2014|x
+It Ain't Me|Kygo、Selena Gomez|2017|x
+Stole the Show|Kygo|2015|x
+Higher Love|Kygo、Whitney Houston|2019|x
+Clarity|Zedd|2012|x
+The Middle|Zedd、Maren Morris、Grey|2018|x
+Summer|Calvin Harris|2014|x
+Feel So Close|Calvin Harris|2011|x
+One Kiss|Calvin Harris、Dua Lipa|2018|x
+When Love Takes Over|David Guetta|2009|x
+Hey Mama|David Guetta|2015|x
+I'm Good (Blue)|David Guetta、Bebe Rexha|2022|x
+One More Time|Daft Punk|2000|x
+Harder, Better, Faster, Stronger|Daft Punk|2001|x
+Cold Water|Major Lazer、Justin Bieber|2016|x
+Turn Down for What|DJ Snake、Lil Jon|2013|party,x
+Taki Taki|DJ Snake|2018|x
+Don't You Worry Child|Swedish House Mafia|2012|x
+Symphony|Clean Bandit、Zara Larsson|2017|x
+Rockabye|Clean Bandit|2016|x
+Are You with Me|Lost Frequencies|2014|x
+Sandstorm|Darude|1999|x
+Better Off Alone|Alice Deejay|1999|x
+Roses|The Chainsmokers|2015|x
+Paris|The Chainsmokers|2017|x
 @kr
 Tell Me|Wonder Girls|2007
 Nobody|Wonder Girls|2008
@@ -2281,6 +2348,7 @@ Monica|張國榮|1984
 護花使者|李克勤|1987
 沉默是金|張國榮、許冠傑|1988
 喜歡你|Beyond|1988
+喜歡你|鄧紫棋|2014|x
 冷雨夜|Beyond|1988
 大地|Beyond|1988
 水中花|譚詠麟|1988
@@ -2315,6 +2383,7 @@ Monica|張國榮|1984
 講不出再見|譚詠麟|1994
 狂野之城|郭富城|1995
 有心人|張國榮|1996
+有心人|鄧紫棋|2016|x
 再見二丁目|楊千嬅|1997
 約定|王菲|1997
 暗湧|王菲|1997
