@@ -1440,13 +1440,14 @@ function renderDailyRank(output, dk, result){
 async function showDailyRank(dk, button, output){
   if (button.disabled || !/^20\d{2}-\d{2}-\d{2}$/.test(dk)) return;
   button.disabled = true;
+  button.textContent = '查詢中…';
   output.hidden = false;
   output.dataset.date = dk;
   output.textContent = '正在讀取排名…';
   const show = result => { if (output.dataset.date === dk) renderDailyRank(output, dk, result); };
   try { show(await dailyRankMessage(dk, show)); }
   catch(e){ show('排名暫時讀不到，請稍後重試。'); }
-  finally { button.disabled = false; }
+  finally { button.disabled = false; button.textContent = '查看我的排名'; }
 }
 const dailyRankDate = $('#daily-rank-date');
 dailyRankDate.addEventListener('change', () => { $('#home-daily-rank-info').hidden = true; });

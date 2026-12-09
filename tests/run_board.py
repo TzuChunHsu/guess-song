@@ -86,6 +86,8 @@ with sync_playwright() as p:
     check("after posting there is no automatic personal rank request", not rank_requests and len(board_gets()) == 3 and A.locator("#btn-result-daily-rank").is_visible())
     personal = A.locator("#result-daily-rank-info")
     button = A.locator("#btn-result-daily-rank")
+    size = button.bounding_box()
+    check("result presents a full-width, large ranking action on mobile", size["height"] >= 56 and size["width"] >= 280 and personal.is_hidden(), size)
     def rank_message(text):
         button.click()
         A.wait_for_function("text => !document.querySelector('#btn-result-daily-rank').disabled && document.querySelector('#result-daily-rank-info').textContent.includes(text)", arg=text)

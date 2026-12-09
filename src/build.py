@@ -138,10 +138,19 @@ ALIASES = {
     # 韓語
     "少女時代": ["Girls' Generation", "SNSD", "소녀시대"], "Super Junior": ["슈퍼주니어"], "BIGBANG": ["Big Bang", "빅뱅"],
     "Wonder Girls": ["원더걸스"], "KARA": ["카라"], "T-ara": ["티아라"], "2NE1": ["투애니원"], "IU": ["아이유"],
-    "PSY": ["싸이"], "EXO": ["엑소"], "TWICE": ["트와이스"], "Chanyeol": ["CHANYEOL", "찬열"], "Punch": ["펀치"],
+    "PSY": ["싸이"], "EXO": ["엑소", "EXO-K"], "TWICE": ["트와이스"], "Chanyeol": ["CHANYEOL", "찬열"], "Punch": ["펀치"],
     "Yoon Mi-rae": ["윤미래", "Yoonmirae"], "BTS": ["방탄소년단", "防彈少年團"], "BLACKPINK": ["블랙핑크"],
     "Red Velvet": ["레드벨벳"], "aespa": ["에스파"], "NewJeans": ["뉴진스"], "IVE": ["아이브"],
     "LE SSERAFIM": ["르세라핌"], "Jung Kook": ["정국", "Jungkook"], "ROSÉ": ["Rose", "로제"],
+    "SEVENTEEN": ["세븐틴"], "SE7EN": ["세븐"], "Stray Kids": ["스트레이 키즈"], "ENHYPEN": ["엔하이픈"],
+    "TOMORROW X TOGETHER": ["TXT", "투모로우바이투게더"], "NCT DREAM": ["엔시티 드림"], "NCT 127": ["엔시티 127"],
+    "RIIZE": ["라이즈"], "ATEEZ": ["에이티즈"], "ITZY": ["있지"], "GFRIEND": ["여자친구"], "Apink": ["에이핑크"],
+    "IZ*ONE": ["아이즈원"], "STAYC": ["스테이씨"], "NMIXX": ["엔믹스"], "BABYMONSTER": ["베이비몬스터"], "SISTAR": ["씨스타"],
+    "INFINITE": ["인피니트"], "BTOB": ["비투비"], "PENTAGON": ["펜타곤"], "WINNER": ["위너"],
+    "KISS OF LIFE": ["키스오브라이프"], "j-hope": ["제이홉"],
+    "郭桂彬": ["Kuo Kuei-Pin"], "龍千玉": ["Lung Chien-Yu"], "袁小迪": ["Yuan Hsiao-Di"], "郭忠祐": ["Guo Chung-You"],
+    "楊乃文": ["Faith Yang"], "華晨宇": ["Hua Chenyu"], "拍謝少年": ["Sorry Youth"], "百合花": ["Lilium"], "鄭宜農": ["Enno Cheng"],
+    "サカナクション": ["sakanaction"], "山崎まさよし": ["Masayoshi Yamazaki"],
     # 日語
     "坂本九": ["Kyu Sakamoto"], "竹内まりや": ["Mariya Takeuchi", "竹內瑪利亞"], "X JAPAN": [], "小田和正": ["Kazumasa Oda"],
     "ZARD": [], "DREAMS COME TRUE": [], "高橋洋子": ["Yoko Takahashi"], "スピッツ": ["Spitz"],
@@ -165,9 +174,9 @@ Imagine_Dragons OneRepublic The_Police Green_Day Radiohead The_Cranberries Goo_G
 Train Maroon_5 Fool's_Garden Avril_Lavigne Bryan_Adams Plain_White_T's Sixpence_None_the_Richer Counting_Crows Glass_Animals
 X_JAPAN スピッツ Mr.Children サザンオールスターズ BUMP_OF_CHICKEN B'z レミオロメン Mrs._GREEN_APPLE SEKAI_NO_OWARI SPYAIR RADWIMPS
 Official髭男dism King_Gnu 10-FEET MONGOL800 WANDS BAAD FLOW KANA-BOON 結束バンド THE_BOOM TK_from_凛として時雨 ZARD SIAM_SHADE
-JUDY_AND_MARY Dragon_Ash DAY6 Aerosmith""".split()}
+JUDY_AND_MARY Dragon_Ash DAY6 Aerosmith Paramore Keane The_Fray THE_BLUE_HEARTS サカナクション 拍謝少年 百合花""".split()}
 INDIE = {x.replace("_", " ") for x in """告五人 草東沒有派對 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 1976 落日飛車 deca_joins
-好樂團 康士坦的變化球""".split()}
+好樂團 康士坦的變化球 拍謝少年 百合花""".split()}
 RAP = {x.replace("_", " ") for x in """熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
 Macklemore Nicki_Minaj Cardi_B Lil_Wayne B.o.B Flo_Rida 2Pac Dr._Dre Snoop_Dogg Kris_Kross Lil_Nas_X Juice_WRLD Wiz_Khalifa
 Epik_High ZICO Jay_Park Agust_D RIP_SLYME KICK_THE_CAN_CREW Creepy_Nuts 頑童MJ116 宋岳庭 兄弟本色 李英宏 玖壹壹 草屯囝仔 屁孩Ryan 大支 蛋堡 Marz23 瘦子E.SO""".split()}
@@ -195,7 +204,8 @@ def main(template, bank_path, out):
         assert len(f) in (3, 4, 5), l
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
-        assert tags <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "x"}, l
+        scheduled = {tag for tag in tags if re.fullmatch(r"daily-\d{4}-\d{2}-\d{2}", tag)}
+        assert len(scheduled) <= 1 and tags - scheduled <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "ktv100", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "x"}, l
         src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
         assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|台劇|陸劇|古裝劇|電視劇|港劇|日劇|韓劇|影集|遊戲):[^:|]+$", src), "source must be 類型:作品: " + l
         assert "score" not in tags or src, "a film melody needs its film: " + l

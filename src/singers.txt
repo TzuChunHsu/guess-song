@@ -405,6 +405,55 @@ LISA|f
 (G)I-DLE|F
 JISOO|f
 ILLIT|F
+ATEEZ|M
+Apink|F
+BABYMONSTER|F
+BTOB|M
+Central Cee|m
+Chappell Roan|f
+Djo|m
+Doechii|f
+Don McLean|m
+ENHYPEN|M
+GFRIEND|F
+INFINITE|M
+ITZY|F
+IZ*ONE|F
+KISS OF LIFE|F
+Keane|M
+Lola Young|f
+NCT 127|M
+NCT DREAM|M
+NMIXX|F
+Natasha Bedingfield|f
+New Radicals|M
+Omoinotake|M
+PENTAGON|M
+Paramore|F
+RIIZE|M
+SE7EN|m
+SISTAR|F
+STAYC|F
+Stray Kids|M
+THE BLUE HEARTS|M
+TOMORROW X TOGETHER|M
+The Cascades|M
+The Fray|M
+Tony Orlando & Dawn|M
+Vanessa Carlton|f
+WINNER|M
+j-hope|m
+サカナクション|M
+山崎まさよし|m
+拍謝少年|M
+楊乃文|f
+百合花|M
+華晨宇|m
+袁小迪|m
+郭忠祐|m
+郭桂彬|m
+鄭宜農|f
+龍千玉|f
 李泳知|f
 D.O.|m
 ZICO|m

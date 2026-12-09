@@ -302,14 +302,18 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .mpboard.final .pl-rank{font-size:20px}
 .daily-refresh{margin-top:12px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:14px;min-height:44px}
 .daily-refresh:disabled{opacity:.6}
-.daily-rank{margin-top:14px}
-.daily-rank .daily-refresh{margin:0}
-.daily-rank-date{color:var(--cream);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:8px;min-height:44px;font:inherit;color-scheme:dark}
-.daily-rank-info{margin-top:8px}
+.daily-rank{display:grid;gap:14px;margin:16px 0;padding:clamp(16px,4vw,22px);border:1px solid var(--line2);border-radius:18px;background:var(--card)}
+.daily-rank-field{display:grid;gap:6px;color:var(--muted);font-size:13px;font-weight:700}
+.daily-rank-date{width:100%;min-width:0;min-height:48px;color:var(--cream);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;color-scheme:dark}
+.daily-rank-button{width:100%;min-height:56px;padding:12px 16px;border-radius:12px;background:var(--gold);color:var(--bg);font-size:17px;font-weight:800}
+.daily-rank-button:hover:not(:disabled){filter:brightness(1.08)}
+.daily-rank-button:disabled{opacity:.65}
+.daily-rank-info{padding-top:14px;border-top:1px solid var(--line)}
 .daily-rank-caption{font-size:13px;line-height:1.55}
-.daily-rank-stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin:5px 0}
+.daily-rank-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:8px;margin:10px 0}
+.daily-rank-stats > div{padding:10px 12px;border-radius:10px;background:var(--bg)}
 .daily-rank-stats span,.daily-rank-stats strong{display:block}
-.daily-rank-stats strong{color:var(--cream);font-size:clamp(19px,4.7vw,24px);line-height:1.25;font-variant-numeric:tabular-nums}
+.daily-rank-stats strong{color:var(--cream);font-size:clamp(19px,5vw,27px);line-height:1.3;font-variant-numeric:tabular-nums}
 .mp-net{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:45;background:var(--red);color:#1a0d08;font-weight:700;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .mp-net.mp-pause{background:var(--card2);color:var(--cream);border:1px solid var(--line2);font-weight:500;cursor:pointer}
 #lobby .result-head{padding-top:18px}
@@ -857,13 +861,13 @@ body.tv-host .support-mini{display:none}
   </div></div>
   <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段，沒有道具和隨機事件，答得越快分數越高，連續答對有連擊加成。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
   <div id="home-daily-wrap" hidden>
-    <button class="daily-refresh" type="button" id="btn-home-daily-refresh" aria-controls="home-daily-board">刷新排行榜</button>
-    <ol class="mpboard" id="home-daily-board"></ol>
     <form class="daily-rank" id="home-daily-rank">
-      <input class="daily-rank-date" id="daily-rank-date" type="date" required aria-label="每日挑戰日期（台灣時間）">
-      <button class="daily-refresh" type="submit" aria-controls="home-daily-rank-info">查看我的排名</button>
+      <label class="daily-rank-field">挑戰日期（台灣時間）<input class="daily-rank-date" id="daily-rank-date" type="date" required></label>
+      <button class="daily-rank-button" type="submit" aria-controls="home-daily-rank-info">查看我的排名</button>
       <div class="mp-hint daily-rank-info" id="home-daily-rank-info" role="status" hidden></div>
     </form>
+    <button class="daily-refresh" type="button" id="btn-home-daily-refresh" aria-controls="home-daily-board">刷新排行榜</button>
+    <ol class="mpboard" id="home-daily-board"></ol>
   </div>
 
   <div class="start-dock"><button class="dock-share" id="btn-share-setup" type="button" aria-label="分享這組題目給朋友" title="分享這組題目給朋友"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="start" id="btn-start">開始遊戲</button></div>
@@ -1042,12 +1046,12 @@ body.tv-host .support-mini{display:none}
       <label class="mp-field"><span>上榜暱稱</span><input id="daily-name" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="排行榜上顯示的名字"></label>
       <button class="start" id="btn-daily-submit" style="margin-top:0">把今天的成績放上排行榜</button>
     </div>
-    <button class="daily-refresh" type="button" id="btn-daily-refresh" aria-controls="daily-board">刷新排行榜</button>
-    <ol class="mpboard final" id="daily-board"></ol>
     <div class="daily-rank" id="result-daily-rank" hidden>
-      <button class="daily-refresh" type="button" id="btn-result-daily-rank" aria-controls="result-daily-rank-info">查看我的排名</button>
+      <button class="daily-rank-button" type="button" id="btn-result-daily-rank" aria-controls="result-daily-rank-info">查看我的排名</button>
       <div class="mp-hint daily-rank-info" id="result-daily-rank-info" role="status" hidden></div>
     </div>
+    <button class="daily-refresh" type="button" id="btn-daily-refresh" aria-controls="daily-board">刷新排行榜</button>
+    <ol class="mpboard final" id="daily-board"></ol>
   </div>
   <h2 class="sec">這局的歌 · 點 ▶ 重聽</h2>
   <ul class="songlist" id="res-list"></ul>
@@ -1739,7 +1743,7 @@ const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西
 const hasTag = (s, t) => s.tags.includes(t);
 const fromKind = (s, ...kinds) => !!s.work && kinds.includes(s.work.kind);
 const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
-const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['kid', '兒童'], ['score', '其他']];
+const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '其他']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
   ['zh-idol', '台灣偶像劇・台劇', '流星花園、命中注定我愛你、想見你', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '偶像劇', '台劇')],
@@ -1762,8 +1766,8 @@ const THEMES = [
   ['jp-anime', '日本動畫', '宮崎駿、鬼滅之刃、航海王', 'jp', s => hasTag(s, 'anime') && s.cat === 'jp'],
   ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => hasTag(s, 'ost') && s.cat === 'jp'],
   ['jp-band', '日本樂團', 'Mr.Children、髭男dism、King Gnu', 'jp', s => hasTag(s, 'rock') && s.cat === 'jp'],
-  ['kr-boy', 'K-pop 男團', 'BTS、BIGBANG、SEVENTEEN', 'kr', s => s.group && s.v === 'm' && s.cat === 'kr'],
-  ['kr-girl', 'K-pop 女團', 'BLACKPINK、TWICE、NewJeans', 'kr', s => s.group && s.v === 'f' && s.cat === 'kr'],
+  ['kr-boy', 'K-pop 男團', 'EXO、SEVENTEEN、BTS、Stray Kids', 'kr', s => s.group && s.v === 'm' && s.cat === 'kr'],
+  ['kr-girl', 'K-pop 女團', 'aespa、BLACKPINK、TWICE、IVE', 'kr', s => s.group && s.v === 'f' && s.cat === 'kr'],
   ['kr-ost', '韓劇 OST', '太陽的後裔、鬼怪、梨泰院Class', 'kr', s => hasTag(s, 'ost') && s.cat === 'kr'],
   ['disney', '迪士尼・動畫電影', '冰雪奇緣、獅子王、阿拉丁', 'en', s => hasTag(s, 'anime') && s.cat === 'en'],
   ['en-movie', '好萊塢電影金曲', '鐵達尼號、終極保鑣、捍衛戰士', 'en', s => s.cat === 'en' && !s.score && fromKind(s, '電影')],
@@ -1774,10 +1778,12 @@ const THEMES = [
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
 
+  ['ktv100', 'KTV 百大金曲', '華語、台語、粵語的 100 首傳唱金曲', 'score', s => hasTag(s, 'ktv100')],
+  ['tw-ktv', '台語 KTV 金曲', '江蕙、陳小雲、茄子蛋、許富凱', 'score', s => s.cat === 'tw' && hasTag(s, 'ktv')],
   ['game', '電玩・電競', '英雄聯盟、Final Fantasy、〈孤勇者〉', 'score', s => hasTag(s, 'game')],
   ['sport', '運動・世界盃', 'Waka Waka、We Are the Champions、〈我和你〉', 'score', s => hasTag(s, 'sport')],
   ['score', '電影旋律', '神鬼奇航、星際大戰、哈利波特、龍貓（猜電影）', 'score', s => hasTag(s, 'score')],
-  ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', 'kid', s => hasTag(s, 'kids')],
+  ['kids', 'YOYO 兒歌', '《YOYO點點名》、健康歌', 'score', s => hasTag(s, 'kids')],
 ];
 /* theme keys of older versions (saved settings, a room made with an older version) */
 const THEME_RENAME = { 'en-game': ['game'], 'en-sport': ['sport'], ost: ['zh-idol', 'zh-film', 'zh-cdrama'], 'zh-ost': ['zh-idol', 'zh-film', 'zh-cdrama'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
@@ -2229,6 +2235,11 @@ function dailyOrder(list, dateKey){
   }
   return out.concat(wait);
 }
+function dailyPool(dateKey){
+  // Keep the day's songs and distractors stable when a release adds songs during that challenge.
+  return BANK.filter(s => s.cat === 'zh' && isMain(s) && !hasTag(s, 'anime') &&
+    !s.tags.some(tag => tag.startsWith('daily-') && tag.slice(6) > dateKey));
+}
 /* ---- the next game, made ready on the result screen ----
    「再玩一局」 used to start from nothing and the first song took a while to load. When a game ends,
    the songs it had already lined up, plus a fresh line-up, are made ready for a game with the same
@@ -2299,10 +2310,11 @@ function makeGame(){
   const diff = daily ? 'normal' : settings.diff;
   const nopt = daily ? 9 : settings.nopt;
   const y0 = daily ? MINY : settings.y0, y1 = daily ? MAXY : settings.y1;
-  const poolArr = daily ? BANK.filter(s => s.cat === 'zh' && isMain(s) && !hasTag(s, 'anime')) : poolSel(sel, y0, y1);
+  const dateKey = todayKey();
+  const poolArr = daily ? dailyPool(dateKey) : poolSel(sel, y0, y1);
   let bag, seed = null;
   if (daily){
-    bag = dailyOrder(poolArr, todayKey());
+    bag = dailyOrder(poolArr, dateKey);
   } else {
     bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])));
     const first = linkSongsFor(sel, poolArr);                       // a friend's shared game: their songs, in their order
@@ -2313,7 +2325,7 @@ function makeGame(){
     seed = (first && LINK.seed) || randSeed();                      // clip starts, choices and events follow it, so a shared game plays the same
   }
   return {
-    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, seed, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
+    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, seed, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey, cfg: DIFF[diff],
     rounds: MODES[mode].rounds, roundNo: 0, score: 0, combo: 0, maxCombo: 0,
     lives: mode === 'survival' ? 3 : 0, level: 0, correct: 0,
     items: daily ? { cut: 0, free: 0, skip: 0 } : { cut: 1, free: 1, skip: 1 },   // 每日挑戰: five songs, the same for everyone, so no items
@@ -3433,7 +3445,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

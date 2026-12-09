@@ -21,7 +21,7 @@ with sync_playwright() as p:
       const E = __erg, B = E.BANK, out = {};
       out.theme = Object.fromEntries(E.THEMES.map(t => [t[0], B.filter(t[4]).length]));
       // a theme never mixes languages from different regions
-      const region = { zh: ['zh', 'tw', 'yue'], zhmood: ['zh', 'tw', 'yue'], zhtv: ['zh', 'tw'], yue: ['yue'], jp: ['jp'], kr: ['kr'], en: ['en'], kid: ['zh'], score: ['zh', 'tw', 'yue', 'en', 'kr', 'jp', 'ot'] };   // 其他: film melodies, games and sport cross languages   // film melodies have no words
+      const region = { zh: ['zh', 'tw', 'yue'], zhmood: ['zh', 'tw', 'yue'], zhtv: ['zh', 'tw'], yue: ['yue'], jp: ['jp'], kr: ['kr'], en: ['en'], score: ['zh', 'tw', 'yue', 'en', 'kr', 'jp', 'ot'] };   // 其他 contains playlists that cross languages
       // where a song comes from: 類型《作品》; a film melody's answer is the film
       const pirate = B.find(s => s.score && s.track === "He's a Pirate"), titanic = B.find(s => s.title === 'My Heart Will Go On');
       out.src = { pirate: pirate && [pirate.title, pirate.track, E.workText(pirate), E.appleTerm(pirate)], titanic: titanic && E.workText(titanic),
@@ -34,6 +34,14 @@ with sync_playwright() as p:
         typed: pirate && [E.typedMatch('神鬼奇航', pirate), E.typedMatch("he's a pirate", pirate), E.typedMatch('加勒比海盜', pirate)] };
       out.mixed = E.THEMES.filter(t => B.filter(t[4]).some(s => !region[t[3]].includes(s.cat))).map(t => t[0]);
       out.groups = [...new Set(E.THEMES.map(t => t[3]))];
+      const ktv = E.poolSel({ by: 'theme', themes: ['ktv100'] }, 1900, 2100);
+      out.ktv = [ktv.length, [...new Set(ktv.map(s => s.cat))].sort(), ktv.every(s => !s.kids && !s.score && !s.extra)];
+      out.asian = [E.THEMES.find(t => t[0] === 'kr-boy')[4](B.find(s => s.title === 'Monster' && s.artist === 'EXO')),
+        E.THEMES.find(t => t[0] === 'kr-girl')[4](B.find(s => s.title === 'Black Mamba' && s.artist === 'aespa')),
+        E.poolSel({ by: 'singer', singers: ['Jung Kook'] }, 1900, 2100).some(s => s.title === 'Seven')];
+      const cyndi = B.find(s => s.title === '我會好好的' && s.artist === '王心凌');
+      out.dailyRelease = [E.dailyPool('2026-12-10').includes(cyndi), E.dailyPool('2026-12-11').includes(cyndi),
+        E.poolSel({ by: 'lang', cats: ['zh'] }, 1900, 2100).includes(cyndi)];
       out.renamed = E.poolSel(E.cleanSel({ by: 'theme', themes: ['anime'] }), 1900, 2100).length;   // a saved key from before
       out.year0 = B.filter(s => !s.year).length;
       const langAll = E.poolSel({ by: 'lang', cats: ['zh','tw','yue','en','kr','jp','ot'] }, 1900, 2100);
@@ -80,7 +88,10 @@ with sync_playwright() as p:
       return out;
     }""")
     check("themes: 20+ themes, each with enough songs", len(d["theme"]) >= 20 and all(v >= 18 for v in d["theme"].values()), d["theme"])
-    check("themes: grouped by region, none mixes regions", d["groups"] == ["zhtv", "zh", "zhmood", "yue", "jp", "kr", "en", "score", "kid"] and not d["mixed"], (d["groups"], d["mixed"]))
+    check("themes: grouped by region, none mixes regions", d["groups"] == ["zhtv", "zh", "zhmood", "yue", "jp", "kr", "en", "score"] and not d["mixed"], (d["groups"], d["mixed"]))
+    check("KTV: 100 mainstream picks across Mandarin, Taiwanese and Cantonese", d["ktv"] == [100, ["tw", "yue", "zh"], True], d["ktv"])
+    check("K-pop: EXO and aespa reach their group themes, Seven is in Jung Kook's own pool", all(d["asian"]) and d["theme"]["kr-boy"] >= 130 and d["theme"]["kr-girl"] >= 130, d["asian"])
+    check("new Mandarin songs enter the language pool before the next daily challenge", d["dailyRelease"] == [False, True, True], d["dailyRelease"])
     SR = d["src"]
     check("source: 主題歌標出作品（電影《鐵達尼號》），幾乎每首都有", SR["titanic"] == "出自電影《鐵達尼號》" and SR["ostSrc"] >= SR["ost"] - 10, SR)
     check("電影旋律: answer is the film, the piece is searched by its own name", SR["pirate"] == ["神鬼奇航", "He's a Pirate", "電影・配樂〈He's a Pirate〉", "Klaus Badelt He's a Pirate"], SR["pirate"])
@@ -96,7 +107,7 @@ with sync_playwright() as p:
     hidden = pg.evaluate("""() => { const sing = new Set(__erg.SINGERS.map(x => x[0]));
       return __erg.BANK.filter(s => s.extra && !s.kids && !__erg.THEMES.some(t => t[4](s)) && !s.artists.some(a => sing.has(a))).map(s => s.title + '|' + s.artist); }""")
     check("every song kept out of the language pools still comes up in some theme or singer", not hidden, hidden[:5])
-    check("singers: new ones added", all(a in d["singers"] for a in ["張惠妹", "江蕙", "田馥甄", "伍佰", "Beyond", "Ed Sheeran", "IU", "TWICE"]), d["singers"])
+    check("singers: new ones added", all(a in d["singers"] for a in ["張惠妹", "江蕙", "田馥甄", "伍佰", "Beyond", "Ed Sheeran", "IU", "TWICE", "王心凌", "EXO", "SEVENTEEN", "aespa", "Jung Kook", "SE7EN", "許富凱"]), d["singers"])
     check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
     check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
     check("choices: a 周杰倫 game only offers 周杰倫 songs", d["jayBad"] == 0, d["jayBad"])
@@ -116,7 +127,7 @@ with sync_playwright() as p:
     pg.click('#tabs-by button[data-by="theme"]')
     regions = pg.evaluate("[...document.querySelectorAll('#chips-cat .th-regions button')].map(b => b.dataset.region)")
     shown = pg.evaluate("[...document.querySelectorAll('#chips-cat button[data-theme]')].filter(b => b.offsetParent).map(b => b.dataset.theme)")
-    check("home: 依主題 starts with nothing picked, one region at a time (華語 first), all themes behind 9 region tabs", pg.locator("#chips-cat button[data-theme]").count() == len(d["theme"]) and regions == ["zh", "zhmood", "zhtv", "yue", "jp", "kr", "en", "kid", "score"]
+    check("home: 依主題 starts with nothing picked, one region at a time (華語 first), all themes behind 8 region tabs", pg.locator("#chips-cat button[data-theme]").count() == len(d["theme"]) and regions == ["zh", "zhmood", "zhtv", "yue", "jp", "kr", "en", "score"]
           and pg.text_content("#chips-cat .th-regions button.cur") == "華語" and pg.locator("#chips-cat button[data-theme].on").count() == 0
           and shown == pg.evaluate("__erg.THEMES.filter(t => t[3] === 'zh').map(t => t[0])") and "還沒選主題" in pg.inner_text("#pick-sum"), (regions, shown, pg.inner_text("#pick-sum")))
     pg.click("#btn-start"); pg.wait_for_timeout(300)
@@ -127,8 +138,8 @@ with sync_playwright() as p:
         pg.click(f'#chips-cat .th-regions button[data-region="{g}"]'); hs.append(pg.evaluate("document.querySelector('#chips-cat').getBoundingClientRect().height"))
     check("home: the theme picker stays short on a phone (every region under 460 px)", max(hs) < 460, hs)
     theme(pg, "kids")
-    check("home: another region shows only its themes; the region tab counts picks", pg.evaluate("[...document.querySelectorAll('#chips-cat button[data-theme]')].filter(b => b.offsetParent).map(b => b.dataset.theme)") == ["kids"]
-          and pg.text_content("#chips-cat .th-regions button.cur") == "兒童1" and pg.text_content('#chips-cat .th-regions button[data-region="zhtv"]') == "華語影視1")
+    check("home: 其他 shows YOYO, KTV and its other themes; the region tab counts picks", pg.evaluate("[...document.querySelectorAll('#chips-cat button[data-theme]')].filter(b => b.offsetParent).map(b => b.dataset.theme)") == ["ktv100", "tw-ktv", "game", "sport", "score", "kids"]
+          and pg.text_content("#chips-cat .th-regions button.cur") == "其他1" and pg.text_content('#chips-cat .th-regions button[data-region="zhtv"]') == "華語影視1")
     theme(pg, "zh-idol")
     check("home: kids-only count", re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")) and int(re.search(r"共 (\d+) 首", pg.inner_text("#pick-sum")).group(1)) == d["theme"]["kids"], pg.inner_text("#pick-sum"))
     theme(pg, "kids")
