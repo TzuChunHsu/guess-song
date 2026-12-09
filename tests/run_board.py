@@ -35,7 +35,7 @@ def play_daily(pg, right):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    c1, A = player(b)
+    c1, A = player(b, clock=True)
     daily_mode = '.mode[data-mode="daily"]'
     board_route = re.compile(re.escape(BASE) + r"/daily/\d+\.json\?")
     check("the ordinary home page doesn't preload the board", board_gets() == [] and A.locator("#home-daily-wrap").is_hidden())
@@ -72,7 +72,8 @@ with sync_playwright() as p:
     dk = A.evaluate("__erg.todayKey()")
     daily_id = A.evaluate("JSON.parse(localStorage.getItem('erg_devId'))")
     own = FF.get_at(["daily", dk.replace("-", ""), daily_id])
-    rank = {"date": dk, "source": BASE, "status": "provisional", "asOf": own["ts"], "total": 265, "ranks": [[own["k"], 42]]}
+    rank = {"date": dk, "source": BASE, "status": "provisional", "asOf": own["ts"], "total": 1106,
+            "ranks": [[own["k"] + 10, 1], [own["k"] - 10, 238]]}
     rank_url = re.compile(re.escape(BASE) + r"/rankings/\d{8}\.json$")
     rank_requests = []
     def serve_rank(route):
@@ -83,23 +84,59 @@ with sync_playwright() as p:
             route.fulfill(status=404)
     A.route(rank_url, serve_rank)
     check("after posting there is no automatic personal rank request", not rank_requests and len(board_gets()) == 3 and A.locator("#btn-result-daily-rank").is_visible())
-    A.click("#btn-result-daily-rank")
-    A.wait_for_function("document.querySelector('#result-daily-rank-info').textContent.includes('下一次快照')")
-    check("the score must be in the snapshot even if its ranking key already exists", "下一次快照" in A.inner_text("#result-daily-rank-info"))
+    personal = A.locator("#result-daily-rank-info")
+    button = A.locator("#btn-result-daily-rank")
+    def rank_message(text):
+        button.click()
+        A.wait_for_function("text => !document.querySelector('#btn-result-daily-rank').disabled && document.querySelector('#result-daily-rank-info').textContent.includes(text)", arg=text)
+        return personal.inner_text()
+
+    message = rank_message("即時排名")
+    check("a fresh top 10 result reuses the existing leaderboard read", "第 1 名" in message and len(board_gets()) == 3 and not rank_requests, message)
+    A.clock.fast_forward(5001)
+    message = rank_message("預估排名")
+    check("a new middle-ranked score gets an estimate between score groups without another leaderboard read",
+          "約第 238 名" in message and "前 21.50%" in message and "參考 1,106 人" in message and "快照" not in message and len(board_gets()) == 4, message)
+    rank["ranks"][1][0] = own["k"]
+    message = rank_message("預估排名")
+    check("an equal score uses the same estimated rank", "約第 238 名" in message and len(board_gets()) == 4)
+
+    rank["ranks"] = [[own["k"], 42]]
+    message = rank_message("即時排名")
+    query = urllib.parse.parse_qs(FF.READS[-1]["query"])
+    check("an estimated top 100 rank is confirmed in one query for strictly better scores",
+          "第 1 名" in message and len(board_gets()) == 5
+          and query == {"orderBy": ['"k"'], "limitToFirst": ["100"], "startAfter": [str(own["k"])]}, query)
+    rank_message("即時排名")
+    check("rechecking within the cooldown reuses the personal score and rank lookup", len(board_gets()) == 5)
+
+    A.clock.fast_forward(5001)
+    limit_urls = []
+    def full_rank_window(route):
+        limit_urls.append(route.request.url)
+        route.fulfill(json={f"player{i}": {"k": own["k"] + 1} for i in range(100)})
+    A.route(lambda url: url.startswith(f"{BASE}/daily/") and "startAfter=" in url, full_rank_window, times=1)
+    message = rank_message("預估排名")
+    check("a full query window keeps the estimated rank instead of claiming an exact rank", "約第 42 名" in message and len(limit_urls) == 1)
+
     rank["asOf"] += 1
-    A.click("#btn-result-daily-rank")
-    A.wait_for_function("document.querySelector('#result-daily-rank-info').textContent.includes('暫定排名')")
-    check("provisional rank shows score, position, same-snapshot total and percentage", f"{own['s']:,} 分 · 第 42 名／265 人 · 前 15.85%" in A.inner_text("#result-daily-rank-info"))
-    check("rechecking the rank reuses the submitted score", len(board_gets()) == 4 and len(rank_requests) == 2)
+    rank["total"] = 265
+    message = rank_message("當時排名")
+    check("a published provisional rank shows the actual score, position, total and percentage together",
+          all(value in message for value in (f"{own['s']:,} 分", "第 42 名", "265 人", "前 15.85%")) and len(board_gets()) == 5, message)
     rank["status"] = "final"
     A.click("#btn-home")
     A.click("#home-daily-rank button")
     A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('最終排名')")
     check("final rank can be seen from the home challenge panel", "前 15.85%" in A.inner_text("#home-daily-rank-info"))
+    rank["asOf"] = own["ts"]
+    A.click("#home-daily-rank button")
+    A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('截止後提交')")
+    check("late scores are excluded from final results even if a matching score exists", "未列入最終排名" in A.inner_text("#home-daily-rank-info") and len(board_gets()) == 5)
     A.fill("#daily-rank-date", "2020-01-01")
     A.click("#home-daily-rank button")
-    A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('尚未發布')")
-    check("an unpublished date doesn't read the personal Firebase record", len(board_gets()) == 4 and rank_requests[-1].endswith("20200101.json"))
+    A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('還在準備中')")
+    check("an unpublished date doesn't read the personal Firebase record", len(board_gets()) == 5 and rank_requests[-1].endswith("20200101.json"))
     c2, B = player(b)
     play_daily(B, 5)
     B.fill("#daily-name", "小美"); B.click("#btn-daily-submit")

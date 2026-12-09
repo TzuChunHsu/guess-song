@@ -1231,7 +1231,7 @@ $('#lb-share').addEventListener('click', async () => {
    The database sorts by k and sends at most 10 scores. dailyN/YYYYMMDD counts the players
    (raised by one in the same write as each new entry).
    (Pages before this used board/YYYYMMDD_DEVICE and downloaded the whole day each time.) */
-const DAILY_TOP = 10, DAILY_REFRESH_MS = 5000;
+const DAILY_TOP = 10, DAILY_RANK_LIMIT = 100, DAILY_REFRESH_MS = 5000;
 function devId(){
   let id = store.get('devId', '');
   if (!/^d[a-z0-9]{8,20}$/.test(id)){ id = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join(''); store.set('devId', id); }
@@ -1240,7 +1240,7 @@ function devId(){
 const dayKey = dk => String(dk).replace(/-/g, '');
 const dailyUpKey = dk => 'dailyUp_' + dk;                 // this device has posted that day's score
 const dailyBoards = new Map();
-let dailyRead = null, dailyNextReadAt = 0;
+let dailyRead = null, dailyRankCheck = null, dailyNextReadAt = 0;
 function dailyEntry(id, e){
   if (!e || typeof e !== 'object') return null;
   const x = { id, n: [...String(e.n || '')].slice(0, 12).join(''), s: +e.s || 0, c: +e.c || 0, g: [...String(e.g || '')].slice(0, 10).join('') };
@@ -1255,12 +1255,12 @@ async function dailyFetch(dk){
   if (top.status === 'rejected') throw top.reason;
   const list = Object.entries(top.value || {}).map(([id, e]) => dailyEntry(id, e)).filter(Boolean)
     .sort((a, b) => b.s - a.s || b.c - a.c);
-  return { list, n: count.status === 'fulfilled' ? Math.max(+count.value || 0, list.length) : null };
+  return { list, n: count.status === 'fulfilled' ? Math.max(+count.value || 0, list.length) : null, at: Date.now() };
 }
+const dailyRankOf = (list, k) => 1 + list.filter(e => e.s * 10 + e.c > k).length;
 function dailyRows(list, mine){
-  const rankOf = e => 1 + list.filter(x => x.s > e.s || (x.s === e.s && x.c > e.c)).length;
   const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r;
-  return list.map(e => `<li class="pl${e.id === mine ? ' me' : ''}"><span class="pl-rank">${medal(rankOf(e))}</span><span class="pl-name">${esc(e.n)}${e.id === mine ? '<small>你</small>' : ''}</span><span class="pl-round">${esc(e.g)} ${e.c}/5</span><b class="pl-total">${fmt(e.s)}</b></li>`).join('');
+  return list.map(e => `<li class="pl${e.id === mine ? ' me' : ''}"><span class="pl-rank">${medal(dailyRankOf(list, e.s * 10 + e.c))}</span><span class="pl-name">${esc(e.n)}${e.id === mine ? '<small>你</small>' : ''}</span><span class="pl-round">${esc(e.g)} ${e.c}/5</span><b class="pl-total">${fmt(e.s)}</b></li>`).join('');
 }
 function dailyShow(el, button, dk){
   const { data, failed } = dailyBoards.get(dk) || {};
@@ -1305,9 +1305,9 @@ async function dailyRefresh(dk, { afterPost = false, manual = false } = {}){
   if (!FB) return;
   if (afterPost){
     // A read started before the write can still return the old board.
-    while (dailyRead) await dailyRead.promise;
+    while (dailyRead || dailyRankCheck) await (dailyRead?.promise || dailyRankCheck);
   } else {
-    if (dailyRead) return;
+    if (dailyRead || dailyRankCheck) return;
     const wait = dailyNextReadAt - performance.now();
     if (wait > 0){
       if (manual) toast(`請等 ${Math.ceil(wait / 1000)} 秒再刷新排行榜`);
@@ -1346,10 +1346,43 @@ $('#btn-home-daily-refresh').addEventListener('click', () => dailyRefresh(todayK
 $('#btn-daily-refresh').addEventListener('click', () => dailyRefresh(G.dateKey, { manual: true }));
 
 const dailyRankScores = new Map();
-async function dailyRankMessage(dk){
+const dailyRankQueries = new Map();
+const dailyRankTime = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function dailyTopRank(dk, mine){
+  const { data, failed } = dailyBoards.get(dk) || {};
+  if (!data || failed || Date.now() - data.at >= DAILY_REFRESH_MS) return null;
+  const own = data.list.find(e => e.id === mine);
+  return own ? { rank: dailyRankOf(data.list, own.s * 10 + own.c), score: own.s } : null;
+}
+function dailyLiveResult(dk, rank, score, fallbackTotal = 0){
+  const n = dailyBoards.get(dk)?.data?.n || 0;
+  const total = Math.max(n, fallbackTotal);
+  return { score, rank, label: '即時排名', total: total >= rank ? total : null, approximatePercent: true };
+}
+async function dailyCheckRank(dk, k, mine){
+  if (dailyRead) await dailyRead.promise;
+  const top = dailyTopRank(dk, mine);
+  if (top) return top.rank;
+  const previous = dailyRankQueries.get(dk);
+  if (previous?.k === k && performance.now() - previous.at < DAILY_REFRESH_MS) return previous.promise;
+  if (dailyRead || dailyRankCheck) return null;
+  const promise = fb.get(`daily/${dayKey(dk)}`, { orderBy: '"k"', startAfter: k, limitToFirst: DAILY_RANK_LIMIT }).then(rows => {
+    const count = Object.keys(rows || {}).length;
+    return count < DAILY_RANK_LIMIT ? count + 1 : null;
+  }).catch(() => null).finally(() => { dailyRankCheck = null; });
+  dailyRankCheck = promise;
+  dailyRankQueries.set(dk, { k, at: performance.now(), promise });
+  return promise;
+}
+async function dailyRankMessage(dk, show){
+  const mine = devId();
+  const today = dk === todayKey() && dailyTopRank(dk, mine);
+  if (today) return dailyLiveResult(dk, today.rank, today.score);
+  const open = Date.now() < Date.parse(`${dk}T00:15:00+08:00`) + 86400000;
   const response = await fetch(`rankings/${dayKey(dk)}.json`, { cache: 'no-cache' });
   if (response.status === 404 || (response.ok && response.headers.get('content-type')?.startsWith('text/html'))){
-    return '這一天的排名快照尚未發布。';
+    const live = open && dailyTopRank(dk, mine);
+    return live ? dailyLiveResult(dk, live.rank, live.score) : '這一天的排名還在準備中。';
   }
   if (!response.ok) throw new Error('http ' + response.status);
   const data = await response.json();
@@ -1358,26 +1391,51 @@ async function dailyRankMessage(dk){
     throw new Error('invalid rank snapshot');
   }
 
-  const path = `daily/${dayKey(dk)}/${devId()}`;
+  const final = data.status === 'final';
+  const live = open && !final && dailyTopRank(dk, mine);
+  const path = `daily/${dayKey(dk)}/${mine}`;
+  if (live){
+    const score = dailyRankScores.get(path);
+    return dailyLiveResult(dk, live.rank, live.score, data.total + (score && score.ts >= data.asOf ? 1 : 0));
+  }
   let score = dailyRankScores.get(path);
   if (!score){
     score = await fb.get(path);
     if (!score) return '這台裝置沒有提交這一天的成績。';
     dailyRankScores.set(path, score);
   }
-  const final = data.status === 'final';
-  if (score.ts >= data.asOf){
-    return final ? '這筆成績在結算截止後提交，未列入最終排名。' : '成績已提交，下一次快照更新後就能查到排名。';
+  const submittedLater = score.ts >= data.asOf;
+  if (final && submittedLater) return '這筆成績在結算截止後提交，未列入最終排名。';
+  const time = `台灣時間 ${dailyRankTime.format(data.asOf)} 更新`;
+  if (!submittedLater){
+    const row = data.ranks.find(([key]) => key === score.k);
+    if (!row) return '這筆成績未列入這一天的排名。';
+    const rank = row[1];
+    if (!Number.isInteger(rank) || rank < 1 || rank > data.total) throw new Error('invalid rank');
+    return { score: score.s, rank, total: data.total, label: final ? '最終排名' : '當時排名', detail: final ? '' : time };
   }
-  const row = data.ranks.find(([key]) => key === score.k);
-  if (!row) return '這筆成績未列入這一天的排名快照。';
-  const rank = row[1];
-  if (!Number.isInteger(rank) || rank < 1 || rank > data.total) throw new Error('invalid rank');
-  const percentage = rank / data.total * 100;
-  const top = percentage < .01 ? '前 0.01% 以內' : `前 ${+percentage.toFixed(2)}%`;
-  const time = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(data.asOf);
-  const label = final ? '最終排名' : `暫定排名 · 台灣時間 ${time} 更新`;
-  return `${dk} · ${label} · ${fmt(score.s)} 分 · 第 ${fmt(rank)} 名／${fmt(data.total)} 人 · ${top}`;
+
+  // The first group at or below this score already has the player's insertion rank.
+  const estimated = data.ranks.find(([key]) => key <= score.k)?.[1] ?? data.total + 1;
+  const estimate = { score: score.s, rank: estimated, total: data.total + 1, label: '預估排名', estimated: true,
+    detail: `參考 ${fmt(data.total)} 人 · ${time}。下次更新後會重新確認名次。` };
+  if (!open || estimated > DAILY_RANK_LIMIT) return estimate;
+  show(estimate);
+  const rank = await dailyCheckRank(dk, score.k, mine);
+  return rank === null ? estimate : dailyLiveResult(dk, rank, score.s, estimate.total);
+}
+function renderDailyRank(output, dk, result){
+  if (typeof result === 'string'){ output.textContent = result; return; }
+  const { label, score, rank, total, estimated, approximatePercent, detail } = result;
+  const percentage = total ? rank / total * 100 : null;
+  const top = percentage === null ? '' : percentage < .01 ? '前 0.01% 以內' : `前 ${percentage.toFixed(2)}%`;
+  output.innerHTML = `<div class="daily-rank-caption">${esc(dk)} · ${fmt(score)} 分</div>
+    <div class="daily-rank-stats">
+      <div><span>${esc(label)}</span><strong>${estimated ? '約' : ''}第 ${fmt(rank)} 名</strong></div>
+      ${top ? `<div><span>排名百分比</span><strong>${approximatePercent ? '約' : ''}${top}</strong></div>` : ''}
+    </div>
+    ${total && !estimated ? `<div class="daily-rank-caption">${approximatePercent ? '約 ' : ''}${fmt(total)} 人上榜</div>` : ''}
+    ${detail ? `<div class="daily-rank-caption">${esc(detail)}</div>` : ''}`;
 }
 async function showDailyRank(dk, button, output){
   if (button.disabled || !/^20\d{2}-\d{2}-\d{2}$/.test(dk)) return;
@@ -1385,12 +1443,9 @@ async function showDailyRank(dk, button, output){
   output.hidden = false;
   output.dataset.date = dk;
   output.textContent = '正在讀取排名…';
-  try {
-    const message = await dailyRankMessage(dk);
-    if (output.dataset.date === dk) output.textContent = message;
-  } catch(e){
-    if (output.dataset.date === dk) output.textContent = '排名暫時讀不到，請稍後重試。';
-  }
+  const show = result => { if (output.dataset.date === dk) renderDailyRank(output, dk, result); };
+  try { show(await dailyRankMessage(dk, show)); }
+  catch(e){ show('排名暫時讀不到，請稍後重試。'); }
   finally { button.disabled = false; }
 }
 const dailyRankDate = $('#daily-rank-date');

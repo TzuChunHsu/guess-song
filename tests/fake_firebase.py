@@ -306,6 +306,8 @@ class H(BaseHTTPRequestHandler):
                 items = sorted(v.items(), key=key)
                 if arg("startAt") is not None:
                     items = [kv for kv in items if val(kv) is not None and val(kv) >= arg("startAt")]
+                if arg("startAfter") is not None:
+                    items = [kv for kv in items if val(kv) is not None and val(kv) > arg("startAfter")]
                 if arg("endAt") is not None:
                     items = [kv for kv in items if val(kv) is not None and val(kv) <= arg("endAt")]
                 if arg("limitToFirst") is not None:

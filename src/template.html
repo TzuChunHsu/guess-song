@@ -306,6 +306,10 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .daily-rank .daily-refresh{margin:0}
 .daily-rank-date{color:var(--cream);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:8px;min-height:44px;font:inherit;color-scheme:dark}
 .daily-rank-info{margin-top:8px}
+.daily-rank-caption{font-size:13px;line-height:1.55}
+.daily-rank-stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin:5px 0}
+.daily-rank-stats span,.daily-rank-stats strong{display:block}
+.daily-rank-stats strong{color:var(--cream);font-size:clamp(19px,4.7vw,24px);line-height:1.25;font-variant-numeric:tabular-nums}
 .mp-net{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:45;background:var(--red);color:#1a0d08;font-weight:700;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .mp-net.mp-pause{background:var(--card2);color:var(--cream);border:1px solid var(--line2);font-weight:500;cursor:pointer}
 #lobby .result-head{padding-top:18px}
@@ -858,7 +862,7 @@ body.tv-host .support-mini{display:none}
     <form class="daily-rank" id="home-daily-rank">
       <input class="daily-rank-date" id="daily-rank-date" type="date" required aria-label="每日挑戰日期（台灣時間）">
       <button class="daily-refresh" type="submit" aria-controls="home-daily-rank-info">查看我的排名</button>
-      <p class="mp-hint daily-rank-info" id="home-daily-rank-info" role="status" hidden></p>
+      <div class="mp-hint daily-rank-info" id="home-daily-rank-info" role="status" hidden></div>
     </form>
   </div>
 
@@ -1042,7 +1046,7 @@ body.tv-host .support-mini{display:none}
     <ol class="mpboard final" id="daily-board"></ol>
     <div class="daily-rank" id="result-daily-rank" hidden>
       <button class="daily-refresh" type="button" id="btn-result-daily-rank" aria-controls="result-daily-rank-info">查看我的排名</button>
-      <p class="mp-hint daily-rank-info" id="result-daily-rank-info" role="status" hidden></p>
+      <div class="mp-hint daily-rank-info" id="result-daily-rank-info" role="status" hidden></div>
     </div>
   </div>
   <h2 class="sec">這局的歌 · 點 ▶ 重聽</h2>
