@@ -1,11 +1,12 @@
 name: 每日挑戰排名快照
 on:
   schedule:
-    - cron: '15 1,4,7,10,13,16,19,22 * * *' # Taiwan time 00:15, 03:15, …, 21:15
+    - cron: '30 16 * * *' # Taiwan time 00:30
+    - cron: '0 0,4,8,12,20 * * *' # Taiwan time 04:00, 08:00, 12:00, 16:00, 20:00
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/rank_snapshots.py', '.github/workflows/rank-snapshots.yml']
+    paths: ['tools/rank_snapshots.py', 'tests/test_rank_snapshots.py', '.github/workflows/rank-snapshots.yml']
 permissions:
   contents: write
 concurrency:
@@ -19,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - run: python3 -m unittest discover -s tests -p test_rank_snapshots.py
       - run: python3 tools/rank_snapshots.py
       - name: Publish changed snapshots
         run: |

@@ -31,7 +31,8 @@ def score_rows(database, day):
             params["startAfter"] = f"{json.dumps(cursor[0])},{json.dumps(cursor[1])}"
         with urlopen(f"{endpoint}?{urlencode(params)}", timeout=30) as response:
             page = json.load(response)
-        if page is None:
+        # Firebase can return a short page at a score tie even when more rows remain.
+        if not page:
             return
         rows = sorted(page.items(), key=lambda row: (row[1]["k"], row[0]))
         for player, score in rows:
@@ -40,8 +41,6 @@ def score_rows(database, day):
                 raise ValueError("Firebase did not advance the ranking cursor")
             cursor = position
             yield score
-        if len(rows) < PAGE_SIZE:
-            return
 
 
 def snapshot(database, day, cutoff, status):

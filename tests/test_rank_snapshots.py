@@ -29,11 +29,13 @@ class RankSnapshotsTest(unittest.TestCase):
             requests.append(cursor)
             ordered = sorted((score["k"], player) for player, score in board.items())
             matching = [(key, board[key]) for k, key in ordered if (k, key) > cursor]
-            return BytesIO(json.dumps(dict(reversed(matching[:100]))).encode())
+            # In production an exclusive cursor can return just 99 rows despite more matches.
+            limit = 99 if 'startAfter' in query else 100
+            return BytesIO(json.dumps(dict(reversed(matching[:limit])) or None).encode())
 
         with patch.object(exporter, "urlopen", open_page):
             result = exporter.snapshot("https://example.test", day, cutoff, "final")
-        self.assertEqual(len(requests), 3)
+        self.assertEqual(len(requests), 4)
         self.assertEqual(result["ranks"], [[9001, 1], [9000, 2], [8000, 213]])
         self.assertEqual(result["total"], 213)
         self.assertEqual(result["asOf"], timestamp)
