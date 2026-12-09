@@ -11,6 +11,12 @@ def join(b, text):
     c, pg = player(b); pg.click('.mode[data-mode="battle"]'); pg.fill("#mp-name", "朋友"); pg.fill("#mp-code", text); pg.click("#mp-join")
     try: pg.wait_for_selector("#lb-players .pl", timeout=8000); return c, pg.inner_text("#lb-code").strip()
     except Exception: return c, None
+
+def ready_to_join(b, code, name):
+    c, pg = player(b)
+    pg.click('.mode[data-mode="battle"]'); pg.fill("#mp-name", name); pg.fill("#mp-code", code)
+    return c, pg
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, joins in [("test", ["test", "TEST", " Test "]), ("love", ["love", "LOVE"]), ("阿明的歌房", ["阿明的歌房", "阿明的歌房 "])]:
@@ -27,6 +33,55 @@ with sync_playwright() as p:
         c2, H2 = player(b); H2.click('.mode[data-mode="battle"]'); H2.fill("#mp-name", "別人"); H2.fill("#mp-room", name); H2.click("#btn-start"); H2.wait_for_timeout(1500)
         check(f"second room named {name!r} is refused while in use", H2.locator("#lobby").is_hidden()); c2.close()
         ch.close()
+
+    ch, H = host(b, "容量測試")
+    code = H.inner_text("#lb-code").strip()
+    roster = ["rooms", code, "p"]
+    H.click('#lb-mpm button[data-m="tv"]'); H.uncheck('#lb-hp')
+    now = int(time.time() * 1000)
+    with FF.LOCK:
+        for i in range(10):
+            FF.set_at(roster + [f"uv3{i:012d}"], {"n": f"玩家{i}", "j": now, "hb": now, "s": 0, "c": 0})
+        FF.notify(roster)
+    H.wait_for_function("__erg.mp.room.cfg.hp === 0 && Object.keys(__erg.mp.room.p).length === 11")
+    c1, J1 = ready_to_join(b, code, "候補甲")
+    c2, J2 = ready_to_join(b, code, "候補乙")
+    statuses = []
+    for pg in (J1, J2):
+        pg.on('response', lambda r: statuses.append(r.status) if r.url.endswith(f'/rooms/{code}/p.json') and r.request.method == 'PUT' else None)
+    FF.DELAY['ms'] = 320
+    try:
+        J1.evaluate("document.querySelector('#mp-join').click()")
+        J2.evaluate("document.querySelector('#mp-join').click()")
+        for pg in (J1, J2):
+            pg.wait_for_function("__erg.mp.code || document.querySelector('#toast').textContent.includes('這個房間已滿')", timeout=15000)
+    finally:
+        FF.DELAY['ms'] = 0
+    joined = [pg for pg in (J1, J2) if pg.evaluate("!!__erg.mp.code")]
+    check("only one of two simultaneous guests takes the last place", len(joined) == 1 and len(FF.get_at(roster)) == 12 and 412 in statuses, statuses)
+    assert len(joined) == 1
+    winner = joined[0]
+    visitor = J2 if winner == J1 else J1
+    check("the other guest sees the room-full explanation", "包含房主" in visitor.inner_text('#toast'))
+    H.wait_for_function("document.querySelector('#lb-count').textContent.includes('11 人 ＋ 主持人')")
+    check("a watching TV host still counts toward the room limit", "上限 12 人" in H.inner_text('#lb-count'))
+    pid = winner.evaluate('__erg.mp.pid')
+    with FF.LOCK:
+        FF.set_at(roster + [pid, 's'], 1234)
+        FF.notify(roster + [pid, 's'])
+    winner.reload(); winner.click('#mp-join'); winner.wait_for_selector('#lb-players .pl')
+    check("an existing player can rejoin a full room and keep their score", winner.evaluate('__erg.mp.pid') == pid and len(FF.get_at(roster)) == 12 and FF.get_at(roster + [pid, 's']) == 1234)
+    winner.click('#lb-leave'); H.wait_for_function("id => !__erg.mp.room.p[id]", arg=pid)
+    visitor.click('#mp-join'); visitor.wait_for_selector('#lb-players .pl')
+    check("a guest can take the place after someone leaves", len(FF.get_at(roster)) == 12)
+    offline = 'uv3000000000000'
+    with FF.LOCK:
+        FF.set_at(roster + [offline, 'hb'], int(time.time() * 1000) - 45000)
+        FF.notify(roster + [offline, 'hb'])
+    winner.click('#mp-join'); winner.wait_for_selector('#lb-players .pl')
+    check("a full lobby releases a place held by an offline guest", len(FF.get_at(roster)) == 12 and not FF.get_at(roster + [offline]))
+    for c in (c1, c2, ch): c.close()
     check("page errors: none", not errors, errors[:3])
     b.close()
 print(f"\n{sum(results)}/{len(results)} checks passed")
+sys.exit(0 if all(results) else 1)

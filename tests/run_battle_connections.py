@@ -113,15 +113,15 @@ with sync_playwright() as p:
     check("a page left in the background lets go of its connection", listeners(code) == 1, listeners(code))
     hb = (FF.get_at(["rooms", code, "p"]) or {})
     bid = B.evaluate("__erg.mp.pid")
-    bpath = f"/rooms/{code}/p/{bid}.json"
-    check("joining retains the server timestamp response", any(x[0] == bpath and x[1:3] == ("", 200) and "n" in x[3] for x in bwrites))
+    bpath = f"/rooms/{code}/p/{bid}/hb.json"
+    check("joining retains the server timestamp response", any(x[0] == f"/rooms/{code}/p.json" and x[1:3] == ("", 200) and x[3].get(bid, {}).get("hb") == {".sv": "timestamp"} for x in bwrites))
     hb0 = hb.get(bid, {}).get("hb"); time.sleep(5)
     check("...and stops its heartbeat", (FF.get_at(["rooms", code, "p", bid]) or {}).get("hb") == hb0)
     B.evaluate("__setVis('visible')")
     B.wait_for_function("!__erg.mp.paused && __erg.mp.room", timeout=10000)
     time.sleep(1)
     check("looking at the page again joins back", listeners(code) == 2 and B.locator("#mp-pause").is_hidden(), listeners(code))
-    check("resuming an existing player writes just hb and retains its response", (bpath, "", 200, {"hb": {".sv": "timestamp"}}) in bwrites)
+    check("resuming an existing player writes just hb and retains its response", (bpath, "", 200, {".sv": "timestamp"}) in bwrites)
     # ---- idle in the lobby ----
     B.evaluate("__erg.MP_PAUSE.idle = 2000; __erg.mpSeen.input = Date.now() - 60000")
     B.wait_for_function("__erg.mp.paused === 'idle'", timeout=10000)

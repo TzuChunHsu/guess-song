@@ -45,6 +45,22 @@ await expect('join', 'ok', patch(`rooms/AB2C/p/${B}`, { n: '小美', j: TS, hb: 
 await expect('join again (already in)', 'ok', patch(`rooms/AB2C/p/${B}`, { n: '小美', hb: TS }));
 await expect('third player', 'ok', patch(`rooms/AB2C/p/${C}`, { n: '阿明2', j: TS, hb: TS, s: 0, c: 0 }));
 {
+  const url = `${HOST}/rooms/AB2C/p.json?ns=${NS}`;
+  const read = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+  const etag = read.headers.get('ETag');
+  const players = await read.json();
+  const join = (id) => fetch(url, { method: 'PUT', headers: { 'If-Match': etag },
+    body: JSON.stringify({ ...players, [id]: { n: '來賓', j: TS, hb: TS, s: 0, c: 0 } }) });
+  const bids = ['uv3dddddddddddd', 'uv3eeeeeeeeeeee'];
+  const writes = await Promise.all(bids.map(join));
+  const winning = await writes.find(r => r.status === 200)?.json();
+  const added = bids.find(id => winning?.[id]);
+  const ok = !!etag && writes.map(r => r.status).sort().join(',') === '200,412' && typeof winning?.[added]?.hb === 'number';
+  ok ? pass++ : fail++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} concurrent roster updates allow one write and retain the join timestamp`);
+  if (added) await del(`rooms/AB2C/p/${added}`);
+}
+{
   const { status, body } = await patch(`rooms/AB2C/p/${A}`, { hb: TS });
   const ok = status === 200 && typeof body?.hb === 'number' && !('n' in body);
   ok ? pass++ : fail++;

@@ -1051,7 +1051,7 @@ Goodbye My Love|何俊明|2007|ost,x|偶像劇:放羊的星星
 不想懂得|張韶涵|2007|ost|偶像劇:公主小妹
 出神入化|飛輪海|2007|ost,x|偶像劇:終極一家
 99次我愛他|元若藍|2008|ost|偶像劇:命中注定我愛你
-心願便利貼|元若藍、吳宗明|2008|crush,ost|偶像劇:命中注定我愛你
+心願便利貼|元若藍、吳忠明|2008|crush,ost|偶像劇:命中注定我愛你
 半情歌|元若藍|2008|ost|偶像劇:命中注定我愛你
 我的快樂|錦繡二重唱|2008|ost,x|偶像劇:命中注定我愛你
 想你的習慣|小宇|2008|ost,x|偶像劇:蜂蜜幸運草
@@ -1165,8 +1165,9 @@ Fly Away|梁靜茹|2003|x
 分飛|徐懷鈺|2000|sad,x
 失戀萬歲|蘇慧倫|1994|sad,x
 自己|李玟|1998|ost|動畫電影:花木蘭
-愛的套餐|王心凌|2004|ost,x|偶像劇:天國的嫁衣
+愛的套餐|王心凌|2004|daily-2026-12-11
 愛的天國|王心凌|2004|ost,x|偶像劇:天國的嫁衣
+愛情加油|王心凌|2004|ost,x|偶像劇:天國的嫁衣
 我和你|劉歡、Sarah Brightman|2008|sport,x
 # ---- 校園民歌 ----
 木棉道|王夢麟|1980|folk
@@ -1268,6 +1269,143 @@ Darling|范曉萱|1998|crush,daily-2026-12-11,ktv
 你敢不敢|徐佳瑩|2012|daily-2026-12-11,ktv,sad
 踮起腳尖愛|洪佩瑜|2011|daily-2026-12-11,ktv,ost|偶像劇:我可能不會愛你
 都幾歲了|張惠妹|2017|daily-2026-12-11,ktv,sad
+# ---- 歌手專精：專輯曲、單曲與代表作 ----
+拯救世界|八三夭|2008|x
+來去夏威夷|八三夭|2008|x
+東區東區|八三夭|2012|x
+最好的結局|八三夭|2012|x
+不是男人|八三夭|2012|x
+最後的831|八三夭|2012|x
+渴了|八三夭|2012|x
+本色|八三夭|2012|x
+熱血巴士|八三夭|2012|x
+夜貓|八三夭|2012|x
+瘋子|八三夭|2012|x
+鋼鐵人|八三夭|2014|x
+大逃殺|八三夭|2014|x
+無誠勿愛|八三夭|2014|x
+我怎麼哭了|八三夭|2014|x
+搖勒搖勒|八三夭|2014|x
+怪物|八三夭|2014|x
+超級偶像|八三夭|2014|x
+水星逆行|八三夭|2014|x
+老教室|八三夭|2014|x
+認真就輸了|八三夭|2015|x
+玩滑板的孩子不會變壞|八三夭|2016|x
+翻白眼|八三夭|2016|x
+不關你的事|八三夭|2016|x
+我不想改變世界 我只想不被世界改變|八三夭|2016|x
+老媽最常說的十句話|八三夭|2016|x
+飢餓遊戲|八三夭|2016|x
+世界上最危險的東西就是希望|八三夭|2016|x
+小心肝|八三夭|2016|x
+廢話語錄|八三夭|2016|x
+末日鬧鐘|八三夭|2017|x
+一事無成的偉大|八三夭|2018|x
+致青春|八三夭|2018|x
+蠢蛋|八三夭|2019|x
+外婆的告別式|八三夭|2019|x
+淵明|盧廣仲|2006|x
+啊!! 大岩壁|盧廣仲|2007|x
+寂寞考|盧廣仲|2008|x
+Que te pasa 你在幹嘛?|盧廣仲|2008|x
+無敵鐵金剛|盧廣仲|2008|x
+破氣球|盧廣仲|2008|x
+好想要揮霍|盧廣仲|2008|x
+別殺我|盧廣仲|2008|x
+校園美女2008|盧廣仲|2008|x
+最寂寞的時候|盧廣仲|2009|x
+OH YEAH!!!|盧廣仲|2009|x
+聽見了嗎?|盧廣仲|2009|x
+七天|盧廣仲|2009|x
+再見勾勾|盧廣仲|2009|x
+I No|盧廣仲|2009|x
+開心餐廳|盧廣仲|2009|x
+愛情習作|盧廣仲|2009|x
+風雨|盧廣仲|2009|x
+吉米寶貝|盧廣仲|2009|x
+Nice to Meet You|盧廣仲|2010|x
+蚊子|盧廣仲|2010|x
+慢靈魂|盧廣仲|2011|x
+不想去遠方|盧廣仲|2011|x
+藍寶|盧廣仲|2011|x
+After Dinner|盧廣仲|2011|x
+就像白癡一樣|盧廣仲|2011|x
+別在我睡著的時候打電話給我|盧廣仲|2011|x
+梅西好朋友|盧廣仲|2011|x
+再見了, 阿法迪斯|盧廣仲|2011|x
+壞掉了|盧廣仲|2011|x
+只有夜來香|盧廣仲|2012|x
+清晨巴士|盧廣仲|2012|x
+校園歌手|盧廣仲|2012|x
+大人中|盧廣仲|2014|x
+飛魚|蘇打綠|2004|x
+頻率|蘇打綠|2005|x
+是我的海|蘇打綠|2005|x
+你喔!|蘇打綠|2005|x
+被雨困住的城市|蘇打綠|2006|x
+暫時失控|蘇打綠|2006|x
+背著你|蘇打綠|2006|x
+符號|蘇打綠|2006|x
+這天|蘇打綠|2007|x
+相信|蘇打綠|2007|x
+愛人動物|蘇打綠|2008|x
+日光|蘇打綠|2009|x
+近未來|蘇打綠|2009|x
+早點回家|蘇打綠|2009|x
+狂熱|蘇打綠|2009|x
+交響夢|蘇打綠|2009|x
+融雪之前|蘇打綠|2009|x
+蟬想|蘇打綠|2009|x
+十年一刻|蘇打綠|2010|x
+當我們一起走過|蘇打綠|2011|x
+燕窩|蘇打綠|2011|x
+如果凝結就是愛|蘇打綠|2011|x
+小時候|蘇打綠|2013|x
+天邊|張韶涵|2004|x
+我的最愛|張韶涵|2004|x
+真愛冒險|張韶涵|2004|x
+吶喊|張韶涵|2004|x
+都只因為你|張韶涵|2004|x
+明明愛你|張韶涵|2004|x
+聽見月光|張韶涵|2004|x
+手心的太陽|張韶涵|2004|x
+猜不透|張韶涵|2004|x
+復活節|張韶涵|2004|x
+靜不下來|張韶涵|2004|x
+潘朵拉|張韶涵|2006|x
+真的|張韶涵|2006|x
+愛情旅程|張韶涵|2006|x
+香水百合|張韶涵|2006|x
+驚天動地|張韶涵|2006|x
+永晝|張韶涵|2006|x
+其實很愛你|張韶涵|2006|x
+C大調|張韶涵|2007|x
+不痛|張韶涵|2007|x
+幻想愛|張韶涵|2007|x
+樣子|張韶涵|2007|x
+你要不要吃哈密瓜|告五人|2017|x
+獨角獸|告五人|2017|x
+迷霧之子|告五人|2017|x
+愛在夏天|告五人|2018|x
+鹿|告五人|2019|x
+法蘭西多士|告五人|2019|x
+紅|告五人|2019|x
+夜裡無星|告五人|2019|x
+不具名的花|告五人|2019|x
+果然你還是|告五人|2019|x
+跳海|告五人|2019|x
+簡答題|告五人|2019|x
+驕傲的鯨魚|告五人|2019|x
+運氣來得若有似無|告五人|2020|x
+同樣一個你|告五人|2020|x
+又到天黑|告五人|2023|x
+一念之間|告五人|2023|x
+我無法克制自己|告五人|2023|x
+遠距離戀愛|告五人|2023|x
+你所到之處 (就下雨)|告五人|2023|x
+愛你我沒問題|告五人|2023|x
+
 @tw
 愛拼才會贏|葉啟田|1988|cheer,ktv,ktv100
 愛人醉落去|葉啟田|1987
@@ -1479,6 +1617,76 @@ AMIGO|玖壹壹|2022|x
 十二月的妳/十二月的你|滅火器|2019
 有你的所在|李千娜|2019|ktv
 查某囡仔|李千娜|2018|ktv,sad
+# ---- 歌手專精：專輯曲、單曲與代表作 ----
+港邊男兒|盧廣仲|2011|x
+媽媽的背影|翁立友|2005|x
+孤單才知痛|翁立友|2005|x
+散場的空虛|翁立友|2005|x
+自由自在|翁立友|2005|x
+愛一回傷一回|翁立友|2005|x
+雙人的舞步|翁立友|2005|x
+痴情有啥意義|翁立友|2006|x
+媽媽的話|翁立友|2006|x
+情海茫茫|翁立友|2006|x
+彩色人生|翁立友|2006|x
+手中情|翁立友|2007|x
+人心|翁立友|2007|x
+思念的咖啡|翁立友|2007|x
+暗相思|翁立友|2007|x
+阮的心聲|翁立友|2007|x
+愛情時鐘|翁立友|2007|x
+熱戀時|翁立友|2007|x
+尚水的伴|翁立友|2010|x
+切仔麵|許富凱|2014|x
+惦我身邊|許富凱|2014|x
+鴨霸情歌|許富凱|2015|x
+阿里加多|許富凱|2013|x
+秋天的雨|許富凱|2014|x
+縫夢|許富凱|2017|x
+雄雄想起你|許富凱|2017|x
+同款|許富凱|2017|x
+熱傷風|許富凱|2018|x
+愛到坎站|孫淑媚|2004|x
+傷心車站|孫淑媚|2004|x
+愈愛心愈重|孫淑媚|2004|x
+無緣的花|孫淑媚|2004|x
+破洞的雨衣|孫淑媚|2004|x
+放你去|孫淑媚|2005|x
+高雄港之戀|孫淑媚|2005|x
+愛情的專線|孫淑媚|2005|x
+多情猶原傷心|孫淑媚|2006|x
+一步一錯|孫淑媚|2006|x
+風中的誓言|孫淑媚|2007|x
+風吹的暗暝|孫淑媚|2007|x
+無聲的情歌|孫淑媚|2007|x
+愛到絕望|孫淑媚|2007|x
+最後的舞伴|孫淑媚|2007|x
+三人世界|孫淑媚|2007|x
+傷心傷一半|孫淑媚|2009|x
+風中的思念|孫淑媚|2009|x
+感情攏無退路|孫淑媚|2009|x
+鴛鴦一場|蔡小虎|1996|x
+愛你無罪|蔡小虎|1996|x
+無緣的祝福|蔡小虎|2000|x
+酒杯情|蔡小虎|2000|x
+傷心小巷|蔡小虎|2000|x
+賭情搏愛|蔡小虎|2001|x
+疼你若生命|蔡小虎|2002|x
+山盟海誓|蔡小虎|2002|x
+一個人恰自由|蔡小虎|2002|x
+春風陣陣吹|蔡小虎|2002|x
+鄉土情|蔡小虎|2002|x
+吃苦當作吃補|蔡小虎|2003|x
+寂寞的蠟燭|蔡小虎|2003|x
+無名戀歌|蔡小虎|2003|x
+最癡情的人|蔡小虎|2003|x
+鑽石手指|蔡小虎|2003|x
+愛河戀歌|蔡小虎|2003|x
+心痛的戀情|蔡小虎|2003|x
+舊相片|蔡小虎|2003|x
+愛情新天地|蔡小虎|2003|x
+癡情男兒|蔡小虎|2003|x
+
 @en
 Can't Help Falling in Love|Elvis Presley|1961|ost,wed|電影:藍色夏威夷
 Yesterday|The Beatles|1965
@@ -2043,6 +2251,56 @@ How to Save a Life|The Fray|2005
 Rhythm of the Rain|The Cascades|1962
 Tie a Yellow Ribbon Round the Ole Oak Tree|Tony Orlando & Dawn|1973
 Vincent|Don McLean|1971
+# ---- 歌手專精：專輯曲、單曲與代表作 ----
+Chasing Pavements|Adele|2008|x
+Daydreamer|Adele|2008|x
+Cold Shoulder|Adele|2008|x
+Melt My Heart to Stone|Adele|2008|x
+Right As Rain|Adele|2008|x
+Set Fire to the Rain|Adele|2011|x
+Don't You Remember|Adele|2011|x
+Turning Tables|Adele|2011|x
+Rumour Has It|Adele|2011|x
+One and Only|Adele|2011|x
+Take It All|Adele|2011|x
+I'll Be Waiting|Adele|2011|x
+Love in the Dark|Adele|2015|x
+When We Were Young|Adele|2015|x
+All I Ask|Adele|2015|x
+Remedy|Adele|2015|x
+I Miss You|Adele|2015|x
+River Lea|Adele|2015|x
+Water Under the Bridge|Adele|2015|x
+Sweetest Devotion|Adele|2015|x
+Oh My God|Adele|2021|x
+I Drink Wine|Adele|2021|x
+To Be Loved|Adele|2021|x
+LoveGame|Lady Gaga|2008|x
+Summerboy|Lady Gaga|2008|x
+Beautiful, Dirty, Rich|Lady Gaga|2008|x
+Brown Eyes|Lady Gaga|2008|x
+The Fame|Lady Gaga|2008|x
+Paper Gangsta|Lady Gaga|2008|x
+Alejandro|Lady Gaga|2009|x
+Speechless|Lady Gaga|2009|x
+So Happy I Could Die|Lady Gaga|2009|x
+Monster|Lady Gaga|2009|x
+Born This Way|Lady Gaga|2011|x
+Judas|Lady Gaga|2011|x
+The Edge of Glory|Lady Gaga|2011|x
+Bloody Mary|Lady Gaga|2011|x
+Marry the Night|Lady Gaga|2011|x
+Yoü and I|Lady Gaga|2011|x
+Hair|Lady Gaga|2011|x
+Americano|Lady Gaga|2011|x
+Government Hooker|Lady Gaga|2011|x
+Applause|Lady Gaga|2013|x
+ARTPOP|Lady Gaga|2013|x
+Gypsy|Lady Gaga|2013|x
+Perfect Illusion|Lady Gaga|2016|x
+Joanne|Lady Gaga|2016|x
+Always Remember Us This Way|Lady Gaga|2018|x
+
 @kr
 Tell Me|Wonder Girls|2007
 Nobody|Wonder Girls|2008
@@ -2475,6 +2733,74 @@ Midas Touch|KISS OF LIFE|2024
 SHEESH|BABYMONSTER|2024
 DRIP|BABYMONSTER|2024
 BILLIONAIRE|BABYMONSTER|2024
+# ---- 歌手專精：專輯曲、單曲與代表作 ----
+Hellevator|Stray Kids|2017|x
+BEWARE|Stray Kids|2018|x
+Spread My Wings|Stray Kids|2018|x
+District 9|Stray Kids|2018|x
+Grow Up|Stray Kids|2018|x
+My Pace|Stray Kids|2018|x
+Insomnia|Stray Kids|2018|x
+Voices|Stray Kids|2018|x
+I am YOU|Stray Kids|2018|x
+Get Cool|Stray Kids|2018|x
+MIROH|Stray Kids|2019|x
+Victory Song|Stray Kids|2019|x
+Boxer|Stray Kids|2019|x
+Side Effects|Stray Kids|2019|x
+Double Knot|Stray Kids|2019|x
+Levanter|Stray Kids|2019|x
+Sunshine|Stray Kids|2019|x
+Easy|Stray Kids|2020|x
+Blueprint|Stray Kids|2020|x
+Phobia|Stray Kids|2020|x
+DOMINO|Stray Kids|2021|x
+Silent Cry|Stray Kids|2021|x
+Secret Secret|Stray Kids|2021|x
+CHEESE|Stray Kids|2021|x
+Charmer|Stray Kids|2022|x
+VENOM|Stray Kids|2022|x
+Going Crazy|EXO|2017|x
+Walk On Memories|EXO|2017|x
+Chill|EXO|2017|x
+Touch It|EXO|2017|x
+Diamond|EXO|2017|x
+Forever|EXO|2017|x
+What U do?|EXO|2017|x
+Boomerang|EXO|2017|x
+Sweet Lies|EXO|2017|x
+Trouble|EXO|2019|x
+Gravity|EXO|2018|x
+Ooh La La La|EXO|2018|x
+Damage|EXO|2018|x
+Getting Closer|SEVENTEEN|2019|x
+Shhh|SEVENTEEN|2019|x
+Chilli|SEVENTEEN|2019|x
+Hug|SEVENTEEN|2019|x
+Good to Me|SEVENTEEN|2019|x
+Same Dream, Same Mind, Same Night|SEVENTEEN|2021|x
+Wave|SEVENTEEN|2021|x
+GAM3 BO1|SEVENTEEN|2021|x
+Anyone|SEVENTEEN|2021|x
+Heaven's Cloud|SEVENTEEN|2021|x
+Imperfect love|SEVENTEEN|2021|x
+PANG!|SEVENTEEN|2021|x
+To you|SEVENTEEN|2021|x
+Shadow|SEVENTEEN|2022|x
+Domino|SEVENTEEN|2022|x
+March|SEVENTEEN|2022|x
+Don Quixote|SEVENTEEN|2022|x
+Circles|SEVENTEEN|2022|x
+Lingo|aespa|2022|x
+'Til We Meet Again|aespa|2023|x
+I'm Unhappy|aespa|2023|x
+Salty & Sweet|aespa|2023|x
+You|aespa|2023|x
+YOLO|aespa|2023|x
+Hot Air Balloon|aespa|2023|x
+Don't Blink|aespa|2023|x
+Jingle Bell Rock|aespa|2023|x
+
 @jp
 上を向いて歩こう|坂本九|1961|cheer
 Plastic Love|竹内まりや|1984

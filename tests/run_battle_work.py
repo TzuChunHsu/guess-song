@@ -27,6 +27,16 @@ with sync_playwright() as p:
     check("lobby: the friend sees it's 猜劇名", True)
     A.wait_for_function("document.querySelectorAll('#lb-players .pl').length === 2", timeout=15000)
     A.wait_for_function("!document.querySelector('#lb-start').disabled", timeout=60000)
+    A.wait_for_function("__erg.G.queue.length > 0", timeout=30000)
+    # The mock plays the same audio for all tracks. Start with a song that has the same name as its drama.
+    A.evaluate("""() => {
+        const g = __erg.G;
+        const song = g.poolArr.find(s => s.track === '青青河邊草');
+        const queued = g.queue.findIndex(q => q.song.id === song.id);
+        if (queued >= 0) g.queue.unshift(...g.queue.splice(queued, 1));
+        else g.queue[0].song = song;
+        g.bag = g.bag.filter(s => s.id !== song.id);
+    }""")
     A.click("#lb-start")
     for pg in (A, B): pg.wait_for_selector("#game.active", timeout=20000)
     check("game: both phones play 猜劇名", A.evaluate("__erg.G.sel.ask") == "work" and B.evaluate("__erg.G.sel.ask") == "work")
@@ -36,6 +46,8 @@ with sync_playwright() as p:
         for pg in (A, B): at_round(pg, i)
         title = cur_title(B)
         work = right_work(B)
+        if i == 0:
+            check("a song named after its drama still gets the drama reveal", work == '青青河邊草' and B.evaluate("__erg.R.song.asWork === true"))
         for pg in (A, B): pg.wait_for_selector("#options:not(.locked) .opt", timeout=12000)
         optsA, optsB = A.locator("#options .opt .t").all_inner_texts(), B.locator("#options .opt .t").all_inner_texts()
         works = B.evaluate("__erg.R.options.map(s => s.work ? s.work.name : null)")
@@ -62,3 +74,4 @@ fails = [r for r in results if not r]
 print(f"\n{len(results) - len(fails)}/{len(results)} checks passed")
 print("page errors:", errors or "none")
 srv.shutdown()
+sys.exit(1 if fails or errors else 0)

@@ -9,7 +9,7 @@ the game's static files from a folder so the page and the database share one ori
 
     python3 fake_firebase.py <static-dir> [port]
 """
-import json, os, queue, re, sys, threading, time, urllib.parse
+import hashlib, json, os, queue, re, sys, threading, time, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 TREE = {}
@@ -34,6 +34,13 @@ def get_at(parts_):
             return None
         node = node[p]
     return node
+
+
+def etag(value):
+    if value is None:
+        return 'null_etag'
+    payload = json.dumps(value, sort_keys=True, ensure_ascii=False).encode()
+    return '"' + hashlib.sha256(payload).hexdigest() + '"'
 
 
 def resolve(v):
@@ -253,15 +260,18 @@ class H(BaseHTTPRequestHandler):
     def cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, PUT, PATCH, POST, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Firebase-ETag, If-Match")
+        self.send_header("Access-Control-Expose-Headers", "ETag")
 
-    def reply(self, code, obj, ctype="application/json"):
+    def reply(self, code, obj, ctype="application/json", headers=None):
         body = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
         self.cors()
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for key, value in (headers or {}).items():
+            self.send_header(key, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -322,7 +332,8 @@ class H(BaseHTTPRequestHandler):
             READS.append({"path": "/".join(p), "query": urllib.parse.urlparse(self.path).query, "bytes": len(body),
                           "st": room.get("st") if isinstance(room, dict) else None,
                           "full": len(json.dumps(out(room), ensure_ascii=False).encode()) if isinstance(room, dict) else 0})
-            return self.reply(200, body)
+            headers = {"ETag": etag(v)} if self.headers.get("X-Firebase-ETag") == "true" else None
+            return self.reply(200, body, headers=headers)
 
     def stream(self, p):
         self.send_response(200)
@@ -368,6 +379,10 @@ class H(BaseHTTPRequestHandler):
         LOG.append((method, "/".join(p)))
         val = None if method == "DELETE" else self.body()
         with LOCK:
+            match = self.headers.get("If-Match")
+            if match is not None and match != etag(get_at(p)):
+                current = get_at(p)
+                return self.reply(412, out(current), headers={"ETag": etag(current)})
             if method == "PATCH":
                 if not isinstance(val, dict):
                     return self.reply(400, {"error": "Invalid data"})

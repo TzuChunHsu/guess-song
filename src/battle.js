@@ -39,7 +39,19 @@ const fb = {
   patch: (p, v, signal) => fb.req('PATCH', p, v, undefined, signal),
   putSilent: (p, v) => fb.req('PUT', p, v, { print: 'silent' }),
   patchSilent: (p, v) => fb.req('PATCH', p, v, { print: 'silent' }),
-  del: p => fb.req('DELETE', p)
+  del: p => fb.req('DELETE', p),
+  async getVersion(p){
+    const r = await fetch(fb.url(p), { cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } });
+    const etag = r.headers.get('etag');
+    if (!r.ok || !etag) throw new Error('version unavailable');
+    return { data: await r.json(), etag };
+  },
+  async putVersion(p, data, etag){
+    const r = await fetch(fb.url(p), { method: 'PUT', cache: 'no-store', headers: { 'If-Match': etag }, body: JSON.stringify(data) });
+    if (r.status === 412) return;
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }
 };
 async function fbTry(fn, n = 3){
   for (let i = 0; ; i++){
@@ -159,6 +171,8 @@ const MP_LEAD = 3000;          // countdown before a song starts
 const MP_GRACE = 7000;         // extra time on top of the time limit for slow loaders
 const MP_HOLD = 5000;          // how long the answer and scores stay up before the next song
 const MP_AHEAD = 3;            // questions the host keeps written ahead of the current one (incl. it)
+const MP_ROOM_LIMIT = 12;
+const MP_ROOM_FULL = `這個房間已滿（最多 ${MP_ROOM_LIMIT} 人，包含房主）`;
 const MP_HEARTBEAT = { modern: 10000, legacy: 4000, clock: 30000 };
 const MP_PRESENCE = { modern: { player: 30000, host: 35000 }, legacy: { player: 15000, host: 20000 } };
 // Old pages generate nine characters after "u" and still accept this longer ID.
@@ -348,28 +362,54 @@ async function mpJoin(raw){
     show(mp.room?.st === 'play' ? 'game' : 'lobby');
     return;
   }
-  let name = mpName();
+  const name = mpName();
   if (!name) return;
   mpBusy(true);
   try {
     if (mp.code) await mpLeave();
-    const room = await mpRoomLite(`rooms/${code}`);                  // without the questions and answers of a game under way
+    const room = await mpRoomLite(`rooms/${code}`, false);
     if (!room || !room.host || (target.name && !mpSameName(room.nm, target.name))) return toast(target.name ? `找不到「${target.name}」這個房間，確認一下名稱或改用房號` : '找不到這個房間，確認一下房號');
-    const pid = mpPid(code, room);
-    const taken = new Set(mpPlayers(room).filter(p => p.id !== pid && Date.now() - (+p.hb || 0) < 60000).map(p => String(p.n || '').toLowerCase()));
-    if (taken.has(name.toLowerCase())){
-      let k = 2; while (taken.has((name + k).toLowerCase())) k++;
-      name = name + k; store.set('mpName', name); $('#mp-name').value = name;
-      toast(`房間裡已經有人叫這個名字，你改叫「${name}」`);
-    }
     if (room.bv && room.bv !== BANK_VER && !(+room.v >= 2)) return showModal('房主的遊戲版本比較舊', '這個房間是用舊版遊戲開的，題目會對不上。請房主重新整理頁面（或按下面的連結打開最新版），再開一次房間。', [{ label: '知道了' }]);
-    const me = room.p && room.p[pid];
-    const t0 = Date.now();
-    const v = await fb.patch(`rooms/${code}/p/${pid}`, me ? { n: name, hb: SV_TS } : { n: name, j: SV_TS, hb: SV_TS, s: 0, c: 0 });
-    clockSample(t0, Date.now(), v && v.hb);
+    const { pid, player } = await mpAdmit(code, room, name);
+    if (player.n !== name){
+      store.set('mpName', player.n); $('#mp-name').value = player.n;
+      toast(`房間裡已經有人叫這個名字，你改叫「${player.n}」`);
+    }
     mpEnter(code, pid);
-  } catch(e){ toast('加入失敗，請確認網路後再試'); }
+  } catch(e){ toast(e.message === MP_ROOM_FULL ? MP_ROOM_FULL : '加入失敗，請確認房號和網路後再試'); }
   finally { mpBusy(false); }
+}
+/* Compare-and-set the small roster so simultaneous visitors cannot claim the same last place.
+   Existing players keep their place and scores, even in a full room. */
+async function mpAdmit(code, room, name, pid, session){
+  const path = `rooms/${code}/p`;
+  for (let attempt = 0; attempt <= MP_ROOM_LIMIT; attempt++){
+    const { data: p, etag } = await fb.getVersion(path);
+    if (!p || !Object.keys(p).length) throw new Error('room closed');
+    if (session && mp.session !== session) return;
+    pid ||= mpPid(code, { p });
+    const me = p[pid];
+    const now = srvNow();
+    if (!me && Object.keys(p).length >= MP_ROOM_LIMIT && room.st === 'lobby'){
+      const stale = mpPlayerStale({ host: room.host, p });
+      for (const other of mpPlayers({ p })){
+        if (other.id !== room.host && now - (+other.hb || 0) >= stale) delete p[other.id];
+      }
+    }
+    if (!me && Object.keys(p).length >= MP_ROOM_LIMIT) throw new Error(MP_ROOM_FULL);
+    let nick = session && me?.n ? me.n : name;
+    const taken = new Set(mpPlayers({ p }).filter(other => other.id !== pid && now - (+other.hb || 0) < 60000).map(other => String(other.n || '').toLowerCase()));
+    for (let suffix = 2; taken.has(nick.toLowerCase()); suffix++) nick = name + suffix;
+    p[pid] = { j: SV_TS, s: 0, c: 0, ...me, n: nick, hb: SV_TS };
+    const t0 = Date.now();
+    const saved = await fb.putVersion(path, p, etag);
+    if (saved === undefined){ await sleep(50 + cryptoRnd() * 100 * (attempt + 1)); continue; }
+    const player = saved?.[pid];
+    if (!player) throw new Error('player missing');
+    clockSample(t0, Date.now(), player.hb);
+    return { pid, player };
+  }
+  throw new Error('roster busy');
 }
 function mpEnter(code, pid){
   mpStop(false);
@@ -503,8 +543,8 @@ const MP_LISTEN = { pollMs: () => mp.room && mp.room.st === 'play' ? 2000 : 4000
    The small lobby is still read whole. Room keys sort as:  a | at bad bv cfg cur ext gk host nm p | q | st ts v */
 const ROOM_MID = { orderBy: '"$key"', startAt: '"at"', endAt: '"p"' };     // everything between the answers and the questions
 const ROOM_END = { orderBy: '"$key"', startAt: '"r"' };                    // st, ts, v
-async function mpRoomLite(path){
-  const [mid, end] = await Promise.all([fb.get(path, ROOM_MID), fb.get(path, ROOM_END)]);
+async function mpRoomLite(path, includePlayers = true){
+  const [mid, end] = await Promise.all([fb.get(path, includePlayers ? ROOM_MID : { ...ROOM_MID, endAt: '"o"' }), fb.get(path, ROOM_END)]);
   return mid || end ? Object.assign({}, mid, end) : null;
 }
 async function mpPollRoom(path, prev){
@@ -582,21 +622,26 @@ function mpResume(){
   const { code, pid, session } = mp;
   mp.resuming = (async () => {
     try {
-      const room = await mpRoomLite(`rooms/${code}`);
+      const room = await mpRoomLite(`rooms/${code}`, false);
       if (mp.session !== session) return;
       if (!room?.host) return mpGone('房主已經關閉了這個房間。');
-      // A new game may have dropped this player while their connection was paused.
-      const name = store.get('mpName', '') || '玩家', t0 = Date.now();
-      const v = await fb.patch(`rooms/${code}/p/${pid}`, room.p?.[pid] ? { hb: SV_TS } : { n: name, j: SV_TS, hb: SV_TS, s: 0, c: 0 });
+      // Update only the heartbeat if the player still has their place.
+      const path = `rooms/${code}/p/${pid}/hb`;
+      const { data, etag } = await fb.getVersion(path);
       if (mp.session !== session) return;
-      clockSample(t0, Date.now(), v?.hb);
+      const t0 = Date.now();
+      const hb = typeof data === 'number' ? await fb.putVersion(path, SV_TS, etag) : undefined;
+      if (mp.session !== session) return;
+      if (hb === undefined) await mpAdmit(code, room, store.get('mpName', '') || '玩家', pid, session);
+      else clockSample(t0, Date.now(), hb);
+      if (mp.session !== session) return;
       mp.paused = '';
       mpSeen.input = Date.now();
       $('#mp-pause').hidden = true;
       mpConnect();
       return room;
     } catch(e){
-      if (mp.session === session) toast('房間連線不順，請確認網路後再試');
+      if (mp.session === session) toast(e.message === MP_ROOM_FULL ? MP_ROOM_FULL : '房間連線不順，請確認網路後再試');
     } finally {
       if (mp.session === session) mp.resuming = null;
     }
@@ -649,7 +694,7 @@ function mpRenderLobby(now){
   $('#lb-code').textContent = mp.code;
   $('#lb-name').hidden = !room.nm;
   $('#lb-name').textContent = room.nm ? `房間名稱「${room.nm}」· 朋友輸入名稱或房號都能加入` : '';
-  $('#lb-count').textContent = `玩家 · ${mpPlaying(room, ps).length} 人${tv && mpWatcher(room, room.host) ? ' ＋ 主持人' : ''}`;
+  $('#lb-count').textContent = `玩家 · ${mpPlaying(room, ps).length} 人${tv && mpWatcher(room, room.host) ? ' ＋ 主持人' : ''} · 上限 ${MP_ROOM_LIMIT} 人`;
   // TV host: a big code and a QR code the others scan from the couch
   $('#lb-tv').hidden = !(tv && mp.isHost);
   if (tv && mp.isHost){
@@ -836,7 +881,7 @@ function mpSetupRound(i, q){
   G.roundNo = i + 1;
   // the question's own titles (rooms v2+); older rooms only have ids into the host's song list
   const own = mpArr(q.op).map(o => mpArr(o)).filter(o => o.length >= 2).map(([id, title, artist, year]) => {
-    const b = BANK[+id], local = b && b.work && b.title !== title && b.work.name === title ? asWork(b) : b;     // 猜劇名: the choice is the song's film / drama
+    const b = BANK[+id], local = G.sel.ask === 'work' && b?.work?.name === title ? asWork(b) : b;
     const artists = String(artist || '').split('、').filter(Boolean);
     return local && local.title === title && local.artist === artist ? local : { id: +id, title: String(title), artist: String(artist || ''), artists, year: +year || 0, keys: [norm(title)], cat: 'zh', v: 'x', tags: [], kids: false, foreign: true };
   });

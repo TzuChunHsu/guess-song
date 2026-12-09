@@ -167,6 +167,14 @@ body.tv-host #game .foot,body.tv-host .kbd-hint{display:none}
 .tabs button{padding:9px 4px;border-radius:10px;font-size:14.5px;font-weight:700;color:var(--muted)}
 .tabs button.on{background:var(--cream);color:var(--bg)}
 .chips.cats button.more-btn{border-style:dashed}
+.singer-search{margin:0 0 10px}
+.singer-search input{width:100%;min-width:0;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--cream);font:inherit;font-size:16px;padding:10px 12px}
+.singer-search input::placeholder{color:var(--muted)}
+.singer-search input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.singer-regions{display:flex;flex-wrap:wrap;gap:4px;width:100%;border-radius:12px;background:var(--card);border:1px solid var(--line);padding:4px}
+.chips.cats .singer-regions button{border:0;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:700}
+.chips.cats .singer-regions button::before{content:none}
+.singer-results{width:100%;color:var(--muted);font-size:13px;margin:6px 0 0}
 .chips.cats.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chips.cats.themes button{border-radius:14px;text-align:left;padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .chips.cats.themes button[hidden]{display:none}
@@ -798,6 +806,9 @@ body.tv-host .support-mini{display:none}
       <button role="tab" data-by="lang">依語言</button>
       <button role="tab" data-by="theme">依主題</button>
       <button role="tab" data-by="singer">依歌手</button>
+    </div>
+    <div class="singer-search" id="singer-search-wrap" hidden>
+      <input type="search" id="singer-search" placeholder="搜尋歌手，例如 八三夭、Crowd Lu" aria-label="搜尋歌手" autocomplete="off" maxlength="60">
     </div>
     <div class="chips cats" id="chips-cat"></div>
     <p class="pick-hint" id="pick-hint" hidden></p>
@@ -1789,10 +1800,22 @@ const THEMES = [
 const THEME_RENAME = { 'en-game': ['game'], 'en-sport': ['sport'], ost: ['zh-idol', 'zh-film', 'zh-cdrama'], 'zh-ost': ['zh-idol', 'zh-film', 'zh-cdrama'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
 const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], group: t[3], test: t[4] }]));
 /* singers with at least 20 songs get their own category (deep cuts included) */
+const SINGER_GROUPS = [['zh', '華語'], ['tw', '台語'], ['en', '西洋'], ['kr', '韓國'], ['yue', '粵語'], ['jp', '日本'], ['ot', '其他']];
 const SINGERS = (() => {
   const m = new Map();
-  BANK.forEach(s => { if (!s.kids && !s.score) s.artists.forEach(a => m.set(a, (m.get(a) || 0) + 1)); });
-  return [...m].filter(([, n]) => n >= 20).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
+  for (const s of BANK){
+    if (s.kids || s.score) continue;
+    for (const a of s.artists){
+      const entry = m.get(a) || { count: 0, langs: {} };
+      entry.count++;
+      entry.langs[s.cat] = (entry.langs[s.cat] || 0) + 1;
+      m.set(a, entry);
+    }
+  }
+  return [...m].filter(([, s]) => s.count >= 20).map(([a, s]) => {
+    const group = SINGER_GROUPS.reduce((best, [key]) => (s.langs[key] || 0) > (s.langs[best] || 0) ? key : best, SINGER_GROUPS[0][0]);
+    return [a, s.count, group];
+  }).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: ['zh', 'tw'], stageStart: 1,
@@ -2050,7 +2073,7 @@ function renderHome(){
   renderLinkCard();
 }
 /* ---- what to play: by language, theme or singer ---- */
-let singersAll = false, themeRegion = null;
+let singersAll = false, singerRegion = null, themeRegion = null;
 /* how many songs a single pick gives: within the years set, or — when that's too few and picking it would open the
    years up (a theme of older songs such as 校園民歌) — over all the years */
 function chipPool(x, y0 = settings.y0, y1 = settings.y1){ return poolSel(Object.assign({ cats: [], themes: [], singers: [], ask: workMode() ? 'work' : '' }, x), y0, y1).length; }
@@ -2062,6 +2085,7 @@ function chipCount(x){
 }
 function renderPick(){
   const by = settings.by;
+  $('#singer-search-wrap').hidden = by !== 'singer';
   $$('#tabs-by button').forEach(b => { b.classList.toggle('on', b.dataset.by === by); b.setAttribute('aria-selected', String(b.dataset.by === by)); });
   const chip = (attr, k, name, n, on) => `<button data-${attr}="${esc(k)}" class="${on ? 'on' : ''}">${esc(name)}<small>${n}</small></button>`;
   const count = x => chipCount(x);
@@ -2076,9 +2100,25 @@ function renderPick(){
       + THEMES.map(([k, name, desc, gk, test]) => `<button data-theme="${k}" class="${settings.themes.includes(k) ? 'on' : ''}"${gk === themeRegion ? '' : ' hidden'}><b>${name}<small>${count({ by: 'theme', themes: [k] })}</small></b><span>${desc}</span></button>`).join('');
   }
   else if (by === 'singer'){
-    const list = singersAll ? SINGERS : SINGERS.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
-    html = list.map(([a]) => chip('singer', a, a, count({ by: 'singer', singers: [a] }), settings.singers.includes(a))).join('')
-      + (SINGERS.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : `更多歌手（${SINGERS.length - SINGER_SHOW}）`}</button>` : '');
+    const query = norm($('#singer-search').value);
+    const singerChip = ([a]) => chip('singer', a, a, count({ by: 'singer', singers: [a] }), settings.singers.includes(a));
+    if (query){
+      const matches = SINGERS.filter(([a]) => [a, ...(ALIASES[a] || [])].some(v => norm(v).includes(query)));
+      html = SINGER_GROUPS.map(([key, label]) => {
+        const group = matches.filter(([, , lang]) => lang === key);
+        return group.length ? `<p class="singer-results">${label}</p>${group.map(singerChip).join('')}` : '';
+      }).join('') || '<p class="singer-results" role="status">找不到符合的歌手</p>';
+    } else {
+      const groups = SINGER_GROUPS.filter(([key]) => SINGERS.some(([, , lang]) => lang === key));
+      singerRegion ||= SINGERS.find(([a]) => a === settings.singers[0])?.[2] || groups[0][0];
+      const list = SINGERS.filter(([, , lang]) => lang === singerRegion);
+      const shown = singersAll ? list : list.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
+      html = '<div class="singer-regions" role="group" aria-label="歌手分類">' + groups.map(([key, label]) => {
+        const on = key === singerRegion;
+        return `<button data-singer-region="${key}" class="${on ? 'on' : ''}" aria-pressed="${on}">${label}</button>`;
+      }).join('') + '</div>' + shown.map(singerChip).join('')
+        + (list.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : '更多歌手'}</button>` : '');
+    }
   }
   else html = CATS.map(([k, name]) => chip('cat', k, name, count({ by: 'lang', cats: [k] }), settings.cats.includes(k))).join('');
   $('#chips-cat').innerHTML = html;
@@ -2105,6 +2145,7 @@ $('#more-opts').addEventListener('toggle', () => { settings.more = $('#more-opts
 $('#seg-ans').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.answer = b.dataset.ans; saveSettings(); } });
 $('#seg-mpm').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.mpm = b.dataset.m; saveSettings(); } });
 $('#tabs-by').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.by !== settings.by){ settings.by = b.dataset.by; saveSettings(); } });
+$('#singer-search').addEventListener('input', renderPick);
 /* ---- year range slider ---- */
 const yrA = $('#yr-a'), yrB = $('#yr-b');
 [yrA, yrB].forEach(el => { el.min = MINY; el.max = MAXY; el.step = 1; });
@@ -2158,6 +2199,7 @@ $('#seg-clip').addEventListener('click', e => { const b = e.target.closest('butt
 $('#chips-cat').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.more){ singersAll = !singersAll; renderPick(); return; }
+  if (b.dataset.singerRegion){ singerRegion = b.dataset.singerRegion; singersAll = false; renderPick(); return; }
   if (b.dataset.region){ themeRegion = b.dataset.region; renderPick(); return; }
   const [field, k, what] = b.dataset.cat ? ['cats', b.dataset.cat, '語言'] : b.dataset.theme ? ['themes', b.dataset.theme, '主題'] : ['singers', b.dataset.singer, '歌手'];
   const list = settings[field], has = list.includes(k);

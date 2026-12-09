@@ -51,6 +51,13 @@ with sync_playwright() as p:
       out.extraInThemes = E.poolSel({ by: 'theme', themes: E.THEMES.map(t => t[0]) }, 1900, 2100).filter(s => s.extra).length;
       out.kids = B.filter(s => s.kids).map(s => s.cat + '|' + s.artist);
       out.singers = E.SINGERS.map(s => s[0]);
+      out.singerGroups = Object.fromEntries(E.SINGERS.map(([name, , group]) => [name, group]));
+      out.newPools = ['八三夭','盧廣仲','孫淑媚','Adele','Stray Kids'].map(name => E.poolSel({ by: 'singer', singers: [name] }, 1900, 2100).length);
+      const packageSong = B.find(s => s.title === '愛的套餐' && s.artist === '王心凌');
+      const idolSongs = E.poolSel({ by: 'theme', themes: ['zh-idol'] }, 1900, 2100);
+      out.dramaFixes = [!packageSong.work && !idolSongs.includes(packageSong) && langAll.includes(packageSong),
+        ['愛的天國','愛情加油'].every(title => idolSongs.some(s => s.title === title && s.work.name === '天國的嫁衣')),
+        idolSongs.find(s => s.title === '心願便利貼').artists.includes('吳忠明')];
       out.singerMin = Math.min(...E.SINGERS.map(s => s[1]));
       out.lee = E.poolSel({ by: 'singer', singers: ['李聖傑'] }, 1900, 2100).length;
       out.leeExtra = E.poolSel({ by: 'singer', singers: ['李聖傑'] }, 1900, 2100).filter(s => s.extra).length;
@@ -109,6 +116,8 @@ with sync_playwright() as p:
     check("every song kept out of the language pools still comes up in some theme or singer", not hidden, hidden[:5])
     check("singers: new ones added", all(a in d["singers"] for a in ["張惠妹", "江蕙", "田馥甄", "伍佰", "Beyond", "Ed Sheeran", "IU", "TWICE", "王心凌", "EXO", "SEVENTEEN", "aespa", "Jung Kook", "SE7EN", "許富凱"]), d["singers"])
     check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
+    check("new singer categories have enough tracks for a full game", all(n >= 20 for n in d["newPools"]), d["newPools"])
+    check("idol drama credits and Mandarin-language availability", all(d["dramaFixes"]), d["dramaFixes"])
     check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
     check("choices: a 周杰倫 game only offers 周杰倫 songs", d["jayBad"] == 0, d["jayBad"])
     check("choices: an anime game only offers anime songs", d["animeBad"] == 0, d["animeBad"])
@@ -145,14 +154,25 @@ with sync_playwright() as p:
     theme(pg, "kids")
     check("home: every theme can be turned off again", pg.locator("#chips-cat button[data-theme].on").count() == 0 and "還沒選主題" in pg.inner_text("#pick-sum"))
     pg.click('#tabs-by button[data-by="singer"]')
+    singer_groups = pg.locator("#chips-cat button[data-singer-region]").all_inner_texts()
+    check("home: singer groups start with Mandarin, Taiwanese, Western, and Korean", singer_groups[:4] == ["華語", "台語", "西洋", "韓國"], singer_groups)
     check("home: 依歌手 shows 12 singers + 更多歌手", pg.locator("#chips-cat button[data-singer]").count() == 12 and pg.locator("#chips-cat .more-btn").count() == 1)
     pg.click("#chips-cat .more-btn")
-    check("home: 更多歌手 shows all", pg.locator("#chips-cat button[data-singer]").count() == len(d["singers"]))
+    check("home: 更多歌手 shows all singers in the current group", pg.locator("#chips-cat button[data-singer]").count() == sum(g == "zh" for g in d["singerGroups"].values()))
     check("home: 依歌手 starts with nothing picked", pg.locator("#chips-cat button[data-singer].on").count() == 0 and "還沒選歌手" in pg.inner_text("#pick-sum"))
+    pg.click('#chips-cat button[data-singer-region="tw"]')
+    check("home: Taiwanese singers listed separately", pg.locator('#chips-cat button[data-singer="孫淑媚"]').is_visible() and not pg.locator('#chips-cat button[data-singer="Adele"]').count())
+    for query, artist in [("Crowd Lu", "盧廣仲"), ("831", "八三夭"), ("盧廣仲", "盧廣仲"), ("stray kids", "Stray Kids")]:
+        pg.fill("#singer-search", query)
+        check(f"home: singer search finds {artist} with {query}", pg.locator(f'#chips-cat button[data-singer="{artist}"]').is_visible() and pg.evaluate("document.activeElement.id") == 'singer-search')
+    pg.fill("#singer-search", "no such artist")
+    check("home: search shows an empty state", "找不到" in pg.inner_text("#chips-cat"))
+    pg.fill("#singer-search", "")
+    pg.click('#chips-cat button[data-singer-region="zh"]')
     pg.click('#chips-cat button[data-singer="五月天"]')
     check("home: summary names the singer", "五月天" in pg.inner_text("#pick-sum") and "周杰倫" not in pg.inner_text("#pick-sum"), pg.inner_text("#pick-sum"))
     pg.reload(); pg.wait_for_selector("#home.active")
-    check("home: choice and open fold are remembered", pg.locator("#tabs-by button.on").inner_text() == "依歌手" and pg.locator("#chips-cat button.on").all_inner_texts()[0].startswith("五月天") and pg.locator("#seg-diff").is_visible())
+    check("home: choice and open fold are remembered", pg.locator("#tabs-by button.on").inner_text() == "依歌手" and pg.locator("#chips-cat button[data-singer].on").all_inner_texts()[0].startswith("五月天") and pg.locator("#seg-diff").is_visible())
     pg.click('#chips-cat button[data-singer="周杰倫"]'); pg.click('#chips-cat button[data-singer="五月天"]')
 
     # ================= PLAYING A SINGER =================
