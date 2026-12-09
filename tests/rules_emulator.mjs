@@ -10,7 +10,7 @@ const TS = { '.sv': 'timestamp' };
 let pass = 0, fail = 0;
 
 async function req(method, path, body, query = {}, owner = false){
-  const q = new URLSearchParams(Object.assign({ ns: NS }, Object.fromEntries(Object.entries(query).map(([k, v]) => [k, JSON.stringify(v)]))));
+  const q = new URLSearchParams(Object.assign({ ns: NS }, Object.fromEntries(Object.entries(query).map(([k, v]) => [k, k === 'print' ? v : JSON.stringify(v)]))));
   const r = await fetch(`${HOST}/${path}.json?${q}`, {
     method, headers: owner ? { Authorization: 'Bearer owner' } : {},
     body: body === undefined ? undefined : JSON.stringify(body)
@@ -20,7 +20,7 @@ async function req(method, path, body, query = {}, owner = false){
 }
 async function expect(name, want, p){
   const { status, body } = await p;
-  const ok = want === 'ok' ? status === 200 : status === 401 || status === 403;
+  const ok = want === 'ok' ? status === 200 : want === 'silent' ? status === 204 && body === null : status === 401 || status === 403;
   ok ? pass++ : fail++;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : `  [got ${status}, wanted ${want}: ${JSON.stringify(body).slice(0, 200)}]`}`);
 }
@@ -36,7 +36,7 @@ if (!lr.ok){ console.log('could not load the rules:', lr.status, await lr.text()
 await expect('rules are in force (the root is closed)', 'no', put('x', 1));
 
 // ---- a battle, write by write, as the game does it ----
-const A = 'uaaaaaaaaa', B = 'ubbbbbbbbb', C = 'uccccccccc';
+const A = 'uv3aaaaaaaaaaaa', B = 'uv3bbbbbbbbbbbb', C = 'uccccccccc';
 const cfg = { by: 'lang', cats: ['zh', 'tw'], themes: ['zh-idol'], singers: ['周杰倫', 'Taylor Swift'], y0: 1985, y1: 2026, diff: 'normal', n: 6, t: 20, clip: 'random', r: 10, m: 'online', ans: 'choice', hp: 1 };
 await expect('create a room', 'ok', put('rooms/AB2C', { v: 2, bv: 'k3j9x1', host: A, ts: TS, st: 'lobby', cfg, nm: '測試歌房', p: { [A]: { n: '阿明', j: TS, hb: TS, s: 0, c: 0 } } }));
 await expect('read the room', 'ok', get('rooms/AB2C'));
@@ -44,8 +44,13 @@ await expect('check the rules reach rooms (rooms/ZZZZ)', 'ok', get('rooms/ZZZZ')
 await expect('join', 'ok', patch(`rooms/AB2C/p/${B}`, { n: '小美', j: TS, hb: TS, s: 0, c: 0 }));
 await expect('join again (already in)', 'ok', patch(`rooms/AB2C/p/${B}`, { n: '小美', hb: TS }));
 await expect('third player', 'ok', patch(`rooms/AB2C/p/${C}`, { n: '阿明2', j: TS, hb: TS, s: 0, c: 0 }));
-await expect('heartbeat', 'ok', patch(`rooms/AB2C/p/${A}`, { n: '阿明', hb: TS }));
-await expect('host changes settings', 'ok', patch('rooms/AB2C', { cfg: Object.assign({}, cfg, { by: 'singer', singers: ['周杰倫'] }) }));
+{
+  const { status, body } = await patch(`rooms/AB2C/p/${A}`, { hb: TS });
+  const ok = status === 200 && typeof body?.hb === 'number' && !('n' in body);
+  ok ? pass++ : fail++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} heartbeat returns a server timestamp and no nickname`);
+}
+await expect('host changes settings with an empty response', 'silent', req('PATCH', 'rooms/AB2C', { cfg: Object.assign({}, cfg, { by: 'singer', singers: ['周杰倫'] }) }, { print: 'silent' }));
 await expect('host changes the song count', 'ok', patch('rooms/AB2C', { 'cfg/r': 15 }));
 await expect('TV mode settings', 'ok', patch('rooms/AB2C', { cfg: Object.assign({}, cfg, { m: 'tv', ans: 'type', hp: 0 }) }));
 await expect('start a game (and drop a player who left)', 'ok', patch('rooms/AB2C', { st: 'play', cur: 0, at: null, q: null, a: null, bad: null, ext: null, gk: 'mabc123xyz9', ts: TS, [`p/${A}/s`]: 0, [`p/${A}/c`]: 0, [`p/${B}/s`]: 0, [`p/${B}/c`]: 0, [`p/${C}`]: null }));
@@ -53,11 +58,11 @@ const u = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d
 const art = 'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a1/e2/48/a1e248b2-fa77-1537-3702-642ba4fa3d48/06UMGIM43948.rgb.jpg/600x600bb.jpg';
 const q = (n, extra = {}) => Object.assign({ s: 1234, u, st: 31.5, o: [...Array(n).keys()].map(i => 1234 + i),
   op: [...Array(n).keys()].map(i => [1234 + i, '一首歌的名字 (feat. Someone)', '某某歌手、另一位', i ? 2008 : 0]), src: 'Apple Music', art, th: art, lk: 'https://music.apple.com/tw/album/x/1440784715?i=1440784720', alt: [u, u] }, extra);
-await expect('a question with 9 choices', 'ok', put('rooms/AB2C/q/n0', q(9)));
+await expect('a question with 9 choices and an empty response', 'silent', req('PUT', 'rooms/AB2C/q/n0', q(9), { print: 'silent' }));
 await expect('a chorus question', 'ok', put('rooms/AB2C/q/n1', q(6, { ch: 1, ce: 47.25 })));
 await expect('a question from an older page (no op)', 'ok', put('rooms/AB2C/q/n2', { s: 99, u, st: 0, o: [99, 100, 101, 102] }));
 await expect('start the song', 'ok', patch('rooms/AB2C', { at: Date.now() + 3000 }));
-await expect('an answer', 'ok', patch('rooms/AB2C', { [`a/n0/${A}`]: { k: 1234, t: 3.42, p: 810 }, [`p/${A}/s`]: 810, [`p/${A}/c`]: 1, [`p/${A}/tt`]: 3.42 }));
+await expect('an answer with a heartbeat and an empty response', 'silent', req('PATCH', 'rooms/AB2C', { [`a/n0/${A}`]: { k: 1234, t: 3.42, p: 810 }, [`p/${A}/s`]: 810, [`p/${A}/c`]: 1, [`p/${A}/tt`]: 3.42, [`p/${A}/hb`]: TS }, { print: 'silent' }));
 await expect('a typed wrong answer', 'ok', patch('rooms/AB2C', { [`a/n0/${B}`]: { k: 1235, t: 5.1, p: -200, g: '猜錯的歌名' }, [`p/${B}/s`]: 0, [`p/${B}/c`]: 0, [`p/${B}/tt`]: 0 }));
 await expect('time up / can\'t play', 'ok', patch('rooms/AB2C', { [`a/n1/${B}`]: { k: -2, t: 0, p: 0 } }));
 // a page that can't get the live stream polls the room in parts (src/battle.js mpPollRoom): the database must

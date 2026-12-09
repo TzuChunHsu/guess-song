@@ -119,7 +119,10 @@ with sync_playwright() as p:
     A.wait_for_function("__erg.G && __erg.G.queue.length >= 2", timeout=60000)
     check("host prepares songs while everyone waits in the lobby", True)
     t_start = time.time()
-    A.click("#lb-start")
+    with A.expect_response(lambda r: f"/rooms/{code}/q/n0.json?print=silent" in r.url and r.request.method == "PUT") as question:
+        with A.expect_response(lambda r: f"/rooms/{code}.json?print=silent" in r.url and r.request.method == "PATCH" and r.request.post_data_json.get("st") == "play") as start:
+            A.click("#lb-start")
+    check("room updates and question uploads succeed with empty response bodies", start.value.status == question.value.status == 204)
     for pg in (A, B, C): pg.wait_for_selector("#game.active", timeout=20000)
     check("everyone moves to the game", True)
     A.wait_for_function("__erg.mp.room.at", timeout=60000)
@@ -136,7 +139,11 @@ with sync_playwright() as p:
     if A.evaluate("__erg.srvNow() < __erg.mp.room.at - 800"):
         A.click("#record"); time.sleep(.2)
         check("record can't be played before the countdown ends", A.locator("#options.locked").count() == 1)
-    t0 = play_round([A, B, C], ["right", "right", "wrong"], 0)
+    aid = A.evaluate("__erg.mp.pid")
+    with A.expect_response(lambda r: f"/rooms/{code}.json?print=silent" in r.url and r.request.method == "PATCH" and f"a/n0/{aid}" in r.request.post_data_json) as answer:
+        play_round([A, B, C], ["right", "right", "wrong"], 0)
+    body = answer.value.request.post_data_json
+    check("answer updates the heartbeat in one silent write without sending a nickname", answer.value.status == 204 and body.get(f"p/{aid}/hb") == {".sv": "timestamp"} and f"p/{aid}/n" not in body)
     s1 = {n: v["s"] for n, v in scores(A).items()}
     check("song 1: fastest right answer gets the +200 bonus", s1["阿明"] > s1["小美"] >= 500 and s1["阿明"] >= 900, s1)
     check("song 1: wrong answer scores 0", s1["阿明2"] == 0)
@@ -218,12 +225,43 @@ with sync_playwright() as p:
     check("game finishes after the takeover", C.locator("#res-list .song").count() == 5)
     names = [n.replace("你", "").strip() for n in E.locator("#res-board .pl .pl-name").all_inner_texts()]
     check("final ranking includes the late joiner", "遲到的" in names and "小美" in names, names)
-    E.click("#btn-home"); E.wait_for_selector("#home.active", timeout=10000)
+
+    # Leave the settled scoreboard open, then reopen the room from each side.
+    final_board = E.inner_text("#res-board")
+    check("results use a five-minute idle timeout", E.evaluate("__erg.MP_PAUSE.result === 300000"))
+    E.evaluate("__erg.mpSeen.input = Date.now() - 295000")
+    E.wait_for_timeout(500)
+    check("results stay connected before five minutes", E.evaluate("!!__erg.mp.sub && !__erg.mp.paused"))
+    for pg in (C, E):
+        pg.evaluate("__erg.mpSeen.input = Date.now() - 301000")
+        pg.wait_for_function("__erg.mp.paused === 'result' && !__erg.mp.sub && !__erg.mp.tick", timeout=10000)
+    E.click("#res-rank")
+    check("a paused score stays visible without reconnecting on a tap", E.evaluate("__erg.mp.paused === 'result'") and E.inner_text("#res-board") == final_board)
+    C.click("#btn-again"); C.wait_for_selector("#lobby.active", timeout=15000)
+    C.wait_for_function("__erg.mp.room.st === 'lobby' && __erg.mp.isHost", timeout=15000)
+    check("a paused host can return to the lobby", not C.evaluate("__erg.mp.paused"))
+    eid = E.evaluate("__erg.mp.pid")
+    path = ["rooms", code, "p", eid, "hb"]
+    stale = int(time.time() * 1000) - 32000
+    with FF.LOCK:
+        FF.set_at(path, stale)
+        FF.notify(path)
+    C.wait_for_function("([id, hb]) => __erg.mp.room.p[id].hb === hb", arg=[eid, stale], timeout=10000)
+    C.click("#lb-start"); C.wait_for_selector("#game.active", timeout=15000)
+    C.wait_for_function("id => __erg.mp.room.st === 'play' && !__erg.mp.room.p[id]", arg=eid, timeout=15000)
+    check("scores remain visible after the host starts a new game", E.locator("#result").is_visible() and E.inner_text("#res-board") == final_board)
+    new_game = C.evaluate("__erg.mp.gameKey")
+    E.click("#btn-again"); E.wait_for_selector("#game.active", timeout=15000)
+    check("returning from paused scores rejoins the game already in progress", E.evaluate("__erg.mp.gameKey") == new_game and E.evaluate("__erg.mp.room.p[__erg.mp.pid].n") == "遲到的")
+
     # ---- leaving the last player deletes the room ----
-    C.click("#btn-home"); C.wait_for_selector("#home.active", timeout=10000); time.sleep(1)
+    for pg in (E, C):
+        pg.click("#btn-quit"); pg.click("#modal-actions button.primary"); pg.wait_for_selector("#home.active", timeout=10000)
+    time.sleep(1)
     check("room deleted when the last player leaves", FF.get_at(["rooms", code]) is None)
     check("nothing written outside rooms/", all(path.startswith("rooms/") for m, path in FF.LOG if m != "GET"))
     check("a pick stays hidden until the song ends", bool(LOCKED) and all(LOCKED), LOCKED)
     check("page errors: none", not errors, errors[:3])
     b.close()
 print(f"\n{sum(results)}/{len(results)} checks passed")
+sys.exit(0 if all(results) else 1)

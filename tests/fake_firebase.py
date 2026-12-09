@@ -359,9 +359,10 @@ class H(BaseHTTPRequestHandler):
             self.close_connection = True
 
     def write(self, method):
-        p, _ = self.dbpath()
+        p, qs = self.dbpath()
         if p is None:
             return self.reply(404, {"error": "not found"})
+        silent = qs.get("print") == ["silent"] and method in ("PUT", "PATCH")
         if DELAY["ms"]:
             time.sleep(DELAY["ms"] / 1000)
         LOG.append((method, "/".join(p)))
@@ -381,13 +382,13 @@ class H(BaseHTTPRequestHandler):
                 for k, v in res.items():
                     set_at(p + parts(k), v)
                 notify(p, res)
-                return self.reply(200, out(res))
+                return self.reply(204, b"") if silent else self.reply(200, out(res))
             rv = resolve(val)
             if not can_write([(p, rv)]):
                 return self.reply(401, {"error": "Permission denied"})
             set_at(p, rv)
             notify(p)
-            return self.reply(200, out(rv))
+            return self.reply(204, b"") if silent else self.reply(200, out(rv))
 
     def do_PUT(self):
         self.write("PUT")

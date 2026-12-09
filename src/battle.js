@@ -26,8 +26,8 @@ const FB = (() => {
 const SV_TS = { '.sv': 'timestamp' };
 const fb = {
   url: (p, q) => FB + '/' + p + '.json' + (q ? '?' + Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&') : ''),
-  async req(method, p, body, q){
-    const init = { method, cache: 'no-store' };
+  async req(method, p, body, q, signal){
+    const init = { method, cache: 'no-store', signal };
     if (body !== undefined) init.body = JSON.stringify(body);
     const r = await fetch(fb.url(p, q), init);
     if (!r.ok) throw new Error('http ' + r.status);
@@ -36,7 +36,9 @@ const fb = {
   },
   get: (p, q) => fb.req('GET', p, undefined, q),
   put: (p, v) => fb.req('PUT', p, v),
-  patch: (p, v) => fb.req('PATCH', p, v),
+  patch: (p, v, signal) => fb.req('PATCH', p, v, undefined, signal),
+  putSilent: (p, v) => fb.req('PUT', p, v, { print: 'silent' }),
+  patchSilent: (p, v) => fb.req('PATCH', p, v, { print: 'silent' }),
   del: p => fb.req('DELETE', p)
 };
 async function fbTry(fn, n = 3){
@@ -157,8 +159,12 @@ const MP_LEAD = 3000;          // countdown before a song starts
 const MP_GRACE = 7000;         // extra time on top of the time limit for slow loaders
 const MP_HOLD = 5000;          // how long the answer and scores stay up before the next song
 const MP_AHEAD = 3;            // questions the host keeps written ahead of the current one (incl. it)
-const MP_STALE = 15000;        // a player whose heartbeat is older than this is treated as gone
-const MP_HOST_STALE = 20000;   // after this long without the host, the next player takes over
+const MP_HEARTBEAT = { modern: 10000, legacy: 4000, clock: 30000 };
+const MP_PRESENCE = { modern: { player: 30000, host: 35000 }, legacy: { player: 15000, host: 20000 } };
+// Old pages generate nine characters after "u" and still accept this longer ID.
+// Keep the old cadence and timeouts in any room that still has a legacy player.
+const mpModernId = id => /^uv3[a-z0-9]{12}$/.test(id || '');
+const mpPresenceMode = room => room && mpModernId(room.host) && Object.keys(room.p || {}).every(mpModernId) ? 'modern' : 'legacy';
 const BANK_VER = hashStr(BANK_RAW).toString(36);
 /* difficulty presets for battles: everyone in the room plays the same settings */
 const MP_DIFF = {
@@ -180,15 +186,15 @@ function mpCodeFor(input){
 const mpSameName = (a, b) => String(a || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase() === String(b || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 /* someone is still in this room (any heartbeat in the last 5 minutes) */
 function mpRoomBusy(room){ return !!room && mpPlayers(room).some(p => Date.now() - (+p.hb || 0) < 5 * 60000); }
-const mp = { code: null, pid: null, room: null, sub: null, hb: 0, tick: 0, isHost: false, gameKey: null, roundIdx: -1,
+const mp = { code: null, pid: null, room: null, sub: null, tick: 0, isHost: false, gameKey: null, roundIdx: -1,
   aud: {}, local: {}, overAt: {}, swaps: {}, preparing: false, noMore: false, producer: false, patching: 0, finalShown: false, busy: false };
 const mpArr = x => Array.isArray(x) ? x : Object.values(x || {});     // the database may hand arrays back as objects
 
-function mpPid(){
-  let id = null;
-  try { id = sessionStorage.getItem('erg_mp_pid'); } catch(e){}
-  if (!id || !/^u[a-z0-9]{6,16}$/.test(id)){
-    id = 'u' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join('');   // starts with a letter: never read back as an array index
+function mpPid(code, room){
+  let id = null, priorRoom = null;
+  try { id = sessionStorage.getItem('erg_mp_pid'); priorRoom = sessionStorage.getItem('erg_mp_room'); } catch(e){}
+  if (!/^u[a-z0-9]{6,16}$/.test(id) || (!mpModernId(id) && priorRoom !== code && !room?.p?.[id])){
+    id = 'uv3' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
     try { sessionStorage.setItem('erg_mp_pid', id); } catch(e){}
   }
   return id;
@@ -278,7 +284,8 @@ function mpStartLabel(){
 }
 function mpBusy(on){ mp.busy = on; $('#mp-join').disabled = on || !FB; $('#btn-start').disabled = on || $('#btn-start').disabled; if (!on) renderHome(); }
 function mpPlayers(room){ return Object.entries((room && room.p) || {}).filter(([, p]) => p && typeof p === 'object').map(([id, p]) => Object.assign({ id }, p)); }
-function mpActive(room, now){ return mpPlayers(room).filter(p => now - (+p.hb || 0) < MP_STALE); }
+const mpPlayerStale = room => MP_PRESENCE[mpPresenceMode(room)].player;
+function mpActive(room, now){ const stale = mpPlayerStale(room); return mpPlayers(room).filter(p => now - (+p.hb || 0) < stale); }
 /* the TV host's screen stays on during a party */
 let mpWake = null;
 async function mpKeepAwake(on){
@@ -287,7 +294,7 @@ async function mpKeepAwake(on){
     else if (!on && mpWake){ const w = mpWake; mpWake = null; await w.release(); }
   } catch(e){}
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.classList.contains('tv-host')) mpKeepAwake(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !mp.paused && document.body.classList.contains('tv-host')) mpKeepAwake(true); });
 function mpBodyClass(room){
   const tv = !!room && mpTv(room.cfg);
   document.body.classList.toggle('tv-host', tv && mp.isHost);
@@ -308,10 +315,10 @@ async function mpCreate(){
   if (rn && !named) return toast('房間名稱至少要 2 個字');
   mpBusy(true);
   try {
-    const pid = mpPid();
-    let code = null;
+    let code = null, pid;
     if (named){
       const ex = { p: await fb.get(`rooms/${named.code}/p`) };     // who is in it is all that matters here
+      pid = mpPid(named.code, ex);
       if (ex && mpRoomBusy(ex) && !(ex.p && ex.p[pid])) return toast(`「${rn}」這個房間名稱正在使用中，換一個名稱`);
       code = named.code;
       store.set('mpRoomName', rn);
@@ -323,6 +330,7 @@ async function mpCreate(){
       }
     }
     if (!code) throw new Error('no code');
+    if (!pid) pid = mpPid(code);
     const t0 = Date.now();
     const room = await fb.put(`rooms/${code}`, Object.assign({ v: 2, bv: BANK_VER, host: pid, ts: SV_TS, st: 'lobby', cfg: mpCfgFromSettings(), p: { [pid]: { n: name, j: SV_TS, hb: SV_TS, s: 0, c: 0 } } }, named ? { nm: rn } : {}));
     clockSample(t0, Date.now(), room && room.ts);
@@ -335,15 +343,19 @@ async function mpJoin(raw){
   const target = mpCodeFor(raw);
   if (!target) return toast('輸入 4 碼房號，或房主取的房間名稱');
   const code = target.code;
-  if (mp.code === code) return show(mp.room && mp.room.st === 'play' ? 'game' : 'lobby');
+  if (mp.code === code){
+    if (mp.paused) return mpAgain();
+    show(mp.room?.st === 'play' ? 'game' : 'lobby');
+    return;
+  }
   let name = mpName();
   if (!name) return;
   mpBusy(true);
   try {
     if (mp.code) await mpLeave();
-    const pid = mpPid();
     const room = await mpRoomLite(`rooms/${code}`);                  // without the questions and answers of a game under way
     if (!room || !room.host || (target.name && !mpSameName(room.nm, target.name))) return toast(target.name ? `找不到「${target.name}」這個房間，確認一下名稱或改用房號` : '找不到這個房間，確認一下房號');
+    const pid = mpPid(code, room);
     const taken = new Set(mpPlayers(room).filter(p => p.id !== pid && Date.now() - (+p.hb || 0) < 60000).map(p => String(p.n || '').toLowerCase()));
     if (taken.has(name.toLowerCase())){
       let k = 2; while (taken.has((name + k).toLowerCase())) k++;
@@ -362,22 +374,30 @@ async function mpJoin(raw){
 function mpEnter(code, pid){
   mpStop(false);
   Object.assign(mp, { code, pid, room: null, isHost: false, gameKey: null, roundIdx: -1, aud: {}, local: {}, overAt: {}, preparing: false, noMore: false, producer: false, patching: 0, finalShown: false, boardHtml: '', lobbyHtml: '' });
+  mp.session = {};
   try { sessionStorage.setItem('erg_mp_room', code); } catch(e){}
   try { history.replaceState(null, '', mpLink(code)); } catch(e){}
   $('#mp-code').value = code;
   mpSeen.input = Date.now();
-  mp.sub = fbListen(`rooms/${code}`, mpOnRoom, mpOnNet, MP_LISTEN);
-  mp.hb = setInterval(mpHeartbeat, 4000);
-  mp.tick = setInterval(mpTick, 250);
+  mpConnect();
   $('#lb-code').textContent = code;
   // until the room arrives nobody gets host buttons
   $('#lb-host').hidden = true; $('#lb-start').hidden = true; $('#lb-wait').hidden = false; $('#lb-wait').textContent = '連線中…';
   $('#lb-players').innerHTML = ''; $('#lb-name').hidden = true; $('#lb-cfg').textContent = '';
   show('lobby');
 }
+function mpConnect(){
+  mp.ready = false;
+  mp.hbAt = mp.clockAt = performance.now();
+  mp.sub = fbListen(`rooms/${mp.code}`, mpOnRoom, mpOnNet, MP_LISTEN);
+  mp.tick = setInterval(mpTick, 250);
+}
 function mpStop(clearUrl){
   if (mp.sub) mp.sub.close();
-  clearInterval(mp.hb); clearInterval(mp.tick); clearTimeout(mp.netTimer);
+  mp.hbRequest?.abort();
+  clearInterval(mp.tick); clearTimeout(mp.netTimer);
+  mp.session = mp.resuming = mp.hbRequest = null;
+  mp.ready = false;
   mp.paused = ''; $('#mp-pause').hidden = true;
   if (G && G.mode === 'battle'){ G.dead = true; G.queue.forEach(q => audioPool.release(q.audio)); G.queue = []; }
   Object.values(mp.aud).forEach(a => audioPool.release(a.audio));
@@ -391,16 +411,21 @@ function mpStop(clearUrl){
   }
 }
 async function mpLeave(){
-  const code = mp.code, pid = mp.pid, room = mp.room;
+  const code = mp.code, pid = mp.pid, paused = mp.paused;
+  let room = mp.room;
   mpStop(true);
   if (!code || !room) return;
   try {
+    if (paused){
+      room = await mpRoomLite(`rooms/${code}`);
+      if (!room?.p?.[pid]) return;
+    }
     const others = mpActive(room, srvNow()).filter(p => p.id !== pid).sort((a, b) => (+a.j || 0) - (+b.j || 0));
     if (!others.length) await fb.del(`rooms/${code}`);
     else {
       const upd = { [`p/${pid}`]: null };
       if (room.host === pid) upd.host = others[0].id;
-      await fb.patch(`rooms/${code}`, upd);
+      await fb.patchSilent(`rooms/${code}`, upd);
     }
   } catch(e){}
 }
@@ -413,10 +438,18 @@ function mpGone(msg){
   showModal('房間已關閉', msg, [{ label: '回主選單', primary: true, fn: goHome }]);
 }
 async function mpHeartbeat(){
-  if (!mp.code) return;
-  const code = mp.code, t0 = Date.now();
-  mp.hbSent = t0;
-  try { const v = await fb.patch(`rooms/${code}/p/${mp.pid}`, { n: store.get('mpName', '') || '玩家', hb: SV_TS }); if (code === mp.code) clockSample(t0, Date.now(), v && v.hb); } catch(e){}
+  if (!mp.sub || mp.hbRequest) return;
+  const sub = mp.sub, t0 = Date.now(), request = new AbortController();
+  mp.hbRequest = request;
+  mp.hbAt = mp.clockAt = performance.now();
+  const timeout = setTimeout(() => request.abort(), MP_HEARTBEAT.modern);
+  try {
+    const v = await fb.patch(`rooms/${mp.code}/p/${mp.pid}`, { hb: SV_TS }, request.signal);
+    if (mp.sub === sub) clockSample(t0, Date.now(), v?.hb);
+  } catch(e){} finally {
+    clearTimeout(timeout);
+    if (mp.hbRequest === request) mp.hbRequest = null;
+  }
 }
 function mpOnNet(state){
   if (state === 'open'){ clearTimeout(mp.netTimer); mp.netTimer = 0; $('#mp-net').hidden = true; }
@@ -427,8 +460,7 @@ function mpOnRoom(room){
   if (!mp.code) return;
   if (!room || typeof room !== 'object' || !room.host){ mpGone('房主已經關閉了這個房間。'); return; }
   mp.room = room;
-  const me = room.p && room.p[mp.pid];
-  if (me && typeof me.hb === 'number' && me.hb !== mp.hbSeen && mp.hbSent){ mp.hbSeen = me.hb; clockSample(mp.hbSent, Date.now(), me.hb); }
+  mp.ready = true;
   mp.isHost = room.host === mp.pid;
   mpBodyClass(room);
   mpRender();
@@ -436,16 +468,18 @@ function mpOnRoom(room){
 /* write to the room and apply it locally right away, so the next tick doesn't repeat it */
 function mpPatchRoom(v){
   if (!mp.code) return Promise.resolve();
-  const code = mp.code;
+  const code = mp.code, session = mp.session;
   for (const k in v) treeSet(mp.room, k, v[k]);
   mp.isHost = !!mp.room && mp.room.host === mp.pid;
   mp.patching++;
-  return fbTry(() => fb.patch(`rooms/${code}`, v)).catch(() => toast('房間連線不順，請確認網路')).finally(() => { mp.patching--; });
+  return fbTry(() => fb.patchSilent(`rooms/${code}`, v)).catch(() => toast('房間連線不順，請確認網路')).finally(() => { if (mp.session === session) mp.patching--; });
 }
 function mpTick(){
-  if (!mp.code || !mp.room) return;
+  if (!mp.ready) return;
   const why = mpPauseDue(Date.now());
   if (why) return mpPause(why);
+  const t = performance.now();
+  if (t - mp.hbAt >= MP_HEARTBEAT[mpPresenceMode(mp.room)] || t - mp.clockAt >= MP_HEARTBEAT.clock) mpHeartbeat();
   const now = srvNow();
   mpMaybeTakeOver(now);
   mpRender();
@@ -454,10 +488,9 @@ function mpTick(){
 /* ---- let go of the room while nobody is looking ----
    Every open room page holds one of the database's simultaneous connections (the free plan has 100),
    so a page left in the background, or left alone in the lobby or on the final scores, closes its
-   stream and stops its heartbeat; it joins back the moment the page is looked at or tapped again.
-   Mid-game a page keeps going much longer. The TV host's screen never lets go: it is the party's
-   screen and plays the music, and if it went quiet a phone would take over as host. */
-const MP_PAUSE = { hidden: 60000, hiddenPlay: 5 * 60000, idle: 15 * 60000 };
+   stream and stops its heartbeat. On the final scores it waits for the return-to-room button.
+   The TV host keeps its connection while hosting or waiting in the lobby. */
+const MP_PAUSE = { hidden: 60000, hiddenPlay: 5 * 60000, idle: 15 * 60000, result: 5 * 60000 };
 const MP_LISTEN = { pollMs: () => mp.room && mp.room.st === 'play' ? 2000 : 4000, poll: (path, last) => mpPollRoom(path, last) };   // when streams don't get through
 
 /* ---- polling a room without downloading all of it ----
@@ -521,7 +554,11 @@ async function mpPollRoom(path, prev){
 const mpSeen = { hiddenAt: document.visibilityState === 'hidden' ? Date.now() : 0, input: Date.now() };
 function mpPauseDue(now){
   const room = mp.room;
-  if (!mp.code || mp.paused || !room || (mpTv(room.cfg) && mp.isHost)) return '';
+  if (!mp.code || mp.paused || !room) return '';
+  if (room.st === 'end' && $('#result').classList.contains('active')){
+    return now - mpSeen.input >= MP_PAUSE.result || (mpSeen.hiddenAt && now - mpSeen.hiddenAt >= MP_PAUSE.hidden) ? 'result' : '';
+  }
+  if (mpTv(room.cfg) && mp.isHost) return '';
   const play = room.st === 'play';
   if (mpSeen.hiddenAt && now - mpSeen.hiddenAt > (play ? MP_PAUSE.hiddenPlay : MP_PAUSE.hidden)) return 'hidden';
   if (!play && now - mpSeen.input > MP_PAUSE.idle) return 'idle';
@@ -531,43 +568,55 @@ function mpPause(why){
   if (!mp.code || mp.paused) return;
   mp.paused = why;
   if (mp.sub){ mp.sub.close(); mp.sub = null; }
-  clearInterval(mp.hb); clearInterval(mp.tick); mp.hb = mp.tick = 0;
+  mp.hbRequest?.abort(); mp.hbRequest = null;
+  clearInterval(mp.tick); mp.tick = 0;
+  if (why === 'result') mpKeepAwake(false);
   clearTimeout(mp.netTimer); mp.netTimer = 0; $('#mp-net').hidden = true;
-  $('#mp-pause').hidden = false;
+  const note = $('#mp-pause');
+  note.textContent = why === 'result' ? '已暫停連線 · 按下方的按鈕回房間' : '已暫停連線（節省線上名額）· 點一下就接回房間';
+  note.hidden = false;
 }
-async function mpResume(){
+function mpResume(){
   if (!mp.code || !mp.paused) return;
-  mp.paused = '';
-  mpSeen.input = Date.now();
-  $('#mp-pause').hidden = true;
-  const code = mp.code;
-  mp.sub = fbListen(`rooms/${code}`, mpOnRoom, mpOnNet, MP_LISTEN);
-  mp.hb = setInterval(mpHeartbeat, 4000);
-  mp.tick = setInterval(mpTick, 250);
-  // a new game drops players who were away: join again (unless the room has closed, which the stream will say)
-  try {
-    if (!(await fb.get(`rooms/${code}/host`)) || code !== mp.code) return;
-    const me = await fb.get(`rooms/${code}/p/${mp.pid}`);
-    if (code !== mp.code || mp.paused) return;
-    const name = store.get('mpName', '') || '玩家', t0 = Date.now();
-    const v = await fb.patch(`rooms/${code}/p/${mp.pid}`, me ? { n: name, hb: SV_TS } : { n: name, j: SV_TS, hb: SV_TS, s: 0, c: 0 });
-    if (code === mp.code) clockSample(t0, Date.now(), v && v.hb);
-  } catch(e){}
+  if (mp.resuming) return mp.resuming;
+  const { code, pid, session } = mp;
+  mp.resuming = (async () => {
+    try {
+      const room = await mpRoomLite(`rooms/${code}`);
+      if (mp.session !== session) return;
+      if (!room?.host) return mpGone('房主已經關閉了這個房間。');
+      // A new game may have dropped this player while their connection was paused.
+      const name = store.get('mpName', '') || '玩家', t0 = Date.now();
+      const v = await fb.patch(`rooms/${code}/p/${pid}`, room.p?.[pid] ? { hb: SV_TS } : { n: name, j: SV_TS, hb: SV_TS, s: 0, c: 0 });
+      if (mp.session !== session) return;
+      clockSample(t0, Date.now(), v?.hb);
+      mp.paused = '';
+      mpSeen.input = Date.now();
+      $('#mp-pause').hidden = true;
+      mpConnect();
+      return room;
+    } catch(e){
+      if (mp.session === session) toast('房間連線不順，請確認網路後再試');
+    } finally {
+      if (mp.session === session) mp.resuming = null;
+    }
+  })();
+  return mp.resuming;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ mpSeen.hiddenAt = Date.now(); return; }
   mpSeen.hiddenAt = 0; mpSeen.input = Date.now();
-  if (mp.paused) mpResume();
+  if (mp.paused && mp.paused !== 'result') mpResume();
 });
 ['pointerdown', 'keydown', 'touchstart'].forEach(t => document.addEventListener(t, () => {
   mpSeen.input = Date.now();
-  if (mp.paused) mpResume();
+  if (mp.paused && mp.paused !== 'result') mpResume();
 }, { capture: true, passive: true }));
 function mpMaybeTakeOver(now){
   const room = mp.room;
   if (mp.isHost || mp.patching) return;
   const host = room.p && room.p[room.host];
-  if (host && now - (+host.hb || 0) < MP_HOST_STALE) return;
+  if (host && now - (+host.hb || 0) < MP_PRESENCE[mpPresenceMode(room)].host) return;
   const act = mpActive(room, now).sort((a, b) => (+a.j || 0) - (+b.j || 0) || (a.id < b.id ? -1 : 1));
   if (act.length && act[0].id === mp.pid){ mpPatchRoom({ host: mp.pid }); toast('房主斷線了，由你接手當房主'); }
 }
@@ -633,7 +682,7 @@ function mpRankText(){
   const room = mp.room;
   if (!room || !G) return '';
   const now = srvNow();
-  const ps = mpPlaying(room, mpPlayers(room).filter(p => p.id === mp.pid || now - (+p.hb || 0) < MP_STALE || +p.s > 0));
+  const ps = mpPlaying(room, mpPlayers(room).filter(p => p.id === mp.pid || now - (+p.hb || 0) < mpPlayerStale(room) || +p.s > 0));
   if (mpWatching()) return `${ps.length} 人作答中`;
   const rank = 1 + ps.filter(p => p.id !== mp.pid && (+p.s || 0) > G.score).length;
   return ps.length > 1 ? `第 ${rank} 名 · ${ps.length} 人` : '';
@@ -721,7 +770,7 @@ function mpLoadAudio(k, q){
     // tell the host: before the song starts it is swapped for everyone
     if (mp.code && mp.room && !(R && R.mpIdx === k && R.mpStarted)){
       const upd = { [`bad/n${k}/${mp.pid}`]: String(q.s) }; treeSet(mp.room, `bad/n${k}/${mp.pid}`, String(q.s));
-      fb.patch(`rooms/${mp.code}`, upd).catch(() => {});
+      fb.patchSilent(`rooms/${mp.code}`, upd).catch(() => {});
     }
     if (R && R.mpIdx === k && R.mpStarted) mpCantPlay();
   })();
@@ -835,7 +884,8 @@ function mpOnExtend(){
   if (!mp.code || !mp.isHost || !R || !mpTv(mp.room && mp.room.cfg)) return;
   const k = `ext/n${R.mpIdx}/e${R.clipIdx}`;
   treeSet(mp.room, k, srvNow());
-  fbTry(() => fb.patch(`rooms/${mp.code}`, { [k]: SV_TS })).catch(() => {});
+  const code = mp.code;
+  fbTry(() => fb.patchSilent(`rooms/${code}`, { [k]: SV_TS })).catch(() => {});
 }
 function mpPenalty(p){ return mpTvGuest() && R ? Math.min(mpExtCount(mp.room, R.mpIdx, srvNow()), EXT_MULT.length - 1) : p; }
 function mpCantPlay(){
@@ -856,11 +906,17 @@ function mpScore(elapsed){
 }
 function mpSubmit(a){
   if (!mp.code || !R) return;
-  const i = R.mpIdx, code = mp.code;
+  const i = R.mpIdx, { code, pid, sub } = mp;
   if (+a.k === R.song.id) G.mpTime = (G.mpTime || 0) + (+a.t || 0);
   const upd = { [`a/n${i}/${mp.pid}`]: a, [`p/${mp.pid}/s`]: G.score, [`p/${mp.pid}/c`]: G.correct, [`p/${mp.pid}/tt`]: Math.round((G.mpTime || 0) * 100) / 100 };
   for (const k in upd) treeSet(mp.room, k, upd[k]);
-  fbTry(() => fb.patch(`rooms/${code}`, upd)).catch(() => toast('答案送出失敗，網路不太穩'));
+  const wire = { ...upd, [`p/${pid}/hb`]: SV_TS };
+  fbTry(() => {
+    const sent = performance.now();
+    return fb.patchSilent(`rooms/${code}`, wire).then(() => {
+      if (mp.sub === sub) mp.hbAt = Math.max(mp.hbAt, sent);
+    });
+  }).catch(() => toast('答案送出失敗，網路不太穩'));
 }
 function mpRoundOver(room, i, now){
   if (+room.cur !== i || !room.at || now < room.at) return false;
@@ -946,7 +1002,7 @@ function mpOnRoundOver(){
     G.score += MP_FAST;
     const code = mp.code, upd = { [`p/${mp.pid}/s`]: G.score };
     treeSet(mp.room, `p/${mp.pid}/s`, G.score);
-    fbTry(() => fb.patch(`rooms/${code}`, upd)).catch(() => {});
+    fbTry(() => fb.patchSilent(`rooms/${code}`, upd)).catch(() => {});
     setTimeout(() => {
       sfx.item(); toast(`🥇 最快答對！搶答獎勵 +${MP_FAST}`);
       const f = $('#float-pts'); f.textContent = '🥇 +' + MP_FAST; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
@@ -1078,7 +1134,7 @@ async function mpPrepare(){
       if (it.chorus){ q.ch = 1; q.ce = it.chorus.ce; }
       mp.local[k] = it;
       treeSet(mp.room, `q/n${k}`, q);
-      await fbTry(() => fb.put(`rooms/${code}/q/n${k}`, q));
+      await fbTry(() => fb.putSilent(`rooms/${code}/q/n${k}`, q));
     }
   } catch(e){ toast('房間連線不順，重試中…'); }
   finally { mp.preparing = false; }
@@ -1091,15 +1147,17 @@ async function mpStartGame(){
   const c = room.cfg || {};
   if (poolSel(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY).length < MIN_POOL) return toast('題目太少，多選幾個類別或放寬年代');
   const now = srvNow();
+  const stale = mpPlayerStale(room);
   const upd = { st: 'play', cur: 0, at: null, q: null, a: null, bad: null, ext: null, gk: Date.now().toString(36) + Math.floor(cryptoRnd() * 1e6).toString(36), ts: SV_TS };
   mpPlayers(room).forEach(p => {
-    if (p.id !== mp.pid && now - (+p.hb || 0) > MP_STALE) upd[`p/${p.id}`] = null;   // drop players who already left
+    if (p.id !== mp.pid && now - (+p.hb || 0) > stale) upd[`p/${p.id}`] = null;   // drop players who already left
     else { upd[`p/${p.id}/s`] = 0; upd[`p/${p.id}/c`] = 0; }
   });
   await mpPatchRoom(upd);
 }
 function mpStartButton(){
   if (!mp.code) return mpCreate();
+  if (mp.paused) return mpAgain();
   const room = mp.room;
   if (mp.isHost && room && room.st === 'lobby'){
     const cfg = mpCfgFromSettings();
@@ -1108,11 +1166,18 @@ function mpStartButton(){
   show(room && room.st === 'play' ? 'game' : 'lobby');
   mpRender();
 }
-function mpAgain(){
+async function mpAgain(){
   if (!mp.code) return goHome();
-  if (mp.isHost) mpPatchRoom({ st: 'lobby', cur: 0, at: null, q: null, a: null, bad: null, ext: null });
+  if (mp.resuming) return;
+  const fresh = mp.paused ? await mpResume() : mp.room;
+  if (!fresh) return;
+  const room = mp.ready ? mp.room : fresh;
+  if (room.st === 'play') return; // the room stream will open the current game on return
+  if (room.st === 'end' && room.host === mp.pid){
+    mpPatchRoom({ st: 'lobby', cur: 0, at: null, q: null, a: null, bad: null, ext: null });
+  }
   show('lobby');
-  mpRender();
+  if (mp.ready) mpRender();
 }
 function mpShowFinal(){
   if (mp.finalShown) return;
@@ -1164,6 +1229,7 @@ function mpShowFinal(){
     store.set('recent', [...g.history.map(h => h.song.id), ...recent].slice(0, 150));
   }
   hideModal();
+  mpSeen.input = Date.now();
   show('result');
   countUp($('#res-score'), watch ? (top ? top.s : 0) : g.score);
   if (many && myRank === 1 && !watch) sfx.up();
