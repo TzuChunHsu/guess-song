@@ -1,6 +1,6 @@
 # 耳熟能詳 Cloudflare 連線測試
 
-這是獨立的測試環境。保留 Firebase 舊版路徑，沒有匯入歷史成績或切換正式站。請使用 Node.js 22.12 以上，建議 Node.js 24。以下指令從 repo 根目錄開始。
+這是獨立的測試環境。直接開啟 [完整遊戲預覽](https://cloudflare-preview.songla.pages.dev/) 就能遊玩。首頁預設連到已部署的測試 Worker，好友對戰和每日榜使用這個環境的資料。保留 Firebase 舊版路徑，沒有匯入歷史成績或切換正式站。若要在本機開發，建議使用 Node.js 24（最低 22.12）。以下指令從 repo 根目錄開始。
 
 ## 在本機試用
 
@@ -29,7 +29,7 @@ npx wrangler deploy --dry-run
 npm run deploy
 ```
 
-4. 開啟部署輸出的 `https://guess-song-cf-preview.<你的子網域>.workers.dev/`。直接按「開始測試」。另一個入口是 [Pages 分支測試頁](https://cloudflare-preview.songla.pages.dev/cloudflare/public/)，請在該頁填入完整 Worker 網址。不要填入 Token、密碼或 Firebase 憑證。
+4. 開啟部署輸出的 `https://guess-song-cf-preview.<你的子網域>.workers.dev/`。直接按「開始測試」。若要診斷連線，可使用 [Pages 分支測試頁](https://cloudflare-preview.songla.pages.dev/cloudflare/public/)，請在該頁填入完整 Worker 網址。不要填入 Token、密碼或 Firebase 憑證。
 5. 若 Worker 測試通過、Pages 連線失敗，確認 Pages 分支別名正好是 `cloudflare-preview.songla.pages.dev`。請使用分支別名，隨機部署 ID 不在允許清單。若改名，請同步更新 wrangler.jsonc、public/check.js、src/battle.js 和 index.html。遇到 429 請稍候一分鐘再試。可在本機執行 `npx wrangler tail` 查看錯誤，分享時先移除識別資訊。
 
 Wrangler 設定檔會建立兩個 SQLite Durable Object bindings 與初始 migration，不需要另建 D1、KV、R2 或設定正式網域路由。只部署 Worker 程式與 public 內的測試頁。請勿將 .dev.vars、.env、Cloudflare 認證或本機 .wrangler 資料提交到 Git。

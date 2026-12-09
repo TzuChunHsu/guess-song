@@ -19,9 +19,10 @@
      hard mode costs 200 for a wrong answer; ties go to more correct answers, then the faster total time. */
 // Cloudflare is opt-in on the isolated preview. Never fall back to production on failure.
 const cfPreview = location.hostname === 'cloudflare-preview.songla.pages.dev';
-const cfParam = new URLSearchParams(location.search).get('cf');
+const cfOverride = new URLSearchParams(location.search).get('cf');
+const cfParam = cfOverride ?? (cfPreview ? 'https://guess-song-cf-preview.xuzijun0201.workers.dev' : null);
 const cfLocal = ['localhost','127.0.0.1'].includes(location.hostname);
-const cfEnabled = cfPreview || (cfLocal && cfParam !== null);
+const cfEnabled = cfPreview || (cfLocal && cfOverride !== null);
 const cfBase = cfEnabled && (/^https:\/\/guess-song-cf-preview\.[a-z0-9-]+\.workers\.dev$/.test(cfParam) ||
   (cfLocal && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(cfParam))) ? cfParam + '/api' : '';
 function cfToken(){

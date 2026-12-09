@@ -3109,7 +3109,7 @@ const SITE_URL = 'https://songla.codegi.org/';                // GitHub Pages is
 function siteUrl(){ const u = location.href.split(/[?#]/)[0]; return /^https:\/\//.test(u) ? u : SITE_URL; }
 function gameLink(setup){
   const query = setupQuery(setup);
-  if (!cfBase) return siteUrl() + query;
+  if (!cfBase || cfOverride === null) return siteUrl() + query;
   const backend = (query ? '&' : '?') + 'cf=' + encodeURIComponent(cfParam);
   return location.origin + location.pathname + query + backend;
 }

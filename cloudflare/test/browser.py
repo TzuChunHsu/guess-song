@@ -1,6 +1,8 @@
 """Run with Wrangler on 8787 and the repo root served on 8888."""
 from playwright.sync_api import sync_playwright
 import os
+from pathlib import Path
+from urllib.parse import urlsplit
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM') or None, args=['--no-sandbox'])
     errors, firebase = [], []
@@ -92,5 +94,35 @@ with sync_playwright() as p:
     assert 'cf=http%3A%2F%2F127.0.0.1%3A8787' in game_link, game_link
     assert 'daily' not in game_link, game_link
     print('PASS daily and classic share URLs keep the preview Worker')
+    # Exercise the hosted entry without passing a Worker URL. Stub its network outside the local test.
+    preview_origin = 'https://cloudflare-preview.songla.pages.dev'
+    preview_worker = 'https://guess-song-cf-preview.xuzijun0201.workers.dev'
+    index = Path(__file__).resolve().parents[2] / 'index.html'
+    ctx = browser.new_context(permissions=['clipboard-read','clipboard-write'])
+    calls = []
+    def preview_route(route):
+        url = urlsplit(route.request.url)
+        if url.hostname == urlsplit(preview_origin).hostname and url.path == '/':
+            route.fulfill(path=str(index), content_type='text/html')
+        elif route.request.url.startswith(preview_worker + '/api/daily/'):
+            calls.append(route.request.url)
+            route.fulfill(json={'list': [], 'n': 0, 'me': None, 'above': 0},
+                          headers={'Access-Control-Allow-Origin': preview_origin})
+        else:
+            route.abort()
+    ctx.route('**/*', preview_route)
+    beta = ctx.new_page()
+    beta.on('pageerror', lambda e: errors.append(str(e)))
+    beta.goto(preview_origin + '/')
+    beta.click('.mode[data-mode="daily"]')
+    beta.wait_for_function("document.querySelector('#home-daily-board').innerText.includes('今日排行榜')")
+    assert len(calls) == 1, calls
+    beta.click('#btn-share-setup')
+    direct_daily_link = beta.evaluate('navigator.clipboard.readText()').split()[-1]
+    assert direct_daily_link == preview_origin + '/?daily', direct_daily_link
+    beta.goto(direct_daily_link)
+    beta.wait_for_function("document.querySelector('#home-daily-board').innerText.includes('今日排行榜')")
+    assert len(calls) == 2, calls
+    print('PASS preview home and shared challenge use the default Worker without a query parameter')
     assert not errors and not firebase, (errors,firebase)
     browser.close()
