@@ -300,6 +300,8 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .mpboard{margin:14px 0 0}
 .mpboard .mp-head{font-size:12px;letter-spacing:.16em;color:var(--dim);font-weight:700;text-align:center;padding:2px 0}
 .mpboard.final .pl-rank{font-size:20px}
+.daily-refresh{margin-top:12px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:14px;min-height:44px}
+.daily-refresh:disabled{opacity:.6}
 .mp-net{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:45;background:var(--red);color:#1a0d08;font-weight:700;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .mp-net.mp-pause{background:var(--card2);color:var(--cream);border:1px solid var(--line2);font-weight:500;cursor:pointer}
 #lobby .result-head{padding-top:18px}
@@ -846,7 +848,10 @@ body.tv-host .support-mini{display:none}
     </details>
   </div></div>
   <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段，沒有道具和隨機事件，答得越快分數越高，連續答對有連擊加成。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
-  <ol class="mpboard" id="home-daily-board" hidden></ol>
+  <div id="home-daily-wrap" hidden>
+    <button class="daily-refresh" type="button" id="btn-home-daily-refresh" aria-controls="home-daily-board">刷新排行榜</button>
+    <ol class="mpboard" id="home-daily-board"></ol>
+  </div>
 
   <div class="start-dock"><button class="dock-share" id="btn-share-setup" type="button" aria-label="分享這組題目給朋友" title="分享這組題目給朋友"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="start" id="btn-start">開始遊戲</button></div>
   </div>
@@ -1024,6 +1029,7 @@ body.tv-host .support-mini{display:none}
       <label class="mp-field"><span>上榜暱稱</span><input id="daily-name" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="排行榜上顯示的名字"></label>
       <button class="start" id="btn-daily-submit" style="margin-top:0">把今天的成績放上排行榜</button>
     </div>
+    <button class="daily-refresh" type="button" id="btn-daily-refresh" aria-controls="daily-board">刷新排行榜</button>
     <ol class="mpboard final" id="daily-board"></ol>
   </div>
   <h2 class="sec">這局的歌 · 點 ▶ 重聽</h2>
@@ -2171,7 +2177,11 @@ $('#btn-share-setup').addEventListener('click', async () => {
   }
   toast(await copyText(text + ' ' + url) ? '已複製連結，朋友打開就是同一組題目' : '複製失敗');
 });
-$$('.mode').forEach(b => b.addEventListener('click', () => { settings.mode = b.dataset.mode; saveSettings(); }));
+$$('.mode').forEach(b => b.addEventListener('click', () => {
+  settings.mode = b.dataset.mode;
+  saveSettings();
+  if (settings.mode === 'daily') dailyRefresh(todayKey());
+}));
 $('#seg-diff').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ settings.diff = b.dataset.diff; saveSettings(); } });
 $('#btn-sfx').addEventListener('click', () => { sfx.on = !sfx.on; store.set('sfx', sfx.on); renderHome(); });
 $('#btn-start').addEventListener('click', () => {
@@ -3406,7 +3416,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, daily, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

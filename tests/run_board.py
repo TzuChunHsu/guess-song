@@ -15,12 +15,17 @@ results = []
 def check(name, ok, info=""):
     results.append(ok); print(("PASS " if ok else "FAIL ") + name + (f"  [{info}]" if info else "")); sys.stdout.flush()
 
-def player(b):
+def player(b, clock=False):
     c = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     c.route("https://itunes.apple.com/**", apple); c.route("https://api.deezer.com/**", deezer)
     c.route(re.compile(r"https://(audio|dz)\.mock/.*"), media); c.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
     c.add_init_script("window.__last=null;const op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this.src.indexOf('mock')>0||this.src.startsWith('blob:')&&this.duration>1)window.__last=this;return op.call(this)};")
-    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(URL); return c, pg
+    pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
+    if clock: pg.clock.install()
+    pg.goto(URL); return c, pg
+
+def board_gets():
+    return [path for method, path in FF.LOG if method == "GET" and path.startswith("daily/")]
 
 def play_daily(pg, right):
     pg.click('.mode[data-mode="daily"]'); pg.click("#btn-start")
@@ -31,16 +36,38 @@ def play_daily(pg, right):
 with sync_playwright() as p:
     b = p.chromium.launch()
     c1, A = player(b)
-    A.click('.mode[data-mode="daily"]')
-    A.wait_for_selector("#home-daily-board:not([hidden])", timeout=10000)
+    daily_mode = '.mode[data-mode="daily"]'
+    board_route = re.compile(re.escape(BASE) + r"/daily/\d+\.json\?")
+    check("the ordinary home page doesn't preload the board", board_gets() == [] and A.locator("#home-daily-wrap").is_hidden())
+    A.click(daily_mode)
+    A.wait_for_function("document.querySelector('#home-daily-board').textContent.includes('還沒有人上榜')")
     check("home shows today's board (empty)", "還沒有人上榜" in A.inner_text("#home-daily-board"))
+    A.click("#btn-home-daily-refresh"); A.click(daily_mode)
+    check("repeated mode clicks and manual refresh share the five-second cooldown", len(board_gets()) == 1, board_gets())
     play_daily(A, 4)
     check("result offers to post the score", A.locator("#daily-board-wrap").is_visible() and A.locator("#daily-submit").is_visible())
-    A.fill("#daily-name", "阿明"); A.click("#btn-daily-submit")
+    check("result displays the existing board without another board read", len(board_gets()) == 1 and "還沒有人上榜" in A.inner_text("#daily-board"))
+
+    A.fill("#daily-name", "阿明")
+    A.route(f"{BASE}/.json", lambda r: r.fulfill(status=503), times=1)
+    A.click("#btn-daily-submit")
+    A.wait_for_function("!document.querySelector('#btn-daily-submit').disabled")
+    check("a failed score upload leaves the form open and doesn't refresh", A.locator("#daily-submit").is_visible() and len(board_gets()) == 1)
+
+    # Hold the pre-upload snapshot so it arrives after the write succeeds.
+    held = []
+    A.route(board_route, lambda r: held.append((r, r.fetch())), times=1)
+    A.wait_for_timeout(5000)
+    A.click("#btn-daily-refresh")
+    A.wait_for_function("document.querySelector('#daily-board').getAttribute('aria-busy') === 'true'")
+    A.click("#btn-daily-submit")
+    A.wait_for_selector("#daily-submit", state="hidden", timeout=10000)
+    check("successful upload waits for the pending board read", len(held) == 1 and len(board_gets()) == 2 and A.locator("#btn-daily-refresh").is_disabled(), board_gets())
+    route, stale = held.pop()
+    route.fulfill(response=stale)
     A.wait_for_function("document.querySelector('#daily-board').textContent.includes('阿明')", timeout=10000)
-    check("posted score appears on the board", "阿明" in A.inner_text("#daily-board"))
+    check("posted score appears after exactly one forced read", len(board_gets()) == 3 and "阿明" in A.inner_text("#daily-board"), board_gets())
     check("post box hides after posting", A.locator("#daily-submit").is_hidden())
-    score_a = int(A.inner_text("#res-score").replace(",", "") or 0)
     c2, B = player(b)
     play_daily(B, 5)
     B.fill("#daily-name", "小美"); B.click("#btn-daily-submit")
@@ -54,7 +81,9 @@ with sync_playwright() as p:
     check("one try a day: Start says it's been played today", "明天再來" in B.inner_text("#btn-start"), B.inner_text("#btn-start"))
     B.click("#btn-start"); B.wait_for_timeout(400)
     check("one try a day: tapping it says so and doesn't start", "一天只能玩一次" in B.inner_text("#toast-top") and B.locator("#home.active").count() == 1, B.inner_text("#toast-top"))
+    before_link = board_gets()
     B.goto(URL + "&daily"); B.wait_for_selector("#home.active")
+    check("the daily link selects the mode without preloading the board", B.locator(daily_mode).get_attribute("aria-checked") == "true" and board_gets() == before_link)
     B.click("#btn-start"); B.wait_for_timeout(300)
     check("one try a day: a daily link the same day doesn't start it either", B.locator("#home.active").count() == 1 and "明天再來" in B.inner_text("#btn-start"))
     # leaving halfway still uses up the day
@@ -98,18 +127,31 @@ with sync_playwright() as p:
         sc = 19000 - i * 10
         assert http("PATCH", "", {f"daily/{day}/dseed{i:06d}": {"n": f"玩家{i}", "s": sc, "c": 5, "k": sc * 10 + 5, "ts": 1}, f"dailyN/{day}": (n or 0) + 1})[0] == 200
     FF.LOG.clear()
-    c3, C = player(b)
-    C.click('.mode[data-mode="daily"]')
+    c3, C = player(b, clock=True)
+    requests = []
+    C.on("request", lambda req: requests.append(req) if board_route.match(req.url) else None)
+    C.click(daily_mode)
     C.wait_for_function("document.querySelector('#home-daily-board').textContent.includes('32 人')", timeout=10000)
-    check("home shows the top 5 and the day's player count", C.locator("#home-daily-board .pl").count() == 5 and "32 人" in C.inner_text("#home-daily-board"), C.inner_text("#home-daily-board")[:80])
-    gets = [x for x in FF.LOG if x[0] == "GET" and x[1].startswith("daily/")]
-    check("only the top of the board is asked for", gets == [("GET", f"daily/{day}")], gets)
-    B.click('.mode[data-mode="daily"]'); B.evaluate("__erg.daily.cache = {}")
-    B.reload(); B.wait_for_selector("#home.active"); B.click('.mode[data-mode="daily"]')
-    B.wait_for_function("document.querySelector('#home-daily-board .pl.me')", timeout=10000)
-    me = B.inner_text("#home-daily-board .pl.me")
-    check("a player outside the top 10 still sees their own place", me.startswith("31") and "小美" in me, me)
+    check("home shows the top 10 and the day's player count", C.locator("#home-daily-board .pl").count() == 10 and "32 人" in C.inner_text("#home-daily-board"), C.inner_text("#home-daily-board")[:80])
+    check("the board uses one bounded REST read", board_gets() == [f"daily/{day}"] and len(requests) == 1
+          and requests[0].method == "GET" and requests[0].resource_type == "fetch"
+          and urllib.parse.parse_qs(urllib.parse.urlsplit(requests[0].url).query) == {"orderBy": ['"k"'], "limitToLast": ["10"]})
+    C.clock.fast_forward(60000); C.click("#btn-sfx")
+    check("no periodic polling or fetch on home re-render", board_gets() == [f"daily/{day}"])
+    C.route(board_route, lambda r: r.fulfill(status=503), times=1)
+    C.click("#btn-home-daily-refresh")
+    C.wait_for_function("document.querySelector('#home-daily-board').textContent.includes('更新失敗')")
+    check("a failed refresh keeps the last loaded board", C.locator("#home-daily-board .pl").count() == 10)
+    C.clock.fast_forward(5000)
+    C.click("#btn-home-daily-refresh")
+    C.wait_for_function("!document.querySelector('#btn-home-daily-refresh').disabled")
+    check("manual refresh makes a new request after cooldown", board_gets() == [f"daily/{day}"] * 2 and len(requests) == 3 and "更新失敗" not in C.inner_text("#home-daily-board"))
+    FF.LOG.clear()
+    B.click(daily_mode)
+    B.wait_for_function("document.querySelector('#home-daily-board').textContent.includes('你的成績已提交')", timeout=10000)
+    check("players outside the top 10 get a submission status with no extra rank query", board_gets() == [f"daily/{day}"] and B.locator("#home-daily-board .pl.me").count() == 0)
     c3.close()
     check("page errors: none", not errors, errors[:3])
     b.close()
 print(f"\n{sum(results)}/{len(results)} checks passed")
+sys.exit(0 if all(results) else 1)

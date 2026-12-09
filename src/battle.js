@@ -1228,12 +1228,10 @@ $('#lb-share').addEventListener('click', async () => {
 /* ================= 每日挑戰排行榜 =================
    Everyone gets the same 5 songs each day, so the first try of the day can go on a shared board:
    daily/YYYYMMDD/DEVICE = { n name, s score, c correct, g emoji grid, k = s × 10 + c, ts }, written once.
-   Only the top of the board is ever downloaded: the database sorts by k and sends the best 10, so a look
-   at the board costs the same whether 10 or 10,000 people played. dailyN/YYYYMMDD counts the players
-   (raised by one in the same write as each new entry). A player outside the top 10 asks only for the
-   entries just above their own (at most 100) to know their place.
+   The database sorts by k and sends at most 10 scores. dailyN/YYYYMMDD counts the players
+   (raised by one in the same write as each new entry).
    (Pages before this used board/YYYYMMDD_DEVICE and downloaded the whole day each time.) */
-const DAILY_TOP = 10, DAILY_ABOVE = 100;
+const DAILY_TOP = 10, DAILY_REFRESH_MS = 5000;
 function devId(){
   let id = store.get('devId', '');
   if (!/^d[a-z0-9]{8,20}$/.test(id)){ id = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join(''); store.set('devId', id); }
@@ -1241,61 +1239,82 @@ function devId(){
 }
 const dayKey = dk => String(dk).replace(/-/g, '');
 const dailyUpKey = dk => 'dailyUp_' + dk;                 // this device has posted that day's score
-const daily = { cache: {}, at: {} };
-const dailyQ = q => Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+const dailyBoards = new Map();
+let dailyRead = null, dailyNextReadAt = 0;
 function dailyEntry(id, e){
   if (!e || typeof e !== 'object') return null;
   const x = { id, n: [...String(e.n || '')].slice(0, 12).join(''), s: +e.s || 0, c: +e.c || 0, g: [...String(e.g || '')].slice(0, 10).join('') };
   return x.n && x.s >= 0 && x.s <= 20000 ? x : null;                // drop anything no real game can score
 }
-const dailyK = e => e.s * 10 + e.c;
-/* the day's top 10, how many played, and (if this device posted but isn't in the top 10) its own entry and place */
-async function dailyFetch(dk, fresh){
+async function dailyFetch(dk){
   const k = dayKey(dk);
-  if (!fresh && daily.cache[k] && Date.now() - daily.at[k] < 30000) return daily.cache[k];
-  const [top, count] = await Promise.all([
-    fetch(`${FB}/daily/${k}.json?${dailyQ({ orderBy: '"k"', limitToLast: DAILY_TOP })}`, { cache: 'no-store' }),
-    fetch(`${FB}/dailyN/${k}.json`, { cache: 'no-store' }).catch(() => null)
+  const [top, count] = await Promise.allSettled([
+    fb.get(`daily/${k}`, { orderBy: '"k"', limitToLast: DAILY_TOP }),
+    fb.get(`dailyN/${k}`)
   ]);
-  if (!top.ok) throw new Error('http ' + top.status);
-  const list = Object.entries((await top.json()) || {}).map(([id, e]) => dailyEntry(id, e)).filter(Boolean)
+  if (top.status === 'rejected') throw top.reason;
+  const list = Object.entries(top.value || {}).map(([id, e]) => dailyEntry(id, e)).filter(Boolean)
     .sort((a, b) => b.s - a.s || b.c - a.c);
-  const n = count && count.ok ? +(await count.json().catch(() => 0)) || 0 : 0;
-  const id = devId(), res = { list, n: Math.max(n, list.length), me: null, above: 0 };
-  if (!list.some(e => e.id === id) && store.get(dailyUpKey(dk), false)){
-    try {
-      res.me = dailyEntry(id, await fb.get(`daily/${k}/${id}`));
-      if (res.me){
-        const r = await fetch(`${FB}/daily/${k}.json?${dailyQ({ orderBy: '"k"', startAt: dailyK(res.me) + 1, limitToFirst: DAILY_ABOVE })}`, { cache: 'no-store' });
-        if (r.ok) res.above = Object.keys((await r.json()) || {}).length;
-        else res.me = null;
-      }
-    } catch(e){ res.me = null; }
-  }
-  daily.cache[k] = res; daily.at[k] = Date.now();
-  return res;
+  return { list, n: count.status === 'fulfilled' ? Math.max(+count.value || 0, list.length) : null };
 }
-function dailyRows({ list, me, above }, mine, top){
+function dailyRows(list, mine){
   const rankOf = e => 1 + list.filter(x => x.s > e.s || (x.s === e.s && x.c > e.c)).length;
   const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r;
-  const rows = list.slice(0, top).map(e => [e, medal(rankOf(e))]);
-  const inList = list.find(e => e.id === mine);
-  if (inList && !rows.some(([e]) => e === inList)) rows.push([inList, medal(rankOf(inList))]);
-  else if (!inList && me) rows.push([me, above >= DAILY_ABOVE ? DAILY_ABOVE + '+' : medal(above + 1)]);
-  return rows.map(([e, r]) => `<li class="pl${e.id === mine ? ' me' : ''}"><span class="pl-rank">${r}</span><span class="pl-name">${esc(e.n)}${e.id === mine ? '<small>你</small>' : ''}</span><span class="pl-round">${esc(e.g)} ${e.c}/5</span><b class="pl-total">${fmt(e.s)}</b></li>`).join('');
+  return list.map(e => `<li class="pl${e.id === mine ? ' me' : ''}"><span class="pl-rank">${medal(rankOf(e))}</span><span class="pl-name">${esc(e.n)}${e.id === mine ? '<small>你</small>' : ''}</span><span class="pl-round">${esc(e.g)} ${e.c}/5</span><b class="pl-total">${fmt(e.s)}</b></li>`).join('');
 }
-async function dailyShow(el, dk, top, note, fresh){
-  if (!FB){ el.hidden = true; return; }
-  try {
-    const b = await dailyFetch(dk, fresh);
-    el.innerHTML = b.list.length ? `<li class="mp-head">${esc(note)} · ${b.n} 人</li>` + dailyRows(b, devId(), top) : `<li class="mp-head">${esc(note)} · 今天還沒有人上榜</li>`;
-  } catch(e){ el.innerHTML = '<li class="mp-head">排行榜暫時讀不到</li>'; }
-  el.hidden = false;
+function dailyShow(el, button, dk){
+  const { data, failed } = dailyBoards.get(dk) || {};
+  const loading = dailyRead?.dk === dk;
+  button.disabled = !!dailyRead;
+  button.textContent = loading ? '更新中…' : '刷新排行榜';
+  el.setAttribute('aria-busy', String(loading));
+  const status = loading ? '正在讀取排行榜…' : failed ? (data ? '更新失敗，已顯示上次的排行' : '排行榜暫時讀不到') : '';
+  const heading = dk === todayKey() ? '今日排行榜' : `${dk} 排行榜`;
+  let html = status ? `<li class="mp-head" role="status">${status}</li>` : '';
+  if (data){
+    const mine = devId();
+    const summary = !data.list.length ? '還沒有人上榜' : data.n === null ? '前 10 名' : `${data.n} 人`;
+    html += `<li class="mp-head">${heading} · ${summary}</li>` + dailyRows(data.list, mine);
+    if (!dailyRead && !failed && store.get(dailyUpKey(dk), false) && !data.list.some(e => e.id === mine)){
+      html += '<li class="mp-head">你的成績已提交，目前未列在前 10 筆</li>';
+    }
+  }
+  el.innerHTML = html;
 }
 function dailyHome(){
-  const el = $('#home-daily-board');
-  if (settings.mode !== 'daily' || !FB){ el.hidden = true; return; }
-  dailyShow(el, todayKey(), 5, '今日排行榜');
+  const wrap = $('#home-daily-wrap');
+  wrap.hidden = settings.mode !== 'daily' || !FB;
+  if (!wrap.hidden) dailyShow($('#home-daily-board'), $('#btn-home-daily-refresh'), todayKey());
+}
+function dailyRenderBoards(){
+  dailyHome();
+  if (G?.daily && !$('#daily-board-wrap').hidden) dailyShow($('#daily-board'), $('#btn-daily-refresh'), G.dateKey);
+}
+async function dailyRefresh(dk, { afterPost = false, manual = false } = {}){
+  if (!FB) return;
+  if (afterPost){
+    // A read started before the write can still return the old board.
+    while (dailyRead) await dailyRead.promise;
+  } else {
+    if (dailyRead) return;
+    const wait = dailyNextReadAt - performance.now();
+    if (wait > 0){
+      if (manual) toast(`請等 ${Math.ceil(wait / 1000)} 秒再刷新排行榜`);
+      return;
+    }
+  }
+  dailyNextReadAt = performance.now() + DAILY_REFRESH_MS;
+  const promise = dailyFetch(dk).then(data => {
+    dailyBoards.set(dk, { data });
+  }).catch(() => {
+    dailyBoards.set(dk, { data: dailyBoards.get(dk)?.data, failed: true });
+  }).finally(() => {
+    dailyRead = null;
+    dailyRenderBoards();
+  });
+  dailyRead = { dk, promise };
+  dailyRenderBoards();
+  return promise;
 }
 function dailyResult(g){
   const wrap = $('#daily-board-wrap');
@@ -1304,10 +1323,13 @@ function dailyResult(g){
   const rec = store.get('daily_' + g.dateKey, null);
   const done = store.get(dailyUpKey(g.dateKey), false);
   $('#daily-name').value = store.get('mpName', '');
+  $('#btn-daily-submit').disabled = false;
   $('#daily-submit').hidden = !rec || done;
   $('#daily-first').hidden = !rec || done || (rec.score === g.score && rec.correct === g.correct);
-  dailyShow($('#daily-board'), g.dateKey, 10, '今日排行榜', true);
+  dailyShow($('#daily-board'), $('#btn-daily-refresh'), g.dateKey);
 }
+$('#btn-home-daily-refresh').addEventListener('click', () => dailyRefresh(todayKey(), { manual: true }));
+$('#btn-daily-refresh').addEventListener('click', () => dailyRefresh(G.dateKey, { manual: true }));
 /* post this device's score: the entry and the raised count go in one write, so the count can't be
    raised twice by one entry; when someone else posts at the same moment the count was stale and the
    write is refused, so read it again and retry */
@@ -1325,19 +1347,20 @@ async function dailyPost(dk, entry){
   throw new Error('busy');
 }
 $('#btn-daily-submit').addEventListener('click', async () => {
-  const g = G; if (!g || !g.daily) return;
+  const g = G, btn = $('#btn-daily-submit'); if (!g || !g.daily || btn.disabled) return;
+  if (store.get(dailyUpKey(g.dateKey), false)) return;
   const rec = store.get('daily_' + g.dateKey, null); if (!rec) return;
   const n = [...($('#daily-name').value || '').normalize('NFKC').trim().replace(/\s+/g, ' ')].slice(0, 12).join('');
   if (!n){ toast('先輸入暱稱'); $('#daily-name').focus(); return; }
   store.set('mpName', n);
-  const btn = $('#btn-daily-submit'); btn.disabled = true;
+  btn.disabled = true;
   const s = Math.max(0, Math.round(+rec.score || 0)), c = Math.max(0, Math.min(5, Math.round(+rec.correct || 0)));
   try {
     const r = await dailyPost(g.dateKey, { n, s, c, g: [...String(rec.grid || '')].slice(0, 10).join(''), k: s * 10 + c, ts: SV_TS });
     store.set(dailyUpKey(g.dateKey), true);
+    if (G === g) $('#daily-submit').hidden = true;
     toast(r === 'dup' ? '這台裝置今天已經上傳過了' : '上榜了！');
+    dailyRefresh(g.dateKey, { afterPost: true });
   } catch(e){ toast('上傳失敗，請確認網路後再試'); }
-  btn.disabled = false;
-  $('#daily-submit').hidden = !!store.get(dailyUpKey(g.dateKey), false);
-  dailyShow($('#daily-board'), g.dateKey, 10, '今日排行榜', true);
+  if (G === g) btn.disabled = false;
 });
