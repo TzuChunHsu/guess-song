@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node dev.js",
     "deploy": "wrangler deploy",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "usage:baseline": "node scripts/usage-baseline.js"
   },
   "devDependencies": {
     "wrangler": "4.172.0"

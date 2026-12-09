@@ -3556,19 +3556,24 @@ async function cfRequest(method, path, value){
   const init = { method, cache: 'no-store', signal: AbortSignal.timeout(10000) };
   if (method !== 'GET' && path.startsWith('rooms/')) init.headers = { 'X-Player':mpPid(), 'X-Session':cfToken() };
   if (value !== undefined) init.body = JSON.stringify(value);
+  const start = Date.now();
   const r = await fetch(cfBase + '/' + path, init);
   if (!r.ok) throw new Error('http ' + r.status);
+  const time = r.headers.get('X-Server-Time');
+  if (time && path.startsWith('rooms/')) clockSample(start, Date.now(), Number(time));
   return r.json();
 }
 function cfListen(path, onData, onState){
-  let ws, tree, retry, timeout, lastSeen, stopped = false, delay = 500, synced = false;
+  let ws, tree, retry, timeout, pingTimer, lastSeen, stopped = false, delay = 500, synced = false;
   function connect(){
     if (stopped) return;
-    const socket = ws = new WebSocket(cfBase.replace(/^http/, 'ws') + '/' + path + '/ws', ['songla',mpPid(),cfToken()]);
+    const started = Date.now();
+    const socket = ws = new WebSocket(cfBase.replace(/^http/, 'ws') + '/' + path + '/ws?presence=1', ['songla',mpPid(),cfToken()]);
     function reconnect(){
       if (stopped || ws !== socket) return;
       ws = null;
       clearTimeout(timeout);
+      clearInterval(pingTimer);
       synced = false; onState('error');
       socket.close();
       retry = setTimeout(connect, delay + Math.random()*250);
@@ -3576,30 +3581,35 @@ function cfListen(path, onData, onState){
     }
     socket.onclose = socket.onerror = reconnect;
     timeout = setTimeout(reconnect, 9000);
-    socket.checkAlive = () => {
-      if (socket.readyState !== WebSocket.OPEN || Date.now()-lastSeen > 12000) reconnect();
-      else socket.send('hb');
-    };
     socket.onmessage = e => {
       if (stopped || ws !== socket) return;
       lastSeen = Date.now();
+      if (e.data === 'pong') return;
       const event = JSON.parse(e.data);
       if ('room' in event){
         tree = event.room;
         clearTimeout(timeout);
+        clearInterval(pingTimer);
+        const modern = Array.isArray(tree?.online);
+        if (modern) clockSample(started, Date.now(), event.now);
+        pingTimer = setInterval(() => {
+          if (socket.readyState !== WebSocket.OPEN || Date.now()-lastSeen > (modern ? 24000 : 12000)) reconnect();
+          else {
+            if (!modern) mp.hbSent = Date.now();
+            socket.send(modern ? 'ping' : 'hb');
+          }
+        }, modern ? 8000 : 4000);
         synced = true; delay = 500; onState('open');
-      } else if (synced){
-        for (const [key,v] of Object.entries(event.patch)) tree = treeSet(tree,key,v);
+      } else if (synced && tree){
+        for (const [key,v] of Object.entries(event.patch || {})) tree = treeSet(tree,key,v);
+        if (Array.isArray(event.online)) tree.online = event.online;
       } else return;
       onData(tree);
     };
   }
   connect();
   return {
-    heartbeat(){
-      if (synced) ws?.checkAlive();
-    },
-    close(){ stopped = true; clearTimeout(timeout); clearTimeout(retry); ws?.close(); },
+    close(){ stopped = true; clearTimeout(timeout); clearTimeout(retry); clearInterval(pingTimer); ws?.close(); },
     polling: () => false
   };
 }
@@ -3867,7 +3877,10 @@ function mpStartLabel(){
 }
 function mpBusy(on){ mp.busy = on; $('#mp-join').disabled = on || !FB; $('#btn-start').disabled = on || $('#btn-start').disabled; if (!on) renderHome(); }
 function mpPlayers(room){ return Object.entries((room && room.p) || {}).filter(([, p]) => p && typeof p === 'object').map(([id, p]) => Object.assign({ id }, p)); }
-function mpActive(room, now){ return mpPlayers(room).filter(p => now - (+p.hb || 0) < MP_STALE); }
+function mpPlayerActive(room, p, now){
+  return Array.isArray(room.online) ? room.online.includes(p.id) : now - (+p.hb || 0) < MP_STALE;
+}
+function mpActive(room, now){ return mpPlayers(room).filter(p => mpPlayerActive(room, p, now)); }
 /* the TV host's screen stays on during a party */
 let mpWake = null;
 async function mpKeepAwake(on){
@@ -3956,7 +3969,7 @@ function mpEnter(code, pid){
   $('#mp-code').value = code;
   mpSeen.input = Date.now();
   mp.sub = fbListen(`rooms/${code}`, mpOnRoom, mpOnNet, MP_LISTEN);
-  mp.hb = setInterval(mpHeartbeat, 4000);
+  if (!cfEnabled) mp.hb = setInterval(mpHeartbeat, 4000);
   mp.tick = setInterval(mpTick, 250);
   $('#lb-code').textContent = code;
   // until the room arrives nobody gets host buttons
@@ -3984,6 +3997,7 @@ async function mpLeave(){
   mpStop(true);
   if (!code || !room) return;
   try {
+    if (Array.isArray(room.online)) { await fb.del(`rooms/${code}/p/${pid}`); return; }
     const others = mpActive(room, srvNow()).filter(p => p.id !== pid).sort((a, b) => (+a.j || 0) - (+b.j || 0));
     if (!others.length) await fb.del(`rooms/${code}`);
     else {
@@ -4005,7 +4019,6 @@ async function mpHeartbeat(){
   if (!mp.code) return;
   const code = mp.code, t0 = Date.now();
   mp.hbSent = t0;
-  if (cfEnabled) return mp.sub?.heartbeat();
   try { const v = await fb.patch(`rooms/${code}/p/${mp.pid}`, { n: store.get('mpName', '') || '玩家', hb: SV_TS }); if (code === mp.code) clockSample(t0, Date.now(), v && v.hb); } catch(e){}
 }
 function mpOnNet(state){
@@ -4018,7 +4031,7 @@ function mpOnRoom(room){
   if (!room || typeof room !== 'object' || !room.host){ mpGone('房主已經關閉了這個房間。'); return; }
   mp.room = room;
   const me = room.p && room.p[mp.pid];
-  if (me && typeof me.hb === 'number' && me.hb !== mp.hbSeen && mp.hbSent){ mp.hbSeen = me.hb; clockSample(mp.hbSent, Date.now(), me.hb); }
+  if (!Array.isArray(room.online) && me && typeof me.hb === 'number' && me.hb !== mp.hbSeen && mp.hbSent){ mp.hbSeen = me.hb; clockSample(mp.hbSent, Date.now(), me.hb); }
   mp.isHost = room.host === mp.pid;
   mpBodyClass(room);
   mpRender();
@@ -4132,9 +4145,22 @@ async function mpResume(){
   mpSeen.input = Date.now();
   $('#mp-pause').hidden = true;
   const code = mp.code;
+  if (Array.isArray(mp.room?.online)){
+    try {
+      await fb.patch(`rooms/${code}/p/${mp.pid}`, { n: store.get('mpName', '') || '玩家' });
+    } catch(e){
+      if (code !== mp.code) return;
+      if (e.message === 'http 404') return mpGone('房間已經關閉。');
+      mp.paused = 'hidden';
+      $('#mp-pause').hidden = false;
+      return toast('重新加入失敗，請確認網路後再試');
+    }
+    if (code !== mp.code || mp.paused) return;
+  }
   mp.sub = fbListen(`rooms/${code}`, mpOnRoom, mpOnNet, MP_LISTEN);
-  mp.hb = setInterval(mpHeartbeat, 4000);
+  if (!cfEnabled) mp.hb = setInterval(mpHeartbeat, 4000);
   mp.tick = setInterval(mpTick, 250);
+  if (Array.isArray(mp.room?.online)) return;
   // a new game drops players who were away: join again (unless the room has closed, which the stream will say)
   try {
     if (!(await fb.get(`rooms/${code}/host`)) || code !== mp.code) return;
@@ -4156,7 +4182,7 @@ document.addEventListener('visibilitychange', () => {
 }, { capture: true, passive: true }));
 function mpMaybeTakeOver(now){
   const room = mp.room;
-  if (mp.isHost || mp.patching) return;
+  if (Array.isArray(room.online) || mp.isHost || mp.patching) return;
   const host = room.p && room.p[room.host];
   if (host && now - (+host.hb || 0) < MP_HOST_STALE) return;
   const act = mpActive(room, now).sort((a, b) => (+a.j || 0) - (+b.j || 0) || (a.id < b.id ? -1 : 1));
@@ -4224,7 +4250,7 @@ function mpRankText(){
   const room = mp.room;
   if (!room || !G) return '';
   const now = srvNow();
-  const ps = mpPlaying(room, mpPlayers(room).filter(p => p.id === mp.pid || now - (+p.hb || 0) < MP_STALE || +p.s > 0));
+  const ps = mpPlaying(room, mpPlayers(room).filter(p => p.id === mp.pid || mpPlayerActive(room, p, now) || +p.s > 0));
   if (mpWatching()) return `${ps.length} 人作答中`;
   const rank = 1 + ps.filter(p => p.id !== mp.pid && (+p.s || 0) > G.score).length;
   return ps.length > 1 ? `第 ${rank} 名 · ${ps.length} 人` : '';
@@ -4684,7 +4710,7 @@ async function mpStartGame(){
   const now = srvNow();
   const upd = { st: 'play', cur: 0, at: null, q: null, a: null, bad: null, ext: null, gk: Date.now().toString(36) + Math.floor(cryptoRnd() * 1e6).toString(36), ts: SV_TS };
   mpPlayers(room).forEach(p => {
-    if (p.id !== mp.pid && now - (+p.hb || 0) > MP_STALE) upd[`p/${p.id}`] = null;   // drop players who already left
+    if (p.id !== mp.pid && !mpPlayerActive(room, p, now)) upd[`p/${p.id}`] = null;   // drop players who already left
     else { upd[`p/${p.id}/s`] = 0; upd[`p/${p.id}/c`] = 0; }
   });
   await mpPatchRoom(upd);

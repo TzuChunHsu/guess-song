@@ -24,6 +24,7 @@ export default {
       Vary: 'Origin',
       'Access-Control-Allow-Methods': 'GET, PUT, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, X-Player, X-Session',
+      'Access-Control-Expose-Headers': 'X-Server-Time',
       'Access-Control-Max-Age': '86400',
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
@@ -35,8 +36,7 @@ export default {
         versionId: env.CF_VERSION_METADATA.id,
         now: Date.now(),
       });
-    }
-    else if (
+    } else if (
       match &&
       !(
         await env.LIMIT.limit({
@@ -62,9 +62,18 @@ export default {
       }
     } else res = fail(404);
     if (res.webSocket) return res;
+    if (match && res.status >= 400) {
+      console.warn({
+        event: 'api_error',
+        scope: match[1],
+        resource: match[2],
+        method: req.method,
+        status: res.status,
+      });
+    }
     return new Response(res.body, {
       status: res.status,
-      headers: { ...Object.fromEntries(res.headers), ...headers },
+      headers: { ...Object.fromEntries(res.headers), ...headers, 'X-Server-Time': String(Date.now()) },
     });
   },
 };
@@ -150,23 +159,21 @@ const hostFields = new Map([
   ['cur', num.int().min(0).max(99)],
   ['at', num.nullable()],
 ]);
-const active = (p, now) => p && now - p.hb < 15000;
+const CONNECT_GRACE = 15000;
+const HOST_GRACE = 15000;
+const PING_LEASE = 32000;
+const ROOM_TTL = 300000;
 
 // Normalize each allowed path before applying any of a multi-location write.
-function patchValue(room, id, path, value, now) {
+function patchValue(room, id, path, value, now, online, successor) {
   const host = room.host === id;
   if (path === 'host') {
     if (typeof value !== 'string' || !pid.test(value) || !room.p[value]) return;
-    if (host || (value === id && now - room.p[room.host].hb >= 20000 && active(room.p[id], now)))
-      return value;
+    if (host || (value === id && successor === id)) return value;
     return;
   }
   const [kind, key, field] = path.split('/');
-  if (
-    /^p\/u[a-z0-9]{6,16}$/.test(path) &&
-    value === null &&
-    (key === id || (host && !active(room.p[key], now)))
-  )
+  if (/^p\/u[a-z0-9]{6,16}$/.test(path) && value === null && (key === id || (host && !online.has(key))))
     return null;
   if (
     /^p\/u[a-z0-9]{6,16}\/(s|c|tt)$/.test(path) &&
@@ -196,55 +203,192 @@ export class Room extends DurableObject {
     super(ctx, env);
     this.kv = ctx.storage.kv;
     this.state = this.kv.get('state') || { room: null, tokens: {} };
-    for (const [id, p] of Object.entries(this.state.room?.p || {})) {
-      p.hb = Math.max(p.hb, this.kv.get('hb:' + id) || 0);
-    }
+    // Legacy heartbeat timestamps are only needed while an old page keeps the object active.
+    this.legacySeen = new WeakMap();
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    ctx.blockConcurrencyWhile(async () => {
+      this.nextAlarm = await ctx.storage.getAlarm();
+    });
   }
   save() {
     this.kv.put('state', this.state);
-    if (!this.nextAlarm) {
-      this.nextAlarm = Date.now() + 300000;
-      this.ctx.waitUntil(this.ctx.storage.setAlarm(this.nextAlarm));
+  }
+  sockets() {
+    return this.ctx.getWebSockets().filter((ws) => {
+      const peer = ws.deserializeAttachment();
+      return peer && this.state.tokens[peer.id] === peer.token && ws.readyState === WebSocket.OPEN;
+    });
+  }
+  lastSeen(ws) {
+    const peer = ws.deserializeAttachment();
+    return Math.max(
+      peer.connectedAt || 0,
+      this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() || 0,
+      this.legacySeen.get(ws) || 0,
+      // Sockets accepted by the previous version have no connectedAt in their attachment.
+      peer.connectedAt ? 0 : this.state.room.p[peer.id].hb,
+    );
+  }
+  presence(now, except) {
+    const online = new Map();
+    for (const [id, player] of Object.entries(this.state.room.p)) {
+      if (!player.offlineAt && now < player.hb + CONNECT_GRACE)
+        online.set(id, player.hb + CONNECT_GRACE);
+    }
+    for (const ws of this.sockets()) {
+      if (ws === except) continue;
+      const { id } = ws.deserializeAttachment();
+      const until = this.lastSeen(ws) + PING_LEASE;
+      if (until > now) online.set(id, Math.max(until, online.get(id) || 0));
+    }
+    return online;
+  }
+  firstOnline(online, exclude) {
+    const { p } = this.state.room;
+    return [...online.keys()]
+      .filter((id) => id !== exclude)
+      .sort((a, b) => p[a].j - p[b].j || a.localeCompare(b))[0];
+  }
+  successor(now, online) {
+    const { host, p } = this.state.room;
+    const player = p[host];
+    const after = player.offlineAt ? player.offlineAt + HOST_GRACE : player.hb + CONNECT_GRACE;
+    if (online.has(host) || now < after) return undefined;
+    const connected = this.sockets().filter((ws) => this.lastSeen(ws) + PING_LEASE > now);
+    const candidates = new Map(connected.map((ws) => [ws.deserializeAttachment().id, true]));
+    return this.firstOnline(candidates, host);
+  }
+  schedule(now, online) {
+    const { host, p } = this.state.room;
+    const player = p[host];
+    const deadlines = [...online.values()];
+    if (!online.has(host) && player.offlineAt && online.size && now < player.offlineAt + HOST_GRACE)
+      deadlines.push(player.offlineAt + HOST_GRACE);
+    if (!online.size)
+      deadlines.push(
+        Math.max(now + 1, ...Object.values(p).map((p) => (p.offlineAt || p.hb) + ROOM_TTL)),
+      );
+    const next = Math.min(...deadlines);
+    if (Number.isFinite(next) && (this.nextAlarm === null || next < this.nextAlarm)) {
+      this.nextAlarm = next;
+      this.ctx.waitUntil(this.ctx.storage.setAlarm(next));
     }
   }
-  broadcast(event) {
-    const data = JSON.stringify(event);
+  wireRoom(room, now, online, modern) {
+    if (modern) return { ...room, online: [...online.keys()] };
+    // Older tabs still derive presence from hb. Send fresh timestamps without saving them.
+    const players = Object.fromEntries(
+      Object.entries(room.p).map(([id, p]) => [id, { ...p, hb: online.has(id) ? now : 0 }]),
+    );
+    return { ...room, p: players };
+  }
+  broadcast(patch, now, online) {
     for (const ws of this.ctx.getWebSockets()) {
-      const { id, token } = ws.deserializeAttachment();
+      const peer = ws.deserializeAttachment();
+      if (!peer || ws.readyState !== WebSocket.OPEN) continue;
       try {
-        if (this.state.tokens[id] !== token) {
+        if (this.state.tokens[peer.id] !== peer.token) {
           ws.send('{"room":null}');
           ws.close(1000, 'left');
-        } else ws.send(data);
+        } else if (peer.modern) {
+          ws.send(JSON.stringify({ patch, online: [...online.keys()] }));
+        } else {
+          ws.send(JSON.stringify({ patch: this.legacyPatch(patch, now, online) }));
+        }
       } catch {
-        /* disconnected */
+        /* The close handler will update presence for this socket. */
       }
     }
+  }
+  legacyPatch(patch, now, online) {
+    const result = { ...patch };
+    for (const id of Object.keys(this.state.room.p))
+      result['p/' + id + '/hb'] = online.has(id) ? now : 0;
+    return result;
   }
   clear() {
     for (const id of Object.keys(this.state.tokens)) this.kv.delete('hb:' + id);
     this.state = { room: null, tokens: {} };
     this.kv.delete('state');
-    this.broadcast({ room: null });
+    this.broadcast({}, Date.now(), new Map());
+    if (this.nextAlarm !== null) {
+      this.nextAlarm = null;
+      this.ctx.waitUntil(this.ctx.storage.deleteAlarm());
+    }
+  }
+  markOffline(id, now, online) {
+    const player = this.state.room.p[id];
+    if (!player || online.has(id) || player.offlineAt) return false;
+    player.offlineAt = now;
+    return true;
   }
   alarm() {
-    this.nextAlarm = 0;
-    if (this.state.room && Object.values(this.state.room.p).some((p) => Date.now() - p.hb < 300000))
-      this.save();
-    else this.clear();
+    this.nextAlarm = null;
+    const { room } = this.state;
+    if (!room) return;
+    const now = Date.now();
+    const online = this.presence(now);
+    let changed = false;
+    for (const ws of this.sockets()) {
+      if (this.lastSeen(ws) + PING_LEASE > now) continue;
+      const { id } = ws.deserializeAttachment();
+      changed = this.markOffline(id, now, online) || changed;
+      ws.close(4000, 'presence timeout');
+    }
+    for (const [id, p] of Object.entries(room.p)) {
+      if (!online.has(id) && !p.offlineAt && now >= p.hb + CONNECT_GRACE) {
+        // HTTP join was abandoned, so use its original timestamp for room retention.
+        p.offlineAt = p.hb;
+        changed = true;
+      }
+    }
+    if (!online.size && Object.values(room.p).every((p) => now - (p.offlineAt || p.hb) >= ROOM_TTL)) {
+      console.info({ event: 'room_reaped' });
+      this.clear();
+      return;
+    }
+    const successor = this.successor(now, online);
+    if (successor) {
+      room.host = successor;
+      changed = true;
+      console.info({ event: 'host_transferred', reason: 'disconnect' });
+    }
+    if (changed) this.save();
+    if (changed) this.broadcast(successor ? { host: successor } : {}, now, online);
+    this.schedule(now, online);
   }
   webSocketMessage(ws, msg) {
-    const { id, token } = ws.deserializeAttachment();
-    if (msg !== 'hb' || this.state.tokens[id] !== token) return ws.close(1008, 'invalid');
-    const p = this.state.room.p[id],
-      now = Date.now();
-    if (now - p.hb < 1000) return;
-    p.hb = now;
-    this.kv.put('hb:' + id, now);
-    this.broadcast({ patch: { ['p/' + id + '/hb']: now } });
+    const peer = ws.deserializeAttachment();
+    if (msg !== 'hb' || !peer || peer.modern || this.state.tokens[peer.id] !== peer.token) {
+      ws.close(1008, 'invalid');
+      return;
+    }
+    const now = Date.now();
+    this.legacySeen.set(ws, now);
+    ws.send(JSON.stringify({ patch: this.legacyPatch({}, now, this.presence(now)) }));
   }
   webSocketClose(ws) {
     ws.close(1000);
+    const peer = ws.deserializeAttachment();
+    if (!peer || this.state.tokens[peer.id] !== peer.token) return;
+    const now = Date.now();
+    const online = this.presence(now, ws);
+    const player = this.state.room.p[peer.id];
+    if (
+      this.sockets().some(
+        (other) =>
+          other !== ws &&
+          other.deserializeAttachment().id === peer.id &&
+          this.lastSeen(other) + PING_LEASE > now,
+      )
+    )
+      return;
+    online.delete(peer.id);
+    if (this.markOffline(peer.id, now, online)) {
+      this.save();
+      this.broadcast({}, now, online);
+    }
+    this.schedule(now, online);
   }
   async fetch(req) {
     const url = new URL(req.url),
@@ -254,6 +398,7 @@ export class Room extends DurableObject {
     // All mutations below are synchronous, including SQLite-backed storage.
     const { room, tokens } = this.state,
       now = Date.now();
+    const online = room ? this.presence(now) : new Map();
     if (method === 'GET' && path === 'ws') {
       const [proto, id, token] = (req.headers.get('Sec-WebSocket-Protocol') || '').split(/,\s*/);
       if (
@@ -266,9 +411,18 @@ export class Room extends DurableObject {
         return fail(403);
       if (this.ctx.getWebSockets().length >= 128) return fail(429);
       const [client, server] = Object.values(new WebSocketPair());
+      const modern = url.searchParams.get('presence') === '1';
       this.ctx.acceptWebSocket(server);
-      server.serializeAttachment({ id, token });
-      server.send(JSON.stringify({ room }));
+      server.serializeAttachment({ id, token, modern, connectedAt: now });
+      online.set(id, now + PING_LEASE);
+      if (room.p[id].offlineAt) {
+        delete room.p[id].offlineAt;
+        room.p[id].hb = now;
+        this.save();
+      }
+      server.send(JSON.stringify({ room: this.wireRoom(room, now, online, modern), now }));
+      this.broadcast({}, now, online);
+      this.schedule(now, online);
       return new Response(null, {
         status: 101,
         webSocket: client,
@@ -277,11 +431,12 @@ export class Room extends DurableObject {
     }
     if (method === 'GET') {
       if (!room) return json(null);
-      if (path === 'p') return json(room.p);
+      const visible = this.wireRoom(room, now, online, false);
+      if (path === 'p') return json(visible.p);
       if (path === 'host') return json(room.host);
       if (/^p\/u[a-z0-9]{6,16}$/.test(path)) return json(room.p[path.slice(2)] || null);
       if (path) return fail(404);
-      const { q, a, ...lite } = room;
+      const { q, a, ...lite } = visible;
       return json(lite);
     }
     const id = req.headers.get('X-Player'),
@@ -291,12 +446,17 @@ export class Room extends DurableObject {
       const parsed = create.safeParse(data);
       if (!parsed.success || data.host !== id || !data.p[id] || Object.keys(data.p).length !== 1)
         return fail(400);
-      if (room && Object.values(room.p).some((p) => now - p.hb < 300000)) return fail(409);
+      if (
+        room &&
+        (online.size || Object.values(room.p).some((p) => now - (p.offlineAt || p.hb) < ROOM_TTL))
+      )
+        return fail(409);
       if (room) this.clear();
       const next = parsed.data;
       next.ts = next.p[id].j = next.p[id].hb = now;
       this.state = { room: next, tokens: { [id]: token } };
       this.save();
+      this.schedule(now, this.presence(now));
       return json(next);
     }
     if (!room) return fail(404);
@@ -308,14 +468,37 @@ export class Room extends DurableObject {
       const p = (room.p[id] ??= { j: now, s: 0, c: 0 });
       p.n = data.n.trim();
       p.hb = now;
+      delete p.offlineAt;
+      online.set(id, Math.max(online.get(id) || 0, now + CONNECT_GRACE));
+      const successor = this.successor(now, online);
+      if (successor) room.host = successor;
       this.save();
-      this.broadcast({ patch: { [path]: p } });
+      const patch = { [path]: p };
+      if (successor) patch.host = successor;
+      this.broadcast(patch, now, online);
+      this.schedule(now, online);
       return json(p);
     }
     if (tokens[id] !== token) return fail(403);
     if (method === 'DELETE' && !path) {
-      if (Object.entries(room.p).some(([k, p]) => k !== id && active(p, now))) return fail(409);
+      if ([...online.keys()].some((k) => k !== id)) return fail(409);
       this.clear();
+      return json(null);
+    }
+    if (method === 'DELETE' && path === 'p/' + id) {
+      online.delete(id);
+      const successor = room.host === id ? this.firstOnline(online, id) : undefined;
+      if (!online.size) this.clear();
+      else {
+        const patch = { [path]: null };
+        if (successor) patch.host = room.host = successor;
+        delete room.p[id];
+        delete tokens[id];
+        this.kv.delete('hb:' + id);
+        this.save();
+        this.broadcast(patch, now, online);
+        this.schedule(now, online);
+      }
       return json(null);
     }
     if (method !== 'PATCH' && !(method === 'PUT' && /^q\/n\d{1,2}$/.test(path))) return fail(405);
@@ -323,7 +506,7 @@ export class Room extends DurableObject {
       return fail(400);
     const patch = {};
     for (const [k, v] of Object.entries(path ? { [path]: data } : data)) {
-      const safe = patchValue(room, id, k, v, now);
+      const safe = patchValue(room, id, k, v, now, online, this.successor(now, online));
       if (safe === undefined) return fail(403);
       patch[k] = safe;
     }
@@ -334,11 +517,13 @@ export class Room extends DurableObject {
     for (const k of Object.keys(tokens))
       if (!next.p[k]) {
         delete tokens[k];
+        online.delete(k);
         this.kv.delete('hb:' + k);
       }
     this.state.room = next;
     this.save();
-    this.broadcast({ patch });
+    this.broadcast(patch, now, online);
+    this.schedule(now, online);
     return json(path ? data : patch);
   }
 }

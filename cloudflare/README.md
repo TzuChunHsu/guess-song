@@ -49,9 +49,34 @@ Node 測試使用本機 API，包含輸入限制、跨來源、房間權限、�
 
 ## 資料與限制
 
-- 一個房號對應一個 Room。HTTP 負責建房、加入與狀態更新。WebSocket 首次連線送出快照，後續只傳變更。心跳每 4 秒一次，斷線後逐步延長重試間隔。沒有整房輪詢或 Firebase 備援。房間每約 5 分鐘檢查閒置狀態，所有人超過 5 分鐘沒有心跳即可回收。
+- 一個房號對應一個 Room。HTTP 負責建房、加入與狀態更新。WebSocket 首次連線送出快照，後續只傳變更。新版每 8 秒使用 Cloudflare 自動 ping/pong，單次 ping 不會執行 Room 的訊息處理函式、不寫 SQLite、不廣播。加入、離開或逾時才更新在線名單。Room 以 alarm 檢查約 32 秒的連線有效期，排程 alarm 本身仍有 SQLite 寫入。房主連線關閉後有 15 秒重連時間，逾時由最早加入且在線的玩家接手。所有玩家離線 5 分鐘後回收房間。短暫斷線使用退避重連。舊分頁仍可用原有心跳格式，回覆只傳給發出心跳的分頁。
 - 每個台灣日期對應一個 Board。SQLite 主鍵防止同一裝置 ID 重複提交，伺服器檢查分數、答對數與排序值，回傳前十名、總人數和個人排名資料。測試頁使用 /probe，遊戲用 /api，兩者的房間與榜單隔離。
 - 預覽限制每房 64 位玩家、128 條連線。HTTP 與握手按來源 IP 設定每分鐘 300 次的區域限流，共用網路可能受影響。這不是帳單上限。測試成績會留在測試 Worker，沒有自動搬到正式資料庫。
 - 仍由用戶端計分，清除瀏覽器資料可產生新裝置 ID，尚未提供防作弊保證。正式切換前需另做跨地區、尖峰負載、實際帳單和資料移轉驗證。
 
 [Durable Objects 官方指南](https://developers.cloudflare.com/durable-objects/get-started/) · [WebSocket](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) · [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+
+## 用量基準
+
+用獨立的 `/probe` 房間重現雙人閒置約 40 秒，記錄 Worker 版本、UTC 起訖時間、HTTP 請求、WebSocket 連線和訊息總數。腳本支援舊版心跳和新版自動 ping/pong，結束後會清掉自己的測試房。
+
+```bash
+npm run usage:baseline
+npm run usage:baseline -- https://guess-song-cf-preview.xuzijun0201.workers.dev
+```
+
+| 環境 | 版本及測試起訖 UTC | 送出 | 回覆和房間更新 |
+|---|---|---|---|
+| 雲端改版前 | `25ec4d49`，2026-12-09 03:19:52–03:20:33 | 兩人共 20 次心跳 | 40 則房內心跳更新，兩人各收到 20 則 |
+
+在 Cloudflare Dashboard 用相同 UTC 時段，記錄 Worker 的請求數、錯誤和延遲，並分別查 Room、Board 的 Durable Object requests、duration、SQLite rows read 和 rows written。比較流量相近的尖峰時段，再按房間數、玩家分鐘和榜單提交量解讀差異。兩個測試連線適合確認協定和對照版本，尖峰容量需要另做有上限的測試。使用 Cloudflare 帳單用量核對費用。
+
+Workers Logs 以 5% 取樣啟用，關閉每次呼叫的內建 log。自訂記錄含 `api_error` 的資源類型、方法及狀態，以及房主接管和房間回收事件。程式不記錄玩家身分、房號、WebSocket 指定的 session token 或排行榜資料。自訂 log 用於診斷，Dashboard 的計量用於用量比較。
+
+Firebase 的資料需使用已授權的 Firebase CLI 在台灣尖峰收集。
+
+```bash
+firebase database:profile --project guess-song-f9971 --duration 60
+```
+
+對照 `/rooms`、`/rooms/*/p`、`/daily`、`/dailyN` 和舊 `/board` 的讀取、寫入與廣播。Profiler 用於定位路徑，費用看 Firebase／Google Cloud Billing。比對前後請保留採樣時間、前端版本和同時在線數。設定預算告警可提供通知，服務與計費會繼續。

@@ -50,7 +50,11 @@ $('form').onsubmit = async (e) => {
     return r.json();
   }
   function connect(p) {
-    const ws = new WebSocket(base.replace(/^http/, 'ws') + room + '/ws', ['songla', p.id, p.token]);
+    const ws = new WebSocket(base.replace(/^http/, 'ws') + room + '/ws?presence=1', [
+      'songla',
+      p.id,
+      p.token,
+    ]);
     sockets.push(ws);
     return ws;
   }
@@ -58,9 +62,10 @@ $('form').onsubmit = async (e) => {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(Error('WebSocket 逾時')), 9000);
       ws.onmessage = (e) => {
-        if (!valid(JSON.parse(e.data))) return;
+        const message = e.data === 'pong' ? 'pong' : JSON.parse(e.data);
+        if (!valid(message)) return;
         clearTimeout(timer);
-        resolve();
+        resolve(message);
       };
       ws.onerror = () => {
         clearTimeout(timer);
@@ -94,7 +99,16 @@ $('form').onsubmit = async (e) => {
     await step(async () => {
       first = connect(a);
       second = connect(b);
-      await Promise.all([first, second].map((ws) => receive(ws, (x) => x.room?.p[b.id]?.n === 'B')));
+      const peers = [first, second];
+      const rooms = await Promise.all(peers.map((ws) => receive(ws, (x) => x.room?.p[b.id]?.n === 'B')));
+      await Promise.all(
+        peers.map((ws, i) => {
+          if (!Array.isArray(rooms[i].room.online)) return;
+          const pong = receive(ws, (x) => x === 'pong');
+          ws.send('ping');
+          return pong;
+        }),
+      );
       await Promise.all([
         ...[first, second].map((ws) => receive(ws, (x) => x.patch?.['cfg/r'] === 7)),
         request(room, 'PATCH', a, { 'cfg/r': 7 }),

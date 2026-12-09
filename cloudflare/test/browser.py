@@ -29,7 +29,15 @@ with sync_playwright() as p:
         print('PASS',url,page.inner_text('ol'))
     link = h.get_attribute('#game','href')+'&debug=1'
     for page,n in [(h,'Host'),(g,'Guest')]:
-        page.add_init_script('window.WebSocket=class extends WebSocket { constructor(...args){ super(...args); window.live=this; } }')
+        page.add_init_script("""window.WebSocket=class extends WebSocket {
+          constructor(...args){
+            super(...args);
+            window.live=this;
+            this.addEventListener('message', e => {
+              if (e.data === 'pong') window.receivedPong = (window.receivedPong || 0) + 1;
+            });
+          }
+        }""")
         page.goto(link)
         page.click('.mode[data-mode="battle"]')
         page.fill('#mp-name',n)
@@ -43,8 +51,10 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelectorAll('#lb-players .pl').length===2")
         assert 'Guest' in page.inner_text('#lb-players')
     print('PASS two browser contexts in lobby',code)
-    h.wait_for_function('window.__erg.mp.room.p[window.__erg.mp.pid].hb > window.__erg.mp.room.p[window.__erg.mp.pid].j')
-    print('PASS heartbeat')
+    h.wait_for_function('window.receivedPong > 0', timeout=12000)
+    assert h.evaluate('window.__erg.mp.room.online.length') == 2
+    assert h.evaluate('window.__erg.mp.room.p[window.__erg.mp.pid].hb === window.__erg.mp.room.p[window.__erg.mp.pid].j')
+    print('PASS auto pong, no heartbeat timestamp churn')
     g.evaluate("window.lastRoom=window.__erg.mp.room")
     g.evaluate("window.live.close()")
     g.wait_for_function("window.__erg.mp.room !== window.lastRoom && !!window.__erg.mp.room")
@@ -53,6 +63,13 @@ with sync_playwright() as p:
     g.click('#mp-join')
     g.wait_for_selector('#lb-players .pl')
     assert g.locator('#lb-players .pl').count()==2
+    g.evaluate("window.__erg.mpSeen.hiddenAt=Date.now()-60001")
+    g.wait_for_selector('#mp-pause:visible')
+    h.wait_for_function("window.__erg.mp.room.online.length===1")
+    g.evaluate("window.__erg.mpSeen.hiddenAt=0; document.dispatchEvent(new Event('pointerdown'))")
+    h.wait_for_function("window.__erg.mp.room.online.length===2")
+    assert g.evaluate("window.__erg.mp.room.online.includes(window.__erg.mp.pid)")
+    print('PASS background pause and resume')
     h.click('#lb-leave')
     g.wait_for_function('window.__erg.mp.isHost && Object.keys(window.__erg.mp.room.p).length===1')
     g.click('#lb-leave')

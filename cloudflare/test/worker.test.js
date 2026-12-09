@@ -96,7 +96,9 @@ test('daily atomic duplicate suppression, top ten, ties, rank, score cap and day
     Array.from({ length: 10 }, () => send(url(0), 'PUT', null, score(1))),
   );
   assert.equal(results.filter((x) => x === 'ok').length, 1);
-  await Promise.all(ids.slice(1).map((_, i) => send(url(i + 1), 'PUT', null, score(i === 0 ? 1 : 100 + i))));
+  await Promise.all(
+    ids.slice(1).map((_, i) => send(url(i + 1), 'PUT', null, score(i === 0 ? 1 : 100 + i))),
+  );
   const board = await send(url(0));
   assert.equal(board.n, n + 15);
   assert.equal(board.list.length, 10);
@@ -106,3 +108,77 @@ test('daily atomic duplicate suppression, top ten, ties, rank, score cap and day
   assert.ok(board.list.every((e, i, a) => i === 0 || e.k <= a[i - 1].k));
   assert.equal((await send(url(0).replace(day, '20010101'))).me, null);
 });
+
+test(
+  'auto pong, overlapping reconnect, and exactly one host transfer with scores intact',
+  { timeout: 29000 },
+  async () => {
+    const a = player(),
+      b = player();
+    const path = '/api/rooms/' + code();
+    const sockets = [];
+    function open(player, modern = true) {
+      const ws = new WebSocket(
+        base.replace('http', 'ws') + path + '/ws' + (modern ? '?presence=1' : ''),
+        ['songla', player.id, player.token],
+      );
+      sockets.push(ws);
+      const messages = [];
+      ws.addEventListener('message', ({ data }) =>
+        messages.push(data === 'pong' ? data : JSON.parse(data)),
+      );
+      return { ws, messages };
+    }
+    async function expect(peer, matches, timeout = 4000) {
+      const until = Date.now() + timeout;
+      while (Date.now() < until) {
+        const message = peer.messages.find(matches);
+        if (message) return message;
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      }
+      assert.fail('Expected socket message was not received');
+    }
+    let timer;
+    try {
+      await send(path, 'PUT', a, lobby(a));
+      await send(path + '/p/' + b.id, 'PATCH', b, { n: 'B' });
+      await send(path, 'PATCH', b, { ['p/' + b.id + '/s']: 99 });
+      const host = open(a),
+        guest = open(b);
+      await expect(host, (x) => x.room?.online?.includes(b.id));
+      const bSnapshot = await expect(guest, (x) => x.room?.online?.includes(a.id));
+      assert.equal(bSnapshot.room.p[b.id].s, 99);
+      assert.equal(typeof bSnapshot.now, 'number');
+
+      // A late close from an older socket must not mark its replacement offline.
+      const replacement = open(a);
+      await expect(replacement, (x) => x.room?.online?.includes(a.id));
+      guest.messages.length = 0;
+      host.ws.close();
+      guest.ws.send('ping');
+      await expect(guest, (x) => x === 'pong');
+      assert.ok(!guest.messages.some((x) => x.online && !x.online.includes(a.id)));
+      assert.ok(!guest.messages.some((x) => Object.keys(x.patch || {}).some((k) => k.endsWith('/hb'))));
+
+      const legacy = open(b, false);
+      await expect(legacy, (x) => x.room?.p[b.id]?.s === 99);
+      legacy.ws.send('hb');
+      const heartbeat = await expect(legacy, (x) => x.patch?.['p/' + a.id + '/hb']);
+      assert.ok(heartbeat.patch['p/' + b.id + '/hb'] > 0);
+      legacy.ws.close();
+
+      replacement.ws.close();
+      await expect(guest, (x) => Array.isArray(x.online) && !x.online.includes(a.id));
+      timer = setInterval(() => guest.ws.send('ping'), 5000);
+      await expect(guest, (x) => x.patch?.host === b.id, 22000);
+      await expect(guest, (x) => x === 'pong');
+      assert.equal(guest.messages.filter((x) => x.patch?.host === b.id).length, 1);
+      assert.equal((await send(path)).p[b.id].s, 99);
+      await send(path + '/p/' + b.id, 'DELETE', b);
+      assert.equal(await send(path), null);
+    } finally {
+      clearInterval(timer);
+      for (const socket of sockets) socket.close();
+    }
+  },
+);
