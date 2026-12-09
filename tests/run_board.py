@@ -2,7 +2,7 @@
 
     python3 tests/run_board.py index.html src/bank.txt
 """
-import os, pathlib, re, shutil, sys, tempfile, time
+import json, os, pathlib, re, shutil, sys, tempfile, time
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
 sys.path.insert(0, str(KIT))
 import fake_firebase as FF
@@ -68,6 +68,38 @@ with sync_playwright() as p:
     A.wait_for_function("document.querySelector('#daily-board').textContent.includes('阿明')", timeout=10000)
     check("posted score appears after exactly one forced read", len(board_gets()) == 3 and "阿明" in A.inner_text("#daily-board"), board_gets())
     check("post box hides after posting", A.locator("#daily-submit").is_hidden())
+
+    dk = A.evaluate("__erg.todayKey()")
+    daily_id = A.evaluate("JSON.parse(localStorage.getItem('erg_devId'))")
+    own = FF.get_at(["daily", dk.replace("-", ""), daily_id])
+    rank = {"date": dk, "source": BASE, "status": "provisional", "asOf": own["ts"], "total": 265, "ranks": [[own["k"], 42]]}
+    rank_url = re.compile(re.escape(BASE) + r"/rankings/\d{8}\.json$")
+    rank_requests = []
+    def serve_rank(route):
+        rank_requests.append(route.request.url)
+        if route.request.url.endswith(dk.replace("-", "") + ".json"):
+            route.fulfill(json=rank)
+        else:
+            route.fulfill(status=404)
+    A.route(rank_url, serve_rank)
+    check("after posting there is no automatic personal rank request", not rank_requests and len(board_gets()) == 3 and A.locator("#btn-result-daily-rank").is_visible())
+    A.click("#btn-result-daily-rank")
+    A.wait_for_function("document.querySelector('#result-daily-rank-info').textContent.includes('下一次快照')")
+    check("the score must be in the snapshot even if its ranking key already exists", "下一次快照" in A.inner_text("#result-daily-rank-info"))
+    rank["asOf"] += 1
+    A.click("#btn-result-daily-rank")
+    A.wait_for_function("document.querySelector('#result-daily-rank-info').textContent.includes('暫定排名')")
+    check("provisional rank shows score, position, same-snapshot total and percentage", f"{own['s']:,} 分 · 第 42 名／265 人 · 前 15.85%" in A.inner_text("#result-daily-rank-info"))
+    check("rechecking the rank reuses the submitted score", len(board_gets()) == 4 and len(rank_requests) == 2)
+    rank["status"] = "final"
+    A.click("#btn-home")
+    A.click("#home-daily-rank button")
+    A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('最終排名')")
+    check("final rank can be seen from the home challenge panel", "前 15.85%" in A.inner_text("#home-daily-rank-info"))
+    A.fill("#daily-rank-date", "2020-01-01")
+    A.click("#home-daily-rank button")
+    A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('尚未發布')")
+    check("an unpublished date doesn't read the personal Firebase record", len(board_gets()) == 4 and rank_requests[-1].endswith("20200101.json"))
     c2, B = player(b)
     play_daily(B, 5)
     B.fill("#daily-name", "小美"); B.click("#btn-daily-submit")
@@ -104,7 +136,7 @@ with sync_playwright() as p:
     keys = list((FF.get_at(["daily", day]) or {}).keys())
     check("one entry per device per day", len(keys) == 2, keys)
     check("the player count went up once per entry", FF.get_at(["dailyN", day]) == 2, FF.get_at(["dailyN", day]))
-    import urllib.request, urllib.error, urllib.parse, json
+    import urllib.request, urllib.error, urllib.parse
     def http(method, path, body=None, query=""):
         req = urllib.request.Request(f"{BASE}/{path}.json" + (("?" + query) if query else ""), method=method,
                                      data=None if body is None else json.dumps(body).encode())

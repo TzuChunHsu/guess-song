@@ -158,6 +158,8 @@
 
 每日排行榜在點選「每日挑戰」或按「刷新排行榜」時，向 Firebase 單次查詢前 10 筆與上榜人數。首頁載入、畫面重繪和進入結算都沿用頁面內已有的資料。每個分頁同時最多讀取一組，一般查詢間隔至少 5 秒。上傳確認成功後，會等當前的查詢完成，再強制讀取一次。玩家在前 10 筆會標記「你」，其餘已送分玩家只顯示提交狀態。
 
+「查看我的排名」可在每日挑戰模式選日期，或在送分後從結算頁查看。GitHub Actions 每三小時（台灣時間 00:15、03:15 至 21:15）分頁讀取 Firebase，將當日暫定排名發布到 `rankings/YYYYMMDD.json`。隔天 00:15 截止前已提交的成績會列入最終快照，排程延遲時仍使用固定截止時間。相同分數和答對數會並列，「前 X%」由名次除以該快照總人數計算。新成績要等下一次快照才會出現。每份快照保留排序分數、名次和總人數，沒有暱稱或裝置 ID。查詢時 Cloudflare Pages 提供靜態檔，瀏覽器另向 Firebase 讀取自己的已提交成績，並在該分頁重用。資料有變更時才提交快照，隔日的最終版本會保留。
+
 ## 檔案
 
 | 路徑 | 內容 |
@@ -196,6 +198,7 @@ python3 tests/run_battle.py index.html src/bank.txt         # 三人連線對戰
 python3 tests/run_battle_chorus.py index.html src/bank.txt  # 副歌模式對戰；加 --no-stream 測輪詢備援
 python3 tests/run_battle_swap.py index.html src/bank.txt    # 朋友載不出的歌先換掉；下一首晚到時上一首繼續播
 python3 tests/run_board.py index.html src/bank.txt          # 每日挑戰排行榜；一天只能挑戰一次（中途關掉也算、聽到第一首前離開不算）
+python3 -m unittest discover -s tests -p 'test_rank_snapshots.py'  # 靜態快照分頁、並列與結算截止
 python3 tests/run_rand.py index.html src/bank.txt           # 出題隨機性與歌手分散
 python3 tests/run_options.py index.html src/bank.txt        # 干擾選項：同歌手、同性別、同年代
 python3 tests/run_categories.py index.html src/bank.txt     # 依語言／主題／歌手出題、主題不混地區、特別題庫不外流、每日題目穩定、電影旋律

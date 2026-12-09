@@ -1,0 +1,36 @@
+name: 每日挑戰排名快照
+on:
+  schedule:
+    - cron: '15 1,4,7,10,13,16,19,22 * * *' # Taiwan time 00:15, 03:15, …, 21:15
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/rank_snapshots.py', '.github/workflows/rank-snapshots.yml']
+permissions:
+  contents: write
+concurrency:
+  group: rank-snapshots
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 tools/rank_snapshots.py
+      - name: Publish changed snapshots
+        run: |
+          if [ ! -d rankings ]; then exit 0; fi
+          git add rankings/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '更新每日挑戰排名快照'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1

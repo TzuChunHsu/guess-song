@@ -1284,7 +1284,18 @@ function dailyShow(el, button, dk){
 function dailyHome(){
   const wrap = $('#home-daily-wrap');
   wrap.hidden = settings.mode !== 'daily' || !FB;
-  if (!wrap.hidden) dailyShow($('#home-daily-board'), $('#btn-home-daily-refresh'), todayKey());
+  if (!wrap.hidden){
+    const today = todayKey();
+    const date = $('#daily-rank-date');
+    if (!date.disabled && date.max !== today){
+      if (!date.value || date.value === date.max){
+        date.value = today;
+        $('#home-daily-rank-info').hidden = true;
+      }
+      date.max = today;
+    }
+    dailyShow($('#home-daily-board'), $('#btn-home-daily-refresh'), today);
+  }
 }
 function dailyRenderBoards(){
   dailyHome();
@@ -1326,10 +1337,75 @@ function dailyResult(g){
   $('#btn-daily-submit').disabled = false;
   $('#daily-submit').hidden = !rec || done;
   $('#daily-first').hidden = !rec || done || (rec.score === g.score && rec.correct === g.correct);
+  $('#result-daily-rank').hidden = !done;
+  $('#result-daily-rank-info').hidden = true;
+  $('#result-daily-rank-info').dataset.date = '';
   dailyShow($('#daily-board'), $('#btn-daily-refresh'), g.dateKey);
 }
 $('#btn-home-daily-refresh').addEventListener('click', () => dailyRefresh(todayKey(), { manual: true }));
 $('#btn-daily-refresh').addEventListener('click', () => dailyRefresh(G.dateKey, { manual: true }));
+
+const dailyRankScores = new Map();
+async function dailyRankMessage(dk){
+  const response = await fetch(`rankings/${dayKey(dk)}.json`, { cache: 'no-cache' });
+  if (response.status === 404 || (response.ok && response.headers.get('content-type')?.startsWith('text/html'))){
+    return '這一天的排名快照尚未發布。';
+  }
+  if (!response.ok) throw new Error('http ' + response.status);
+  const data = await response.json();
+  if (data.date !== dk || data.source !== FB || !Number.isFinite(data.asOf) || !Array.isArray(data.ranks) ||
+      !Number.isInteger(data.total) || data.total < 0 || !['final', 'provisional'].includes(data.status)){
+    throw new Error('invalid rank snapshot');
+  }
+
+  const path = `daily/${dayKey(dk)}/${devId()}`;
+  let score = dailyRankScores.get(path);
+  if (!score){
+    score = await fb.get(path);
+    if (!score) return '這台裝置沒有提交這一天的成績。';
+    dailyRankScores.set(path, score);
+  }
+  const final = data.status === 'final';
+  if (score.ts >= data.asOf){
+    return final ? '這筆成績在結算截止後提交，未列入最終排名。' : '成績已提交，下一次快照更新後就能查到排名。';
+  }
+  const row = data.ranks.find(([key]) => key === score.k);
+  if (!row) return '這筆成績未列入這一天的排名快照。';
+  const rank = row[1];
+  if (!Number.isInteger(rank) || rank < 1 || rank > data.total) throw new Error('invalid rank');
+  const percentage = rank / data.total * 100;
+  const top = percentage < .01 ? '前 0.01% 以內' : `前 ${+percentage.toFixed(2)}%`;
+  const time = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(data.asOf);
+  const label = final ? '最終排名' : `暫定排名 · 台灣時間 ${time} 更新`;
+  return `${dk} · ${label} · ${fmt(score.s)} 分 · 第 ${fmt(rank)} 名／${fmt(data.total)} 人 · ${top}`;
+}
+async function showDailyRank(dk, button, output){
+  if (button.disabled || !/^20\d{2}-\d{2}-\d{2}$/.test(dk)) return;
+  button.disabled = true;
+  output.hidden = false;
+  output.dataset.date = dk;
+  output.textContent = '正在讀取排名…';
+  try {
+    const message = await dailyRankMessage(dk);
+    if (output.dataset.date === dk) output.textContent = message;
+  } catch(e){
+    if (output.dataset.date === dk) output.textContent = '排名暫時讀不到，請稍後重試。';
+  }
+  finally { button.disabled = false; }
+}
+const dailyRankDate = $('#daily-rank-date');
+dailyRankDate.addEventListener('change', () => { $('#home-daily-rank-info').hidden = true; });
+$('#home-daily-rank').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (dailyRankDate.disabled) return;
+  const date = dailyRankDate.value;
+  dailyRankDate.disabled = true;
+  await showDailyRank(date, $('#home-daily-rank button'), $('#home-daily-rank-info'));
+  dailyRankDate.disabled = false;
+});
+$('#btn-result-daily-rank').addEventListener('click', () => {
+  if (G?.daily) showDailyRank(G.dateKey, $('#btn-result-daily-rank'), $('#result-daily-rank-info'));
+});
 /* post this device's score: the entry and the raised count go in one write, so the count can't be
    raised twice by one entry; when someone else posts at the same moment the count was stale and the
    write is refused, so read it again and retry */
@@ -1358,7 +1434,10 @@ $('#btn-daily-submit').addEventListener('click', async () => {
   try {
     const r = await dailyPost(g.dateKey, { n, s, c, g: [...String(rec.grid || '')].slice(0, 10).join(''), k: s * 10 + c, ts: SV_TS });
     store.set(dailyUpKey(g.dateKey), true);
-    if (G === g) $('#daily-submit').hidden = true;
+    if (G === g){
+      $('#daily-submit').hidden = true;
+      $('#result-daily-rank').hidden = false;
+    }
     toast(r === 'dup' ? '這台裝置今天已經上傳過了' : '上榜了！');
     dailyRefresh(g.dateKey, { afterPost: true });
   } catch(e){ toast('上傳失敗，請確認網路後再試'); }
