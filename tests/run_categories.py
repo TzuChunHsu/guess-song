@@ -118,6 +118,8 @@ with sync_playwright() as p:
     check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
     check("new singer categories have enough tracks for a full game", all(n >= 20 for n in d["newPools"]), d["newPools"])
     check("蕭煌奇 and 王識賢 can both be picked under 台語", all(d["singerGroups"].get(a) == 'tw' for a in ['蕭煌奇','王識賢']))
+    check("all twelve expanded artists have solo singer categories", all(a in d["singers"] for a in ["陳奕迅", "溫嵐", "辛曉琪", "古巨基", "張信哲", "蕭亞軒", "李玟", "張震嶽", "戴佩妮", "江美琪", "周蕙", "伍思凱"]))
+    check("陳奕迅 and 古巨基 can be browsed under 粵語", all(d["singerGroups"].get(a) == 'yue' for a in ["陳奕迅", "古巨基"]))
     check("idol drama credits and Mandarin-language availability", all(d["dramaFixes"]), d["dramaFixes"])
     check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
     check("choices: a 周杰倫 game only offers 周杰倫 songs", d["jayBad"] == 0, d["jayBad"])
@@ -163,7 +165,7 @@ with sync_playwright() as p:
     check("home: 依歌手 starts with nothing picked", pg.locator("#chips-cat button[data-singer].on").count() == 0 and "還沒選歌手" in pg.inner_text("#pick-sum"))
     pg.click('#chips-cat button[data-singer-region="tw"]')
     check("home: Taiwanese singers listed separately", pg.locator('#chips-cat button[data-singer="孫淑媚"]').is_visible() and not pg.locator('#chips-cat button[data-singer="Adele"]').count())
-    for query, artist in [("Crowd Lu", "盧廣仲"), ("831", "八三夭"), ("盧廣仲", "盧廣仲"), ("stray kids", "Stray Kids")]:
+    for query, artist in [("Crowd Lu", "盧廣仲"), ("831", "八三夭"), ("盧廣仲", "盧廣仲"), ("stray kids", "Stray Kids"), ("coco", "李玟"), ("elva", "蕭亞軒")]:
         pg.fill("#singer-search", query)
         check(f"home: singer search finds {artist} with {query}", pg.locator(f'#chips-cat button[data-singer="{artist}"]').is_visible() and pg.evaluate("document.activeElement.id") == 'singer-search')
     pg.fill("#singer-search", "no such artist")

@@ -49,7 +49,7 @@ ALIASES = {
     "黎明": ["Leon Lai"], "周華健": ["Wakin Chau", "Emil Chau"], "劉德華": ["Andy Lau"],
     "鄭智化": ["Cheng Chih-Hua", "Zheng Zhihua"], "陳昇": ["Bobby Chen"], "李宗盛": ["Jonathan Lee"],
     "孟庭葦": ["Meng Ting-Wei", "Mavis Meng"], "黃安": ["Huang An"], "張學友": ["Jacky Cheung"],
-    "張信哲": ["Jeff Chang"], "張宇": ["Phil Chang"], "那英": ["Na Ying"], "辛曉琪": ["Winnie Hsin"],
+    "張信哲": ["Jeff Chang"], "劉嘉玲": ["Carina Lau"], "張宇": ["Phil Chang"], "那英": ["Na Ying"], "辛曉琪": ["Winnie Hsin"],
     "萬芳": ["Wan Fang"], "伍佰": ["Wu Bai"], "王菲": ["Faye Wong"], "陳奕迅": ["Eason Chan"],
     "許茹芸": ["Valen Hsu"], "許美靜": ["Mavis Hee"], "熊天平": ["Xiong Tianping"],
     "任賢齊": ["Richie Jen", "Richie Ren"], "張惠妹": ["A-Mei", "aMEI"], "陶喆": ["David Tao"],
