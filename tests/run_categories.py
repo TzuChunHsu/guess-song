@@ -117,6 +117,7 @@ with sync_playwright() as p:
     check("singers: new ones added", all(a in d["singers"] for a in ["張惠妹", "江蕙", "田馥甄", "伍佰", "Beyond", "Ed Sheeran", "IU", "TWICE", "王心凌", "EXO", "SEVENTEEN", "aespa", "Jung Kook", "SE7EN", "許富凱"]), d["singers"])
     check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
     check("new singer categories have enough tracks for a full game", all(n >= 20 for n in d["newPools"]), d["newPools"])
+    check("蕭煌奇 and 王識賢 can both be picked under 台語", all(d["singerGroups"].get(a) == 'tw' for a in ['蕭煌奇','王識賢']))
     check("idol drama credits and Mandarin-language availability", all(d["dramaFixes"]), d["dramaFixes"])
     check("singers: a singer's pool is all their songs", d["jay"] == d["jayAll"] > 60, f'{d["jay"]}/{d["jayAll"]}')
     check("choices: a 周杰倫 game only offers 周杰倫 songs", d["jayBad"] == 0, d["jayBad"])

@@ -213,10 +213,10 @@ function mpPid(code, room){
   }
   return id;
 }
-function mpName(){
-  const v = [...($('#mp-name').value || '').normalize('NFKC').trim().replace(/\s+/g, ' ')].slice(0, 12).join('');
-  if (!v){ toast('先輸入你的暱稱，朋友才認得你'); $('#mp-name').focus(); return ''; }
-  $('#mp-name').value = v;
+function mpName(input = $('#mp-name'), report = toast){
+  const v = [...input.value.normalize('NFKC').trim().replace(/\s+/g, ' ')].slice(0, 12).join('');
+  if (!v){ report('先輸入你的暱稱，朋友才認得你'); input.focus(); return ''; }
+  input.value = v;
   store.set('mpName', v);
   return v;
 }
@@ -296,7 +296,15 @@ function mpStartLabel(){
   if (!mp.code) return '建立房間';
   return mp.isHost && mp.room && mp.room.st === 'lobby' ? `用這些設定 · 回到房間 ${mp.code}` : `回到房間 ${mp.code}`;
 }
-function mpBusy(on){ mp.busy = on; $('#mp-join').disabled = on || !FB; $('#btn-start').disabled = on || $('#btn-start').disabled; if (!on) renderHome(); }
+function mpBusy(on){
+  mp.busy = on;
+  $('#mp-join').disabled = on || !FB;
+  $('#btn-start').disabled = on || $('#btn-start').disabled;
+  $('#invite-join').disabled = on || !mpInviteCode || !FB;
+  $('#invite-home').disabled = on;
+  $('#invite-join').textContent = on ? '加入中…' : '加入房間';
+  if (!on) renderHome();
+}
 function mpPlayers(room){ return Object.entries((room && room.p) || {}).filter(([, p]) => p && typeof p === 'object').map(([id, p]) => Object.assign({ id }, p)); }
 const mpPlayerStale = room => MP_PRESENCE[mpPresenceMode(room)].player;
 function mpActive(room, now){ const stale = mpPlayerStale(room); return mpPlayers(room).filter(p => now - (+p.hb || 0) < stale); }
@@ -352,31 +360,32 @@ async function mpCreate(){
   } catch(e){ toast('建立房間失敗，請確認網路後再試'); }
   finally { mpBusy(false); }
 }
-async function mpJoin(raw){
+async function mpJoin(raw, input = $('#mp-name'), report = toast){
   if (!FB || mp.busy) return;
   const target = mpCodeFor(raw);
-  if (!target) return toast('輸入 4 碼房號，或房主取的房間名稱');
+  if (!target) return report('輸入 4 碼房號，或房主取的房間名稱');
   const code = target.code;
   if (mp.code === code){
     if (mp.paused) return mpAgain();
     show(mp.room?.st === 'play' ? 'game' : 'lobby');
     return;
   }
-  const name = mpName();
+  const name = mpName(input, report);
   if (!name) return;
   mpBusy(true);
   try {
     if (mp.code) await mpLeave();
     const room = await mpRoomLite(`rooms/${code}`, false);
-    if (!room || !room.host || (target.name && !mpSameName(room.nm, target.name))) return toast(target.name ? `找不到「${target.name}」這個房間，確認一下名稱或改用房號` : '找不到這個房間，確認一下房號');
+    if (!room || !room.host || (target.name && !mpSameName(room.nm, target.name))) return report(target.name ? `找不到「${target.name}」這個房間，確認一下名稱或改用房號` : '找不到這個房間，請向房主確認');
     if (room.bv && room.bv !== BANK_VER && !(+room.v >= 2)) return showModal('房主的遊戲版本比較舊', '這個房間是用舊版遊戲開的，題目會對不上。請房主重新整理頁面（或按下面的連結打開最新版），再開一次房間。', [{ label: '知道了' }]);
     const { pid, player } = await mpAdmit(code, room, name);
+    $('#mp-name').value = input.value = player.n;
     if (player.n !== name){
-      store.set('mpName', player.n); $('#mp-name').value = player.n;
+      store.set('mpName', player.n);
       toast(`房間裡已經有人叫這個名字，你改叫「${player.n}」`);
     }
     mpEnter(code, pid);
-  } catch(e){ toast(e.message === MP_ROOM_FULL ? MP_ROOM_FULL : '加入失敗，請確認房號和網路後再試'); }
+  } catch(e){ report(e.message === MP_ROOM_FULL ? MP_ROOM_FULL : '加入失敗，請確認網路後再試'); }
   finally { mpBusy(false); }
 }
 /* Compare-and-set the small roster so simultaneous visitors cannot claim the same last place.
@@ -416,7 +425,9 @@ function mpEnter(code, pid){
   Object.assign(mp, { code, pid, room: null, isHost: false, gameKey: null, roundIdx: -1, aud: {}, local: {}, overAt: {}, preparing: false, noMore: false, producer: false, patching: 0, finalShown: false, boardHtml: '', lobbyHtml: '' });
   mp.session = {};
   try { sessionStorage.setItem('erg_mp_room', code); } catch(e){}
-  try { history.replaceState(null, '', mpLink(code)); } catch(e){}
+  if ($('#invite').classList.contains('active')){
+    try { history.replaceState(history.state, '', mpLink(null)); } catch(e){}
+  }
   $('#mp-code').value = code;
   mpSeen.input = Date.now();
   mpConnect();
@@ -425,6 +436,7 @@ function mpEnter(code, pid){
   $('#lb-host').hidden = true; $('#lb-start').hidden = true; $('#lb-wait').hidden = false; $('#lb-wait').textContent = '連線中…';
   $('#lb-players').innerHTML = ''; $('#lb-name').hidden = true; $('#lb-cfg').textContent = '';
   show('lobby');
+  try { history.replaceState(history.state, '', mpLink(code)); } catch(e){}
 }
 function mpConnect(){
   mp.ready = false;
@@ -1323,16 +1335,47 @@ $('#lb-share').addEventListener('click', async () => {
   }
   toast(ok ? '邀請連結已複製，貼給朋友！' : '複製失敗，直接把房號 ' + mp.code + ' 告訴朋友');
 });
-/* opened from an invite link (or reloaded while in a room): fill in the room number */
+/* Invitations are their own entry screen. The standard home form still accepts room codes and names. */
+const mpInviteParam = new URLSearchParams(location.search).get('room');
+const mpInviteCode = (() => {
+  const code = (mpInviteParam || '').trim().toUpperCase();
+  return code.length === 4 && [...code].every(c => MP_ALPHA.includes(c)) ? code : '';
+})();
+function mpInviteError(message){
+  const note = $('#invite-error');
+  note.textContent = message;
+  note.hidden = !message;
+}
+$('#invite-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!mpInviteCode || mp.busy) return;
+  mpInviteError('');
+  sfx.init(); audioPool.unlock();
+  mpJoin(mpInviteCode, $('#invite-name'), mpInviteError);
+});
+$('#invite-home').addEventListener('click', () => {
+  try {
+    if (mpInviteCode && sessionStorage.getItem('erg_mp_room') === mpInviteCode) sessionStorage.removeItem('erg_mp_room');
+  } catch(e){}
+  try { history.replaceState(history.state, '', mpLink(null)); } catch(e){}
+  $('#mp-code').value = '';
+  goHome();
+});
 {
   $('#mp-name').value = store.get('mpName', '');
   $('#mp-room').value = store.get('mpRoomName', '');
-  let code = '';
-  try { code = (new URLSearchParams(location.search).get('room') || sessionStorage.getItem('erg_mp_room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); } catch(e){}
-  if (code && FB){
-    settings.mode = 'battle'; store.set('settings', settings);
-    $('#mp-code').value = code;
-    setTimeout(() => { $('#battle-wrap').scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(`房號 ${code}：填好暱稱後按「加入房間」`); if (!$('#mp-name').value) $('#mp-name').focus(); }, 400);
+  if (mpInviteParam !== null){
+    $('#invite-name').value = $('#mp-name').value;
+    $('#invite-code').textContent = mpInviteCode;
+    $('#invite-code-label').hidden = !mpInviteCode;
+    $('#invite-join').disabled = !mpInviteCode || !FB;
+    if (!mpInviteCode || !FB) mpInviteError(!mpInviteCode ? '邀請連結不完整，請向房主索取新的連結。' : '目前無法連線，請稍後再試。');
+    show('invite');
+    $('#invite-title').focus({ preventScroll: true });
+  } else {
+    let code = '';
+    try { code = sessionStorage.getItem('erg_mp_room') || ''; } catch(e){}
+    if (code && FB){ settings.mode = 'battle'; $('#mp-code').value = code; }
   }
 }
 

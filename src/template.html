@@ -293,6 +293,20 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 
 #mp-join{flex:none;padding:0 18px;border-radius:12px;background:var(--gold);color:var(--bg);font-weight:900}
 #mp-join:disabled{opacity:.4}
+#invite.active{display:grid;place-items:center;min-height:calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:20px 0}
+.invite-card{width:min(100%,420px);padding:clamp(20px,6vw,34px);border:1px solid var(--line2);border-radius:24px;background:linear-gradient(155deg,var(--card2),var(--card) 66%);box-shadow:0 20px 56px #0005}
+.invite-head{text-align:center;margin-bottom:24px}
+.invite-brand{margin:0 0 10px;color:var(--gold);font-size:13px;font-weight:900;letter-spacing:.13em}
+.invite-head h1{margin:0;font:900 clamp(28px,7vw,36px)/1.24 var(--serif)}
+.invite-head h1:focus{outline:0}
+.invite-code{display:inline-flex;align-items:center;gap:10px;margin:14px 0 0;padding:7px 13px;border:1px solid var(--line2);border-radius:10px;color:var(--muted);background:var(--bg);font-size:13px}
+.invite-code strong{color:var(--cream);font-size:16px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.invite-form.mp-box{padding:0;background:none;border:0;gap:10px}
+.invite-form .mp-field{color:var(--cream);font-size:14px;letter-spacing:0;gap:8px}
+.invite-form input{min-height:52px}
+.invite-form .start,.invite-form .start.ghost{margin:0;min-height:48px}
+.invite-form .start:not(.ghost){background:var(--gold);color:var(--bg);box-shadow:none}
+.invite-error{margin:0;color:#ffae9e;font-size:13px;line-height:1.5}
 .mp-hint{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
 .room-code{font-family:var(--serif);font-weight:900;font-size:clamp(58px,20vw,86px);letter-spacing:.16em;color:var(--gold);line-height:1.05;margin:10px 0 2px;padding-left:.16em;font-variant-numeric:tabular-nums}
 .players,.mpboard{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -925,6 +939,23 @@ body.tv-host .support-mini{display:none}
     試聽音源來自 Apple Music 與 Deezer 的公開 30 秒試聽，需要連網。<br>
     <a class="contact" id="site-link" href="https://codegi.org/" target="_blank" rel="noopener">codegi.org</a> · <a class="contact" href="mailto:hello@codegi.org?subject=%E8%80%B3%E7%86%9F%E8%83%BD%E8%A9%B3%20%E6%84%8F%E8%A6%8B%E5%9B%9E%E9%A5%8B">✉ hello@codegi.org</a><br><span id="ver"></span><span id="reports-wrap" hidden> · <button class="link" id="btn-reports"></button></span>
   </p>
+  </div>
+</section>
+
+<!-- ================= ROOM INVITATION ================= -->
+<section id="invite" class="screen" aria-labelledby="invite-title">
+  <div class="invite-card">
+    <div class="invite-head">
+      <p class="invite-brand">耳熟能詳</p>
+      <h1 id="invite-title" tabindex="-1">加入房間</h1>
+      <p class="invite-code" id="invite-code-label">房號 <strong id="invite-code"></strong></p>
+    </div>
+    <form class="invite-form mp-box" id="invite-form">
+      <label class="mp-field"><span>你的暱稱</span><input id="invite-name" maxlength="12" autocomplete="nickname" enterkeyhint="go" placeholder="朋友會看到這個名字"></label>
+      <p class="invite-error" id="invite-error" role="alert" hidden></p>
+      <button class="start" type="submit" id="invite-join">加入房間</button>
+      <button class="start ghost" type="button" id="invite-home">回到首頁</button>
+    </form>
   </div>
 </section>
 
@@ -1965,11 +1996,11 @@ function show(id){
 let navIn = false, navSkip = false;
 function navSync(id){
   try {
-    if (id !== 'home' && !navIn){ history.pushState({ erg: 1 }, ''); navIn = true; }
+    if (id !== 'home' && id !== 'invite' && !navIn){ history.pushState({ erg: 1 }, ''); navIn = true; }
     else if (id === 'home' && navIn){ navIn = false; navSkip = true; history.back(); }      // home again by a button: drop that entry
   } catch(e){}
 }
-function navStay(){ try { history.pushState({ erg: 1 }, ''); navIn = true; } catch(e){} }
+function navStay(){ try { history.pushState({ erg: 1 }, '', mp.code ? mpLink(mp.code) : location.href); navIn = true; } catch(e){} }
 addEventListener('popstate', () => {
   if (navSkip){ navSkip = false; return; }
   if (!navIn) return;                                             // on home: the browser leaves as usual
@@ -3062,7 +3093,7 @@ function stageEnd(){
     store.set('stageMax', Math.max(store.get('stageMax', 1), k + 1));
     sfx.up();
     if (k >= LEVELS.length){
-      showModal('全部過關！🏆', `第 ${k} 關 ${fmt(G.stageScore)} 分（目標 ${fmt(L.target)}）。\n10 關全破，你就是金曲活字典！`, [{ label: '看結果', primary: true, fn: endGame }]);
+      showModal('最後一關過關！🏆', `第 ${k} 關 ${fmt(G.stageScore)} 分（目標 ${fmt(L.target)}）。`, [{ label: '看結果', primary: true, fn: endGame }]);
       return;
     }
     const gift = randomItem(), N = LEVELS[k];
@@ -3104,17 +3135,22 @@ function renderHud(pop){
 }
 
 /* ---- end ---- */
+const RESULT_RANKS = [
+  [100, '👑 華語歌神', '這不是猜歌，根本是你的個人演唱會。'],
+  [90, '🏆 金曲活字典', '耳朵根本是一台點唱機。'],
+  [80, '🎤 KTV 麥霸', '前奏一下，麥克風就是你的。'],
+  [70, '💿 行走的歌單', '你的腦袋裡是不是住著一個 Spotify？'],
+  [60, '🎵 點歌達人', '熟歌秒答，冷門的再加油。'],
+  [50, '🎶 金曲愛好者', '這首我會！下一首應該也會。'],
+  [40, '🚿 浴室歌手', '洗澡時的實力怎麼沒發揮出來？'],
+  [30, '🎧 偶爾哼兩句', '旋律很熟，歌名卡在嘴邊。'],
+  [10, '🎼 副歌才會唱', '等等，等副歌出來我就知道了！'],
+  [0, '📻 多聽點廣播吧', '你的歌單是不是該更新了？']
+];
 function rankFor(g = G){
-  if (g.mode === 'stage'){
-    const c = g.cleared;
-    return c >= 10 ? ['金曲活字典', '10 關全破，耳朵根本是一台點唱機。'] : c >= 7 ? ['KTV 麥霸', `闖過 ${c} 關，前奏一下麥克風就是你的。`] : c >= 4 ? ['點歌達人', `闖過 ${c} 關，熟歌秒答。`] : c >= 1 ? ['偶爾哼兩句', `闖過 ${c} 關，再接再厲。`] : ['多聽點廣播吧', '第一關還差一點，再來一次就過了。'];
-  }
-  if (g.mode === 'survival'){
-    const c = g.correct;
-    return c >= 30 ? ['金曲活字典', '耳朵根本是一台點唱機。'] : c >= 20 ? ['KTV 麥霸', '前奏一下，麥克風就是你的。'] : c >= 12 ? ['點歌達人', '熟歌秒答，冷門的再加油。'] : c >= 6 ? ['偶爾哼兩句', '旋律很熟，歌名卡在嘴邊。'] : ['多聽點廣播吧', '沒關係，再來一局就熟了。'];
-  }
-  const r = g.correct / Math.max(1, g.history.length);
-  return r >= .9 ? ['金曲活字典', '耳朵根本是一台點唱機。'] : r >= .7 ? ['KTV 麥霸', '前奏一下，麥克風就是你的。'] : r >= .5 ? ['點歌達人', '熟歌秒答，冷門的再加油。'] : r >= .3 ? ['偶爾哼兩句', '旋律很熟，歌名卡在嘴邊。'] : ['多聽點廣播吧', '沒關係，再來一局就熟了。'];
+  const rounds = Math.max(1, g.history.length);
+  const [, title, detail] = RESULT_RANKS.find(([min]) => g.correct * 100 >= min * rounds);
+  return [title, detail];
 }
 function endGame(){
   const g = G;
@@ -3147,7 +3183,7 @@ function endGame(){
   const okTimes = g.history.filter(h => h.ok).map(h => h.time);
   const avgT = okTimes.length ? okTimes.reduce((a, b) => a + b, 0) / okTimes.length : 0;
   $('#res-stats').innerHTML = [
-    g.mode === 'stage' ? [`${g.cleared}/${LEVELS.length}`, '過關數'] : [g.mode === 'survival' ? g.correct : `${g.correct}/${g.history.length}`, g.mode === 'survival' ? '答對首數' : '答對'],
+    g.mode === 'stage' ? [`${g.cleared}/${LEVELS.length}`, '過關數'] : [`${g.correct}/${g.history.length}`, '答對'],
     g.mode === 'stage' ? [`${g.correct}/${g.history.length}`, '答對'] : [g.maxCombo, '最高連擊'],
     [okTimes.length ? avgT.toFixed(1) + 's' : '–', '平均答對秒數']
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
@@ -3487,7 +3523,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, rankFor, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
 })();
 </script>

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     A.fill("#mp-name", "房主"); A.click("#btn-start"); A.wait_for_selector("#lb-players .pl", timeout=15000)
     code = A.inner_text("#lb-code").strip()
     cb, B = player_bad(b, URL + f"&room={code}")
-    B.wait_for_timeout(500); B.fill("#mp-name", "客人"); B.click("#mp-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
+    B.fill("#invite-name", "客人"); B.click("#invite-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
     A.click('#lb-rounds button[data-r="5"]')
     A.wait_for_function("__erg.G && __erg.G.queue.length >= 2", timeout=60000)
     A.click("#lb-start")

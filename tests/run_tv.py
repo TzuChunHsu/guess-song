@@ -50,9 +50,9 @@ with sync_playwright() as p:
     T.click('#lb-rounds button[data-r="5"]')
     # ---- two phones join ----
     cb, B = device(b, "phoneB", URL + f"&room={code}")
-    B.wait_for_timeout(500); B.fill("#mp-name", "小美"); B.click("#mp-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
+    B.fill("#invite-name", "小美"); B.click("#invite-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
     cc, C = device(b, "phoneC", URL + f"&room={code}")
-    C.wait_for_timeout(500); C.fill("#mp-name", "阿傑"); C.click("#mp-join"); C.wait_for_selector("#lb-players .pl", timeout=15000)
+    C.fill("#invite-name", "阿傑"); C.click("#invite-join"); C.wait_for_selector("#lb-players .pl", timeout=15000)
     T.wait_for_function("document.querySelectorAll('#lb-players .pl').length === 3", timeout=15000)
     check("lobby: the host only hosts, the count is the players", "2 人" in T.inner_text("#lb-count") and "主持（不計分）" in T.inner_text("#lb-players"), T.inner_text("#lb-count"))
     B.wait_for_function("/主持模式/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
@@ -114,7 +114,7 @@ with sync_playwright() as p:
     # ---- game 2: the host plays along; the TV never shows the host's pick ----
     T.click("#btn-again"); T.wait_for_selector("#lobby.active", timeout=15000)
     for pg in (B, C): pg.wait_for_selector("#lobby.active", timeout=15000)            # the phones follow the room back
-    T.check("#lb-hp"); T.wait_for_function("__erg.mp.room.cfg.hp === 1", timeout=8000)
+    T.click("#lb-hp"); T.wait_for_function("__erg.mp.room.cfg.hp === 1", timeout=8000)
     T.wait_for_function("document.querySelectorAll('#lb-players .pl').length === 3 && /3 人/.test(document.querySelector('#lb-count').textContent)", timeout=15000)
     check("lobby: host playing counts as a player", "3 人" in T.inner_text("#lb-count"), T.inner_text("#lb-count"))
     T.wait_for_function("!document.querySelector('#lb-start').disabled", timeout=60000)
@@ -138,7 +138,7 @@ with sync_playwright() as p:
     code = T.inner_text("#lb-code").strip()
     check("typing room: host can't play along", T.is_disabled("#lb-hp") and "打字" in T.inner_text("#lb-hp-note"))
     cd, D = device(b, "phoneD", URL + f"&room={code}")
-    D.wait_for_timeout(500); D.fill("#mp-name", "小華"); D.click("#mp-join"); D.wait_for_selector("#lb-players .pl", timeout=15000)
+    D.fill("#invite-name", "小華"); D.click("#invite-join"); D.wait_for_selector("#lb-players .pl", timeout=15000)
     T.click('#lb-rounds button[data-r="5"]')
     T.wait_for_function("!document.querySelector('#lb-start').disabled", timeout=60000)
     T.click("#lb-start")

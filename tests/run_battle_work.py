@@ -22,7 +22,7 @@ with sync_playwright() as p:
     check("lobby: the room is set to 猜劇名", "猜劇名" in A.inner_text("#lb-cfg"), A.inner_text("#lb-cfg"))
     A.click('#lb-rounds button[data-r="5"]')
     cb, B = device(b, "guest", URL + f"&room={code}")
-    B.wait_for_timeout(500); B.fill("#mp-name", "小美"); B.click("#mp-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
+    B.fill("#invite-name", "小美"); B.click("#invite-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
     B.wait_for_function("/猜劇名/.test(document.querySelector('#lb-cfg').textContent)", timeout=10000)
     check("lobby: the friend sees it's 猜劇名", True)
     A.wait_for_function("document.querySelectorAll('#lb-players .pl').length === 2", timeout=15000)

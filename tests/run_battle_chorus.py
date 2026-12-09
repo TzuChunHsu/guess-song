@@ -15,7 +15,7 @@ with sync_playwright() as p:
     code = A.inner_text("#lb-code").strip()
     check("room says chorus only", "只出副歌" in A.inner_text("#lb-cfg"))
     cb, B = player(b, URL + f"&room={code}")
-    B.wait_for_timeout(500); B.fill("#mp-name", "客人"); B.click("#mp-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
+    B.fill("#invite-name", "客人"); B.click("#invite-join"); B.wait_for_selector("#lb-players .pl", timeout=15000)
     A.click('#lb-rounds button[data-r="5"]'); FF.READS.clear(); A.click("#lb-start")
     for i in range(5):
         play_round([A, B], ["right", "right"], i)

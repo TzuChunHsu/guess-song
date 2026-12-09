@@ -81,11 +81,12 @@ with sync_playwright() as p:
     B.wait_for_selector("#lobby.active", timeout=15000)
     check("join by room name", B.inner_text("#lb-code").strip() == code)
     cc, C = player(b, URL + f"&room={code}")
-    C.wait_for_timeout(600)
-    check("invite link prefills the room", C.input_value("#mp-code") == code and C.locator("#battle-wrap").is_visible())
-    C.fill("#mp-name", "阿明"); C.click("#mp-join")
+    check("invite opens the dedicated room form", C.inner_text("#invite-code") == code and C.locator("#home").is_hidden())
+    C.click("#invite-join")
+    check("invite nickname is required", C.locator("#invite-error").is_visible() and C.locator("#invite-name").evaluate("el => document.activeElement === el"))
+    C.fill("#invite-name", "阿明"); C.press("#invite-name", "Enter")
     C.wait_for_selector("#lobby.active", timeout=15000); C.wait_for_selector("#lb-players .pl", timeout=15000)
-    check("duplicate nickname gets a number", C.input_value("#mp-name") == "阿明2", C.input_value("#mp-name"))
+    check("duplicate nickname gets a number", C.input_value("#invite-name") == "阿明2", C.input_value("#invite-name"))
     check("guest sees waiting note, no host controls", C.locator("#lb-wait").is_visible() and C.locator("#lb-start").is_hidden())
     A.wait_for_function("document.querySelectorAll('#lb-players .pl').length === 3", timeout=15000)
     check("lobby lists 3 players on the host", A.locator("#lb-players .pl").count() == 3, A.inner_text("#lb-count"))
@@ -203,7 +204,7 @@ with sync_playwright() as p:
     check("network blip: the song still finishes on both devices", True)
     # a friend joins in the middle of the game
     ce, E = player(b, URL + f"&room={code}")
-    E.wait_for_timeout(500); E.fill("#mp-name", "遲到的"); E.click("#mp-join")
+    E.fill("#invite-name", "遲到的"); E.click("#invite-join")
     E.wait_for_selector("#game.active", timeout=30000)
     check("late joiner goes straight into the game", True)
     before = scores(C)["阿明2"]["s"]
@@ -213,9 +214,9 @@ with sync_playwright() as p:
     e_score = scores(B)["遲到的"]["s"]
     check("late joiner scores", e_score > 0, e_score)
     # E reloads the page and comes back
-    E.reload(); E.wait_for_timeout(800)
-    check("after a reload the room is filled in", E.input_value("#mp-code") == code and E.input_value("#mp-name") == "遲到的")
-    E.click("#mp-join"); E.wait_for_selector("#game.active", timeout=30000)
+    E.reload(); E.wait_for_selector("#invite.active")
+    check("after a reload the invitation remembers the room and nickname", E.inner_text("#invite-code") == code and E.input_value("#invite-name") == "遲到的")
+    E.click("#invite-join"); E.wait_for_selector("#game.active", timeout=30000)
     check("rejoin keeps the score", E.evaluate("__erg.mp.room.p[__erg.mp.pid].s") == e_score)
     cb.close()                                                  # host's phone dies
     C.wait_for_function("__erg.mp.isHost", timeout=45000)

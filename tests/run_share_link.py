@@ -35,6 +35,15 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     c, pg = ctx(b); go(pg)
 
+    tags = ["📻 多聽點廣播吧", "🎼 副歌才會唱", "🎧 偶爾哼兩句", "🚿 浴室歌手", "🎶 金曲愛好者", "🎵 點歌達人", "💿 行走的歌單", "🎤 KTV 麥霸", "🏆 金曲活字典", "👑 華語歌神"]
+    thresholds = [0, 10, 30, 40, 50, 60, 70, 80, 90, 100]
+    expected = [next(tags[i] for i in reversed(range(len(tags))) if pct >= thresholds[i]) for pct in range(101)]
+    for mode in ['classic', 'daily', 'survival', 'stage']:
+        labels = pg.evaluate("mode => Array.from({length:101}, (_, correct) => __erg.rankFor({mode, correct, history:{length:100}, cleared:0})[0])", mode)
+        check(f"results: all ten accuracy thresholds for {mode}", labels == expected)
+    edge = pg.evaluate("[__erg.rankFor({correct:199,history:{length:200}})[0],__erg.rankFor({correct:0,history:[]})[0]]")
+    check("results: 99.5% does not earn the perfect title, empty games have the base title", edge == [tags[-2], tags[0]], edge)
+
     # ---- A: round trips ----
     cases = [
         {"mode": "classic", "sel": {"by": "theme", "themes": ["zh-idol", "zh-film"]}, "answer": "work", "diff": "hard", "nopt": 6, "tlimit": 10, "clip": "chorus", "y0": 1995, "y1": 2010},
@@ -99,8 +108,13 @@ with sync_playwright() as p:
     # ---- C ----
     c, pg = ctx(b); go(pg, "&daily&theme=zh-idol")
     check("C: a daily link stays the daily challenge", pg.evaluate("__erg.settings.mode") == "daily" and pg.locator("#link-card").is_hidden() and pg.evaluate("__erg.LINK") is None)
-    go(pg, "&room=ABCD&theme=zh-idol")
-    check("C: a room invite isn't a setup link", pg.evaluate("__erg.LINK") is None)
+    pg.goto(GAME.as_uri() + "?debug&room=ABCD&theme=zh-idol"); pg.wait_for_selector("#invite.active")
+    check("C: a room invite takes precedence over setup link settings", pg.evaluate("__erg.LINK") is None and pg.locator("#home").is_hidden())
+    pg.click("#invite-home"); pg.wait_for_selector("#home.active")
+    check("C: leaving the invitation clears the room without a join", 'room=' not in pg.url and not pg.evaluate("__erg.mp.code"))
+    pg.reload(); pg.wait_for_selector("#home.active")
+    pg.goto(GAME.as_uri() + "?debug&room=invalid"); pg.wait_for_selector("#invite.active")
+    check("C: malformed invitations explain the error and cannot join", pg.is_disabled("#invite-join") and pg.locator("#invite-error").is_visible())
     c.close()
 
     # ---- D: sharing ----
