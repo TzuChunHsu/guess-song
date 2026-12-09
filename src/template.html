@@ -293,10 +293,15 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 
 #mp-join{flex:none;padding:0 18px;border-radius:12px;background:var(--gold);color:var(--bg);font-weight:900}
 #mp-join:disabled{opacity:.4}
-#invite.active{display:grid;place-items:center;min-height:calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:20px 0}
+#invite.active{display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;gap:20px;
+  min-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:4px 0 16px}
+.invite-masthead{display:flex;align-items:center;gap:12px;width:100%;padding-bottom:12px;border-bottom:1px solid var(--line2);
+  font:900 24px/1.2 var(--serif);letter-spacing:.05em}
+.invite-masthead .disc{width:38px;height:38px;flex:none;animation:none;box-shadow:inset 0 0 0 1px var(--line2)}
+.invite-masthead .disc-label{font-size:0;box-shadow:none}
+.invite-masthead .disc-label::after{content:"";width:20%;height:20%;border-radius:50%;background:var(--bg)}
 .invite-card{width:min(100%,420px);padding:clamp(20px,6vw,34px);border:1px solid var(--line2);border-radius:24px;background:linear-gradient(155deg,var(--card2),var(--card) 66%);box-shadow:0 20px 56px #0005}
 .invite-head{text-align:center;margin-bottom:24px}
-.invite-brand{margin:0 0 10px;color:var(--gold);font-size:13px;font-weight:900;letter-spacing:.13em}
 .invite-head h1{margin:0;font:900 clamp(28px,7vw,36px)/1.24 var(--serif)}
 .invite-head h1:focus{outline:0}
 .invite-code{display:inline-flex;align-items:center;gap:10px;margin:14px 0 0;padding:7px 13px;border:1px solid var(--line2);border-radius:10px;color:var(--muted);background:var(--bg);font-size:13px}
@@ -944,9 +949,12 @@ body.tv-host .support-mini{display:none}
 
 <!-- ================= ROOM INVITATION ================= -->
 <section id="invite" class="screen" aria-labelledby="invite-title">
+  <header class="invite-masthead">
+    <span class="disc" aria-hidden="true"><span class="disc-label"></span></span>
+    <span>耳熟能詳</span>
+  </header>
   <div class="invite-card">
     <div class="invite-head">
-      <p class="invite-brand">耳熟能詳</p>
       <h1 id="invite-title" tabindex="-1">加入房間</h1>
       <p class="invite-code" id="invite-code-label">房號 <strong id="invite-code"></strong></p>
     </div>
