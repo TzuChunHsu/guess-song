@@ -1339,7 +1339,7 @@ function devId(){
 }
 const dayKey = dk => String(dk).replace(/-/g, '');
 const dailyUpKey = dk => 'dailyUp_' + dk;                 // this device has posted that day's score
-const daily = { cache: {}, at: {} };
+const daily = { cache: {}, at: {}, pending: {}, views: new WeakMap() };
 const dailyQ = q => Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
 function dailyEntry(id, e){
   if (!e || typeof e !== 'object') return null;
@@ -1352,9 +1352,16 @@ async function dailyFetch(dk, fresh){
   const k = dayKey(dk);
   if (!fresh && daily.cache[k] && Date.now() - daily.at[k] < 30000) return daily.cache[k];
   if (cfEnabled){
-    const board = await cfRequest('GET', 'daily/' + k + '?id=' + devId());
-    daily.cache[k] = board; daily.at[k] = Date.now();
-    return board;
+    if (daily.pending[k]) return daily.pending[k];
+    const pending = cfRequest('GET', 'daily/' + k + '?id=' + devId() + '&rankLimit=' + DAILY_ABOVE);
+    daily.pending[k] = pending;
+    try {
+      const board = await pending;
+      if (daily.pending[k] === pending){ daily.cache[k] = board; daily.at[k] = Date.now(); }
+      return board;
+    } finally {
+      if (daily.pending[k] === pending) delete daily.pending[k];
+    }
   }
   const [top, count] = await Promise.all([
     fetch(`${FB}/daily/${k}.json?${dailyQ({ orderBy: '"k"', limitToLast: DAILY_TOP })}`, { cache: 'no-store' }),
@@ -1389,15 +1396,20 @@ function dailyRows({ list, me, above }, mine, top){
 }
 async function dailyShow(el, dk, top, note, fresh){
   if (!FB){ el.hidden = true; return; }
+  const view = {};
+  daily.views.set(el, view);
+  let html;
   try {
     const b = await dailyFetch(dk, fresh);
-    el.innerHTML = b.list.length ? `<li class="mp-head">${esc(note)} · ${b.n} 人</li>` + dailyRows(b, devId(), top) : `<li class="mp-head">${esc(note)} · 今天還沒有人上榜</li>`;
-  } catch(e){ el.innerHTML = '<li class="mp-head">排行榜暫時讀不到</li>'; }
+    html = b.list.length ? `<li class="mp-head">${esc(note)} · ${b.n} 人</li>` + dailyRows(b, devId(), top) : `<li class="mp-head">${esc(note)} · 今天還沒有人上榜</li>`;
+  } catch(e){ html = '<li class="mp-head">排行榜暫時讀不到</li>'; }
+  if (daily.views.get(el) !== view) return;
+  el.innerHTML = html;
   el.hidden = false;
 }
 function dailyHome(){
   const el = $('#home-daily-board');
-  if (settings.mode !== 'daily' || !FB){ el.hidden = true; return; }
+  if (settings.mode !== 'daily' || !FB){ daily.views.delete(el); el.hidden = true; return; }
   dailyShow(el, todayKey(), 5, '今日排行榜');
 }
 function dailyResult(g){
@@ -1416,7 +1428,13 @@ function dailyResult(g){
    write is refused, so read it again and retry */
 async function dailyPost(dk, entry){
   const k = dayKey(dk), id = devId();
-  if (cfEnabled) return cfRequest('PUT', 'daily/' + k + '?id=' + id, entry);
+  if (cfEnabled){
+    const result = await cfRequest('PUT', 'daily/' + k + '?id=' + id, entry);
+    // A read started before the submission must not be reused by the refreshed result view.
+    delete daily.cache[k];
+    delete daily.pending[k];
+    return result;
+  }
   for (let i = 0; i < 5; i++){
     const n = +(await fb.get(`dailyN/${k}`)) || 0;
     try { await fb.patch('', { [`daily/${k}/${id}`]: entry, [`dailyN/${k}`]: n + 1 }); return 'ok'; }

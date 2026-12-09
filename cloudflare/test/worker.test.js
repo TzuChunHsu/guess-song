@@ -109,6 +109,42 @@ test('daily atomic duplicate suppression, top ten, ties, rank, score cap and day
   assert.equal((await send(url(0).replace(day, '20010101'))).me, null);
 });
 
+test('daily shared summary refreshes on new scores and keeps personal ranks separate', async () => {
+  const stamp = Date.UTC(2070, 0, 1) + Math.floor(Math.random() * 3650) * 86400000;
+  const day = new Date(stamp).toISOString().slice(0, 10).replaceAll('-', '');
+  const path = '/probe/daily/' + day;
+  const mine = path + '?id=d' + key().slice(0, 12);
+  const other = path + '?id=d' + key().slice(0, 12);
+  const entry = (s) => ({ n: 'Summary test', s, c: 1, k: s * 10 + 1, ts: 0 });
+
+  const before = await send(mine);
+  assert.equal(before.me, null);
+  assert.equal(await send(mine, 'PUT', null, entry(0)), 'ok');
+  assert.equal((await send(other)).n, before.n + 1);
+  assert.equal(await send(mine, 'PUT', null, entry(10000)), 'dup');
+
+  for (let i = 0; i < 105; i++) {
+    const player = path + '?id=d' + key().slice(0, 12);
+    await send(player, 'PUT', null, entry(i + 1));
+  }
+  const view = await send(mine + '&rankLimit=100');
+  assert.equal(view.n, before.n + 106);
+  assert.equal(view.list.length, 10);
+  assert.equal(view.me.s, 0);
+  assert.equal(view.above, 100);
+  assert.ok((await send(mine)).above >= 105);
+
+  const anonymous = await send(other + '&rankLimit=100');
+  assert.deepEqual(anonymous.list, view.list);
+  assert.equal(anonymous.n, view.n);
+  assert.equal(anonymous.me, null);
+  assert.equal(anonymous.above, 0);
+  assert.equal(await send(other, 'PUT', null, entry(10000)), 'ok');
+  const after = await send(other);
+  assert.equal(after.n, view.n + 1);
+  assert.equal(after.list[0].id, new URLSearchParams(other.split('?')[1]).get('id'));
+});
+
 test(
   'auto pong, overlapping reconnect, and exactly one host transfer with scores intact',
   { timeout: 29000 },

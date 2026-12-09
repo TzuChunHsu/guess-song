@@ -79,5 +79,18 @@ with sync_playwright() as p:
     g.wait_for_function("document.querySelector('#home-daily-board').innerText.includes('今日排行榜')")
     assert '暫時讀不到' not in g.inner_text('#home-daily-board')
     print('PASS daily leaderboard UI')
+    g.context.grant_permissions(['clipboard-read','clipboard-write'])
+    g.click('#btn-share-setup')
+    link = g.evaluate('navigator.clipboard.readText()').split()[-1]
+    assert 'daily' in link and 'cf=http%3A%2F%2F127.0.0.1%3A8787' in link, link
+    g.goto(link)
+    g.wait_for_function("document.querySelector('.mode[data-mode=daily]').getAttribute('aria-checked')==='true'")
+    g.wait_for_function("document.querySelector('#home-daily-board').innerText.includes('今日排行榜')")
+    g.click('.mode[data-mode="classic"]')
+    g.click('#btn-share-setup')
+    game_link = g.evaluate('navigator.clipboard.readText()').split()[-1]
+    assert 'cf=http%3A%2F%2F127.0.0.1%3A8787' in game_link, game_link
+    assert 'daily' not in game_link, game_link
+    print('PASS daily and classic share URLs keep the preview Worker')
     assert not errors and not firebase, (errors,firebase)
     browser.close()

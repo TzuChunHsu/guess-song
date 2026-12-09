@@ -538,14 +538,42 @@ const score = z
     ts: z.unknown(),
   })
   .refine((e) => e.k === e.s * 10 + e.c);
+const BOARD_SUMMARY_TTL = 30000;
+const DISPLAY_RANK_LIMIT = 100;
+
 export class Board extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec(
-      'CREATE TABLE IF NOT EXISTS scores (id TEXT PRIMARY KEY, n TEXT, s INTEGER, c INTEGER, g TEXT, k INTEGER, ts INTEGER)',
-    );
-    this.sql.exec('CREATE INDEX IF NOT EXISTS ranking ON scores(k DESC, ts, id)');
+    ctx.storage.transactionSync(() => {
+      this.sql.exec(
+        'CREATE TABLE IF NOT EXISTS scores (id TEXT PRIMARY KEY, n TEXT, s INTEGER, c INTEGER, g TEXT, k INTEGER, ts INTEGER)',
+      );
+      this.sql.exec('CREATE INDEX IF NOT EXISTS ranking ON scores(k DESC, ts, id)');
+      this.sql.exec(
+        'CREATE TABLE IF NOT EXISTS board_summary (id INTEGER PRIMARY KEY CHECK (id = 1), n INTEGER NOT NULL)',
+      );
+      // Existing daily objects need one count to seed their total. Subsequent activations read
+      // the singleton row. The trigger keeps the total consistent even through a Worker rollback.
+      if (!this.sql.exec('SELECT 1 FROM board_summary WHERE id = 1').toArray().length)
+        this.sql.exec('INSERT INTO board_summary (id, n) SELECT 1, COUNT(*) FROM scores');
+      this.sql.exec(`
+        CREATE TRIGGER IF NOT EXISTS scores_increment_total AFTER INSERT ON scores
+        BEGIN
+          UPDATE board_summary SET n = n + 1 WHERE id = 1;
+        END
+      `);
+    });
+  }
+  getSummary() {
+    const now = Date.now();
+    if (!this.summary || now >= this.summaryExpires) {
+      const list = this.sql.exec('SELECT * FROM scores ORDER BY k DESC,ts,id LIMIT 10').toArray();
+      const { n } = this.sql.exec('SELECT n FROM board_summary WHERE id = 1').one();
+      this.summary = { list, n };
+      this.summaryExpires = now + BOARD_SUMMARY_TTL;
+    }
+    return this.summary;
   }
   async fetch(req) {
     const url = new URL(req.url),
@@ -566,15 +594,26 @@ export class Board extends DurableObject {
         k,
         Date.now(),
       );
+      if (added.length) this.summary = null;
       return json(added.length ? 'ok' : 'dup');
     }
     if (req.method !== 'GET') return fail(405);
-    const list = query('SELECT * FROM scores ORDER BY k DESC,ts,id LIMIT 10');
-    const n = query('SELECT COUNT(*) AS n FROM scores')[0].n;
+    const { list, n } = this.getSummary();
     const me = list.some((e) => e.id === id)
       ? null
       : query('SELECT * FROM scores WHERE id=?', id)[0] || null;
-    const above = me ? query('SELECT COUNT(*) AS n FROM scores WHERE k>?', me.k)[0].n : 0;
+    let above = 0;
+    if (me) {
+      // The game displays 100+ from this threshold. Older clients can still request an exact rank.
+      above =
+        url.searchParams.get('rankLimit') === String(DISPLAY_RANK_LIMIT)
+          ? query(
+              'SELECT COUNT(*) AS n FROM (SELECT 1 FROM scores WHERE k>? LIMIT ?)',
+              me.k,
+              DISPLAY_RANK_LIMIT,
+            )[0].n
+          : query('SELECT COUNT(*) AS n FROM scores WHERE k>?', me.k)[0].n;
+    }
     return json({ list, n, me, above });
   }
 }
