@@ -2286,7 +2286,7 @@ $('#link-undo').addEventListener('click', () => {
 /* share what's picked right now: the link opens the game with the same theme / singer / languages and rules */
 $('#btn-share-setup').addEventListener('click', async () => {
   const why = settings.mode !== 'daily' && pickProblem(); if (why) return nudgePick(why);
-  const url = siteUrl() + setupQuery(curSetup());
+  const url = gameLink(curSetup());
   const text = settings.mode === 'daily' ? '🎵 耳熟能詳 每日挑戰：今天的 5 首換你來猜 👉' : `🎵 耳熟能詳 猜歌挑戰：${selLabel(selNow())}，換你來猜 👉`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches){
     try { await navigator.share({ title: '耳熟能詳', text, url }); return; } catch(e){ if (e && e.name === 'AbortError') return; }
@@ -3245,7 +3245,13 @@ $('#res-list').addEventListener('click', e => {
 /* ---- share: a picture of the result (score, grid, game link + QR code), or the same as text ---- */
 const SITE_URL = 'https://songla.codegi.org/';                // GitHub Pages is off: links and the share picture must not point there
 function siteUrl(){ const u = location.href.split(/[?#]/)[0]; return /^https:\/\//.test(u) ? u : SITE_URL; }
-function shareUrl(g){ return siteUrl() + setupQuery(gameSetup(g)); }      // the friend gets the same theme, singer or languages and the same rules
+/* a local test on a local Worker (?cf=) keeps it in the links it shares; every real site needs nothing */
+function gameLink(setup){
+  const query = setupQuery(setup);
+  if (!cfBase || cfOverride === null) return siteUrl() + query;
+  return location.origin + location.pathname + query + (query ? '&' : '?') + 'cf=' + encodeURIComponent(cfParam);
+}
+function shareUrl(g){ return gameLink(gameSetup(g)); }      // the friend gets the same theme, singer or languages and the same rules
 function shareText(g){
   const f = g.mpFinal;
   if (f){

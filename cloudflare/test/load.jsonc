@@ -1,0 +1,31 @@
+// local load tests only: the staging config without the per-address rate limiter
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "guess-song-cf-preview",
+  "main": "../worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "keep_vars": true, // inherited by the environments below
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.05,
+    "logs": { "enabled": true, "invocation_logs": false },
+  },
+  "assets": { "directory": "../public" },
+  "vars": {
+    "SERVICE_NAME": "guess-song-cf-preview",
+    "ALLOWED_ORIGINS": "https://cloudflare-migration.songla.pages.dev,https://cloudflare-preview.songla.pages.dev",
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "BOARDS", "class_name": "Board" },
+      { "name": "REGISTRY", "class_name": "Registry" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room", "Board"] },
+    { "tag": "v2", "new_sqlite_classes": ["Registry"] },
+  ]
+}
