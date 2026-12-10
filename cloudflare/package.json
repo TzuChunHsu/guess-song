@@ -1,0 +1,17 @@
+{
+  "name": "guess-song-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.js",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js",
+    "usage:baseline": "node scripts/usage-baseline.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.0"
+  },
+  "dependencies": {
+    "zod": "4.1.12"
+  }
+}

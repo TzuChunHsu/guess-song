@@ -1,0 +1,83 @@
+// 耳熟能詳's battle rooms and daily leaderboard. One code base, three Workers, each with its own Durable
+// Objects (its own rooms and boards; nothing is shared between Workers):
+//   npx wrangler deploy                    → guess-song-cf-preview  (staging, the top level below)
+//   npx wrangler deploy --env production   → guess-song-production
+//   npx wrangler deploy --env event        → guess-song-event
+// MAX_ROOM_PLAYERS, MAX_ACTIVE_ROOMS and EMPTY_ROOM_TTL_SECONDS live in each Worker's dashboard
+// (Settings → Variables and Secrets) and are deliberately not set here: keep_vars stops a deploy from
+// removing them. Bindings, vars and migrations are not inherited by environments, so each one lists its own.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "guess-song-cf-preview",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "keep_vars": true, // inherited by the environments below
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.05,
+    "logs": { "enabled": true, "invocation_logs": false },
+  },
+  "assets": { "directory": "./public" },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "731604", "simple": { "limit": 300, "period": 60 } }],
+  "vars": {
+    "SERVICE_NAME": "guess-song-cf-preview",
+    "ALLOWED_ORIGINS": "https://*.songla.pages.dev",
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "BOARDS", "class_name": "Board" },
+      { "name": "REGISTRY", "class_name": "Registry" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room", "Board"] },
+    { "tag": "v2", "new_sqlite_classes": ["Registry"] },
+  ],
+  "env": {
+    "production": {
+      "name": "guess-song-production",
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      // per address a minute; a family or a school shares one address
+      "ratelimits": [{ "name": "LIMIT", "namespace_id": "731605", "simple": { "limit": 600, "period": 60 } }],
+      "vars": {
+        "SERVICE_NAME": "guess-song-production",
+        "ALLOWED_ORIGINS": "https://songla.codegi.org,https://songla.pages.dev",
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ROOMS", "class_name": "Room" },
+          { "name": "BOARDS", "class_name": "Board" },
+          { "name": "REGISTRY", "class_name": "Registry" },
+        ],
+      },
+      "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["Room", "Board"] },
+        { "tag": "v2", "new_sqlite_classes": ["Registry"] },
+      ],
+    },
+    "event": {
+      "name": "guess-song-event",
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      // an event venue puts every player behind one Wi-Fi address: 5 rooms × 30 players need room to breathe
+      "ratelimits": [{ "name": "LIMIT", "namespace_id": "731606", "simple": { "limit": 3000, "period": 60 } }],
+      "vars": {
+        "SERVICE_NAME": "guess-song-event",
+        "ALLOWED_ORIGINS": "https://songla-event.pages.dev,https://*.songla-event.pages.dev",
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ROOMS", "class_name": "Room" },
+          { "name": "BOARDS", "class_name": "Board" },
+          { "name": "REGISTRY", "class_name": "Registry" },
+        ],
+      },
+      "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["Room", "Board"] },
+        { "tag": "v2", "new_sqlite_classes": ["Registry"] },
+      ],
+    },
+  },
+}

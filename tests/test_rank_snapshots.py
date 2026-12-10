@@ -58,7 +58,7 @@ class RankSnapshotsTest(unittest.TestCase):
             self.assertEqual(read.call_count, 3)
 
     def test_taiwan_cutoff_is_fixed_when_the_runner_is_delayed(self):
-        with patch.object(exporter, "publish") as publish:
+        with patch.object(exporter, "publish") as publish, patch.object(exporter, "prune"):
             before = datetime(2026, 12, 10, 0, 14, tzinfo=exporter.TAIPEI)
             exporter.export("db", before, Path("rankings"))
             self.assertEqual([call.args[3] for call in publish.call_args_list], ["provisional"])
@@ -68,3 +68,13 @@ class RankSnapshotsTest(unittest.TestCase):
             yesterday, today = [call.args for call in publish.call_args_list]
             self.assertEqual(yesterday[1:4], (date(2026, 12, 9), before.replace(minute=15), "final"))
             self.assertEqual(today[1:4], (date(2026, 12, 10), delayed, "provisional"))
+
+
+class PruneTest(unittest.TestCase):
+    def test_snapshots_older_than_seven_days_are_removed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            for day in ("20261202", "20261203", "20261209", "20261210", "notes"):
+                (output / f"{day}.json").write_text("{}")
+            exporter.prune(date(2026, 12, 10), output)
+            self.assertEqual(sorted(p.stem for p in output.glob("*.json")), ["20261203", "20261209", "20261210", "notes"])

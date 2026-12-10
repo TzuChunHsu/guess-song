@@ -16,6 +16,17 @@ shutil.copy(GAME, site / "index.html")
 srv = FF.start(str(site))
 BASE = f"http://127.0.0.1:{srv.server_address[1]}"
 URL = f"{BASE}/index.html?fb={BASE}&debug"
+# ERG_CF=http://127.0.0.1:8787: the same game on a local Cloudflare Worker (cloudflare/README.md) instead of
+# the stand-in Firebase; the few checks that reach into the stand-in database read the Worker instead
+CF = os.environ.get("ERG_CF", "").rstrip("/")
+if CF: URL = f"{BASE}/index.html?cf={CF}&debug"
+def room_write(r, code, sub=""):
+    """a write to the room (or to one of its paths), on either backend"""
+    if CF: return r.url.split("?")[0].endswith(f"/api/rooms/{code}" + (f"/{sub}" if sub else ""))
+    return f"/rooms/{code}{'/' + sub if sub else ''}.json?print=silent" in r.url
+def cf_room(code):
+    import urllib.request
+    with urllib.request.urlopen(f"{CF}/api/rooms/{code}", timeout=10) as r: return json.loads(r.read() or b"null")
 results = []
 LOCKED = []
 def check(name, ok, info=""):
@@ -25,6 +36,7 @@ def player(b, url=URL):
     c = b.new_context(viewport={"width": 390, "height": 844})
     c.route("https://itunes.apple.com/**", apple); c.route("https://api.deezer.com/**", deezer)
     c.route(re.compile(r"https://(audio|dz)\.mock/.*"), media); c.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
+    if CF: c.add_init_script("window.__socks=[];window.WebSocket=class extends WebSocket{constructor(...a){super(...a);window.__socks.push(this)}}")
     pg = c.new_page(); pg.on("pageerror", lambda e: errors.append(str(e))); pg.goto(url); open_more(pg)
     return c, pg
 
@@ -120,10 +132,10 @@ with sync_playwright() as p:
     A.wait_for_function("__erg.G && __erg.G.queue.length >= 2", timeout=60000)
     check("host prepares songs while everyone waits in the lobby", True)
     t_start = time.time()
-    with A.expect_response(lambda r: f"/rooms/{code}/q/n0.json?print=silent" in r.url and r.request.method == "PUT") as question:
-        with A.expect_response(lambda r: f"/rooms/{code}.json?print=silent" in r.url and r.request.method == "PATCH" and r.request.post_data_json.get("st") == "play") as start:
+    with A.expect_response(lambda r: room_write(r, code, "q/n0") and r.request.method == "PUT") as question:
+        with A.expect_response(lambda r: room_write(r, code) and r.request.method == "PATCH" and r.request.post_data_json.get("st") == "play") as start:
             A.click("#lb-start")
-    check("room updates and question uploads succeed with empty response bodies", start.value.status == question.value.status == 204)
+    check("room updates and question uploads succeed" + ("" if CF else " with empty response bodies"), start.value.status == question.value.status == (200 if CF else 204))
     for pg in (A, B, C): pg.wait_for_selector("#game.active", timeout=20000)
     check("everyone moves to the game", True)
     A.wait_for_function("__erg.mp.room.at", timeout=60000)
@@ -141,10 +153,11 @@ with sync_playwright() as p:
         A.click("#record"); time.sleep(.2)
         check("record can't be played before the countdown ends", A.locator("#options.locked").count() == 1)
     aid = A.evaluate("__erg.mp.pid")
-    with A.expect_response(lambda r: f"/rooms/{code}.json?print=silent" in r.url and r.request.method == "PATCH" and f"a/n0/{aid}" in r.request.post_data_json) as answer:
+    with A.expect_response(lambda r: room_write(r, code) and r.request.method == "PATCH" and f"a/n0/{aid}" in r.request.post_data_json) as answer:
         play_round([A, B, C], ["right", "right", "wrong"], 0)
     body = answer.value.request.post_data_json
-    check("answer updates the heartbeat in one silent write without sending a nickname", answer.value.status == 204 and body.get(f"p/{aid}/hb") == {".sv": "timestamp"} and f"p/{aid}/n" not in body)
+    if CF: check("answer is one write, with no heartbeat or nickname (the Worker keeps presence)", answer.value.status == 200 and f"p/{aid}/hb" not in body and f"p/{aid}/n" not in body, body)
+    else: check("answer updates the heartbeat in one silent write without sending a nickname", answer.value.status == 204 and body.get(f"p/{aid}/hb") == {".sv": "timestamp"} and f"p/{aid}/n" not in body)
     s1 = {n: v["s"] for n, v in scores(A).items()}
     check("song 1: fastest right answer gets the +200 bonus", s1["阿明"] > s1["小美"] >= 500 and s1["阿明"] >= 900, s1)
     check("song 1: wrong answer scores 0", s1["阿明2"] == 0)
@@ -199,7 +212,9 @@ with sync_playwright() as p:
     check("hard: wrong guess can't go below 0", sc["阿明2"]["s"] == 0, sc)
     # network blip during song 2: every live stream drops and has to reconnect
     for pg in (B, C): pg.wait_for_function("__erg.mp.room && +__erg.mp.room.cur === 1 && __erg.mp.room.at", timeout=60000)
-    FF.drop_streams()
+    if CF:
+        for pg in (B, C): pg.evaluate("window.__socks.forEach(s => s.close())")
+    else: FF.drop_streams()
     play_round([B, C], ["right", "right"], 1)
     check("network blip: the song still finishes on both devices", True)
     # a friend joins in the middle of the game
@@ -244,10 +259,13 @@ with sync_playwright() as p:
     eid = E.evaluate("__erg.mp.pid")
     path = ["rooms", code, "p", eid, "hb"]
     stale = int(time.time() * 1000) - 32000
-    with FF.LOCK:
-        FF.set_at(path, stale)
-        FF.notify(path)
-    C.wait_for_function("([id, hb]) => __erg.mp.room.p[id].hb === hb", arg=[eid, stale], timeout=10000)
+    if CF:      # the Worker itself sees E's socket close and says E is gone
+        C.wait_for_function("id => !__erg.mp.room.online.includes(id)", arg=eid, timeout=40000)
+    else:
+        with FF.LOCK:
+            FF.set_at(path, stale)
+            FF.notify(path)
+        C.wait_for_function("([id, hb]) => __erg.mp.room.p[id].hb === hb", arg=[eid, stale], timeout=10000)
     C.click("#lb-start"); C.wait_for_selector("#game.active", timeout=15000)
     C.wait_for_function("id => __erg.mp.room.st === 'play' && !__erg.mp.room.p[id]", arg=eid, timeout=15000)
     check("scores remain visible after the host starts a new game", E.locator("#result").is_visible() and E.inner_text("#res-board") == final_board)
@@ -259,8 +277,8 @@ with sync_playwright() as p:
     for pg in (E, C):
         pg.click("#btn-quit"); pg.click("#modal-actions button.primary"); pg.wait_for_selector("#home.active", timeout=10000)
     time.sleep(1)
-    check("room deleted when the last player leaves", FF.get_at(["rooms", code]) is None)
-    check("nothing written outside rooms/", all(path.startswith("rooms/") for m, path in FF.LOG if m != "GET"))
+    check("room deleted when the last player leaves", (cf_room(code) if CF else FF.get_at(["rooms", code])) is None)
+    if not CF: check("nothing written outside rooms/", all(path.startswith("rooms/") for m, path in FF.LOG if m != "GET"))
     check("a pick stays hidden until the song ends", bool(LOCKED) and all(LOCKED), LOCKED)
     check("page errors: none", not errors, errors[:3])
     b.close()

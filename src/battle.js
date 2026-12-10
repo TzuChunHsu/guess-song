@@ -17,8 +17,120 @@
      correct = 500 + up to 500 for speed (× 0.6 / × 0.35 after listening longer), +100 per song in a row
      (up to +300), fastest correct answer of the song +200, the last song counts double,
      hard mode costs 200 for a wrong answer; ties go to more correct answers, then the faster total time. */
+/* ---- Cloudflare (cloudflare/ in the repository) ----
+   Each site talks to its own backend and never falls back to another one; an address not listed here
+   gets no online backend at all (battles and the daily board are off, solo play works):
+     songla-event.pages.dev and its deployments (*.songla-event.pages.dev)  → guess-song-event
+     any branch or deployment of songla (*.songla.pages.dev)                → guess-song-cf-preview
+     songla.codegi.org, songla.pages.dev            → guess-song-production once CF_PRODUCTION is true,
+                                                      Firebase until then
+     localhost / 127.0.0.1 / a file   → ?cf=http://127.0.0.1:8787 for a local Worker, else Firebase (tests)
+   A new address for the event (a custom domain) has to be added here first.
+   A room is followed over a WebSocket that carries the room once and then only its changes; the Worker
+   answers its pings itself and keeps who is online, so there are no heartbeat writes. */
+const CF_PRODUCTION = false;
+const CF_WORKERS = {
+  production: 'https://guess-song-production.xuzijun0201.workers.dev',
+  event: 'https://guess-song-event.xuzijun0201.workers.dev',
+  staging: 'https://guess-song-cf-preview.xuzijun0201.workers.dev'
+};
+const cfHost = location.hostname, cfOverride = new URLSearchParams(location.search).get('cf');
+const cfLocal = ['localhost', '127.0.0.1', ''].includes(cfHost);
+// one label in front of the Pages project, as the Workers' ALLOWED_ORIGINS (cloudflare/origins.js) allow it
+const cfSub = project => new RegExp(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.${project.replace(/\./g, '\\.')}$`).test(cfHost);
+const cfSite = location.protocol === 'https:' && !location.port && (cfHost === 'songla-event.pages.dev' || cfSub('songla-event.pages.dev')) ? 'event'
+  : location.protocol === 'https:' && !location.port && cfSub('songla.pages.dev') ? 'staging'
+  : cfHost === 'songla.codegi.org' || cfHost === 'songla.pages.dev' ? 'production'
+  : cfLocal ? 'local' : 'none';
+const cfParam = cfSite === 'event' ? CF_WORKERS.event
+  : cfSite === 'staging' ? CF_WORKERS.staging
+  : cfSite === 'production' ? (CF_PRODUCTION ? CF_WORKERS.production : null)
+  : cfSite === 'local' && cfOverride !== null && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(cfOverride) ? cfOverride
+  : null;
+const cfEnabled = cfParam !== null;
+const cfBase = cfEnabled ? cfParam + '/api' : '';
+let cfRoomMax = 12;                                  // players a room takes (with the host); a Worker says its own
+/* the player this tab signs as: the id mpPid() last stored (calling mpPid() without a room could issue a
+   new one in a tab that still holds an older-format id, and the Worker would see a different player) */
+function cfPlayer(){
+  try { const id = sessionStorage.getItem('erg_mp_pid'); if (/^u[a-z0-9]{6,16}$/.test(id || '')) return id; } catch(e){}
+  return mp.pid || mpPid();
+}
+function cfToken(){
+  const key = 'cf_session_' + cfBase + '_' + cfPlayer();
+  let token = null;
+  try { token = sessionStorage.getItem(key); } catch(e){}
+  if (!token){
+    token = crypto.randomUUID().replaceAll('-', '');
+    try { sessionStorage.setItem(key, token); } catch(e){}
+  }
+  return token;
+}
+async function cfRequest(method, path, value, signal){
+  const init = { method, cache: 'no-store', signal: signal || AbortSignal.timeout(10000) };
+  if (method !== 'GET' && path.startsWith('rooms/')) init.headers = { 'X-Player': cfPlayer(), 'X-Session': cfToken() };
+  if (value !== undefined) init.body = JSON.stringify(value);
+  const start = Date.now();
+  const r = await fetch(cfBase + '/' + path, init);
+  if (!r.ok){
+    const err = new Error('http ' + r.status);
+    try { const b = await r.json(); err.code = b && b.error; if (b && +b.max) err.max = +b.max; } catch(e){}
+    throw err;
+  }
+  const time = r.headers.get('X-Server-Time');
+  if (time && path.startsWith('rooms/')) clockSample(start, Date.now(), Number(time));
+  return r.json();
+}
+function cfListen(path, onData, onState){
+  let ws, tree, retry, timeout, pingTimer, lastSeen, stopped = false, delay = 500, synced = false;
+  function connect(){
+    if (stopped) return;
+    const started = Date.now();
+    const socket = ws = new WebSocket(cfBase.replace(/^http/, 'ws') + '/' + path + '/ws?presence=1', ['songla', cfPlayer(), cfToken()]);
+    function reconnect(){
+      if (stopped || ws !== socket) return;
+      ws = null;
+      clearTimeout(timeout);
+      clearInterval(pingTimer);
+      synced = false; onState('error');
+      socket.close();
+      retry = setTimeout(connect, delay + Math.random() * 250);
+      delay = Math.min(delay * 2, 15000);
+    }
+    socket.onclose = socket.onerror = reconnect;
+    timeout = setTimeout(reconnect, 9000);
+    socket.onmessage = e => {
+      if (stopped || ws !== socket) return;
+      lastSeen = Date.now();
+      if (e.data === 'pong') return;
+      const event = JSON.parse(e.data);
+      if ('room' in event){
+        tree = event.room;
+        clearTimeout(timeout);
+        clearInterval(pingTimer);
+        if (tree && +tree.max) cfRoomMax = +tree.max;
+        clockSample(started, Date.now(), event.now);
+        // the Worker answers 'ping' itself (no code runs, nothing is written or sent to the others)
+        pingTimer = setInterval(() => {
+          if (socket.readyState !== WebSocket.OPEN || Date.now() - lastSeen > 24000) reconnect();
+          else socket.send('ping');
+        }, 8000);
+        synced = true; delay = 500; onState('open');
+      } else if (synced && tree){
+        for (const [key, v] of Object.entries(event.patch || {})) tree = treeSet(tree, key, v);
+        if (Array.isArray(event.online)) tree.online = event.online;
+      } else return;
+      onData(tree);
+    };
+  }
+  connect();
+  return {
+    close(){ stopped = true; clearTimeout(timeout); clearTimeout(retry); clearInterval(pingTimer); ws?.close(); },
+    polling: () => false
+  };
+}
 const FB_DEFAULT = 'https://guess-song-f9971-default-rtdb.firebaseio.com';   // the Firebase Realtime Database URL, e.g. https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app
-const FB = (() => {
+const FB = cfEnabled ? cfBase : cfSite !== 'production' && cfSite !== 'local' ? '' : (() => {
   const ok = u => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(u);
   let q = ''; try { q = new URLSearchParams(location.search).get('fb') || ''; } catch(e){}
   return [q, FB_DEFAULT].map(u => String(u || '').trim().replace(/\/+$/, '')).find(ok) || '';
@@ -27,6 +139,7 @@ const SV_TS = { '.sv': 'timestamp' };
 const fb = {
   url: (p, q) => FB + '/' + p + '.json' + (q ? '?' + Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&') : ''),
   async req(method, p, body, q, signal){
+    if (cfEnabled) return cfRequest(method, p, body, signal);
     const init = { method, cache: 'no-store', signal };
     if (body !== undefined) init.body = JSON.stringify(body);
     const r = await fetch(fb.url(p, q), init);
@@ -82,6 +195,7 @@ function treeSet(root, path, val){
 const FB_POLL_MAX = 30000;                         // slowest poll after failures in a row
 const FB_PROBE = 60000, FB_PROBE_MAX = 300000;     // how soon a polling page tries the stream again (doubling up to 5 min)
 function fbListen(path, onData, onState, opts = {}){
+  if (cfEnabled) return cfListen(path, onData, onState);
   let tree = null, es = null, closed = false, got = false, fails = 0, watchdog = 0;
   const probeFirst = +opts.probeMs || FB_PROBE;
   let polling = false, pollTimer = 0, pollFails = 0, probeTimer = 0, probeWait = probeFirst;
@@ -171,8 +285,9 @@ const MP_LEAD = 3000;          // countdown before a song starts
 const MP_GRACE = 7000;         // extra time on top of the time limit for slow loaders
 const MP_HOLD = 5000;          // how long the answer and scores stay up before the next song
 const MP_AHEAD = 3;            // questions the host keeps written ahead of the current one (incl. it)
-const MP_ROOM_LIMIT = 12;
-const MP_ROOM_FULL = `這個房間已滿（最多 ${MP_ROOM_LIMIT} 人，包含房主）`;
+const MP_ROOM_LIMIT = 12;                          // Firebase rooms; a Cloudflare Worker sets cfRoomMax from its dashboard
+const MP_ROOM_FULL = 'room full';
+const mpFullText = () => `這個房間已滿（最多 ${cfEnabled ? cfRoomMax : MP_ROOM_LIMIT} 人，包含房主）`;
 const MP_HEARTBEAT = { modern: 10000, legacy: 4000, clock: 30000 };
 const MP_PRESENCE = { modern: { player: 30000, host: 35000 }, legacy: { player: 15000, host: 20000 } };
 // Old pages generate nine characters after "u" and still accept this longer ID.
@@ -222,7 +337,7 @@ function mpName(input = $('#mp-name'), report = toast){
 }
 function mpLink(code){
   const u = new URL(location.href);
-  [...u.searchParams.keys()].filter(k => k !== 'fb' && k !== 'debug').forEach(k => u.searchParams.delete(k));
+  [...u.searchParams.keys()].filter(k => k !== 'fb' && k !== 'cf' && k !== 'debug').forEach(k => u.searchParams.delete(k));
   if (code) u.searchParams.set('room', code);
   u.hash = '';
   return u.toString();
@@ -307,7 +422,9 @@ function mpBusy(on){
 }
 function mpPlayers(room){ return Object.entries((room && room.p) || {}).filter(([, p]) => p && typeof p === 'object').map(([id, p]) => Object.assign({ id }, p)); }
 const mpPlayerStale = room => MP_PRESENCE[mpPresenceMode(room)].player;
-function mpActive(room, now){ const stale = mpPlayerStale(room); return mpPlayers(room).filter(p => now - (+p.hb || 0) < stale); }
+/* who is in the room right now: a Cloudflare room says so itself (room.online), a Firebase room by heartbeats */
+const mpPlayerActive = (room, p, now) => Array.isArray(room.online) ? room.online.includes(p.id) : now - (+p.hb || 0) < mpPlayerStale(room);
+function mpActive(room, now){ return mpPlayers(room).filter(p => mpPlayerActive(room, p, now)); }
 /* the TV host's screen stays on during a party */
 let mpWake = null;
 async function mpKeepAwake(on){
@@ -357,7 +474,7 @@ async function mpCreate(){
     const room = await fb.put(`rooms/${code}`, Object.assign({ v: 2, bv: BANK_VER, host: pid, ts: SV_TS, st: 'lobby', cfg: mpCfgFromSettings(), p: { [pid]: { n: name, j: SV_TS, hb: SV_TS, s: 0, c: 0 } } }, named ? { nm: rn } : {}));
     clockSample(t0, Date.now(), room && room.ts);
     mpEnter(code, pid);
-  } catch(e){ toast('建立房間失敗，請確認網路後再試'); }
+  } catch(e){ toast(e.code === 'too_many_rooms' ? '現在開著的房間太多了，請稍後再試，或加入朋友的房間' : '建立房間失敗，請確認網路後再試'); }
   finally { mpBusy(false); }
 }
 async function mpJoin(raw, input = $('#mp-name'), report = toast){
@@ -385,12 +502,13 @@ async function mpJoin(raw, input = $('#mp-name'), report = toast){
       toast(`房間裡已經有人叫這個名字，你改叫「${player.n}」`);
     }
     mpEnter(code, pid);
-  } catch(e){ report(e.message === MP_ROOM_FULL ? MP_ROOM_FULL : '加入失敗，請確認網路後再試'); }
+  } catch(e){ report(e.message === MP_ROOM_FULL ? mpFullText() : '加入失敗，請確認網路後再試'); }
   finally { mpBusy(false); }
 }
 /* Compare-and-set the small roster so simultaneous visitors cannot claim the same last place.
    Existing players keep their place and scores, even in a full room. */
 async function mpAdmit(code, room, name, pid, session){
+  if (cfEnabled) return cfAdmit(code, room, name, pid, session);
   const path = `rooms/${code}/p`;
   for (let attempt = 0; attempt <= MP_ROOM_LIMIT; attempt++){
     const { data: p, etag } = await fb.getVersion(path);
@@ -419,6 +537,24 @@ async function mpAdmit(code, room, name, pid, session){
     return { pid, player };
   }
   throw new Error('roster busy');
+}
+/* Cloudflare: the Worker admits a player (one write; it keeps the room under its player limit) */
+async function cfAdmit(code, room, name, pid, session){
+  pid ||= mpPid(code, room);
+  const me = room.p && room.p[pid];
+  let nick = session && me?.n ? me.n : name;
+  const online = Array.isArray(room.online) ? room.online : mpPlayers(room).filter(p => +p.hb > 0).map(p => p.id);
+  const taken = new Set(mpPlayers(room).filter(o => o.id !== pid && online.includes(o.id)).map(o => String(o.n || '').toLowerCase()));
+  for (let suffix = 2; taken.has(nick.toLowerCase()); suffix++) nick = name + suffix;
+  try {
+    const player = await fb.patch(`rooms/${code}/p/${pid}`, { n: nick });
+    if (+room.max) cfRoomMax = +room.max;
+    return { pid, player };
+  } catch(e){
+    if (e.code === 'room_full'){ if (e.max) cfRoomMax = e.max; throw new Error(MP_ROOM_FULL); }
+    if (e.message === 'http 404') throw new Error('room closed');
+    throw e;
+  }
 }
 function mpEnter(code, pid){
   mpStop(false);
@@ -467,6 +603,7 @@ async function mpLeave(){
   let room = mp.room;
   mpStop(true);
   if (!code || !room) return;
+  if (cfEnabled){ try { await fb.del(`rooms/${code}/p/${pid}`); } catch(e){} return; }   // the Worker passes the host on, or closes the room
   try {
     if (paused){
       room = await mpRoomLite(`rooms/${code}`);
@@ -531,7 +668,7 @@ function mpTick(){
   const why = mpPauseDue(Date.now());
   if (why) return mpPause(why);
   const t = performance.now();
-  if (t - mp.hbAt >= MP_HEARTBEAT[mpPresenceMode(mp.room)] || t - mp.clockAt >= MP_HEARTBEAT.clock) mpHeartbeat();
+  if (!cfEnabled && (t - mp.hbAt >= MP_HEARTBEAT[mpPresenceMode(mp.room)] || t - mp.clockAt >= MP_HEARTBEAT.clock)) mpHeartbeat();
   const now = srvNow();
   mpMaybeTakeOver(now);
   mpRender();
@@ -556,6 +693,7 @@ const MP_LISTEN = { pollMs: () => mp.room && mp.room.st === 'play' ? 2000 : 4000
 const ROOM_MID = { orderBy: '"$key"', startAt: '"at"', endAt: '"p"' };     // everything between the answers and the questions
 const ROOM_END = { orderBy: '"$key"', startAt: '"r"' };                    // st, ts, v
 async function mpRoomLite(path, includePlayers = true){
+  if (cfEnabled) return fb.get(path);                   // the Worker leaves the questions and answers out itself
   const [mid, end] = await Promise.all([fb.get(path, includePlayers ? ROOM_MID : { ...ROOM_MID, endAt: '"o"' }), fb.get(path, ROOM_END)]);
   return mid || end ? Object.assign({}, mid, end) : null;
 }
@@ -637,6 +775,15 @@ function mpResume(){
       const room = await mpRoomLite(`rooms/${code}`, false);
       if (mp.session !== session) return;
       if (!room?.host) return mpGone('房主已經關閉了這個房間。');
+      if (cfEnabled){                                   // take the place back (the Worker keeps it while the room lives)
+        await cfAdmit(code, room, store.get('mpName', '') || '玩家', pid, session);
+        if (mp.session !== session) return;
+        mp.paused = '';
+        mpSeen.input = Date.now();
+        $('#mp-pause').hidden = true;
+        mpConnect();
+        return room;
+      }
       // Update only the heartbeat if the player still has their place.
       const path = `rooms/${code}/p/${pid}/hb`;
       const { data, etag } = await fb.getVersion(path);
@@ -653,7 +800,7 @@ function mpResume(){
       mpConnect();
       return room;
     } catch(e){
-      if (mp.session === session) toast(e.message === MP_ROOM_FULL ? MP_ROOM_FULL : '房間連線不順，請確認網路後再試');
+      if (mp.session === session) toast(e.message === MP_ROOM_FULL ? mpFullText() : '房間連線不順，請確認網路後再試');
     } finally {
       if (mp.session === session) mp.resuming = null;
     }
@@ -671,7 +818,7 @@ document.addEventListener('visibilitychange', () => {
 }, { capture: true, passive: true }));
 function mpMaybeTakeOver(now){
   const room = mp.room;
-  if (mp.isHost || mp.patching) return;
+  if (Array.isArray(room.online) || mp.isHost || mp.patching) return;   // the Worker hands the room over itself
   const host = room.p && room.p[room.host];
   if (host && now - (+host.hb || 0) < MP_PRESENCE[mpPresenceMode(room)].host) return;
   const act = mpActive(room, now).sort((a, b) => (+a.j || 0) - (+b.j || 0) || (a.id < b.id ? -1 : 1));
@@ -706,7 +853,7 @@ function mpRenderLobby(now){
   $('#lb-code').textContent = mp.code;
   $('#lb-name').hidden = !room.nm;
   $('#lb-name').textContent = room.nm ? `房間名稱「${room.nm}」· 朋友輸入名稱或房號都能加入` : '';
-  $('#lb-count').textContent = `玩家 · ${mpPlaying(room, ps).length} 人${tv && mpWatcher(room, room.host) ? ' ＋ 主持人' : ''} · 上限 ${MP_ROOM_LIMIT} 人`;
+  $('#lb-count').textContent = `玩家 · ${mpPlaying(room, ps).length} 人${tv && mpWatcher(room, room.host) ? ' ＋ 主持人' : ''} · 上限 ${cfEnabled ? cfRoomMax : MP_ROOM_LIMIT} 人`;
   // TV host: a big code and a QR code the others scan from the couch
   $('#lb-tv').hidden = !(tv && mp.isHost);
   if (tv && mp.isHost){
@@ -739,7 +886,7 @@ function mpRankText(){
   const room = mp.room;
   if (!room || !G) return '';
   const now = srvNow();
-  const ps = mpPlaying(room, mpPlayers(room).filter(p => p.id === mp.pid || now - (+p.hb || 0) < mpPlayerStale(room) || +p.s > 0));
+  const ps = mpPlaying(room, mpPlayers(room).filter(p => p.id === mp.pid || mpPlayerActive(room, p, now) || +p.s > 0));
   if (mpWatching()) return `${ps.length} 人作答中`;
   const rank = 1 + ps.filter(p => p.id !== mp.pid && (+p.s || 0) > G.score).length;
   return ps.length > 1 ? `第 ${rank} 名 · ${ps.length} 人` : '';
@@ -967,7 +1114,7 @@ function mpSubmit(a){
   if (+a.k === R.song.id) G.mpTime = (G.mpTime || 0) + (+a.t || 0);
   const upd = { [`a/n${i}/${mp.pid}`]: a, [`p/${mp.pid}/s`]: G.score, [`p/${mp.pid}/c`]: G.correct, [`p/${mp.pid}/tt`]: Math.round((G.mpTime || 0) * 100) / 100 };
   for (const k in upd) treeSet(mp.room, k, upd[k]);
-  const wire = { ...upd, [`p/${pid}/hb`]: SV_TS };
+  const wire = cfEnabled ? upd : { ...upd, [`p/${pid}/hb`]: SV_TS };   // a Cloudflare room needs no heartbeat
   fbTry(() => {
     const sent = performance.now();
     return fb.patchSilent(`rooms/${code}`, wire).then(() => {
@@ -1204,10 +1351,9 @@ async function mpStartGame(){
   const c = room.cfg || {};
   if (poolSel(mpCfgSel(c), +c.y0 || MINY, +c.y1 || MAXY).length < MIN_POOL) return toast('題目太少，多選幾個類別或放寬年代');
   const now = srvNow();
-  const stale = mpPlayerStale(room);
   const upd = { st: 'play', cur: 0, at: null, q: null, a: null, bad: null, ext: null, gk: Date.now().toString(36) + Math.floor(cryptoRnd() * 1e6).toString(36), ts: SV_TS };
   mpPlayers(room).forEach(p => {
-    if (p.id !== mp.pid && now - (+p.hb || 0) > stale) upd[`p/${p.id}`] = null;   // drop players who already left
+    if (p.id !== mp.pid && !mpPlayerActive(room, p, now)) upd[`p/${p.id}`] = null;   // drop players who already left
     else { upd[`p/${p.id}/s`] = 0; upd[`p/${p.id}/c`] = 0; }
   });
   await mpPatchRoom(upd);
@@ -1297,12 +1443,16 @@ let mpChecked = null;
 function mpCheckDb(){
   if (!FB || mpChecked) return;
   mpChecked = 'checking';
-  fetch(fb.url('rooms/ZZZZ'), { cache: 'no-store' }).then(async r => {
-    if (r.ok){ mpChecked = 'ok'; return; }
+  fetch(cfEnabled ? cfParam + '/health' : fb.url('rooms/ZZZZ'), { cache: 'no-store' }).then(async r => {
+    if (r.ok){
+      mpChecked = 'ok';
+      if (cfEnabled){ const h = await r.json().catch(() => null); if (h && +h.maxRoomPlayers) cfRoomMax = +h.maxRoomPlayers; }
+      return;
+    }
     const t = await r.text().catch(() => '');
     mpChecked = 'bad';
     $('#mp-off').hidden = false;
-    $('#mp-off').textContent = /permission/i.test(t) || r.status === 401 ? '線上資料庫拒絕存取：Firebase 的「規則」還沒貼上對戰用的規則，房主請照設定說明貼上後按「發布」。' : `線上資料庫回應錯誤（${r.status}），稍後再試。`;
+    $('#mp-off').textContent = cfEnabled ? `對戰伺服器回應錯誤（${r.status}），稍後再試。` : /permission/i.test(t) || r.status === 401 ? '線上資料庫拒絕存取：Firebase 的「規則」還沒貼上對戰用的規則，房主請照設定說明貼上後按「發布」。' : `線上資料庫回應錯誤（${r.status}），稍後再試。`;
   }).catch(() => { mpChecked = null; $('#mp-off').hidden = false; $('#mp-off').textContent = '連不上線上資料庫，請確認網路後再試。'; });
 }
 $('#mp-join').addEventListener('click', () => { sfx.init(); audioPool.unlock(); mpJoin($('#mp-code').value); });
@@ -1400,8 +1550,16 @@ function dailyEntry(id, e){
   const x = { id, n: [...String(e.n || '')].slice(0, 12).join(''), s: +e.s || 0, c: +e.c || 0, g: [...String(e.g || '')].slice(0, 10).join('') };
   return x.n && x.s >= 0 && x.s <= 20000 ? x : null;                // drop anything no real game can score
 }
+/* Cloudflare: one request answers the top 10, how many played, and this device's entry with how many
+   scored higher (the day's own Durable Object counts them; no 100-row pages, no static snapshot needed) */
+const cfDaily = dk => cfRequest('GET', `daily/${dayKey(dk)}?id=${devId()}`);
 async function dailyFetch(dk){
   const k = dayKey(dk);
+  if (cfEnabled){
+    const b = await cfDaily(dk);
+    const list = (b.list || []).map(e => dailyEntry(e.id, e)).filter(Boolean).sort((a, b) => b.s - a.s || b.c - a.c);
+    return { list, n: Math.max(+b.n || 0, list.length), at: Date.now() };
+  }
   const [top, count] = await Promise.allSettled([
     fb.get(`daily/${k}`, { orderBy: '"k"', limitToLast: DAILY_TOP }),
     fb.get(`dailyN/${k}`)
@@ -1439,15 +1597,8 @@ function dailyHome(){
   const wrap = $('#home-daily-wrap');
   wrap.hidden = settings.mode !== 'daily' || !FB;
   if (!wrap.hidden){
-    const today = todayKey();
-    const date = $('#daily-rank-date');
-    if (!date.disabled && date.max !== today){
-      if (!date.value || date.value === date.max){
-        date.value = today;
-        $('#home-daily-rank-info').hidden = true;
-      }
-      date.max = today;
-    }
+    const today = todayKey(), info = $('#home-daily-rank-info');
+    if (info.dataset.date && info.dataset.date !== today){ info.hidden = true; info.dataset.date = ''; }   // a new day began
     dailyShow($('#home-daily-board'), $('#btn-home-daily-refresh'), today);
   }
 }
@@ -1520,6 +1671,12 @@ async function dailyCheckRank(dk, k, mine){
   const previous = dailyRankQueries.get(dk);
   if (previous?.k === k && performance.now() - previous.at < DAILY_REFRESH_MS) return previous.promise;
   if (dailyRead || dailyRankCheck) return null;
+  if (cfEnabled){
+    const promise = cfDaily(dk).then(b => b.me ? b.above + 1 : null).catch(() => null).finally(() => { dailyRankCheck = null; });
+    dailyRankCheck = promise;
+    dailyRankQueries.set(dk, { k, at: performance.now(), promise });
+    return promise;
+  }
   const promise = fb.get(`daily/${dayKey(dk)}`, { orderBy: '"k"', startAfter: k, limitToFirst: DAILY_RANK_LIMIT }).then(rows => {
     const count = Object.keys(rows || {}).length;
     return count < DAILY_RANK_LIMIT ? count + 1 : null;
@@ -1532,6 +1689,13 @@ async function dailyRankMessage(dk, show){
   const mine = devId();
   const today = dk === todayKey() && dailyTopRank(dk, mine);
   if (today) return dailyLiveResult(dk, today.rank, today.score);
+  if (cfEnabled){                                   // the Worker's board is exact, and closes at 00:15 the next day
+    const b = await cfDaily(dk);
+    const own = b.me || (b.list || []).find(e => e.id === mine);
+    if (!own) return (dk === todayKey() ? '這台裝置今天還沒有上傳成績。' : '這台裝置沒有提交這一天的成績。');
+    const rank = b.me ? b.above + 1 : 1 + b.list.filter(e => e.k > own.k).length;
+    return { score: own.s, rank, total: Math.max(+b.n || 0, rank), label: b.closed ? '最終排名' : '即時排名' };
+  }
   const open = Date.now() < Date.parse(`${dk}T00:15:00+08:00`) + 86400000;
   const response = await fetch(`rankings/${dayKey(dk)}.json`, { cache: 'no-cache' });
   if (response.status === 404 || (response.ok && response.headers.get('content-type')?.startsWith('text/html'))){
@@ -1555,7 +1719,7 @@ async function dailyRankMessage(dk, show){
   let score = dailyRankScores.get(path);
   if (!score){
     score = await fb.get(path);
-    if (!score) return '這台裝置沒有提交這一天的成績。';
+    if (!score) return (dk === todayKey() ? '這台裝置今天還沒有上傳成績。' : '這台裝置沒有提交這一天的成績。');
     dailyRankScores.set(path, score);
   }
   const submittedLater = score.ts >= data.asOf;
@@ -1593,6 +1757,7 @@ function renderDailyRank(output, dk, result){
 }
 async function showDailyRank(dk, button, output){
   if (button.disabled || !/^20\d{2}-\d{2}-\d{2}$/.test(dk)) return;
+  button.dataset.label ||= button.textContent;
   button.disabled = true;
   button.textContent = '查詢中…';
   output.hidden = false;
@@ -1601,17 +1766,13 @@ async function showDailyRank(dk, button, output){
   const show = result => { if (output.dataset.date === dk) renderDailyRank(output, dk, result); };
   try { show(await dailyRankMessage(dk, show)); }
   catch(e){ show('排名暫時讀不到，請稍後重試。'); }
-  finally { button.disabled = false; button.textContent = '查看我的排名'; }
+  finally { button.disabled = false; button.textContent = button.dataset.label || (button.dataset.label = '查看我的排名'); }
 }
-const dailyRankDate = $('#daily-rank-date');
-dailyRankDate.addEventListener('change', () => { $('#home-daily-rank-info').hidden = true; });
-$('#home-daily-rank').addEventListener('submit', async event => {
+/* only today's rank: past days aren't kept for long (7 days on Cloudflare) and a private window or
+   cleared browser has a new device anyway, so there is no looking back */
+$('#home-daily-rank').addEventListener('submit', event => {
   event.preventDefault();
-  if (dailyRankDate.disabled) return;
-  const date = dailyRankDate.value;
-  dailyRankDate.disabled = true;
-  await showDailyRank(date, $('#home-daily-rank button'), $('#home-daily-rank-info'));
-  dailyRankDate.disabled = false;
+  showDailyRank(todayKey(), $('#home-daily-rank button'), $('#home-daily-rank-info'));
 });
 $('#btn-result-daily-rank').addEventListener('click', () => {
   if (G?.daily) showDailyRank(G.dateKey, $('#btn-result-daily-rank'), $('#result-daily-rank-info'));
@@ -1621,6 +1782,7 @@ $('#btn-result-daily-rank').addEventListener('click', () => {
    write is refused, so read it again and retry */
 async function dailyPost(dk, entry){
   const k = dayKey(dk), id = devId();
+  if (cfEnabled) return cfRequest('PUT', `daily/${k}?id=${id}`, entry);   // 'ok' or 'dup' (one entry per device and day)
   for (let i = 0; i < 5; i++){
     const n = +(await fb.get(`dailyN/${k}`)) || 0;
     try { await fb.patch('', { [`daily/${k}/${id}`]: entry, [`dailyN/${k}`]: n + 1 }); return 'ok'; }
@@ -1650,6 +1812,6 @@ $('#btn-daily-submit').addEventListener('click', async () => {
     }
     toast(r === 'dup' ? '這台裝置今天已經上傳過了' : '上榜了！');
     dailyRefresh(g.dateKey, { afterPost: true });
-  } catch(e){ toast('上傳失敗，請確認網路後再試'); }
+  } catch(e){ toast(e.code === 'closed' ? '這一天的排行榜已經結算了，不能再上傳' : '上傳失敗，請確認網路後再試'); }
   if (G === g) btn.disabled = false;
 });
