@@ -135,10 +135,9 @@ with sync_playwright() as p:
     A.click("#home-daily-rank button")
     A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('截止後提交')")
     check("late scores are excluded from final results even if a matching score exists", "未列入最終排名" in A.inner_text("#home-daily-rank-info") and len(board_gets()) == 5)
-    A.fill("#daily-rank-date", "2020-01-01")
-    A.click("#home-daily-rank button")
-    A.wait_for_function("document.querySelector('#home-daily-rank-info').textContent.includes('還在準備中')")
-    check("an unpublished date doesn't read the personal Firebase record", len(board_gets()) == 5 and rank_requests[-1].endswith("20200101.json"))
+    check("only today's rank: no date to pick, nothing asked about other days",
+          A.locator("#home-daily-rank input").count() == 0 and "今天" in A.inner_text("#home-daily-rank button")
+          and all(u.split("/")[-1].split(".")[0] == rank_requests[-1].split("/")[-1].split(".")[0] for u in rank_requests))
     c2, B = player(b)
     play_daily(B, 5)
     B.fill("#daily-name", "小美"); B.click("#btn-daily-submit")

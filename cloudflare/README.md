@@ -21,6 +21,7 @@
   * `songla` 的任何分支或部署網址（`xxxx.songla.pages.dev`）→ 測試 Worker
   * `songla.codegi.org`、`songla.pages.dev` → Firebase（`CF_PRODUCTION = true` 後改連正式 Worker）
   * 其他沒列出的網址（例如之後幫活動綁新網域）→ **沒有後端**：對戰和每日榜關閉，單人照玩。新網址要先加進這張表。
+* Worker 的 CORS 用同一套規則（`origins.js`，`ALLOWED_ORIGINS` 裡可以寫 `https://*.songla.pages.dev` 這種「該 Pages 專案前面恰好一段子網域」的寫法）：只接受 https、不能帶 port；`a.b.songla.pages.dev`、`songla.pages.dev.evil.example`、`http://` 都拒絕。測試 Worker 只放行 `*.songla.pages.dev`（不含正式的 `songla.pages.dev`），活動 Worker 放行 `songla-event.pages.dev` 和 `*.songla-event.pages.dev`，正式 Worker 只放行兩個正式網址。網頁和 Worker 的對照表在 `test/sites.json`，兩邊的測試都讀它。
 * 正式站暫時仍用 Firebase：`src/battle.js` 的 `CF_PRODUCTION = false`。切換那天改成 `true`（一行），見第 5 節。
 
 ### 只在 Dashboard 調的三個設定
@@ -39,8 +40,12 @@ Workers & Pages → 該 Worker → Settings → Variables and Secrets（純文�
 
 * `wrangler.jsonc` 設了 `keep_vars: true`，而且**沒有**寫這三個變數，所以從 GitHub 自動部署不會蓋掉或刪掉你在 Dashboard 的值。
 * 在 Dashboard 按儲存時，Cloudflare 會**自動發布一個新版本**的 Worker（不需要推 GitHub，但它確實是一次部署，會出現在 Deployments 裡）。之後新建的房間、新加入和重新連線的玩家就用新值；已經在房間裡的人不會被踢；已經開著的頁面顯示的人數上限要等它重新連線或重新整理才會更新。
-* 人數上限調低時，已經在房間裡的人不會被踢；重新整理、斷線重連不會多佔一個位置。大廳滿了時，會先讓出已經離線的玩家（房主除外）的位置，跟 Firebase 版一樣。
-* 房間數上限由一個很小的 `Registry` Durable Object 統一計數（連線測試頁 `/probe` 建的房間也算在內）：建房時登記、房間關閉時釋放；房間活著時大約每 10 分鐘續約一次（續約時若名額已滿且自己的登記已過期，不會硬擠進去，只記一筆 log）；萬一房間當掉沒釋放，租約（30 分鐘或空房保留時間＋10 分鐘，取較長）到期自動釋放。心跳不會碰它。同一個房號重開，沿用原本的名額。
+* 人數上限調低時，已經在房間裡的人不會被踢；重新整理、斷線重連不會多佔一個位置。大廳滿了時，會先讓出已經離線的玩家（房主除外）的位置，跟 Firebase 版一樣；但只有讓完確定有空位時才讓，否則房間完全不動、新玩家收到「房間已滿」。
+* 房間數上限由一個很小的 `Registry` Durable Object 統一計數（連線測試頁 `/probe` 建的房間也算在內）：
+  * 建房時登記，每次登記帶一個新的代號（generation）；房間關閉時只釋放自己代號的那筆，所以舊房間晚到的釋放不會刪掉同房號新房間的名額。同一個房號重開，沿用原本的名額。
+  * 房間活著時大約每 10 分鐘續約一次；**只有續約成功才算數**，失敗就在下一次 alarm 或有人加入時再試。
+  * 萬一房間當掉太久沒續約，租約（30 分鐘或空房保留時間＋10 分鐘，取較長）到期，名額可能被別的房間拿走。這間房恢復後續約會被拒：房裡的人照常玩完，但**不再讓新玩家加入**（回 `too_many_rooms`），直到又拿回名額。所以同時「能收新玩家」的房間數不會超過上限；最壞情況是一間只剩原本玩家的房間多存在一陣子。
+  * 心跳不會碰它。
 
 ## 2. 第一次部署前，請你在 Dashboard 確認／修改
 
@@ -67,16 +72,18 @@ Workers & Pages → 該 Worker → Settings → Variables and Secrets（純文�
 
 | 測試 | 指令 | 結果 |
 |---|---|---|
-| Worker API（preview 原有：權限、驗證、同時提交、排行榜、自動 pong、房主交接） | `node --test test/worker.test.js` | PASS 6/6 |
+| Worker API（preview 原有：權限、驗證、同時提交、排行榜、自動 pong、房主交接；超過 7 天的日期 410；真正 Worker 的 CORS：一般請求、預檢、WebSocket 握手） | `node --test test/worker.test.js` | PASS 7/7 |
+| 三個環境的 CORS 清單 × `test/sites.json` 每個網址：只有自己環境的 Worker 放行；http、port、多層子網域、仿冒網域都拒絕 | `node --test test/origins.test.js` | PASS 2/2 |
+| 慢的情況用測試專用的短計時（只在測試環境讀）：名額過期後續約被拒→不收新玩家、名額回來後又能收；舊房間延遲的釋放不會刪掉新房間的名額；排行榜到期刪除後從空的重新開始；人數上限從 6 調成 3 時滿房不被改動、離線玩家的 session 仍有效。把每個 bug 放回去，測試都會失敗 | `node --test test/timers.test.js`（自己啟動 Worker） | PASS 3/3 |
 | 房間人數：滿了第 N+1 人被拒；同時搶最後一個位置只有一人成功；重連不多佔位置；大廳滿時讓出的離線玩家會同步從所有人的名單消失 | `node --test test/limits.test.js`（人數 6 與 12） | PASS 6/6 |
 | 房間數 5：第 6 間被拒、同時開也不會超過、連線測試頁的房間也算、關掉一間就能再開 | 同上（MAX_ACTIVE_ROOMS=5） | PASS |
 | 空房到期回收並釋放名額；同一房號重開只佔一個名額 | `REAP=1 node --test test/limits.test.js`（TTL=60） | PASS |
 | 各環境預設與上限、格式錯誤（正式填 30 → 12、活動填 99／abc → 30／5、0、5） | `/health` 回報的實際值 | PASS |
-| 每個網址只連自己的後端（含部署雜湊網址、未知網址不連任何後端）；後端掛掉時排行榜顯示讀不到、單人遊戲照玩；`CF_PRODUCTION` 開關 | `python3 cloudflare/test/hosts.py`（失敗時結束碼非 0） | PASS 70/70 |
+| 每個網址只連自己的後端（含部署雜湊網址、未知網址不連任何後端）；後端掛掉時排行榜顯示讀不到、單人遊戲照玩；`CF_PRODUCTION` 開關 | `python3 cloudflare/test/hosts.py`（失敗時結束碼非 0） | PASS 88/88 |
 | 好友對戰完整流程（建房、邀請、同步、計分、最快加分、斷線、晚加入、重新整理、房主接手、暫停與回房、最後一人離開刪房） | `ERG_CF=http://127.0.0.1:8787 python3 tests/run_battle.py index.html src/bank.txt` | PASS 70/70 |
 | 換歌、副歌模式、電視主持、猜劇名 | 同上換成 run_battle_swap / chorus / run_tv / run_battle_work | PASS 17、10、33、22 |
 | preview 原有瀏覽器測試（桌機＋手機寬度、自動 pong、重連、背景暫停、房主交接、每日榜、分享連結） | `node dev.js` 後 `python3 test/browser.py` | PASS |
-| 歷史成績匯入與回滾匯出（合成資料：舊新格式、重複、無效、結算後才交的、同分、重跑；假 Firebase 分頁讀取、讀取錯誤中止；一般網址加 `/import` 一律 404；回滾只補 Firebase 沒有的且重跑不重複） | `node --test test/import.test.js`（Worker 要帶 `--var IMPORT_TOKEN:...`） | PASS 7/7 |
+| 歷史成績匯入與回滾匯出（合成資料：舊新格式、重複、無效、結算後才交的、同分、重跑；假 Firebase 分頁讀取、讀取錯誤中止；一般網址加 `/import` 一律 404；回滾只補 Firebase 沒有的且重跑不重複） | `node --test test/import.test.js`（Worker 要帶 `--var IMPORT_TOKEN:...`） | PASS 8/8 |
 | 既有回歸測試（Firebase 路徑，正式站目前的狀態） | `tests/run_*.py` 全部 25 個，main 與本分支各跑一次 | PASS，兩邊結果完全相同 |
 | Wrangler dry-run 三個環境 | `npx wrangler deploy --dry-run [--env production|event]` | PASS |
 
@@ -104,7 +111,7 @@ Workers & Pages → 該 Worker → Settings → Variables and Secrets（純文�
 
 1. **備份**：Firebase Console → Realtime Database → ⋮ → Export JSON，匯出整個資料庫，另存目前的規則（都不要放進 GitHub）。記下 main 目前的 commit。
 2. **合併** `cloudflare-migration` → main：正式／活動 Worker 部署，正式站仍是 Firebase。打開 `https://guess-song-production.xuzijun0201.workers.dev/` 的連線測試，五項全綠。
-3. **第一次匯入**（用第 1 步的完整匯出檔，daily/ 和舊的 board/ 都在裡面）：在 guess-song-production 加一個 **Secret** `IMPORT_TOKEN`（32 字以上的隨機字串），然後在任何有 Node 22 的電腦：
+3. **第一次匯入**（用第 1 步的完整匯出檔，daily/ 和舊的 board/ 都在裡面；排行榜只保留 7 天，所以只會匯入最近 7 天和今天，更早的日子會列出筆數後略過）：在 guess-song-production 加一個 **Secret** `IMPORT_TOKEN`（32 字以上的隨機字串），然後在任何有 Node 22 的電腦：
    ```bash
    node cloudflare/scripts/import-firebase.js --file export.json                       # 先看筆數，不寫入
    IMPORT_TOKEN=... node cloudflare/scripts/import-firebase.js --file export.json --apply https://guess-song-production.xuzijun0201.workers.dev
@@ -134,6 +141,8 @@ Workers & Pages → 該 Worker → Settings → Variables and Secrets（純文�
 * 名次＝比你高分的人數＋1（同分同名次），和 main 一樣；Cloudflare 版直接算精確名次，不需要 100 筆分頁和 rankings/ 靜態快照。
 * 某天的榜在**隔天 00:15（台灣時間）結算**，之後不能再上傳那一天（main 的快照也在 00:15 結算，晚交的成績不列入最終排名；這裡改成直接拒收並提示「已經結算」）。也不能上傳未來的日期。
 * 分數上限 20,000，和 Firebase 規則一致。
+* **只保留 7 天**：某天的榜在那天之後第 8 天的 00:00（台灣時間）整個刪掉（排行榜收到第一筆成績時就排好刪除時間）；更早的日期讀寫、匯入、匯出都回 410。網頁只看得到當天的排行榜和自己當天的名次，沒有查以前日期的介面（無痕視窗或清過瀏覽器本來就是新裝置，查不到以前的紀錄）。
+* Firebase 版（切換前的正式站）：網頁同樣只查當天；`rankings/` 的名次快照檔超過 7 天會被每日的 GitHub Action 刪掉。Firebase 資料庫裡的舊成績**沒有自動刪**：目前的規則不允許刪除，要刪得改規則或用管理員權限，屬於改正式資料，要你另外決定；切換到 Cloudflare 後這些資料本來就會停用。
 
 ## 6. 成本估算（**未經實測驗證**的估算，不是帳單）
 

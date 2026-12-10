@@ -2,7 +2,7 @@
 // Daily-challenge history from Firebase into a Cloudflare Worker's boards (production only).
 //
 //   node scripts/import-firebase.js --file export.json                       check an export (dry run)
-//   node scripts/import-firebase.js --firebase https://guess-song-f9971-default-rtdb.firebaseio.com [--from 20261101] [--to 20261210]
+//   node scripts/import-firebase.js --firebase https://guess-song-f9971-default-rtdb.firebaseio.com [--from YYYYMMDD] [--to YYYYMMDD]
 //                                                                             read Firebase directly (dry run)
 //   IMPORT_TOKEN=... node scripts/import-firebase.js --file export.json --apply https://guess-song-production.xuzijun0201.workers.dev
 //
@@ -18,12 +18,17 @@
 // each); the Worker skips a device it already has, so running it again changes nothing. Afterwards it reads
 // every day back and checks that the board grew by exactly what was inserted, that its top 10 is the same
 // players in the same order, and the ranks of up to 20 different random entries.
+// The boards keep a day for 7 days only, so only the last 7 days (and today) are imported; older days are
+// counted and left out (the Worker would refuse them).
 // The Worker only accepts this with the IMPORT_TOKEN secret set on it (remove the secret afterwards).
 import { readFile } from 'node:fs/promises';
 
 const DEVICE = /^d[a-z0-9]{8,20}$/;
 const DAY = /^20\d{6}$/;
 /* when a day's board stops taking scores: 00:15 the next day, Taiwan time (the Worker's rule) */
+export const KEEP_DAYS = 7;
+const twDay = (t) => new Date(t + 8 * 3600000).toISOString().slice(0, 10).replaceAll('-', '');
+export const oldestKept = (now = Date.now()) => twDay(now - KEEP_DAYS * 86400000);
 export const dayCloses = (d) => Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6) + 1) - 8 * 3600000 + 15 * 60000;
 const realDay = (d) => DAY.test(d) && new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6))).toISOString().slice(0, 10).replaceAll('-', '') === d;
 
@@ -45,11 +50,13 @@ export function entry(id, e) {
 }
 
 /* { day: Map(id -> entry) } from a Firebase export (the whole database, or just its daily / board) */
-export function fromExport(db) {
-  const days = {}, report = { read: 0, invalid: {}, duplicates: 0, oldFormat: 0, late: 0 };
+export function fromExport(db, now = Date.now()) {
+  const days = {}, report = { read: 0, invalid: {}, duplicates: 0, oldFormat: 0, late: 0, tooOld: 0 };
+  const oldest = oldestKept(now);
   const add = (day, id, raw, old) => {
     report.read++;
     if (!realDay(day)) return void (report.invalid.day = (report.invalid.day || 0) + 1);
+    if (day < oldest) return void report.tooOld++;
     const [e, why] = entry(id, raw);
     if (!e) return void (report.invalid[why] = (report.invalid[why] || 0) + 1);
     if (e.ts >= dayCloses(day)) return void report.late++;
@@ -169,12 +176,12 @@ export async function main(argv) {
     db = JSON.parse(await readFile(file, 'utf8'));
     counted = Object.fromEntries(Object.entries(db?.dailyN || {}).map(([d, n]) => [d, +n || 0]));
   } else if (fb) {
-    // the daily board started on 2026-11-01 (the first board/ entries)
-    ({ db, counted } = await fromFirebase(fb.replace(/\/+$/, ''), arg('--from') || '20261101', arg('--to') || new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10).replaceAll('-', '')));
+    const from = [arg('--from') || '', oldestKept()].sort().pop(); // nothing older than the boards keep
+    ({ db, counted } = await fromFirebase(fb.replace(/\/+$/, ''), from, arg('--to') || twDay(Date.now())));
   } else throw new Error('give --file export.json or --firebase URL');
   const { days, report } = fromExport(db);
   const total = Object.values(days).reduce((n, m) => n + m.size, 0);
-  console.log(`read ${report.read} entries: ${total} to import over ${Object.keys(days).length} days, ${report.duplicates} duplicates, ${report.oldFormat} in the old board/ format, ${report.late} sent after their day closed (left out), invalid: ${JSON.stringify(report.invalid)}`);
+  console.log(`read ${report.read} entries: ${total} to import over ${Object.keys(days).length} days, ${report.duplicates} duplicates, ${report.oldFormat} in the old board/ format, ${report.late} sent after their day closed (left out), ${report.tooOld} older than ${KEEP_DAYS} days (left out), invalid: ${JSON.stringify(report.invalid)}`);
   for (const [day, m] of Object.entries(days).sort())
     console.log(`  ${day}: ${m.size}${day in counted && counted[day] !== m.size ? ` (Firebase's dailyN says ${counted[day]})` : ''}`);
   if (!apply) return console.log('dry run: nothing written (add --apply WORKER_URL to import)'), { days, report };

@@ -15,7 +15,7 @@
   "assets": { "directory": "../public" },
   "vars": {
     "SERVICE_NAME": "guess-song-cf-preview",
-    "ALLOWED_ORIGINS": "https://cloudflare-migration.songla.pages.dev,https://cloudflare-preview.songla.pages.dev",
+    "ALLOWED_ORIGINS": "https://*.songla.pages.dev",
   },
   "durable_objects": {
     "bindings": [

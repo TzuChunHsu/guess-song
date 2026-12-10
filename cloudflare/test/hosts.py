@@ -10,20 +10,15 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 INDEX = Path(__file__).resolve().parents[2] / "index.html"
-SITES = {
-    "https://songla-event.pages.dev/": "https://guess-song-event.xuzijun0201.workers.dev",
-    "https://cloudflare-migration.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
-    "https://cloudflare-preview.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
-    # every deployment also gets its own hash address: it must stay in its environment
-    "https://3f2a9c1e.songla-event.pages.dev/": "https://guess-song-event.xuzijun0201.workers.dev",
-    "https://3f2a9c1e.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
-    "https://some-branch.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
-    # an address nobody listed (a new custom domain, another project): no backend at all
-    "https://event.codegi.org/": None,
-    "https://songla-copy.pages.dev/": None,
-    "https://songla.codegi.org/": "https://guess-song-f9971-default-rtdb.firebaseio.com",   # until CF_PRODUCTION
-    "https://songla.pages.dev/": "https://guess-song-f9971-default-rtdb.firebaseio.com",
+import json
+WORKER = {
+    "event": "https://guess-song-event.xuzijun0201.workers.dev",
+    "staging": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
+    "production": "https://guess-song-f9971-default-rtdb.firebaseio.com",   # until CF_PRODUCTION
+    "none": None,
 }
+# the same table the Worker CORS test reads (cloudflare/test/sites.json), so page and Worker agree
+SITES = {site + "/": WORKER[env] for site, env in json.loads((Path(__file__).parent / "sites.json").read_text())["sites"].items()}
 WORKERS = ("workers.dev", "firebaseio.com")
 # the production switch (CF_PRODUCTION = true) moves both production addresses to their Worker
 PROD = Path("/tmp/index-cf-production.html")

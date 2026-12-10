@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { z } from 'zod';
+import { originAllowed, originList } from './origins.js';
 
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -21,6 +22,16 @@ const LIMITS = {
   'guess-song-cf-preview': { MAX_ROOM_PLAYERS: [12, 30], MAX_ACTIVE_ROOMS: [1000, 10000], EMPTY_ROOM_TTL_SECONDS: [300, 86400] },
 };
 const MIN = { MAX_ROOM_PLAYERS: 2, MAX_ACTIVE_ROOMS: 1, EMPTY_ROOM_TTL_SECONDS: 60 };
+/* Short timers for local tests (wrangler dev --var TEST_CLAIM_LEASE_MS:3000 ...): a room's registry lease,
+   a delay before a cleared room gives its place back, how long a board is kept. Read only outside
+   production and the event, so a value left in a dashboard can't change them there. */
+export function testMs(env, name) {
+  if (['guess-song-production', 'guess-song-event'].includes(env?.SERVICE_NAME)) return null;
+  const v = String(env?.[name] ?? '');
+  return /^\d{1,9}$/.test(v) ? +v : null;
+}
+/* the daily boards keep a day for 7 days after it (Taiwan time), then delete it; older days are not served */
+const KEEP_DAYS = 7;
 export function limits(env) {
   const out = {};
   const table = LIMITS[env?.SERVICE_NAME] || LIMITS['guess-song-cf-preview'];
@@ -32,14 +43,9 @@ export function limits(env) {
   }
   return { players: out.MAX_ROOM_PLAYERS, rooms: out.MAX_ACTIVE_ROOMS, ttl: out.EMPTY_ROOM_TTL_SECONDS * 1000 };
 }
-/* the site(s) allowed to call this Worker from a browser, one list per environment (wrangler.jsonc) */
-const origins = (env) =>
-  String(env.ALLOWED_ORIGINS || env.PAGES_ORIGIN || '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
 /* Taiwan's date, YYYYMMDD, and when a day's board closes (the next day 00:15, as the static snapshots did) */
 const twDay = (t) => new Date(t + 8 * 3600000).toISOString().slice(0, 10).replaceAll('-', '');
+const expired = (day, now) => day < twDay(now - KEEP_DAYS * 86400000);
 const dayCloses = (day) => Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6)) - 8 * 3600000 + 86400000 + 15 * 60000;
 
 export default {
@@ -49,7 +55,7 @@ export default {
     if (
       origin &&
       origin !== url.origin &&
-      !origins(env).includes(origin) &&
+      !originAllowed(origin, originList(env)) &&
       !(local(url.origin) && local(origin))
     )
       return fail(403);
@@ -83,6 +89,7 @@ export default {
       const given = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
       const board = env.BOARDS.getByName('api:' + imp[2]);
       if (token.length < 24 || given !== token || !timingSafe(given, token)) res = fail(403);
+      else if (expired(imp[2], Date.now())) res = json({ error: 'expired' }, 410);
       else if (imp[1] === 'import' && req.method === 'POST') {
         const rows = await body(req, 2_000_000);
         res = Array.isArray(rows) && rows.length <= 2000 ? json(await board.importRows(imp[2], rows)) : fail(400);
@@ -110,6 +117,7 @@ export default {
             .replaceAll('-', '') === id;
       if (!valid) res = fail(400);
       else if (!room && rest) res = fail(404); // a board answers its day's address only
+      else if (!room && expired(id, Date.now())) res = json({ error: 'expired' }, 410); // deleted after KEEP_DAYS
       else {
         const ns = room ? env.ROOMS : env.BOARDS;
         res = await ns.getByName(scope + ':' + id).fetch(req);
@@ -222,7 +230,7 @@ const CONNECT_GRACE = 15000;
 const HOST_GRACE = 15000;
 const PING_LEASE = 32000;
 const CLAIM_LEASE = 30 * 60000; // a room's place under MAX_ACTIVE_ROOMS, renewed while it lives
-const leaseFor = (ttl) => Math.max(CLAIM_LEASE, ttl + 10 * 60000); // outlives an empty room's wait
+const leaseFor = (env, ttl) => testMs(env, 'TEST_CLAIM_LEASE_MS') ?? Math.max(CLAIM_LEASE, ttl + 10 * 60000); // outlives an empty room's wait
 
 // Normalize each allowed path before applying any of a multi-location write.
 function patchValue(room, id, path, value, now, online, successor) {
@@ -372,23 +380,41 @@ export class Room extends DurableObject {
   registry() {
     return this.env.REGISTRY.getByName('rooms');
   }
-  renewClaim(now) {
-    const { room } = this.state;
-    const lease = leaseFor(this.limits.ttl);
-    if (room && this.state.code && now - (this.state.claimedAt || 0) > lease / 3) {
-      this.state.claimedAt = now;
-      this.save();
-      // a renewal never makes room beyond the limit: a place that has lapsed is taken back only if one is free
-      this.ctx.waitUntil(
-        this.registry()
-          .claim(this.state.code, this.limits.rooms, lease)
-          .then((r) => r.ok || console.warn({ event: 'room_limit_renewal_refused', active: r.active, max: this.limits.rooms }))
-          .catch(() => {}),
-      );
-    }
+  lease() {
+    return leaseFor(this.env, this.limits.ttl);
+  }
+  placeDue(now) {
+    return !!(this.state.room && this.state.code && (this.state.overLimit || now - (this.state.claimedAt || 0) > this.lease() / 3));
+  }
+  /* renew this room's place. Only a renewal that succeeded counts (a failed one is tried again at the next
+     alarm or join); one refused because the place lapsed and the limit is now full marks the room over the
+     limit: its players carry on, nobody new joins until a renewal succeeds. Resolves false when refused. */
+  renewPlace() {
+    if (this.renewing) return this.renewing;
+    const { code, gen } = this.state;
+    this.renewing = this.registry()
+      .claim(code, this.limits.rooms, this.lease(), gen)
+      .then((r) => {
+        if (!this.state.room || this.state.gen !== gen) return true; // the room changed meanwhile
+        if (r.ok) Object.assign(this.state, { claimedAt: Date.now(), overLimit: false });
+        else {
+          this.state.overLimit = true;
+          console.warn({ event: 'room_limit_renewal_refused', active: r.active, max: this.limits.rooms });
+        }
+        this.save();
+        return r.ok;
+      })
+      .catch(() => !this.state.overLimit) // the registry didn't answer: try again later
+      .finally(() => (this.renewing = null));
+    return this.renewing;
   }
   clear(keepPlace = false) {
-    if (this.state.code && !keepPlace) this.ctx.waitUntil(this.registry().release(this.state.code).catch(() => {}));
+    // only this room's own registration goes: a newer room under the same code has another gen
+    if (this.state.code && !keepPlace) {
+      const { code, gen } = this.state, delay = testMs(this.env, 'TEST_RELEASE_DELAY_MS') || 0;
+      const release = () => this.registry().release(code, gen);
+      this.ctx.waitUntil((delay ? new Promise((ok) => setTimeout(ok, delay)).then(release) : release()).catch(() => {}));
+    }
     for (const id of Object.keys(this.state.tokens)) this.kv.delete('hb:' + id);
     this.state = { room: null, tokens: {} };
     this.kv.delete('state');
@@ -437,7 +463,7 @@ export class Room extends DurableObject {
     }
     if (changed) this.save();
     if (changed) this.broadcast(successor ? { host: successor } : {}, now, online);
-    this.renewClaim(now);
+    if (this.placeDue(now)) this.ctx.waitUntil(this.renewPlace());
     this.schedule(now, online);
   }
   webSocketMessage(ws, msg) {
@@ -538,7 +564,8 @@ export class Room extends DurableObject {
         return fail(409);
       const code = this.scope + ':' + url.pathname.split('/')[3]; // its place in the shared registry
       // take a place under MAX_ACTIVE_ROOMS first (a room being reused already has one)
-      const claim = await this.registry().claim(code, this.limits.rooms, leaseFor(this.limits.ttl));
+      const gen = crypto.randomUUID(); // this room's registration; an older room's late release can't remove it
+      const claim = await this.registry().claim(code, this.limits.rooms, this.lease(), gen);
       if (!claim.ok) {
         console.warn({ event: 'room_limit', active: claim.active, max: this.limits.rooms });
         return json({ error: 'too_many_rooms', max: this.limits.rooms }, 503);
@@ -547,7 +574,7 @@ export class Room extends DurableObject {
       if (room) this.clear(true); // the old room's place is the one just claimed: keep it
       const next = parsed.data;
       next.ts = next.p[id].j = next.p[id].hb = now;
-      this.state = { room: next, tokens: { [id]: token }, code, claimedAt: now };
+      this.state = { room: next, tokens: { [id]: token }, code, gen, claimedAt: now };
       this.save();
       this.schedule(now, this.presence(now));
       return json(next);
@@ -556,15 +583,25 @@ export class Room extends DurableObject {
     if (method === 'PATCH' && path === 'p/' + id) {
       if (tokens[id] && tokens[id] !== token) return fail(403);
       if (!name.safeParse(data?.n).success) return fail(400);
-      const dropped = [];
-      if (!room.p[id] && Object.keys(room.p).length >= this.limits.players && room.st === 'lobby') {
-        // a full lobby first lets go of players who have left (never the host), as the Firebase version did
-        for (const other of Object.keys(room.p))
-          if (other !== room.host && !online.has(other) && Object.keys(room.p).length >= this.limits.players) {
-            delete room.p[other];
-            delete tokens[other];
-            dropped.push(other);
-          }
+      if (!room.p[id] && this.placeDue(now)) {
+        // a newcomer waits for the room's place to be confirmed (about every 10 minutes, or after a refusal)
+        const ok = await this.renewPlace();
+        if (this.state.room !== room) return fail(409);
+        if (!ok) return json({ error: 'too_many_rooms', max: this.limits.rooms }, 503);
+        for (const [k, v] of this.presence(Date.now())) online.set(k, v);
+      }
+      // a full lobby first lets go of players who have left (never the host), as the Firebase version did,
+      // but only when that makes room: otherwise nothing changes (after the limit was lowered, say)
+      const count = Object.keys(room.p).length;
+      let dropped = [];
+      if (!room.p[id] && count >= this.limits.players && room.st === 'lobby') {
+        const gone = Object.keys(room.p).filter((o) => o !== room.host && !online.has(o));
+        const need = count - this.limits.players + 1;
+        if (gone.length >= need) dropped = gone.slice(0, need);
+      }
+      for (const other of dropped) {
+        delete room.p[other];
+        delete tokens[other];
       }
       if (!room.p[id] && Object.keys(room.p).length >= this.limits.players) {
         console.info({ event: 'room_full', max: this.limits.players });
@@ -643,19 +680,25 @@ export class Registry extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, until INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, until INTEGER NOT NULL, gen TEXT)');
+    // a registry made before generations: add the column (old rooms have none, and release as '')
+    if (!this.sql.exec("SELECT 1 FROM pragma_table_info('rooms') WHERE name = 'gen'").toArray().length)
+      this.sql.exec('ALTER TABLE rooms ADD COLUMN gen TEXT');
   }
-  claim(code, max, lease) {
+  /* a code belongs to one Room object, so an unexpired entry for it is that room's place whichever
+     generation holds it now; claiming moves it to the new generation */
+  claim(code, max, lease, gen = '') {
     const now = Date.now();
     this.sql.exec('DELETE FROM rooms WHERE until < ?', now);
     const mine = this.sql.exec('SELECT 1 FROM rooms WHERE code = ?', code).toArray().length;
     const active = this.sql.exec('SELECT COUNT(*) AS n FROM rooms').one().n;
     if (!mine && active >= max) return { ok: false, active };
-    this.sql.exec('INSERT OR REPLACE INTO rooms (code, until) VALUES (?, ?)', code, now + lease);
+    this.sql.exec('INSERT OR REPLACE INTO rooms (code, until, gen) VALUES (?, ?, ?)', code, now + lease, gen);
     return { ok: true, active: active + (mine ? 0 : 1) };
   }
-  release(code) {
-    this.sql.exec('DELETE FROM rooms WHERE code = ?', code);
+  // only the generation that registered gives the place back (a late release from an older room is ignored)
+  release(code, gen = '') {
+    this.sql.exec("DELETE FROM rooms WHERE code = ? AND COALESCE(gen, '') = ?", code, gen);
   }
   count() {
     this.sql.exec('DELETE FROM rooms WHERE until < ?', Date.now());
@@ -680,7 +723,10 @@ export class Board extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    ctx.storage.transactionSync(() => {
+    this.init();
+  }
+  init() {
+    this.ctx.storage.transactionSync(() => {
       this.sql.exec(
         'CREATE TABLE IF NOT EXISTS scores (id TEXT PRIMARY KEY, n TEXT, s INTEGER, c INTEGER, g TEXT, k INTEGER, ts INTEGER)',
       );
@@ -699,6 +745,23 @@ export class Board extends DurableObject {
         END
       `);
     });
+  }
+  /* the day is deleted KEEP_DAYS after it: 00:00 Taiwan time on the 8th day after (an alarm set with the
+     first score; boards from before this get theirs on their next request) */
+  async keep(day, now) {
+    if (this.kept) return;
+    this.kept = true;
+    if ((await this.ctx.storage.getAlarm()) !== null) return;
+    if (!this.sql.exec('SELECT 1 FROM scores LIMIT 1').toArray().length) return (this.kept = false);
+    const test = testMs(this.env, 'TEST_BOARD_KEEP_MS');
+    await this.ctx.storage.setAlarm(test !== null ? now + test : dayCloses(day) - 15 * 60000 + KEEP_DAYS * 86400000);
+  }
+  async alarm() {
+    await this.ctx.storage.deleteAll();
+    this.summary = null;
+    this.kept = false;
+    this.init();
+    console.info({ event: 'board_deleted' });
   }
   getSummary() {
     const now = Date.now();
@@ -734,9 +797,11 @@ export class Board extends DurableObject {
         Date.now(),
       );
       if (added.length) this.summary = null;
+      await this.keep(day, now);
       return json(added.length ? 'ok' : 'dup');
     }
     if (req.method !== 'GET') return fail(405);
+    await this.keep(day, now);
     const { list, n } = this.getSummary();
     const me = list.some((e) => e.id === id)
       ? null
@@ -757,7 +822,7 @@ export class Board extends DurableObject {
   }
   /* history from Firebase (RPC from the authenticated route only): entries keep their own time, a device
      already on the board is skipped; nothing a normal request can reach */
-  importRows(day, rows) {
+  async importRows(day, rows) {
     let inserted = 0, skipped = 0, invalid = 0;
     this.ctx.storage.transactionSync(() => {
       for (const r of rows) {
@@ -768,6 +833,7 @@ export class Board extends DurableObject {
       }
     });
     if (inserted) this.summary = null;
+    await this.keep(day, Date.now());
     const { n } = this.sql.exec('SELECT n FROM board_summary WHERE id = 1').one();
     console.info({ event: 'board_import', inserted, skipped, invalid });
     return { inserted, skipped, invalid, total: n };

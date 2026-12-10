@@ -36,8 +36,10 @@ const CF_WORKERS = {
 };
 const cfHost = location.hostname, cfOverride = new URLSearchParams(location.search).get('cf');
 const cfLocal = ['localhost', '127.0.0.1', ''].includes(cfHost);
-const cfSite = cfHost === 'songla-event.pages.dev' || cfHost.endsWith('.songla-event.pages.dev') ? 'event'
-  : cfHost.endsWith('.songla.pages.dev') ? 'staging'
+// one label in front of the Pages project, as the Workers' ALLOWED_ORIGINS (cloudflare/origins.js) allow it
+const cfSub = project => new RegExp(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.${project.replace(/\./g, '\\.')}$`).test(cfHost);
+const cfSite = location.protocol === 'https:' && !location.port && (cfHost === 'songla-event.pages.dev' || cfSub('songla-event.pages.dev')) ? 'event'
+  : location.protocol === 'https:' && !location.port && cfSub('songla.pages.dev') ? 'staging'
   : cfHost === 'songla.codegi.org' || cfHost === 'songla.pages.dev' ? 'production'
   : cfLocal ? 'local' : 'none';
 const cfParam = cfSite === 'event' ? CF_WORKERS.event
@@ -1595,15 +1597,8 @@ function dailyHome(){
   const wrap = $('#home-daily-wrap');
   wrap.hidden = settings.mode !== 'daily' || !FB;
   if (!wrap.hidden){
-    const today = todayKey();
-    const date = $('#daily-rank-date');
-    if (!date.disabled && date.max !== today){
-      if (!date.value || date.value === date.max){
-        date.value = today;
-        $('#home-daily-rank-info').hidden = true;
-      }
-      date.max = today;
-    }
+    const today = todayKey(), info = $('#home-daily-rank-info');
+    if (info.dataset.date && info.dataset.date !== today){ info.hidden = true; info.dataset.date = ''; }   // a new day began
     dailyShow($('#home-daily-board'), $('#btn-home-daily-refresh'), today);
   }
 }
@@ -1697,7 +1692,7 @@ async function dailyRankMessage(dk, show){
   if (cfEnabled){                                   // the Worker's board is exact, and closes at 00:15 the next day
     const b = await cfDaily(dk);
     const own = b.me || (b.list || []).find(e => e.id === mine);
-    if (!own) return '這台裝置沒有提交這一天的成績。';
+    if (!own) return (dk === todayKey() ? '這台裝置今天還沒有上傳成績。' : '這台裝置沒有提交這一天的成績。');
     const rank = b.me ? b.above + 1 : 1 + b.list.filter(e => e.k > own.k).length;
     return { score: own.s, rank, total: Math.max(+b.n || 0, rank), label: b.closed ? '最終排名' : '即時排名' };
   }
@@ -1724,7 +1719,7 @@ async function dailyRankMessage(dk, show){
   let score = dailyRankScores.get(path);
   if (!score){
     score = await fb.get(path);
-    if (!score) return '這台裝置沒有提交這一天的成績。';
+    if (!score) return (dk === todayKey() ? '這台裝置今天還沒有上傳成績。' : '這台裝置沒有提交這一天的成績。');
     dailyRankScores.set(path, score);
   }
   const submittedLater = score.ts >= data.asOf;
@@ -1762,6 +1757,7 @@ function renderDailyRank(output, dk, result){
 }
 async function showDailyRank(dk, button, output){
   if (button.disabled || !/^20\d{2}-\d{2}-\d{2}$/.test(dk)) return;
+  button.dataset.label ||= button.textContent;
   button.disabled = true;
   button.textContent = '查詢中…';
   output.hidden = false;
@@ -1770,17 +1766,13 @@ async function showDailyRank(dk, button, output){
   const show = result => { if (output.dataset.date === dk) renderDailyRank(output, dk, result); };
   try { show(await dailyRankMessage(dk, show)); }
   catch(e){ show('排名暫時讀不到，請稍後重試。'); }
-  finally { button.disabled = false; button.textContent = '查看我的排名'; }
+  finally { button.disabled = false; button.textContent = button.dataset.label || (button.dataset.label = '查看我的排名'); }
 }
-const dailyRankDate = $('#daily-rank-date');
-dailyRankDate.addEventListener('change', () => { $('#home-daily-rank-info').hidden = true; });
-$('#home-daily-rank').addEventListener('submit', async event => {
+/* only today's rank: past days aren't kept for long (7 days on Cloudflare) and a private window or
+   cleared browser has a new device anyway, so there is no looking back */
+$('#home-daily-rank').addEventListener('submit', event => {
   event.preventDefault();
-  if (dailyRankDate.disabled) return;
-  const date = dailyRankDate.value;
-  dailyRankDate.disabled = true;
-  await showDailyRank(date, $('#home-daily-rank button'), $('#home-daily-rank-info'));
-  dailyRankDate.disabled = false;
+  showDailyRank(todayKey(), $('#home-daily-rank button'), $('#home-daily-rank-info'));
 });
 $('#btn-result-daily-rank').addEventListener('click', () => {
   if (G?.daily) showDailyRank(G.dateKey, $('#btn-result-daily-rank'), $('#result-daily-rank-info'));

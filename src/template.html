@@ -330,8 +330,6 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .daily-refresh{margin-top:12px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:14px;min-height:44px}
 .daily-refresh:disabled{opacity:.6}
 .daily-rank{display:grid;gap:14px;margin:16px 0;padding:clamp(16px,4vw,22px);border:1px solid var(--line2);border-radius:18px;background:var(--card)}
-.daily-rank-field{display:grid;gap:6px;color:var(--muted);font-size:13px;font-weight:700}
-.daily-rank-date{width:100%;min-width:0;min-height:48px;color:var(--cream);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;color-scheme:dark}
 .daily-rank-button{width:100%;min-height:56px;padding:12px 16px;border-radius:12px;background:var(--gold);color:var(--bg);font-size:17px;font-weight:800}
 .daily-rank-button:hover:not(:disabled){filter:brightness(1.08)}
 .daily-rank-button:disabled{opacity:.65}
@@ -892,8 +890,7 @@ body.tv-host .support-mini{display:none}
   <p class="daily-note" id="daily-note" hidden>每日挑戰固定華語歌、「普通」難度、選擇題 9 選 1、20 秒、全年代、隨機片段，沒有道具和隨機事件，答得越快分數越高，連續答對有連擊加成。今天每個人聽到的是同一組 5 首歌，片段位置也一樣。一天只能挑戰一次（聽到第一首就算），成績可以上排行榜。</p>
   <div id="home-daily-wrap" hidden>
     <form class="daily-rank" id="home-daily-rank">
-      <label class="daily-rank-field">挑戰日期（台灣時間）<input class="daily-rank-date" id="daily-rank-date" type="date" required></label>
-      <button class="daily-rank-button" type="submit" aria-controls="home-daily-rank-info">查看我的排名</button>
+      <button class="daily-rank-button" type="submit" aria-controls="home-daily-rank-info">查看我今天的排名</button>
       <div class="mp-hint daily-rank-info" id="home-daily-rank-info" role="status" hidden></div>
     </form>
     <button class="daily-refresh" type="button" id="btn-home-daily-refresh" aria-controls="home-daily-board">刷新排行榜</button>

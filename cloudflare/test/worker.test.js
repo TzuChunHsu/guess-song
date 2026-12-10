@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
 
 const base = 'http://127.0.0.1:8787';
 const key = () => crypto.randomUUID().replaceAll('-', '');
@@ -18,6 +19,7 @@ async function send(path, method = 'GET', p, data, expected = 200) {
   assert.equal(r.status, expected, method + ' ' + path + ' ' + text.slice(0, 200));
   return JSON.parse(text);
 }
+const twDayAgo = (n) => new Date(Date.now() + 8 * 3600000 - n * 86400000).toISOString().slice(0, 10).replaceAll('-', '');
 const twToday = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10).replaceAll('-', '');
 test('health identifies the deployed Worker version', async () => {
   const health = await send('/health');
@@ -89,7 +91,8 @@ test('daily atomic duplicate suppression, top ten, ties, rank, score cap and day
   const score = (s) => ({ n: 'Test', s, c: 1, k: s * 10 + 1, ts: 0 });
   const n = (await send(url(0))).n;
   await send(url(0), 'PUT', null, score(20001), 400);
-  await send(url(0).replace(day, '20010101'), 'PUT', null, score(5), 403);   // a closed day
+  await send(url(0).replace(day, twDayAgo(2)), 'PUT', null, score(5), 403);   // a closed day
+  await send(url(0).replace(day, twDayAgo(8)), 'PUT', null, score(5), 410);   // older than the 7 days kept
   await send(url(0).replace(day, new Date(Date.now() + 32 * 3600000).toISOString().slice(0, 10).replaceAll('-', '')), 'PUT', null, score(5), 403);   // tomorrow
   await send(url(0), 'PUT', null, { ...score(100), k: 0 }, 400);
   const results = await Promise.all(
@@ -106,7 +109,7 @@ test('daily atomic duplicate suppression, top ten, ties, rank, score cap and day
   assert.ok(board.above >= 13);
   assert.equal(board.above, (await send(url(1))).above);
   assert.ok(board.list.every((e, i, a) => i === 0 || e.k <= a[i - 1].k));
-  assert.equal((await send(url(0).replace(day, '20010101'))).me, null);
+  assert.equal((await send(url(0).replace(day, twDayAgo(2)))).me, null);
 });
 
 test('daily shared summary refreshes on new scores and keeps personal ranks separate', async () => {
@@ -217,3 +220,40 @@ test(
     }
   },
 );
+
+/* CORS on the real Worker (this local one runs the staging list, https://*.songla.pages.dev): normal
+   requests and the WebSocket handshake. test/origins.test.js covers every environment's list. */
+const upgrade = (path, origin, p) =>
+  new Promise((ok, fail) => {
+    const u = new URL(base + path);
+    const req = request({
+      host: u.hostname, port: u.port, path: u.pathname + u.search,
+      headers: {
+        Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Version': '13',
+        'Sec-WebSocket-Key': Buffer.from(key().slice(0, 16)).toString('base64'),
+        'Sec-WebSocket-Protocol': `songla, ${p.id}, ${p.token}`, Origin: origin,
+      },
+    });
+    req.on('upgrade', (res, socket) => { socket.destroy(); ok(res.statusCode); });
+    req.on('response', (res) => { res.resume(); ok(res.statusCode); });
+    req.on('error', fail);
+    req.end();
+  });
+test('CORS: every branch and deployment address of the project gets in, look-alikes do not', async () => {
+  const day = '/api/daily/' + twToday() + '?id=d' + key().slice(0, 10);
+  const a = player(), path = '/api/rooms/' + code();
+  await send(path, 'PUT', a, lobby(a));
+  for (const origin of ['https://cloudflare-migration.songla.pages.dev', 'https://3f2a9c1e.songla.pages.dev', 'https://other-branch.songla.pages.dev']) {
+    const r = await fetch(base + day, { headers: { Origin: origin } });
+    assert.equal(r.status, 200, origin);
+    assert.equal(r.headers.get('Access-Control-Allow-Origin'), origin);
+    const pre = await fetch(base + path, { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'PATCH' } });
+    assert.ok(pre.status < 300, 'preflight ' + origin);
+    assert.equal(await upgrade(path + '/ws?presence=1', origin, a), 101, 'socket ' + origin);
+  }
+  for (const origin of ['https://songla.pages.dev', 'https://songla-event.pages.dev', 'https://a.b.songla.pages.dev', 'http://abc.songla.pages.dev', 'https://abc.songla.pages.dev.evil.example', 'https://evil.example']) {
+    assert.equal((await fetch(base + day, { headers: { Origin: origin } })).status, 403, origin);
+    assert.equal(await upgrade(path + '/ws?presence=1', origin, a), 403, 'socket ' + origin);
+  }
+  await send(path, 'DELETE', a);
+});

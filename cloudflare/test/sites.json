@@ -1,0 +1,18 @@
+{
+  "_": "Which backend each site address uses. Read by test/hosts.py (the page picks it) and test/origins.test.js (that Worker lets the page in, and no other Worker does). production = guess-song-production once CF_PRODUCTION is true, Firebase until then; none = no backend at all.",
+  "sites": {
+    "https://songla-event.pages.dev": "event",
+    "https://3f2a9c1e.songla-event.pages.dev": "event",
+    "https://cloudflare-migration.songla.pages.dev": "staging",
+    "https://cloudflare-preview.songla.pages.dev": "staging",
+    "https://3f2a9c1e.songla.pages.dev": "staging",
+    "https://some-branch.songla.pages.dev": "staging",
+    "https://songla.codegi.org": "production",
+    "https://songla.pages.dev": "production",
+    "https://event.codegi.org": "none",
+    "https://songla-copy.pages.dev": "none",
+    "https://a.b.songla.pages.dev": "none",
+    "https://evilsongla.pages.dev": "none",
+    "https://x.songla.pages.dev.evil.example": "none"
+  }
+}
