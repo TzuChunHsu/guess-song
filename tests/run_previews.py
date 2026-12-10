@@ -9,6 +9,7 @@ C  the error message shows the lookup numbers (for a screenshot)
 D  years: 1985 – now for a new player; an old 「全部」 moves to 1985 once; a chosen range stays
 E  a song never takes another language's recording (〈償還 (日文)〉, an album 「(日文專輯)」, 〈拒絕再玩 (國)〉, 〈Kill This Love (Japan Version)〉);
    a live, re-recorded or otherwise named version ranks under the plain one, a version named in the song's own language above it
+F  a pinned recording is used even if a player or the preview file has an older edition cached
 """
 import json, re, sys, os, urllib.parse
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness12.py"), encoding="utf-8").read())
@@ -128,6 +129,21 @@ with sync_playwright() as p:
     check("E: a Korean song never takes its Japan / JP version", sc["kr"][0] < 0 and sc["kr"][1] < 0 and sc["kr"][2] >= 10, sc["kr"])
     a = sc["alt"]
     check("E: plain > named version (深情搖滾版) > re-recording (2011 Version) > live (ライヴ); 〈(Single Version)〉 counts as plain", a[0] > a[1] > a[2] > a[3] > 0 and a[4] == a[0], a)
+    c.close()
+
+    c, pg = page(b, live=True)
+    q = pg.evaluate("""() => { const s = __erg.BANK.find(x => x.key === '最近|李聖傑');
+      return __erg.setupQuery({ sel: { by: 'singer', singers: ['李聖傑'] }, songs: [s] }); }""")
+    pg.evaluate("""() => localStorage.setItem('erg_cache4', JSON.stringify({ '最近|李聖傑': {
+      u: 'https://audio.mock/0-hits.m4a', src: 'Apple Music', ts: Date.now() } }))""")
+    pg.goto(GAME.as_uri() + q + "&debug"); pg.wait_for_selector("#home.active")
+    cached_versions = pg.evaluate("""() => { const s = __erg.BANK.find(x => x.key === '最近|李聖傑');
+      const set = id => __erg.setPreviews({ p: { [s.key]: ['https://audio.mock/0-pre.m4a', '', id] } });
+      set('178889250'); const correct = __erg.preInfo(s)?.link;
+      set('1635352859'); return [correct, __erg.preInfo(s)]; }""")
+    check("F: preloaded links accept the album version and reject the compilation", cached_versions == ["https://music.apple.com/tw/song/178889250", None], cached_versions)
+    got, modal = play(pg, 1)
+    check("F: a shared round plays the original album even with a stale cache", len(got) == 1 and got[0]["t"] == "最近" and got[0]["u"].endswith("-album.m4a") and not modal, (got, modal))
     c.close()
     b.close()
 

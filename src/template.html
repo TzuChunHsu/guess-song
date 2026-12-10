@@ -827,7 +827,7 @@ body.tv-host .support-mini{display:none}
       <button role="tab" data-by="singer">依歌手</button>
     </div>
     <div class="singer-search" id="singer-search-wrap" hidden>
-      <input type="search" id="singer-search" placeholder="搜尋歌手，例如 八三夭、Crowd Lu" aria-label="搜尋歌手" autocomplete="off" maxlength="60">
+      <input type="search" id="singer-search" placeholder="搜尋歌手，例如 周杰倫、李聖傑" aria-label="搜尋歌手" autocomplete="off" maxlength="60">
     </div>
     <div class="chips cats" id="chips-cat"></div>
     <p class="pick-hint" id="pick-hint" hidden></p>
@@ -1351,14 +1351,18 @@ function candScore(song, name, artistName, album){
   if (tag(ALT, name) && !PLAIN.test(name)) return s - 1;
   return s;
 }
+// Pin a specific Apple recording when different editions carry different recordings under the same title.
+const PINNED_APPLE_TRACKS = { '最近|李聖傑': 178889250 };   // 關於妳的歌 (2006)
+const recordingKey = key => PINNED_APPLE_TRACKS[key] ? `${key}|apple:${PINNED_APPLE_TRACKS[key]}` : key;
 /* All studio versions that match the song, best first (several albums can carry it).
    Among equal matches the one released in the song's own year wins: 〈K歌之王〉 is on a Cantonese album (2000)
    and a Mandarin one (2001) under the same title, and the bank's year says which is meant. */
 function pickCands(song, list, map){
   const out = [], seen = new Set();
+  const pinned = PINNED_APPLE_TRACKS[song.key];
   for (const r of list){
     const m = map(r);
-    if (!m.u || seen.has(m.u)) continue;
+    if (!m.u || seen.has(m.u) || (pinned && m.trackId !== pinned)) continue;
     const sc = candScore(song, m.name, m.artist, m.album);
     if (sc > 0){ m.sc = sc + (m.y && +m.y === song.year ? .5 : 0); out.push(m); seen.add(m.u); }
   }
@@ -1367,14 +1371,17 @@ function pickCands(song, list, map){
 const mapIt = r => ({
   u: r.previewUrl, name: r.trackName, artist: r.artistName, album: r.collectionName || '',
   thumb: r.artworkUrl100 || '', art: (r.artworkUrl100 || '').replace(/\/\d+x\d+bb\./, '/600x600bb.'),
-  link: r.trackViewUrl || '', src: 'Apple Music', y: (r.releaseDate || '').slice(0, 4)
+  link: r.trackViewUrl || '', src: 'Apple Music', y: (r.releaseDate || '').slice(0, 4), trackId: r.trackId
 });
 const mapDz = r => ({
   u: r.preview, name: r.title, artist: (r.artist && r.artist.name) || '', album: (r.album && r.album.title) || '',
   thumb: (r.album && r.album.cover_small) || '', art: (r.album && r.album.cover_big) || '', link: r.link || '', src: 'Deezer'
 });
 async function searchItunes(song, term, country){
-  const data = await jsonp('https://itunes.apple.com/search?term=' + encodeURIComponent(term) + '&country=' + country + '&media=music&entity=song&limit=25', 7000);
+  const pinned = PINNED_APPLE_TRACKS[song.key];
+  const path = pinned ? 'lookup?id=' + pinned + '&country=TW'
+    : 'search?term=' + encodeURIComponent(term) + '&country=' + country + '&media=music&entity=song&limit=25';
+  const data = await jsonp('https://itunes.apple.com/' + path, 7000);
   return pickCands(song, (data && data.results) || [], mapIt);
 }
 async function searchDeezer(song, term){
@@ -1435,7 +1442,8 @@ const prePromise = (/^https?:$/.test(location.protocol)
 function preInfo(song){
   const key = song.key;
   const e = PRE && PRE.p[key];
-  if (!e || !e[0] || preBad.has(key)) return null;
+  const pinned = PINNED_APPLE_TRACKS[key];
+  if (!e || !e[0] || preBad.has(key) || (pinned && Number(e[2]) !== pinned)) return null;
   const P = PRE.pre || {};
   const full = (v, pre) => !v ? '' : /^https?:/.test(v) ? v : (pre || '') + v;
   const pic = full(e[1], P.a);
@@ -1444,7 +1452,8 @@ function preInfo(song){
 }
 const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.track; };   // K-pop: the English group name
 async function resolveSong(song, opt = {}){
-  const key = song.key;
+  const pinned = PINNED_APPLE_TRACKS[song.key];
+  const key = recordingKey(song.key);
   if (!PRE) await Promise.race([prePromise, sleep(4000)]);   // only waits on the very first song
   const pre = preInfo(song);
   if (pre) return pre;
@@ -1455,9 +1464,10 @@ async function resolveSong(song, opt = {}){
   const a0 = song.artists[0];
   const en = (ALIASES[a0] || [])[0];
   const term = appleTerm(song);
-  const plan = [
+  const lookup = () => searchItunes(song, term, 'TW');
+  const plan = pinned ? [['it', lookup]] : [
     ['cat', () => opt.catalog ? appleCatalog(a0) : null],    // one search for the singer's catalogue covers most of their songs
-    ['it', () => searchItunes(song, term, 'TW')],
+    ['it', lookup],
     ['dz', () => searchDeezer(song, song.track + ' ' + (en || a0))],
     ['dz', () => en ? searchDeezer(song, song.track + ' ' + a0) : null],
     ['cat', () => opt.catalog ? deezerCatalog(a0) : null],
@@ -1497,7 +1507,7 @@ async function resolveSong(song, opt = {}){
     for (let i = 0; i < 80 && !appleAvailable() && canWait(); i++){ noteNet(resting() ? '稍等一下，Apple Music 查歌暫停中…' : '排隊查歌中…（Apple 每分鐘最多查約 20 次）'); await sleep(1000); }
     if (appleAvailable()){
       appleUsed();
-      try { const r = await searchItunes(song, term, 'TW'); srcCount.it[0]++; appleResult(true); if (r.length) return keep(r); cache[key] = { miss: true, v: 2, ts: Date.now() }; saveCache(); return null; }
+      try { const r = await lookup(); srcCount.it[0]++; appleResult(true); if (r.length) return keep(r); cache[key] = { miss: true, v: 2, ts: Date.now() }; saveCache(); return null; }
       catch(e){ srcCount.it[1]++; appleResult(false); }
     }
   }
@@ -1529,9 +1539,8 @@ if (!store.get('fixReport1', false)){
   if (chorusMap[k] && chorusMap[k].reject){ delete chorusMap[k]; store.set('chorus4', chorusMap); }
   store.set('fixReport1', true);
 }
-function chorusKey(song){ return song.key; }
 /* Skip songs already known to have no clear chorus in their preview, or reported by the player. */
-function chorusSkip(song){ const k = chorusKey(song), c = chorusMap[k]; return !!notChorus[k] || !!(c && c.reject); }
+function chorusSkip(song){ const c = chorusMap[recordingKey(song.key)]; return !!notChorus[song.key] || !!(c && c.reject); }
 /* Downloads one preview and looks for a chorus whose beginning we can actually hear. */
 async function analyzeUrl(url){
   let resp;
@@ -1559,7 +1568,7 @@ async function analyzeUrl(url){
    Tries every studio preview we know for the song (other albums, then Deezer, which often cuts
    a different part of the song) until one clearly contains the start of the chorus. */
 async function prepareChorus(song, info, maxTries = 0){
-  const key = chorusKey(song), cached = chorusMap[key];
+  const key = recordingKey(song.key), cached = chorusMap[key];
   if (cached && cached.reject) return { status: 'reject' };
   if (cached && cached.url) return { status: 'ok', cs: cached.cs, ce: cached.ce, url: cached.url, src: null, via: cached.via };
   if (chorusState.disabled) return { status: 'unavailable' };
@@ -1581,7 +1590,7 @@ async function prepareChorus(song, info, maxTries = 0){
     if (chorusState.disabled) return { status: 'unavailable' };
   }
   if (maxTries && tried >= maxTries) return { status: 'reject', partial: true };
-  if (info.src !== 'Deezer'){
+  if (info.src !== 'Deezer' && !PINNED_APPLE_TRACKS[song.key]){
     const a0 = song.artists[0], en = (ALIASES[a0] || [])[0];
     let dz = [];
     try { dz = await searchDeezer(song, song.track + ' ' + (en || a0)); srcCount.dz[0]++; } catch(e){ srcCount.dz[1]++; }
@@ -1839,7 +1848,8 @@ const THEMES = [
 const THEME_RENAME = { 'en-game': ['game'], 'en-sport': ['sport'], ost: ['zh-idol', 'zh-film', 'zh-cdrama'], 'zh-ost': ['zh-idol', 'zh-film', 'zh-cdrama'], anime: ['jp-anime', 'disney'], group: ['zh-group'], duet: ['zh-duet'], rock: ['zh-band'], rap: ['zh-rap'], wed: ['zh-wed'], cheer: ['zh-cheer'], pop: [] };
 const THEME_OF = Object.fromEntries(THEMES.map(t => [t[0], { name: t[1], desc: t[2], group: t[3], test: t[4] }]));
 /* singers with at least 20 songs get their own category (deep cuts included) */
-const SINGER_GROUPS = [['zh', '華語'], ['tw', '台語'], ['en', '西洋'], ['kr', '韓國'], ['yue', '粵語'], ['jp', '日本'], ['ot', '其他']];
+const SINGER_GROUPS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['kr', '韓國'], ['en', '西洋'], ['jp', '日本'], ['ot', '其他']];
+const SINGER_SECOND_LANG_MIN = 3;
 const SINGERS = (() => {
   const m = new Map();
   for (const s of BANK){
@@ -1851,14 +1861,16 @@ const SINGERS = (() => {
       m.set(a, entry);
     }
   }
-  return [...m].filter(([, s]) => s.count >= 20).map(([a, s]) => {
-    const group = SINGER_GROUPS.reduce((best, [key]) => (s.langs[key] || 0) > (s.langs[best] || 0) ? key : best, SINGER_GROUPS[0][0]);
-    return [a, s.count, group];
-  }).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
+  return [...m].filter(([, s]) => s.count >= 20)
+    .map(([a, { count, langs }]) => {
+      const ranked = SINGER_GROUPS.map(([key]) => [key, langs[key] || 0]).sort((x, y) => y[1] - x[1]);
+      return [a, count, ranked.slice(0, 2).filter(([, n], i) => i === 0 || n >= SINGER_SECOND_LANG_MIN).map(([key]) => key)];
+    })
+    .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: ['zh', 'tw'], stageStart: 1,
-  by: 'lang', themes: [THEMES[0][0]], singers: [SINGERS[0][0]], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
+  by: 'lang', themes: [THEMES[0][0]], singers: [], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
 if (!['choice', 'type', 'work'].includes(settings.answer)) settings.answer = 'choice';
 if (!['tv', 'online'].includes(settings.mpm)) settings.mpm = 'online';
 function cleanSel(x){
@@ -1874,7 +1886,7 @@ Object.assign(settings, cleanSel(settings));
 if (!settings.pickDef){
   const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
   if (settings.by !== 'theme' && (same(settings.themes, ['zh-idol']) || same(settings.themes, ['zh-idol', 'zh-film', 'zh-cdrama']))) settings.themes = [];
-  if (settings.by !== 'singer' && same(settings.singers, [SINGERS[0][0]])) settings.singers = [];
+  if (settings.by !== 'singer' && same(settings.singers, ['周杰倫'])) settings.singers = [];
   settings.pickDef = 1;
 }
 // every visit opens on 經典十題; a daily-challenge link opens the daily challenge (a room link, or a reload inside a room, switches to 好友對戰 in battle.js)
@@ -2144,13 +2156,13 @@ function renderPick(){
     if (query){
       const matches = SINGERS.filter(([a]) => [a, ...(ALIASES[a] || [])].some(v => norm(v).includes(query)));
       html = SINGER_GROUPS.map(([key, label]) => {
-        const group = matches.filter(([, , lang]) => lang === key);
+        const group = matches.filter(([, , langs]) => langs.includes(key));
         return group.length ? `<p class="singer-results">${label}</p>${group.map(singerChip).join('')}` : '';
       }).join('') || '<p class="singer-results" role="status">找不到符合的歌手</p>';
     } else {
-      const groups = SINGER_GROUPS.filter(([key]) => SINGERS.some(([, , lang]) => lang === key));
-      singerRegion ||= SINGERS.find(([a]) => a === settings.singers[0])?.[2] || groups[0][0];
-      const list = SINGERS.filter(([, , lang]) => lang === singerRegion);
+      const groups = SINGER_GROUPS.filter(([key]) => SINGERS.some(([, , langs]) => langs.includes(key)));
+      singerRegion ||= SINGERS.find(([a]) => a === settings.singers[0])?.[2][0] || groups[0][0];
+      const list = SINGERS.filter(([, , langs]) => langs.includes(singerRegion));
       const shown = singersAll ? list : list.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
       html = '<div class="singer-regions" role="group" aria-label="歌手分類">' + groups.map(([key, label]) => {
         const on = key === singerRegion;
@@ -2420,13 +2432,14 @@ function makeGame(){
    that turn out unusable (no preview, no clear chorus, won't play) doesn't hold the game up. */
 const deadSongs = store.get('deadSongs', {});                // previews that wouldn't play, skipped for 3 days
 const DEAD_TTL = 3 * 864e5;
-function isDead(song){ const t = deadSongs[song.key]; return !!t && Date.now() - t < DEAD_TTL; }
+function isDead(song){ const t = deadSongs[recordingKey(song.key)]; return !!t && Date.now() - t < DEAD_TTL; }
 function markDead(song){
-  deadSongs[song.key] = Date.now();
+  const key = recordingKey(song.key);
+  deadSongs[key] = Date.now();
   for (const k in deadSongs) if (Date.now() - deadSongs[k] > DEAD_TTL) delete deadSongs[k];
   store.set('deadSongs', deadSongs);
-  delete cache[song.key]; saveCache();
-  if (chorusMap[chorusKey(song)] && !chorusMap[chorusKey(song)].reject){ delete chorusMap[chorusKey(song)]; store.set('chorus4', chorusMap); }
+  delete cache[key]; saveCache();
+  if (chorusMap[key] && !chorusMap[key].reject){ delete chorusMap[key]; store.set('chorus4', chorusMap); }
 }
 function fillQueue(g = G){
   if (!g || g.dead) return;
@@ -3431,16 +3444,16 @@ function showNetError(){
 $('#btn-notchorus').addEventListener('click', () => {
   const h = G && G.history[G.history.length - 1];
   if (!h) return;
-  const k = chorusKey(h.song);
+  const k = h.song.key, recording = recordingKey(k);
   if (notChorus[k]){                                   // pressed by mistake: undo
     delete notChorus[k]; store.set('notChorus', notChorus);
-    if (chorusMap[k] && chorusMap[k].reject){ delete chorusMap[k]; store.set('chorus4', chorusMap); }
+    if (chorusMap[recording] && chorusMap[recording].reject){ delete chorusMap[recording]; store.set('chorus4', chorusMap); }
     $('#btn-notchorus').textContent = '已取消回報。這段不是副歌？按這裡回報';
     toast('已取消回報'); renderHome();
     return;
   }
   notChorus[k] = Date.now(); store.set('notChorus', notChorus);
-  chorusMap[k] = { reject: true, ts: Date.now() }; store.set('chorus4', chorusMap);
+  chorusMap[recording] = { reject: true, ts: Date.now() }; store.set('chorus4', chorusMap);
   $('#btn-notchorus').textContent = '已記下，副歌模式不會再出這首（按錯了？再按一次取消）';
   toast('謝謝回報！'); renderHome();
 });
@@ -3451,7 +3464,7 @@ $('#btn-reports').addEventListener('click', () => {
   showModal('回報過「不是副歌」的歌', `這些歌在副歌模式不會出題：\n${list}\n\n按錯的話可以全部取消，之後會重新分析副歌。`, [
     { label: '關閉' },
     { label: '全部取消回報', primary: true, fn: () => {
-      keys.forEach(k => { delete notChorus[k]; if (chorusMap[k] && chorusMap[k].reject) delete chorusMap[k]; });
+      keys.forEach(k => { const recording = recordingKey(k); delete notChorus[k]; if (chorusMap[recording] && chorusMap[recording].reject) delete chorusMap[recording]; });
       store.set('notChorus', notChorus); store.set('chorus4', chorusMap); toast('已全部取消'); renderHome();
     } }
   ]);

@@ -63,7 +63,7 @@ with sync_playwright() as p:
     pg.click('#tabs-by button[data-by="lang"]')
     n_zh = int(pg.inner_text('#chips-cat button[data-cat="zh"] small')); n_tw = int(pg.inner_text('#chips-cat button[data-cat="tw"] small'))
     check("C: language numbers add up to 「共 N 首」", n_zh + n_tw == total(pg), f"{n_zh}+{n_tw} vs {total(pg)}")
-    stored(pg, {"by": "lang", "cats": ["zh"], "themes": ["zh-idol"], "singers": [pg.evaluate("__erg.SINGERS[0][0]")]})
+    stored(pg, {"by": "lang", "cats": ["zh"], "themes": ["zh-idol"], "singers": ["周杰倫"]})
     check("B: a returning player's automatic picks are cleared", pg.evaluate("__erg.settings.themes.length + __erg.settings.singers.length") == 0)
     stored(pg, {"by": "theme", "cats": ["zh"], "themes": ["zh-idol"], "pickDef": 1})
     check("B: picks someone made themselves stay", pg.evaluate("__erg.settings.themes") == ["zh-idol"])

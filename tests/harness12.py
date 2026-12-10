@@ -9,7 +9,7 @@ for l in open(sys.argv[2], encoding="utf-8").read().splitlines():
     if not l or l.startswith("#"): continue
     if l.startswith("@"): cat = l[1:]; continue
     t, a, y = l.split("|")[:3]; alts = t.split("/")
-    bank.append({"id": len(bank), "title": alts[0], "alts": alts, "artist": a.split("、")[0], "year": int(y), "cat": cat})
+    bank.append({"id": len(bank), "title": alts[0], "alts": alts, "artist": a.split("、")[0], "key": alts[0] + "|" + a, "year": int(y), "cat": cat})
 by_title = {}
 for b in bank:
     for t in b["alts"]: by_title.setdefault(t.lower(), b)
@@ -30,7 +30,16 @@ def apple_name(b):
     return b["title"], b["artist"]
 def apple(r):
     S["calls"] += 1
-    q = urllib.parse.parse_qs(urllib.parse.urlparse(r.request.url).query); b = find(q["term"][0]); res = []
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(r.request.url).query)
+    if q.get("id") == ["178889250"]:
+        b = next(b for b in bank if b["title"] == "最近" and b["artist"] == "李聖傑")
+        rows = [{"trackName": "最近", "artistName": "李聖傑", "collectionName": album, "releaseDate": "2006-06-16",
+                 "trackId": track_id, "trackViewUrl": f"https://music.apple.com/tw/song/{track_id}",
+                 "previewUrl": f"https://audio.mock/{b['id']}-{tag}.m4a"}
+                for album, track_id, tag in [("音樂十年李聖傑, 唯一精選", 1635352859, "hits"), ("關於妳的歌", 178889250, "album")]]
+        r.fulfill(status=200, content_type="text/javascript", body=f"{q['callback'][0]}({json.dumps({'results': rows}, ensure_ascii=False)});")
+        return
+    b = find(q["term"][0]); res = []
     if b:
         name, artist = apple_name(b)
         mk = lambda n, al, tag: {"trackName": n, "artistName": artist, "collectionName": al, "previewUrl": f"https://audio.mock/{b['id']}-{tag}.m4a", "artworkUrl100": "", "trackViewUrl": ""}

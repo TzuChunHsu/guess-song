@@ -2,7 +2,7 @@
 
     python3 tests/run_singer_pool.py index.html src/bank.txt
 
-Scenarios (李聖傑, 22 songs, all years):
+Scenarios (李聖傑, all years):
   A  Apple's per-song search and Deezer find nothing; only Apple's artist catalogue has the songs
   B  Apple refuses every request (rate limit) and Deezer's per-song search finds nothing;
      Deezer's list of the artist's top tracks has them
@@ -26,7 +26,9 @@ def apple_mode(mode):
     def handler(r):
         url = r.request.url; q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
         if mode == "down": return r.fulfill(status=403, body="")
-        if "attribute=artistTerm" in url:
+        if q.get("id") == ["178889250"]:
+            res = []                                             # the pinned recording is absent in these scenarios
+        elif "attribute=artistTerm" in url:
             calls["cat"] += 1
             res = [track(b, "a1") for b in mine] if q["term"][0] == SINGER else []
         else:
@@ -96,7 +98,7 @@ with sync_playwright() as p:
 
     # C: old "not found" notes from before this fix don't block the songs
     import time
-    old = {f'{x["alts"][0]}|{SINGER}': {"miss": True, "ts": int(time.time() * 1000)} for x in mine}
+    old = {x["key"]: {"miss": True, "ts": int(time.time() * 1000)} for x in mine}
     for k in calls: calls[k] = 0
     c, pg = singer_page(b, "catalog", "none", {"erg_cache4": old})
     got, modal = play(pg, 2)
