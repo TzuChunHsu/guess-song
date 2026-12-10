@@ -18,12 +18,14 @@
      (up to +300), fastest correct answer of the song +200, the last song counts double,
      hard mode costs 200 for a wrong answer; ties go to more correct answers, then the faster total time. */
 /* ---- Cloudflare (cloudflare/ in the repository) ----
-   Each site talks to its own Worker and never falls back to another one, or to Firebase:
-     songla-event.pages.dev                        → guess-song-event
-     cloudflare-migration / cloudflare-preview .songla.pages.dev (branch previews) → guess-song-cf-preview
-     songla.codegi.org, songla.pages.dev           → guess-song-production once CF_PRODUCTION is true
-                                                     (until then the production site keeps Firebase)
-     localhost / 127.0.0.1 with ?cf=http://127.0.0.1:8787   → a local Worker (wrangler dev)
+   Each site talks to its own backend and never falls back to another one; an address not listed here
+   gets no online backend at all (battles and the daily board are off, solo play works):
+     songla-event.pages.dev and its deployments (*.songla-event.pages.dev)  → guess-song-event
+     any branch or deployment of songla (*.songla.pages.dev)                → guess-song-cf-preview
+     songla.codegi.org, songla.pages.dev            → guess-song-production once CF_PRODUCTION is true,
+                                                      Firebase until then
+     localhost / 127.0.0.1 / a file   → ?cf=http://127.0.0.1:8787 for a local Worker, else Firebase (tests)
+   A new address for the event (a custom domain) has to be added here first.
    A room is followed over a WebSocket that carries the room once and then only its changes; the Worker
    answers its pings itself and keeps who is online, so there are no heartbeat writes. */
 const CF_PRODUCTION = false;
@@ -33,11 +35,15 @@ const CF_WORKERS = {
   staging: 'https://guess-song-cf-preview.xuzijun0201.workers.dev'
 };
 const cfHost = location.hostname, cfOverride = new URLSearchParams(location.search).get('cf');
-const cfLocal = ['localhost', '127.0.0.1'].includes(cfHost);
-const cfParam = cfHost === 'songla-event.pages.dev' ? CF_WORKERS.event
-  : /^(cloudflare-migration|cloudflare-preview)\.songla\.pages\.dev$/.test(cfHost) ? CF_WORKERS.staging
-  : CF_PRODUCTION && (cfHost === 'songla.codegi.org' || cfHost === 'songla.pages.dev') ? CF_WORKERS.production
-  : cfLocal && cfOverride !== null && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(cfOverride) ? cfOverride
+const cfLocal = ['localhost', '127.0.0.1', ''].includes(cfHost);
+const cfSite = cfHost === 'songla-event.pages.dev' || cfHost.endsWith('.songla-event.pages.dev') ? 'event'
+  : cfHost.endsWith('.songla.pages.dev') ? 'staging'
+  : cfHost === 'songla.codegi.org' || cfHost === 'songla.pages.dev' ? 'production'
+  : cfLocal ? 'local' : 'none';
+const cfParam = cfSite === 'event' ? CF_WORKERS.event
+  : cfSite === 'staging' ? CF_WORKERS.staging
+  : cfSite === 'production' ? (CF_PRODUCTION ? CF_WORKERS.production : null)
+  : cfSite === 'local' && cfOverride !== null && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(cfOverride) ? cfOverride
   : null;
 const cfEnabled = cfParam !== null;
 const cfBase = cfEnabled ? cfParam + '/api' : '';
@@ -122,7 +128,7 @@ function cfListen(path, onData, onState){
   };
 }
 const FB_DEFAULT = 'https://guess-song-f9971-default-rtdb.firebaseio.com';   // the Firebase Realtime Database URL, e.g. https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app
-const FB = cfEnabled ? cfBase : (() => {
+const FB = cfEnabled ? cfBase : cfSite !== 'production' && cfSite !== 'local' ? '' : (() => {
   const ok = u => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(u);
   let q = ''; try { q = new URLSearchParams(location.search).get('fb') || ''; } catch(e){}
   return [q, FB_DEFAULT].map(u => String(u || '').trim().replace(/\/+$/, '')).find(ok) || '';

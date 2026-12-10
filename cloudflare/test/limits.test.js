@@ -19,8 +19,8 @@ const health = await (await fetch(base + '/health')).json();
 const MAX = health.maxRoomPlayers, ROOMS = health.maxActiveRooms, TTL = health.emptyRoomTtlSeconds;
 console.log(`limits under test: ${MAX} players a room, ${ROOMS} rooms, empty rooms kept ${TTL} s`);
 const opened = [];
-async function openRoom() {
-  const host = player(), path = '/api/rooms/' + code();
+async function openRoom(scope = 'api') {
+  const host = player(), path = `/${scope}/rooms/` + code();
   const r = await send(path, 'PUT', host, lobby(host));
   if (r.status === 200) opened.push({ path, host });
   return { ...r, path, host };
@@ -88,6 +88,8 @@ test(`at most ${ROOMS} rooms at once; closing one frees its place`, { skip: ROOM
   const over = await openRoom();
   assert.equal(over.status, 503);
   assert.equal(over.body.error, 'too_many_rooms');
+  // the connection-test page's rooms count too
+  assert.equal((await openRoom('probe')).status, 503);
   // several at once at the limit: none gets through
   const burst = await Promise.all(Array.from({ length: 4 }, openRoom));
   assert.ok(burst.every((r) => r.status === 503));
@@ -101,6 +103,36 @@ test(`at most ${ROOMS} rooms at once; closing one frees its place`, { skip: ROOM
   await closeAll();
 });
 
+test("players let go from a full lobby leave everyone's list too", { timeout: 60000 }, async () => {
+  const { path, host } = await openRoom();
+  // the host stays connected; the guests join and never connect, so after 15 s they count as gone
+  const ws = new WebSocket(base.replace('http', 'ws') + path + '/ws?presence=1', ['songla', host.id, host.token]);
+  const messages = [];
+  ws.addEventListener('message', ({ data }) => data !== 'pong' && messages.push(JSON.parse(data)));
+  await new Promise((ok) => ws.addEventListener('open', ok));
+  const gone = [];
+  for (let i = 2; i <= MAX; i++) {
+    const p = player();
+    gone.push(p.id);
+    assert.equal((await join(path, p, 'P' + i)).status, 200);
+  }
+  for (let t = 0; t < 4; t++) { await new Promise((r) => setTimeout(r, 4500)); ws.send('ping'); }
+  const late = player();
+  messages.length = 0;
+  assert.equal((await join(path, late, 'Late')).status, 200);
+  const room = (await send(path)).body;
+  assert.ok(room.p[late.id] && Object.keys(room.p).length <= MAX);
+  const removed = gone.filter((id) => !room.p[id]);
+  assert.ok(removed.length >= 1);
+  await new Promise((r) => setTimeout(r, 500));
+  const patch = Object.assign({}, ...messages.map((m) => m.patch || {}));
+  for (const id of removed) assert.equal(patch['p/' + id], null, `the host heard ${id} leave`);
+  assert.ok(patch['p/' + late.id]);
+  ws.close();
+  guests.set(path, [late]);
+  await closeAll();
+});
+
 test('an empty room is cleaned up after EMPTY_ROOM_TTL_SECONDS and gives its place back', { skip: !process.env.REAP && 'set REAP=1 (waits about TTL + 40 s)', timeout: 400000 }, async () => {
   await closeAll();
   const made = [];
@@ -110,6 +142,11 @@ test('an empty room is cleaned up after EMPTY_ROOM_TTL_SECONDS and gives its pla
   await new Promise((r) => setTimeout(r, (TTL + 45) * 1000));
   for (const m of made) assert.equal((await send(m.path)).body, null, 'room removed');
   opened.length = 0;
-  assert.equal((await openRoom()).status, 200);
+  // a code used again (here by the same host) takes one place, and keeps it
+  const again = await send(made[0].path, 'PUT', made[0].host, lobby(made[0].host));
+  assert.equal(again.status, 200);
+  opened.push(made[0]);
+  for (let i = 1; i < ROOMS; i++) assert.equal((await openRoom()).status, 200);
+  assert.equal((await openRoom()).status, 503, 'the reused room still holds its place');
   await closeAll();
 });

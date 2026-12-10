@@ -8,17 +8,24 @@ const local = (origin) => /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
 const pid = /^u[a-z0-9]{6,16}$/;
 const device = /^d[a-z0-9]{8,20}$/;
 
-/* The three settings kept in each Worker's dashboard (Settings → Variables), read on every request so a
-   change applies without a deploy. A missing or malformed value falls back to the default; a value out
-   of range is clamped. 30 players a room is the most this code has been load-tested with. */
+/* The three settings kept in each Worker's dashboard (Settings → Variables). Saving one there publishes a
+   new version of the Worker by itself (no GitHub push); new rooms, new players and reconnects follow it,
+   nobody already in a room is sent away, and a page already open shows the new player limit once it
+   reconnects or reloads. A missing or malformed value falls back to the environment's default; a value
+   out of range is held at the environment's ceiling. Production rooms never take more than 12 players;
+   30 is the most this code has been load-tested with. */
 const LIMITS = {
-  MAX_ROOM_PLAYERS: { def: 12, min: 2, max: 30 },
-  MAX_ACTIVE_ROOMS: { def: 1000, min: 1, max: 10000 },
-  EMPTY_ROOM_TTL_SECONDS: { def: 300, min: 60, max: 86400 },
+  // environment:            players (default, ceiling)   rooms (default, ceiling)   empty room kept (s)
+  'guess-song-production': { MAX_ROOM_PLAYERS: [12, 12], MAX_ACTIVE_ROOMS: [1000, 10000], EMPTY_ROOM_TTL_SECONDS: [600, 86400] },
+  'guess-song-event': { MAX_ROOM_PLAYERS: [30, 30], MAX_ACTIVE_ROOMS: [5, 10000], EMPTY_ROOM_TTL_SECONDS: [300, 86400] },
+  'guess-song-cf-preview': { MAX_ROOM_PLAYERS: [12, 30], MAX_ACTIVE_ROOMS: [1000, 10000], EMPTY_ROOM_TTL_SECONDS: [300, 86400] },
 };
+const MIN = { MAX_ROOM_PLAYERS: 2, MAX_ACTIVE_ROOMS: 1, EMPTY_ROOM_TTL_SECONDS: 60 };
 export function limits(env) {
   const out = {};
-  for (const [k, { def, min, max }] of Object.entries(LIMITS)) {
+  const table = LIMITS[env?.SERVICE_NAME] || LIMITS['guess-song-cf-preview'];
+  for (const [k, [def, max]] of Object.entries(table)) {
+    const min = MIN[k];
     const raw = String(env?.[k] ?? '').trim();
     const v = /^\d{1,9}$/.test(raw) ? Number(raw) : def;
     out[k] = Math.min(max, Math.max(min, v));
@@ -57,7 +64,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     const match = /^\/(api|probe)\/(rooms|daily)\/([^/]+)(\/.*)?$/.exec(url.pathname);
     let res;
-    const imp = /^\/api\/import\/daily\/(20\d{6})$/.exec(url.pathname);
+    const imp = /^\/api\/(import|export)\/daily\/(20\d{6})$/.exec(url.pathname);
     if (url.pathname === '/health') {
       const l = limits(env);
       res = json({
@@ -69,11 +76,18 @@ export default {
         emptyRoomTtlSeconds: l.ttl / 1000,
       });
     } else if (imp) {
-      // One-time history import (scripts/import-firebase.js). Off unless the IMPORT_TOKEN secret is set.
+      // Moving history (scripts/import-firebase.js in, scripts/export-cloudflare.js out for a rollback).
+      // Off unless the IMPORT_TOKEN secret is set; the boards take it only as an RPC call from here,
+      // never through a request a browser can send to /api/daily/...
       const token = env.IMPORT_TOKEN || '';
       const given = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
-      if (req.method !== 'POST' || token.length < 24 || given !== token) res = fail(403);
-      else res = await env.BOARDS.getByName('api:' + imp[1]).fetch(new Request(url.origin + '/api/daily/' + imp[1] + '/import', { method: 'POST', body: req.body, headers: { 'Content-Type': 'application/json' } }));
+      const board = env.BOARDS.getByName('api:' + imp[2]);
+      if (token.length < 24 || given !== token || !timingSafe(given, token)) res = fail(403);
+      else if (imp[1] === 'import' && req.method === 'POST') {
+        const rows = await body(req, 2_000_000);
+        res = Array.isArray(rows) && rows.length <= 2000 ? json(await board.importRows(imp[2], rows)) : fail(400);
+      } else if (imp[1] === 'export' && req.method === 'GET') res = json(await board.exportRows());
+      else res = fail(405);
     } else if (
       match &&
       env.LIMIT && // (test/load.jsonc leaves the limiter out to load-test from one address)
@@ -85,7 +99,7 @@ export default {
     )
       res = fail(429);
     else if (match) {
-      const [, scope, kind, id] = match;
+      const [, scope, kind, id, rest] = match;
       const room = kind === 'rooms';
       const valid = room
         ? /^[A-Z2-9]{4}$/.test(id)
@@ -95,6 +109,7 @@ export default {
             .slice(0, 10)
             .replaceAll('-', '') === id;
       if (!valid) res = fail(400);
+      else if (!room && rest) res = fail(404); // a board answers its day's address only
       else {
         const ns = room ? env.ROOMS : env.BOARDS;
         res = await ns.getByName(scope + ':' + id).fetch(req);
@@ -117,13 +132,18 @@ export default {
   },
 };
 
-async function body(req) {
-  if (+req.headers.get('Content-Length') > 32768 || !req.body) return null;
+const timingSafe = (a, b) => {
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+};
+async function body(req, max = 32768) {
+  if (+req.headers.get('Content-Length') > max || !req.body) return null;
   const decoder = new TextDecoder();
   let data = '',
     size = 0;
   for await (const chunk of req.body) {
-    if ((size += chunk.length) > 32768) return null;
+    if ((size += chunk.length) > max) return null;
     data += decoder.decode(chunk, { stream: true });
   }
   try {
@@ -202,6 +222,7 @@ const CONNECT_GRACE = 15000;
 const HOST_GRACE = 15000;
 const PING_LEASE = 32000;
 const CLAIM_LEASE = 30 * 60000; // a room's place under MAX_ACTIVE_ROOMS, renewed while it lives
+const leaseFor = (ttl) => Math.max(CLAIM_LEASE, ttl + 10 * 60000); // outlives an empty room's wait
 
 // Normalize each allowed path before applying any of a multi-location write.
 function patchValue(room, id, path, value, now, online, successor) {
@@ -347,19 +368,27 @@ export class Room extends DurableObject {
     return result;
   }
   /* MAX_ACTIVE_ROOMS: one small registry per Worker counts the live rooms (never touched by heartbeats) */
+  // the test page's /probe rooms count toward the same limit as players' rooms
   registry() {
-    return this.env.REGISTRY.getByName(this.state.scope || this.scope || 'api');
+    return this.env.REGISTRY.getByName('rooms');
   }
   renewClaim(now) {
     const { room } = this.state;
-    if (room && this.state.code && now - (this.state.claimedAt || 0) > CLAIM_LEASE / 3) {
+    const lease = leaseFor(this.limits.ttl);
+    if (room && this.state.code && now - (this.state.claimedAt || 0) > lease / 3) {
       this.state.claimedAt = now;
       this.save();
-      this.ctx.waitUntil(this.registry().claim(this.state.code, Infinity, CLAIM_LEASE).catch(() => {}));
+      // a renewal never makes room beyond the limit: a place that has lapsed is taken back only if one is free
+      this.ctx.waitUntil(
+        this.registry()
+          .claim(this.state.code, this.limits.rooms, lease)
+          .then((r) => r.ok || console.warn({ event: 'room_limit_renewal_refused', active: r.active, max: this.limits.rooms }))
+          .catch(() => {}),
+      );
     }
   }
-  clear() {
-    if (this.state.code) this.ctx.waitUntil(this.registry().release(this.state.code).catch(() => {}));
+  clear(keepPlace = false) {
+    if (this.state.code && !keepPlace) this.ctx.waitUntil(this.registry().release(this.state.code).catch(() => {}));
     for (const id of Object.keys(this.state.tokens)) this.kv.delete('hb:' + id);
     this.state = { room: null, tokens: {} };
     this.kv.delete('state');
@@ -507,18 +536,18 @@ export class Room extends DurableObject {
         (online.size || Object.values(room.p).some((p) => now - (p.offlineAt || p.hb) < this.limits.ttl))
       )
         return fail(409);
-      const code = url.pathname.split('/')[3];
+      const code = this.scope + ':' + url.pathname.split('/')[3]; // its place in the shared registry
       // take a place under MAX_ACTIVE_ROOMS first (a room being reused already has one)
-      const claim = await this.registry().claim(code, this.limits.rooms, CLAIM_LEASE);
+      const claim = await this.registry().claim(code, this.limits.rooms, leaseFor(this.limits.ttl));
       if (!claim.ok) {
         console.warn({ event: 'room_limit', active: claim.active, max: this.limits.rooms });
         return json({ error: 'too_many_rooms', max: this.limits.rooms }, 503);
       }
       if (this.state.room && this.state.room !== room) return fail(409); // another create got in meanwhile
-      if (room) this.clear();
+      if (room) this.clear(true); // the old room's place is the one just claimed: keep it
       const next = parsed.data;
       next.ts = next.p[id].j = next.p[id].hb = now;
-      this.state = { room: next, tokens: { [id]: token }, code, scope: this.scope, claimedAt: now };
+      this.state = { room: next, tokens: { [id]: token }, code, claimedAt: now };
       this.save();
       this.schedule(now, this.presence(now));
       return json(next);
@@ -527,12 +556,14 @@ export class Room extends DurableObject {
     if (method === 'PATCH' && path === 'p/' + id) {
       if (tokens[id] && tokens[id] !== token) return fail(403);
       if (!name.safeParse(data?.n).success) return fail(400);
+      const dropped = [];
       if (!room.p[id] && Object.keys(room.p).length >= this.limits.players && room.st === 'lobby') {
         // a full lobby first lets go of players who have left (never the host), as the Firebase version did
         for (const other of Object.keys(room.p))
           if (other !== room.host && !online.has(other) && Object.keys(room.p).length >= this.limits.players) {
             delete room.p[other];
             delete tokens[other];
+            dropped.push(other);
           }
       }
       if (!room.p[id] && Object.keys(room.p).length >= this.limits.players) {
@@ -549,6 +580,7 @@ export class Room extends DurableObject {
       if (successor) room.host = successor;
       this.save();
       const patch = { [path]: p };
+      for (const other of dropped) patch['p/' + other] = null; // everyone's list loses them too
       if (successor) patch.host = successor;
       this.broadcast(patch, now, online);
       this.schedule(now, online);
@@ -603,7 +635,8 @@ export class Room extends DurableObject {
   }
 }
 
-/* MAX_ACTIVE_ROOMS: the live rooms of one Worker (and scope: the test page's /probe rooms count apart).
+/* MAX_ACTIVE_ROOMS: the live rooms of one Worker, the test page's /probe rooms included (as api:CODE and
+   probe:CODE, so the same code in both is two rooms).
    A room takes a place when it is created, renews it every ten minutes or so while it lives, and gives it
    back when it is cleared; a place nobody renewed in CLAIM_LEASE (a room that crashed) frees itself. */
 export class Registry extends DurableObject {
@@ -682,7 +715,6 @@ export class Board extends DurableObject {
       id = url.searchParams.get('id'),
       day = url.pathname.split('/')[3];
     const query = (sql, ...args) => this.sql.exec(sql, ...args).toArray();
-    if (req.method === 'POST' && url.pathname.endsWith('/import')) return this.import(req, day);
     if (url.pathname.split('/').length !== 4 || !device.test(id)) return fail(400);
     const now = Date.now(), closed = now >= dayCloses(day);
     if (req.method === 'PUT') {
@@ -723,10 +755,9 @@ export class Board extends DurableObject {
     }
     return json({ list, n, me, above, closed });
   }
-  /* history from Firebase: entries keep their own time, a device already on the board is skipped */
-  async import(req, day) {
-    const rows = await req.json().catch(() => null);
-    if (!Array.isArray(rows) || rows.length > 2000) return fail(400);
+  /* history from Firebase (RPC from the authenticated route only): entries keep their own time, a device
+     already on the board is skipped; nothing a normal request can reach */
+  importRows(day, rows) {
     let inserted = 0, skipped = 0, invalid = 0;
     this.ctx.storage.transactionSync(() => {
       for (const r of rows) {
@@ -739,6 +770,10 @@ export class Board extends DurableObject {
     if (inserted) this.summary = null;
     const { n } = this.sql.exec('SELECT n FROM board_summary WHERE id = 1').one();
     console.info({ event: 'board_import', inserted, skipped, invalid });
-    return json({ inserted, skipped, invalid, total: n });
+    return { inserted, skipped, invalid, total: n };
+  }
+  /* every entry of the day, for a rollback to Firebase (RPC from the authenticated route only) */
+  exportRows() {
+    return this.sql.exec('SELECT id, n, s, c, g, k, ts FROM scores ORDER BY k DESC, ts, id').toArray();
   }
 }

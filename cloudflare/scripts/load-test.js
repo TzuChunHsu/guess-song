@@ -31,13 +31,16 @@ async function room() {
   await send(path, 'PUT', host, { host: host.id, st: 'lobby', cfg: { r: SONGS, n: 6, t: 15 }, v: 2, bv: 'load', ts: 0, p: { [host.id]: { n: 'Host', s: 0, c: 0, j: 0, hb: 0 } } });
   for (const p of ps.slice(1)) await send(path + '/p/' + p.id, 'PATCH', p, { n: p.n });
   const waiting = new Map(); // marker -> { t, left }
-  const sockets = await Promise.all(ps.map((p) => new Promise((ok) => {
+  const sockets = await Promise.all(ps.map((p) => new Promise((ok, fail) => {
     const ws = new WebSocket(base.replace('http', 'ws') + path + '/ws?presence=1', ['songla', p.id, p.token]);
+    // a socket that never gets its first snapshot fails the run instead of hanging it
+    const timer = setTimeout(() => { stats.errors++; ws.close(); fail(new Error(`socket for ${p.n} not ready in 10 s`)); }, 10000);
+    ws.onerror = () => stats.errors++;
     ws.onmessage = (e) => {
       stats.wsIn++; stats.bytesIn += e.data.length;
       if (e.data === 'pong') return;
       const m = JSON.parse(e.data);
-      if (m.room) return ok(ws);
+      if (m.room) return clearTimeout(timer), ok(ws);
       for (const k of Object.keys(m.patch || {})) {
         const w = waiting.get(k);
         if (w && --w.left === 0) { stats.deliver.push(performance.now() - w.t); waiting.delete(k); }

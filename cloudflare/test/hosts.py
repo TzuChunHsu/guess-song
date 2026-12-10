@@ -14,6 +14,13 @@ SITES = {
     "https://songla-event.pages.dev/": "https://guess-song-event.xuzijun0201.workers.dev",
     "https://cloudflare-migration.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
     "https://cloudflare-preview.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
+    # every deployment also gets its own hash address: it must stay in its environment
+    "https://3f2a9c1e.songla-event.pages.dev/": "https://guess-song-event.xuzijun0201.workers.dev",
+    "https://3f2a9c1e.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
+    "https://some-branch.songla.pages.dev/": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
+    # an address nobody listed (a new custom domain, another project): no backend at all
+    "https://event.codegi.org/": None,
+    "https://songla-copy.pages.dev/": None,
     "https://songla.codegi.org/": "https://guess-song-f9971-default-rtdb.firebaseio.com",   # until CF_PRODUCTION
     "https://songla.pages.dev/": "https://guess-song-f9971-default-rtdb.firebaseio.com",
 }
@@ -52,9 +59,18 @@ with sync_playwright() as p:
             pg.goto(site); pg.wait_for_timeout(600)
             pg.evaluate("(() => { const d = document.querySelector('#more-opts'); if (d && !d.open){ d.open = true; d.dispatchEvent(new Event('toggle')); } })()")
             pg.click('.mode[data-mode="battle"]'); pg.wait_for_timeout(800)
-            pg.click('.mode[data-mode="daily"]'); pg.click("#btn-home-daily-refresh"); pg.wait_for_timeout(1200)
+            pg.click('.mode[data-mode="daily"]')
+            if pg.locator("#btn-home-daily-refresh").is_visible(): pg.click("#btn-home-daily-refresh")
+            pg.wait_for_timeout(1200)
             hosts = {urlsplit(u).scheme + "://" + urlsplit(u).hostname for u in calls}
             tag = f"{urlsplit(site).hostname}{' [CF_PRODUCTION]' if page == PROD else ''}{' (backend down)' if broken else ''}"
+            if want is None:
+                check(f"{tag}: no backend at all (never Firebase or another Worker)", not calls, calls)
+                check(f"{tag}: the daily board stays hidden, nothing crashes",
+                      pg.locator("#home-daily-wrap").is_hidden() and not errors, errors)
+                pg.click('.mode[data-mode="classic"]'); pg.click("#btn-start"); pg.wait_for_timeout(800)
+                check(f"{tag}: a solo game still starts", pg.evaluate("document.querySelector('.screen.active').id") == "game")
+                ctx.close(); continue
             check(f"{tag}: talks to {urlsplit(want).hostname} only", hosts == {want}, hosts)
             board = pg.inner_text("#home-daily-board")
             if broken:
@@ -68,3 +84,4 @@ with sync_playwright() as p:
             ctx.close()
     b.close()
 print(f"\n{sum(results)}/{len(results)} checks passed")
+raise SystemExit(0 if all(results) else 1)
