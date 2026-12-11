@@ -1,9 +1,9 @@
 {
- "songs": 4186,
- "bank": "4d15050fac8c",
+ "songs": 4448,
+ "bank": "8f0c0eb05960",
  "parts_missing": [],
- "saved": 4100,
- "found_now": 0,
+ "saved": 4354,
+ "found_now": 254,
  "missing": [
   "0X1=LOVESONG (I Know I Love You)|TOMORROW X TOGETHER",
   "591|百合花",
@@ -21,6 +21,7 @@
   "I Hate Myself Sometimes|派偉俊、李浩瑋",
   "On My Way|Alan Walker、Sabrina Carpenter",
   "Paradise|T-Max",
+  "Spaghetti|LE SSERAFIM",
   "Taki Taki|DJ Snake",
   "Tie a Yellow Ribbon Round the Ole Oak Tree|Tony Orlando & Dawn",
   "Without You|高爾宣",
@@ -36,6 +37,7 @@
   "今天|劉德華",
   "你愛的不是我|孫淑媚",
   "你的電話|李聖傑",
+  "倒退嚕|黃妃",
   "偷客兄|頑童MJ116",
   "冰雨|劉德華",
   "勇敢的幸福|Sweety",
@@ -43,8 +45,10 @@
   "南都夜曲|洪一峰",
   "叫你一聲My Love|施文彬",
   "嗶嗶嗶|謝金燕",
+  "嘸通嫌台灣|簡上仁",
   "壞鄰居|頑童MJ116",
   "夜空ノムコウ|SMAP",
+  "天燈|楊宗緯",
   "如果還有明天|薛岳",
   "婆娑世界|孫淑媚",
   "將你放袂記|曾瑋中",
@@ -58,9 +62,11 @@
   "愛像太平洋|任賢齊",
   "愛到才知痛|孫淑媚",
   "捲菸|美秀集團",
+  "擁抱你離去|張學友",
   "放手|李聖傑",
   "敬自由|伍佰",
   "數字歌|范曉萱",
+  "新不了情|楊宗緯",
   "春夏秋冬|蔡小虎",
   "有一個姑娘|趙薇",
   "有你的所在|李千娜",
@@ -72,6 +78,7 @@
   "無情人請你離開|蔡秋鳳",
   "燒金蕉|百合花",
   "男兒哀歌|郭金發",
+  "真心真意過一生|鄭伊健",
   "真的見証|Beyond",
   "眼前|李聖傑",
   "練舞功|謝金燕",
@@ -85,6 +92,7 @@
   "追追追|黃妃",
   "都幾歲了|張惠妹",
   "醉英雄|陳雷",
+  "針線情|陳盈潔",
   "雙人枕頭|王識賢",
   "電火王|美秀集團",
   "非常女|黃妃",
@@ -94,102 +102,18 @@
  ],
  "apple_answered": {
   "CAN YOU CELEBRATE?|安室奈美恵": [
+   "I'm Not Yours (feat. 安室奈美惠) | JOLIN蔡依林",
    "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) [ピアノ] | Relaxing Piano",
    "CAN YOU CELEBRATE ? Originally Performed By 安室奈美恵 (オルゴール) | Orgel Sound J-Pop",
    "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) [オルゴール] | Relaxing Orgel",
-   "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) | Relaxing Piano",
-   "Can You Celebrate? | 德永英明"
+   "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) | Relaxing Piano"
   ],
-  "Can You See My Heart|Heize": [
-   "Can You See My Heart | Shin Giwon",
-   "Can You See My Heart(『ホテルデルーナ』より) [Piano Ver.] | 鋼琴迴聲",
-   "Round and Round (feat. Han Suji) | Heize",
-   "Don't Know You | Heize",
-   "You, Clouds, Rain (feat. Shin Yong Jae) | Heize"
-  ],
-  "Creep|Radiohead": [
-   "Creep (Acoustic) | Radiohead",
-   "Creep (feat. Radiohead) [Very 2021 Rmx] | Thom Yorke",
-   "Creep | TLC",
-   "Creep | Daniela Andrade",
-   "Creep (SAN) | ATEEZ"
-  ],
-  "On My Way|Alan Walker、Sabrina Carpenter": [
-   "On My Way (Da Tweekaz Remix) | Alan Walker, Sabrina Carpenter & Farruko",
-   "On My Way (Slowed Remix) | Alan Walker, Sabrina Carpenter & Farruko",
-   "Hello World | Alan Walker & Torine",
-   "Hello World | Alan Walker & Torine",
-   "On My Way (feat. Solina) | Boostereo & Deep Mage"
-  ],
-  "Taki Taki|DJ Snake": [
-   "Let Me Love You (feat. Justin Bieber) | Dj Snake",
-   "A Different Way (feat. Lauv) | Dj Snake",
-   "Middle (feat. Bipolar Sunshine) | Dj Snake",
-   "Turn Down for What | Dj Snake & Lil Jon",
-   "Taki Taki (arr. piano) | Music Lab Collective"
-  ],
-  "Without You|高爾宣": [
-   "Why You Gonna Lie | 高爾宣",
-   "愛上現在的我 (feat. 高爾宣 OSN) | 閻奕格",
-   "Hold On | 高爾宣 & 派偉俊",
-   "Be Alright | 高爾宣",
-   "Without You | 王浚羽"
-  ],
-  "一生只督妳一人|玖壹壹": [
-   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 方麗盈, 林靜儀, 魯振順, Aman Fong, 吳冰, 麥德羅 & 鄧瑞霞",
-   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 羅樺"
-  ],
-  "世界に一つだけの花|SMAP": [
-   "世界に一つだけの花 [Live] | 槙原敬之",
-   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2005) | 槙原敬之",
-   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2004) | 槙原敬之",
-   "世界に一つだけの花 (cELEBRATION 2015) [Live] | 槙原敬之",
-   "世界に一つだけの花 | FIRE DOG 69"
-  ],
-  "你愛的不是我|孫淑媚": [
-   "無卡紙 | 孫淑媚 & 阿杜",
-   "雲中月圓 | 王識賢 & 孫淑媚",
-   "疼乎入心 | 王識賢 & 孫淑媚",
-   "米蟲 | 孫淑媚",
-   "我要閃閃爍 | 孫淑媚"
-  ],
-  "心動|林曉培": [
-   "追夢人 | 林曉培",
-   "唱我的歌 | 林曉培",
-   "Pray | 林曉培",
-   "永遠不回頭 (現場版) | 楊培安, 姚可傑, 卓義峰 & 羅永昌",
-   "永遠不回頭 | 楊培安"
-  ],
-  "樂之路|陶喆": [
-   "寂寞的季節 | 陶喆",
-   "天天 | 陶喆",
-   "普通朋友 | 陶喆",
-   "小鎮姑娘 | 陶喆",
-   "愛我還是他 | 陶喆"
-  ],
-  "流浪到淡水|金門王、李炳輝": [],
-  "跟你說聽你說|陳淑樺": [
-   "夢醒時分 | 陳淑樺",
-   "你走你的路 | 陳淑樺 & 李宗盛",
-   "傲慢與偏見 | 陳淑樺",
-   "我可以 | 陳淑樺",
-   "無言的表示 | 陳淑樺"
-  ],
-  "車頂美姑娘|葉啟田": [],
-  "黃昏的故鄉|文夏": [
-   "黃昏的故鄉 | 蔡振南",
-   "黃昏的故鄉 | 葉啟田",
-   "黃昏的故鄉(Live in summer) | 蘇打綠",
-   "黃昏的故鄉 (Live) | 江蕙",
-   "黃昏的故鄉 | 音樂磁場"
-  ],
-  "591|百合花": [],
-  "Because I'm Stupid|SS501": [
-   "僕はバカだから (アコースティックバージョン) | 金賢重",
-   "Kill Bill | SZA",
-   "Mean It | LAUV & LANY",
-   "When I Was Your Man | Bruno Mars",
-   "I'm So Tired... | LAUV & Troye Sivan"
+  "Friends|Marshmello、Anne-Marie": [
+   "Friends | Justin Bieber & BloodPop®",
+   "Friends | 防彈少年團",
+   "朋友 | 周華健",
+   "Friends | Michael W. Smith",
+   "Friends | Why Don't We"
   ],
   "How We Roll|頑童MJ116": [
    "生煎包 | 頑童MJ116",
@@ -198,83 +122,8 @@
    "生煎包 | 頑童MJ116",
    "敞篷車 | 頑童MJ116"
   ],
-  "往事隨風|齊秦": [
-   "佳人如夢 | 秦齊",
-   "那些與青春有關的歌 (DJ默涵版) | 王翼焱",
-   "為何 | 何嘉麗",
-   "為何 | 何嘉麗"
-  ],
-  "數字歌|范曉萱": [
-   "數字戀愛 | 范曉萱",
-   "數字戀愛 | 范曉萱",
-   "我要我們在一起 | 范曉萱",
-   "氧氣 (缺氧版) | 范曉萱",
-   "雪人 | 范曉萱"
-  ],
-  "Blue (Da Ba Dee)|Eiffel 65": [
-   "Blue (Da Ba Dee) [Gabry Ponte Video Edit] | Eiffel 65",
-   "Blue (Da Ba Dee) [Hannover Remix] | Eiffel 65",
-   "Blue (Da Ba Dee) [Max 04 Ext Remix] | Eiffel 65",
-   "Blue (Da Ba Dee) [Molinaro Parade Mix] | Eiffel 65",
-   "Blue (Da Ba Dee) [Dub Mix] | Eiffel 65"
-  ],
-  "Friends|Marshmello、Anne-Marie": [
-   "Happier | Marshmello & Bastille",
-   "Friends | Justin Bieber & BloodPop®",
-   "Friends | 防彈少年團",
-   "朋友 | 周華健",
-   "Friends | Michael W. Smith"
-  ],
-  "i GO|周湯豪": [
-   "未完成的夢 | 周湯豪",
-   "Turn Up | 周湯豪",
-   "未完成的夢 (Live) | 周湯豪",
-   "Turn Up | 周湯豪",
-   "City of Angels (feat. 周湯豪) | LEE 孫王力"
-  ],
-  "你的電話|李聖傑": [
-   "你那麼愛她 | 李聖傑",
-   "手放開 | 李聖傑",
-   "最近 | 李聖傑",
-   "痴心絕對 | 李聖傑",
-   "眼底星空 | 李聖傑"
-  ],
-  "如果還有明天|薛岳": [
-   "如果還有明天 (feat. 薛岳&柯有倫) | 信",
-   "日子才會比較好過+如果還有明天 | 薜岳",
-   "那一場風花雪月的事 (Live) | 周治平",
-   "那一场风花雪月的事 | 周治平",
-   "那一場風花雪月的事 | 音樂磁場"
-  ],
-  "愛到才知痛|孫淑媚": [
-   "無卡紙 | 孫淑媚 & 阿杜",
-   "雲中月圓 | 王識賢 & 孫淑媚",
-   "疼乎入心 | 王識賢 & 孫淑媚",
-   "牡丹花開 (feat. 劉伯利) | 孫淑媚",
-   "拜六禮拜(2025 公視台語台 華視 戲劇《拜六禮拜》同名主題曲) | 孫淑媚"
-  ],
-  "放手|李聖傑": [
-   "手放開 | 李聖傑",
-   "遠走高飛 | 李聖傑",
-   "手放開 | 李聖傑",
-   "你們要快樂 | 李聖傑",
-   "很想說 | 李聖傑"
-  ],
-  "追追追|黃妃": [
-   "千里追 | 黃妃",
-   "黃貴妃 | 黃妃",
-   "追追追 | 邱淑君",
-   "追 ([電影版] [金枝玉葉]歌曲 (第14屆香港電影金像獎得獎)) | 張國榮",
-   "追 (粵語版) | 張國榮"
-  ],
-  "From the Beginning Until Now|Ryu": [
-   "From the Beginning Till Now | Ryu",
-   "最初から今まで(『冬のソナタ』より) [Piano Ver.] | 鋼琴迴聲",
-   "처음부터 지금까지 From the Beginning Until Now (In the Style of Ryu) [Karaoke Version] | Groove Edition",
-   "From the Beginning | Original Off-Broadway Cast of Nevermore",
-   "From the Beginning | Steve Augeri"
-  ],
   "Tie a Yellow Ribbon Round the Ole Oak Tree|Tony Orlando & Dawn": [
+   "Tie a Yellow Ribbon Round the Ole Oak Tree | Dawn",
    "Tie a Yellow Ribbon Round the Ole Oak Tree | Dawn",
    "Tie a Yellow Ribbon Round the Ole Oak Tree | Dawn",
    "Tie a Yellow Ribbon Round the Ole Oak Tree (feat. Tony Orlando & Dawn) | The Docksiders",
@@ -287,121 +136,27 @@
    "Lion Heart | Relaxing Orgel",
    "らいおんハート (SMAP) | Orgel Sound J-Pop"
   ],
+  "世界に一つだけの花|SMAP": [
+   "世界に一つだけの花 [Live] | 槙原敬之",
+   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2005) | 槙原敬之",
+   "Sekai Ni Hitotsu Dake No Hana (Live At Nippon Budokan / 2004) | 槙原敬之",
+   "世界に一つだけの花 (cELEBRATION 2015) [Live] | 槙原敬之",
+   "世界に一つだけの花 | FIRE DOG 69"
+  ],
   "偷客兄|頑童MJ116": [],
-  "壞鄰居|頑童MJ116": [],
-  "船過水無痕|蔡小虎": [
-   "忘情忘你忘最初 (合唱版) | 星月組合",
-   "青春不退場 | 閆小虎",
-   "餘光 | 小虎妞的爹",
-   "面包渣男女 | XIAO AO"
+  "天燈|楊宗緯": [
+   "若月亮沒來 (Live) | 楊宗緯, 董寶石 & 王宇宙Leto",
+   "給未來的自己 (Live) | 楊宗緯",
+   "別錯過 (Live) | 楊宗緯 & 姚曉棠",
+   "小滿足(電視劇《小滿生活》主題曲) (with 刘惜君) | 楊宗緯",
+   "為愛啟程 | 楊丞琳"
   ],
-  "電火王|美秀集團": [
-   "電火王 - CcozZ Remix | 美秀集團 & CcozZ",
-   "做事人 | 美秀集團",
-   "生活袂曉過 | 美秀集團",
-   "昨暝阿爸無轉來 | 美秀集團",
-   "擋一根 | 美秀集團"
-  ],
-  "韓流來襲|熱狗": [
-   "First Time (feat. 羅漢 & 嘿人李逵Noisemakers) | Cloud Wang",
-   "百戰成詩2025 (《王者榮耀》手遊123英雄羣像獻禮歌) | 令狐襄兒, 祖婭納惜, 哦漏, 阿薩Aza, 泠鳶yousa, 辰小弦 & 王者榮耀同人局",
-   "百戰成詩2026 (《王者榮耀》手遊129英雄羣像獻禮歌) | 令狐襄兒, 蘭音Reine, 馬正陽 & 潘潘",
-   "邯鄲學步 | PZ & 武裝押韻",
-   "業余音樂家 | 金鑫"
-  ],
-  "鳥仔|百合花": [
-   "莫得掛慮 | 蔡蕊微",
-   "莫得掛慮 | 蔡蕊微"
-  ],
-  "Grateful Days|Dragon Ash": [
-   "Grateful (Airmow Remix) | NEFFEX",
-   "Grateful | Mahalia",
-   "Grateful (Noise) | Juna",
-   "Dragon | RESCENE",
-   "Grateful | 亞歷克西斯・弗倫奇"
-  ],
-  "世界無比大|黃乙玲": [],
-  "嗶嗶嗶|謝金燕": [
-   "一級棒 | 謝金燕",
-   "嗶嗶嗶 (Live) | 蕭敬騰",
-   "1995誰人甲我比 | 謝金燕",
-   "無歸(《她不當女主很多年》動畫片頭曲) | 咻咻滿",
-   "心愛可比天頂星 | 陳美麗"
-  ],
-  "幹大事|頑童MJ116": [
-   "SPOTLIGHT | 頑童MJ116",
-   "COSTLY LOVE | 頑童MJ116",
-   "Just Believe (Live) | 頑童MJ116",
-   "浪漫一下 (Live) | 頑童MJ116",
-   "Spotlight (Live) | 頑童MJ116"
-  ],
-  "港都夜雨|洪一峰": [
-   "港都夜曲 | 洪一峰",
-   "港都夜曲 | 洪榮宏",
-   "惜別夜港邊 | 洪一峰",
-   "淡水暮色 | 向婉馨",
-   "舊情綿綿 | 洪榮宏"
-  ],
-  "真的見証|Beyond": [
-   "真的愛妳 (Live In Hong Kong) | Beyond",
-   "Europe (家駒 Version) [Venture Out In the New World Demo] | Beyond",
-   "永遠等待 (Live In Hong Kong) | Beyond",
-   "喜歡妳 (Live In Hong Kong) | Beyond",
-   "一無所有 (Live In Hong Kong) | Beyond"
-  ],
-  "舊情綿綿|洪一峰": [
-   "舊情綿綿 | 洪榮宏",
-   "舊情綿綿 | 洪榮宏",
-   "舊情綿綿 | 羅時豐",
-   "舊情綿綿 | 俞隆華",
-   "舊情綿綿 | 俞隆華"
-  ],
-  "雙人枕頭|王識賢": [],
-  "0X1=LOVESONG (I Know I Love You)|TOMORROW X TOGETHER": [
-   "0X1=LOVESONG (I Know I Love You) [feat. Seori] | TOMORROW X TOGETHER",
-   "0X1=LOVESONG (I Know I Love You) [feat. Seori] | TOMORROW X TOGETHER",
-   "0X1=LOVESONG (I Know I Love You) [Remix] [feat. pH-1, Woodie Gochild & Seori] | TOMORROW X TOGETHER",
-   "0X1=LOVESONG (I Know I Love You) [feat. MOD SUN] | TOMORROW X TOGETHER",
-   "0X1=LOVESONG (I Know I Love You) [feat. LILAS IKUTA] [Japanese Version] | TOMORROW X TOGETHER"
-  ],
-  "I Hate Myself Sometimes|派偉俊、李浩瑋": [
-   "I Hate Myself Sometimes (Instrumental) | 派偉俊 & 李浩瑋",
-   "Hold On | 高爾宣 & 派偉俊",
-   "3am - Demo Ver. | 派偉俊",
-   "左轉燈 (1000 Times+1) [feat. mac ova seas] | 派偉俊",
-   "忘記你 | 派偉俊 & Tyson Yoshi"
-  ],
-  "不如甭相識|龍千玉、蔡小虎": [
-   "不如甭相識 | 林姍",
-   "不如甭相識(熟悉) | 高向鵬 & 方怡萍",
-   "不如甭相識 | 邱淑君"
-  ],
-  "世界第一等|劉德華": [
-   "世界第一等 | 伍佰",
-   "最受歡迎男歌手 | 劉德華",
-   "世界第一等 (Live) | 伍佰 & China Blue",
-   "天人水 | 劉德華",
-   "我唔識字 | 劉德華"
-  ],
-  "今天|劉德華": [
-   "把今生忘掉 | 劉德華",
-   "友誼歷久一樣濃 | 劉德華",
-   "練習 | 劉德華",
-   "天意 | 劉德華",
-   "來生緣 | 劉德華"
-  ],
-  "勇敢的幸福|Sweety": [],
-  "叫你一聲My Love|施文彬": [
-   "茫茫到深更 | 施文彬",
-   "傷心酒店 (Remastered) | 江蕙 & 施文彬",
-   "叫你一聲 My Love (2025 Remastered) | 小虎隊",
-   "傷心酒店 (Remastered) | 施文彬 & 江蕙",
-   "叫你一聲 My Love | 小虎隊"
-  ],
-  "婆娑世界|孫淑媚": [],
-  "愛人醉落去|葉啟田": [
-   "三年後的我 | 葉啟田",
-   "三年後的我 | 葉啟田"
+  "愛到才知痛|孫淑媚": [
+   "無卡紙 | 孫淑媚 & 阿杜",
+   "雲中月圓 | 王識賢 & 孫淑媚",
+   "疼乎入心 | 王識賢 & 孫淑媚",
+   "牡丹花開 (feat. 劉伯利) | 孫淑媚",
+   "拜六禮拜(2025 公視台語台 華視 戲劇《拜六禮拜》同名主題曲) | 孫淑媚"
   ],
   "春夏秋冬|蔡小虎": [
    "春風陣陣吹 | 蔡小虎",
@@ -410,12 +165,94 @@
    "只要你平安 | 蔡小虎",
    "癡情男子漢 | 琳誼"
   ],
-  "有你的所在|李千娜": [
-   "命中注定 (偶像劇《逃婚100次》插曲) | 李千娜",
-   "不曾回來過 (電視劇《通靈少女》插曲) | 李千娜",
-   "爸爸 | 李千娜",
-   "心花開 | 李千娜",
-   "妳 | 李千娜"
+  "流浪到淡水|金門王、李炳輝": [],
+  "跟你說聽你說|陳淑樺": [
+   "夢醒時分 | 陳淑樺",
+   "你走你的路 | 陳淑樺 & 李宗盛",
+   "傲慢與偏見 | 陳淑樺",
+   "我可以 | 陳淑樺",
+   "無言的表示 | 陳淑樺"
+  ],
+  "車頂美姑娘|葉啟田": [],
+  "針線情|陳盈潔": [
+   "親像一領破被單 | 陳盈潔",
+   "聖潔無玷 | Youngqueenz",
+   "透明人 | TONELESS",
+   "你會回到我身邊 | 大頭針 & 可晴",
+   "街頭巨嬰 | 褪色女皇"
+  ],
+  "鳥仔|百合花": [
+   "莫得掛慮 | 蔡蕊微",
+   "莫得掛慮 | 蔡蕊微"
+  ],
+  "Because I'm Stupid|SS501": [
+   "僕はバカだから (アコースティックバージョン) | 金賢重",
+   "Kill Bill | SZA",
+   "Mean It | LAUV & LANY",
+   "When I Was Your Man | Bruno Mars",
+   "I'm So Tired... | LAUV & Troye Sivan"
+  ],
+  "Creep|Radiohead": [
+   "Creep (Acoustic) | Radiohead",
+   "Creep (feat. Radiohead) [Very 2021 Rmx] | Thom Yorke",
+   "Creep | TLC",
+   "Creep | Daniela Andrade",
+   "Creep (SAN) | ATEEZ"
+  ],
+  "From the Beginning Until Now|Ryu": [
+   "最初から今まで(『冬のソナタ』より) [Piano Ver.] | 鋼琴迴聲",
+   "처음부터 지금까지 From the Beginning Until Now (In the Style of Ryu) [Karaoke Version] | Groove Edition",
+   "From the Beginning | Original Off-Broadway Cast of Nevermore",
+   "From the Beginning | Steve Augeri",
+   "Ode to the Arcade (feat. Skeptik) | peaceful Hellion"
+  ],
+  "Spaghetti|LE SSERAFIM": [
+   "DIFFERENT | LE SSERAFIM",
+   "Smart | LE SSERAFIM",
+   "CRAZY | LE SSERAFIM",
+   "Perfect Night | LE SSERAFIM",
+   "ANTIFRAGILE | LE SSERAFIM"
+  ],
+  "Taki Taki|DJ Snake": [
+   "Let Me Love You (feat. Justin Bieber) | Dj Snake",
+   "Middle (feat. Bipolar Sunshine) | Dj Snake",
+   "A Different Way (feat. Lauv) | Dj Snake"
+  ],
+  "你愛的不是我|孫淑媚": [
+   "無卡紙 | 孫淑媚 & 阿杜",
+   "雲中月圓 | 王識賢 & 孫淑媚",
+   "疼乎入心 | 王識賢 & 孫淑媚",
+   "我要閃閃爍 | 孫淑媚",
+   "米蟲 | 孫淑媚"
+  ],
+  "嗶嗶嗶|謝金燕": [
+   "一級棒 | 謝金燕",
+   "嗶嗶嗶 (Live) | 蕭敬騰",
+   "1995誰人甲我比 | 謝金燕",
+   "無歸(《她不當女主很多年》動畫片頭曲) | 咻咻滿",
+   "心愛可比天頂星 | 陳美麗"
+  ],
+  "婆娑世界|孫淑媚": [],
+  "心借過|郭忠祐": [
+   "重愛輕友 | 黎明",
+   "有夢不難 | 林俊傑",
+   "不服 | 符瓊音",
+   "Medley: 一擊即中 / 一了百了 / 無聲仿有聲 (Live) | 謝霆鋒",
+   "有沒有一種可能 | JKAI & 咻咻滿"
+  ],
+  "擁抱你離去|張學友": [
+   "一路上有你 | 張學友",
+   "一路上有你 | 張學友",
+   "一路上有你 ('07 Live in Taipei) | 張學友",
+   "冷靜 | 張學友",
+   "他在那裡 | 張學友"
+  ],
+  "數字歌|范曉萱": [
+   "數字戀愛 | 范曉萱",
+   "數字戀愛 | 范曉萱",
+   "我要我們在一起 | 范曉萱",
+   "氧氣 (缺氧版) | 范曉萱",
+   "雪人 | 范曉萱"
   ],
   "無情人請你離開|蔡秋鳳": [
    "終點站 | 蔡秋鳳 & 吳俊宏",
@@ -423,6 +260,48 @@
    "分手快樂 | 梁靜茹, 汪佩蓉, 黃嘉千 & 阿鳳",
    "分手快樂 (合唱版) | 梁靜茹, 汪佩蓉, 阿鳳 & 黃嘉千",
    "Medley: 分手快樂 (獨唱版) / 分手快樂 [合唱版] [Live] | 梁靜茹, 黃嘉千, 汪佩蓉 & 阿鳳"
+  ],
+  "醉英雄|陳雷": [
+   "醉英雄 | 陳芯琳",
+   "醉英雄 | 陳芯琳",
+   "敢不敢 | 陳零九",
+   "花田錯 | 王力宏",
+   "醉拳 | 成龍"
+  ],
+  "Grateful Days|Dragon Ash": [
+   "Grateful (Airmow Remix) | NEFFEX",
+   "Grateful | Mahalia",
+   "Grateful (Noise) | Juna",
+   "Dragon | RESCENE",
+   "Grateful | 亞歷克西斯・弗倫奇"
+  ],
+  "心動|林曉培": [
+   "唱我的歌 | 林曉培",
+   "追夢人 | 林曉培",
+   "Pray | 林曉培",
+   "永遠不回頭 (現場版) | 楊培安, 姚可傑, 卓義峰 & 羅永昌",
+   "永遠不回頭 | 楊培安"
+  ],
+  "思慕的人|洪一峰": [
+   "思慕的人 | 洪榮宏",
+   "思慕的人 | 葉啟田",
+   "思慕的人 (Live) | 莫文蔚",
+   "思慕的人 | 羅時豐",
+   "思慕的人 | 蔡秋鳳"
+  ],
+  "放手|李聖傑": [
+   "手放開 | 李聖傑",
+   "遠走高飛 | 李聖傑",
+   "你們要快樂 | 李聖傑",
+   "手放開 | 李聖傑",
+   "很想說 | 李聖傑"
+  ],
+  "有你的所在|李千娜": [
+   "命中注定 (偶像劇《逃婚100次》插曲) | 李千娜",
+   "不曾回來過 (電視劇《通靈少女》插曲) | 李千娜",
+   "爸爸 | 李千娜",
+   "心花開 | 李千娜",
+   "妳 | 李千娜"
   ],
   "燒金蕉|百合花": [
    "哎喲你啊 Ai-oh, My Darling | 百合花",
@@ -435,12 +314,59 @@
    "為伊走千里 | 郭金發",
    "為伊走千里 | 郭金發"
   ],
-  "眼前|李聖傑": [
-   "位置 | 李聖傑",
-   "眼底星空 | 李聖傑",
-   "眼底星空 | 李聖傑",
-   "靠近 | 李聖傑",
-   "靠近 | 李聖傑"
+  "都幾歲了|張惠妹": [
+   "別在傷口灑鹽 | 張惠妹",
+   "別在傷口灑鹽 | 張惠妹",
+   "別在傷口灑鹽 | 張惠妹",
+   "瀟灑走一回 | 葉蒨文",
+   "當時欲嫁 | 江蕙"
+  ],
+  "Boulevard of Broken Dreams|Green Day": [
+   "Boulevard of Broken Dreams | 戴安娜克瑞兒",
+   "Boulevard of Broken Dreams | Esquivel",
+   "Boulevard of Broken Dreams | Codfish",
+   "BOULEVARD OF BROKEN DREAMS | 張國榮",
+   "Boulevard of Broken Dreams | Halie Loren"
+  ],
+  "Can You See My Heart|Heize": [
+   "Can You See My Heart | Shin Giwon",
+   "Can You See My Heart(『ホテルデルーナ』より) [Piano Ver.] | 鋼琴迴聲",
+   "Round and Round (feat. Han Suji) | Heize",
+   "Don't Know You | Heize",
+   "You, Clouds, Rain (feat. Shin Yong Jae) | Heize"
+  ],
+  "你的電話|李聖傑": [
+   "你那麼愛她 | 李聖傑",
+   "手放開 | 李聖傑",
+   "最近 | 李聖傑",
+   "痴心絕對 | 李聖傑",
+   "眼底星空 | 李聖傑"
+  ],
+  "壞鄰居|頑童MJ116": [],
+  "往事隨風|齊秦": [
+   "佳人如夢 | 秦齊",
+   "那些與青春有關的歌 (DJ默涵版) | 王翼焱",
+   "為何 | 何嘉麗",
+   "為何 | 何嘉麗",
+   "那些與青春有關的歌 | 王翼焱"
+  ],
+  "愛人醉落去|葉啟田": [
+   "三年後的我 | 葉啟田",
+   "三年後的我 | 葉啟田"
+  ],
+  "新不了情|楊宗緯": [
+   "那個男人 | 楊宗緯",
+   "忘了我 | 楊宗緯",
+   "他不懂 (Live) | 楊宗緯 & 張碧晨",
+   "凉凉 (with 張碧晨) | 楊宗緯",
+   "若月亮沒來 (Live) | 楊宗緯, 董寶石 & 王宇宙Leto"
+  ],
+  "有一個姑娘|趙薇": [
+   "有一個姑娘 (Live) | 樊博藝",
+   "為我降臨(影視劇《一刻千金》插曲) | 小時姑娘 & 時不語",
+   "奔赴 | LASER, MANTA, 馬裡奧, Kit, 斑馬, 寶木中陽, 邊江, 陳亦洺, 陳張太康, 大C, 大昕, 倒楣死勒, 鄧宥希, 浮夢若薇, 高佳依, 谷江山, 胡良偉, 薑廣濤, 錦鯉, 景向誰依, 柯暮卿, 李蘭陵, 梁達偉, 凌飛, 劉明月, 劉思岑, 劉校妤, DK, 陸泊雲, 路知行, 呂書君, 馬正陽, 苗宥宥, 奇然, 錢文青, 傷洛, 沈謐仁, 史澤鯤, 順子, 蘇尚卿, 蘇婉, 孫路路, 未必, 文靖淵, 文森, 吳磊, 吳晛, 夏磊, 小時姑娘, 謝添天, 軒ZONE, 羊仔, 楊天翔, 餘昌宇, 袁銘喆, 張福正, 張思王之, 趙成晨, 趙乾景 & 鄭希",
+   "《金鎖記》十二月小曲 | 魏海敏",
+   "奔赴 (伴奏) | LASER, MANTA, 馬裡奧, Kit, 斑馬, 寶木中陽, 邊江, 陳亦洺, 陳張太康, 大C, 大昕, 倒楣死勒, 鄧宥希, 浮夢若薇, 高佳依, 谷江山, 胡良偉, 薑廣濤, 錦鯉, 景向誰依, 柯暮卿, 李蘭陵, 梁達偉, 凌飛, 劉明月, 劉思岑, 劉校妤, DK, 陸泊雲, 路知行, 呂書君, 馬正陽, 苗宥宥, 奇然, 錢文青, 傷洛, 沈謐仁, 史澤鯤, 順子, 蘇尚卿, 蘇婉, 孫路路, 未必, 文靖淵, 文森, 吳磊, 吳晛, 夏磊, 小時姑娘, 謝添天, 軒ZONE, 羊仔, 楊天翔, 餘昌宇, 袁銘喆, 張福正, 張思王之, 趙成晨, 趙乾景 & 鄭希"
   ],
   "練舞功|謝金燕": [
    "練舞功 | 陽光女子合唱團",
@@ -449,33 +375,47 @@
    "失戀慶功宴 | 魚乾",
    "就是要你知道 (feat. Sea Level) | 謝和弦"
   ],
-  "醉英雄|陳雷": [
-   "醉英雄 | 陳芯琳",
-   "醉英雄 | 陳芯琳",
-   "敢不敢 | 陳零九",
-   "花田錯 | 王力宏",
-   "醉拳 | 成龍"
+  "講乎自己聽|黃乙玲": [
+   "無字的情批 | 黃乙玲",
+   "啞巴情歌 | 黃乙玲",
+   "放我去飛 | 黃乙玲",
+   "愛情這歹找 | 黃乙玲",
+   "安娜欲安那 | 黃乙玲"
   ],
-  "非常女|黃妃": [
-   "恨世生 | 黃妃",
-   "See You 阿羅哈 | 黃妃",
-   "盼夢圓 | 黃妃",
-   "愛的腳步聲 | 黃妃",
-   "心甘情願 | 黃妃"
+  "追追追|黃妃": [
+   "千里追 | 黃妃",
+   "黃貴妃 | 黃妃",
+   "追追追 | 邱淑君",
+   "追 ([電影版] [金枝玉葉]歌曲 (第14屆香港電影金像獎得獎)) | 張國榮",
+   "追 (粵語版) | 張國榮"
   ],
   "99次我愛他|元若藍": [
    "心願便利貼 | 元若藍 & 大Q秉洛",
-   "開不了口 | 周杰倫",
+   "慢冷 | 梁靜茹",
    "字字句句 | 盧盧快閉嘴",
    "後來 | 劉若英",
    "愛 (獨唱版) | 謝霆鋒"
   ],
-  "Paradise|T-Max": [
-   "I AM | IVE",
-   "Faded | Alan Walker",
-   "Let Me Love You (feat. Justin Bieber) | Dj Snake",
-   "Paradise | Lil Uzi Vert",
-   "Paradise | 東方神起"
+  "Blue (Da Ba Dee)|Eiffel 65": [
+   "Blue (Da Ba Dee) [Gabry Ponte Video Edit] | Eiffel 65",
+   "Blue (Da Ba Dee) [Hannover Remix] | Eiffel 65",
+   "Blue (Da Ba Dee) [Max 04 Ext Remix] | Eiffel 65",
+   "Blue (Da Ba Dee) [Molinaro Parade Mix] | Eiffel 65",
+   "Blue (Da Ba Dee) [Dub Mix] | Eiffel 65"
+  ],
+  "On My Way|Alan Walker、Sabrina Carpenter": [
+   "On My Way (Da Tweekaz Remix) | Alan Walker, Sabrina Carpenter & Farruko",
+   "On My Way (Slowed Remix) | Alan Walker, Sabrina Carpenter & Farruko",
+   "Hello World | Alan Walker & Torine",
+   "Hello World | Alan Walker & Torine",
+   "On My Way (feat. Solina) | Boostereo & Deep Mage"
+  ],
+  "i GO|周湯豪": [
+   "Turn Up | 周湯豪",
+   "未完成的夢 | 周湯豪",
+   "未完成的夢 (Live) | 周湯豪",
+   "Turn Up | 周湯豪",
+   "City of Angels (feat. 周湯豪) | LEE 孫王力"
   ],
   "一路行來|翁立友": [
    "隨贏 | 翁立友",
@@ -484,19 +424,136 @@
    "達拉崩吧 (Live) | 周深 & 五月天",
    "回家 | 血肉果汁機"
   ],
+  "世界無比大|黃乙玲": [],
+  "嘸通嫌台灣|簡上仁": [
+   "銀角仔 | 蕭煌奇",
+   "通姦害夫1 | 邱查某",
+   "最後的存在佮最後的覆滅 | 烏流",
+   "見面等何時 | 俞隆華",
+   "媽媽恰意的孖婿 | 林慧萍"
+  ],
+  "將你放袂記|曾瑋中": [
+   "必巡 (三立戲劇《含笑食堂》片尾曲/《嘉慶君遊臺灣》片頭曲) | 曾瑋中",
+   "時間的浪 | 曾瑋中",
+   "總會有一工 | 曾瑋中",
+   "火車叨位去 | 周杰倫",
+   "若無你我欲去佗位 | 黃奇斌"
+  ],
+  "雙人枕頭|王識賢": [],
+  "電火王|美秀集團": [
+   "電火王 - CcozZ Remix | 美秀集團 & CcozZ",
+   "做事人 | 美秀集團",
+   "生活袂曉過 | 美秀集團",
+   "昨暝阿爸無轉來 | 美秀集團",
+   "擋一根 | 美秀集團"
+  ],
+  "0X1=LOVESONG (I Know I Love You)|TOMORROW X TOGETHER": [
+   "0X1=LOVESONG (I Know I Love You) [feat. Seori] | TOMORROW X TOGETHER",
+   "0X1=LOVESONG (I Know I Love You) [feat. Seori] | TOMORROW X TOGETHER",
+   "0X1=LOVESONG (I Know I Love You) [Remix] [feat. pH-1, Woodie Gochild & Seori] | TOMORROW X TOGETHER",
+   "0X1=LOVESONG (I Know I Love You) [feat. MOD SUN] | TOMORROW X TOGETHER",
+   "0X1=LOVESONG (I Know I Love You) [feat. LILAS IKUTA] [Japanese Version] | TOMORROW X TOGETHER"
+  ],
+  "不如甭相識|龍千玉、蔡小虎": [
+   "不如甭相識 | 林姍",
+   "不如甭相識(熟悉) | 高向鵬 & 方怡萍",
+   "不如甭相識 | 邱淑君"
+  ],
+  "世界第一等|劉德華": [
+   "世界第一等 | 伍佰",
+   "世界第一等 (Live) | 伍佰 & China Blue",
+   "天人水 | 劉德華",
+   "最受歡迎男歌手 | 劉德華",
+   "我唔識字 | 劉德華"
+  ],
+  "今天|劉德華": [
+   "把今生忘掉 | 劉德華",
+   "友誼歷久一樣濃 | 劉德華",
+   "練習 | 劉德華",
+   "天意 | 劉德華",
+   "來生緣 | 劉德華"
+  ],
+  "倒退嚕|黃妃": [
+   "飛鳥與魚不同路 (愛上你是個錯誤) | 黃琪佳",
+   "飛鳥與魚不同路 (煙嗓版) | 黃琪佳",
+   "不著陸飛行 | 溫笛"
+  ],
+  "冰雨|劉德華": [
+   "無情的雨無情的你 | 劉德華",
+   "冰雨 | 伍佰 & China Blue",
+   "冰雨 | 邵偉龍",
+   "冰雨 | 高勝美",
+   "冰雨 | 李翊君"
+  ],
+  "勇敢的幸福|Sweety": [],
+  "幹大事|頑童MJ116": [
+   "SPOTLIGHT | 頑童MJ116",
+   "COSTLY LOVE | 頑童MJ116",
+   "Just Believe (Live) | 頑童MJ116",
+   "浪漫一下 (Live) | 頑童MJ116",
+   "Spotlight (Live) | 頑童MJ116"
+  ],
+  "愛像太平洋|任賢齊": [
+   "傷心太平洋 | 任賢齊",
+   "任逍遙 | 任賢齊",
+   "對面的女孩看過來 | 任賢齊",
+   "我是一隻魚 | 任賢齊",
+   "心情車站 | 任賢齊"
+  ],
+  "歹勢好勢|拍謝少年": [
+   "歹勢中年 | 拍謝少年",
+   "你愛咱的無仝款 | 拍謝少年",
+   "佇世界安靜的時 | 拍謝少年",
+   "踅夜市 (feat. 余佩真) | 拍謝少年",
+   "百百人生 (feat. the Huiting 陳惠婷) | 拍謝少年"
+  ],
+  "沒你卡快活|黃乙玲": [
+   "天知地知 | 黃乙玲"
+  ],
+  "真心真意過一生|鄭伊健": [
+   "此情難再 | 鄭伊健",
+   "想你一整夜 | 卡捷琳娜-凱麗",
+   "愛一回傷一回 | 呂方",
+   "愛一回傷一回 | 呂方",
+   "愛一回傷一回 | 呂方"
+  ],
+  "舊情綿綿|洪一峰": [
+   "舊情綿綿 | 洪榮宏",
+   "舊情綿綿 | 洪榮宏",
+   "舊情綿綿 | 羅時豐",
+   "舊情綿綿 | 俞隆華",
+   "舊情綿綿 | 俞隆華"
+  ],
+  "船過水無痕|蔡小虎": [
+   "忘情忘你忘最初 (合唱版) | 星月組合",
+   "青春不退場 | 閆小虎",
+   "餘光 | 小虎妞的爹",
+   "面包渣男女 | XIAO AO"
+  ],
+  "韓流來襲|熱狗": [
+   "First Time (feat. 羅漢 & 嘿人李逵Noisemakers) | Cloud Wang",
+   "百戰成詩2025 (《王者榮耀》手遊123英雄羣像獻禮歌) | 令狐襄兒, 祖婭納惜, 哦漏, 阿薩Aza, 泠鳶yousa, 辰小弦 & 王者榮耀同人局",
+   "百戰成詩2026 (《王者榮耀》手遊129英雄羣像獻禮歌) | 令狐襄兒, 蘭音Reine, 馬正陽 & 潘潘",
+   "邯鄲學步 | PZ & 武裝押韻",
+   "業余音樂家 | 金鑫"
+  ],
+  "Paradise|T-Max": [
+   "I AM | IVE",
+   "Faded | Alan Walker",
+   "Let Me Love You (feat. Justin Bieber) | Dj Snake",
+   "Don't Let Me Down (feat. Daya) | The Chainsmokers",
+   "Paradise | Lil Uzi Vert"
+  ],
+  "一生只督妳一人|玖壹壹": [
+   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 羅樺",
+   "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 方麗盈, 林靜儀, 魯振順, Aman Fong, 吳冰, 麥德羅 & 鄧瑞霞"
+  ],
   "不讓我的眼淚陪我過夜|齊秦": [
    "不讓我的眼淚陪我過夜 | 周蕙",
    "不讓我的眼淚陪我過夜 | 李翊君",
    "不讓我的眼淚陪我過夜 | 大頭針AI",
    "不讓我的眼淚陪我過夜 (Live) | 畢書盡",
    "不讓我的眼淚陪我過夜 | 張珊珊"
-  ],
-  "冰雨|劉德華": [
-   "冰雨 | 伍佰 & China Blue",
-   "無情的雨無情的你 | 劉德華",
-   "冰雨 | 高勝美",
-   "冰雨 | 邵偉龍",
-   "冰雨 | 李翊君"
   ],
   "半情歌|元若藍": [
    "半情歌 (R&B治愈版) | 寫給深藍的信",
@@ -511,12 +568,12 @@
    "港都夜曲 | 洪榮宏",
    "港都夜曲 | 洪榮宏"
   ],
-  "將你放袂記|曾瑋中": [
-   "必巡 (三立戲劇《含笑食堂》片尾曲/《嘉慶君遊臺灣》片頭曲) | 曾瑋中",
-   "時間的浪 | 曾瑋中",
-   "總會有一工 | 曾瑋中",
-   "火車叨位去 | 周杰倫",
-   "若無你我欲去佗位 | 黃奇斌"
+  "如果還有明天|薛岳": [
+   "如果還有明天 (feat. 薛岳&柯有倫) | 信",
+   "日子才會比較好過+如果還有明天 | 薜岳",
+   "那一場風花雪月的事 (Live) | 周治平",
+   "那一场风花雪月的事 | 周治平",
+   "那一場風花雪月的事 | 音樂磁場"
   ],
   "差不多先生|熱狗": [
    "差不多先生 / Brother Man / 愛就愛了 / 滄海一聲笑 / 哥哥在哪? | MC HOTDOG, 歐陽靖, 布瑞吉Bridge & GAI",
@@ -525,6 +582,10 @@
    "差不多姑娘 (Live) | 鄧紫棋",
    "除了說唱我什麼都不會 | MC HOTDOG"
   ],
+  "捲菸|美秀集團": [
+   "捲菸 / 擋一根捲菸 - DJ小庭 Remix | 美秀集團 & 林汉庭",
+   "酷 | 謝和弦"
+  ],
   "敬自由|伍佰": [
    "空襲警報 | 伍佰 & China Blue",
    "風平浪靜(電影《風平浪靜》宣傳推廣曲) | 伍佰",
@@ -532,15 +593,19 @@
    "小姐免驚 (“雙面對決” Live) | 伍佰 & China Blue",
    "空襲警報 (“雙面對決” Live) | 伍佰 & China Blue"
   ],
-  "有一個姑娘|趙薇": [
-   "有一個姑娘 (Live) | 樊博藝",
-   "為我降臨(影視劇《一刻千金》插曲) | 小時姑娘 & 時不語",
-   "奔赴 | LASER, MANTA, 馬裡奧, Kit, 斑馬, 寶木中陽, 邊江, 陳亦洺, 陳張太康, 大C, 大昕, 倒楣死勒, 鄧宥希, 浮夢若薇, 高佳依, 谷江山, 胡良偉, 薑廣濤, 錦鯉, 景向誰依, 柯暮卿, 李蘭陵, 梁達偉, 凌飛, 劉明月, 劉思岑, 劉校妤, DK, 陸泊雲, 路知行, 呂書君, 馬正陽, 苗宥宥, 奇然, 錢文青, 傷洛, 沈謐仁, 史澤鯤, 順子, 蘇尚卿, 蘇婉, 孫路路, 未必, 文靖淵, 文森, 吳磊, 吳晛, 夏磊, 小時姑娘, 謝添天, 軒ZONE, 羊仔, 楊天翔, 餘昌宇, 袁銘喆, 張福正, 張思王之, 趙成晨, 趙乾景 & 鄭希",
-   "《金鎖記》十二月小曲 | 魏海敏",
-   "奔赴 (伴奏) | LASER, MANTA, 馬裡奧, Kit, 斑馬, 寶木中陽, 邊江, 陳亦洺, 陳張太康, 大C, 大昕, 倒楣死勒, 鄧宥希, 浮夢若薇, 高佳依, 谷江山, 胡良偉, 薑廣濤, 錦鯉, 景向誰依, 柯暮卿, 李蘭陵, 梁達偉, 凌飛, 劉明月, 劉思岑, 劉校妤, DK, 陸泊雲, 路知行, 呂書君, 馬正陽, 苗宥宥, 奇然, 錢文青, 傷洛, 沈謐仁, 史澤鯤, 順子, 蘇尚卿, 蘇婉, 孫路路, 未必, 文靖淵, 文森, 吳磊, 吳晛, 夏磊, 小時姑娘, 謝添天, 軒ZONE, 羊仔, 楊天翔, 餘昌宇, 袁銘喆, 張福正, 張思王之, 趙成晨, 趙乾景 & 鄭希"
+  "樂之路|陶喆": [
+   "寂寞的季節 | 陶喆",
+   "天天 | 陶喆",
+   "普通朋友 | 陶喆",
+   "小鎮姑娘 | 陶喆",
+   "愛我還是他 | 陶喆"
   ],
-  "沒你卡快活|黃乙玲": [
-   "天知地知 | 黃乙玲"
+  "真的見証|Beyond": [
+   "真的愛妳 (Live In Hong Kong) | Beyond",
+   "Europe (家駒 Version) [Venture Out In the New World Demo] | Beyond",
+   "永遠等待 (Live In Hong Kong) | Beyond",
+   "喜歡妳 (Live In Hong Kong) | Beyond",
+   "一無所有 (Live In Hong Kong) | Beyond"
   ],
   "老鼠愛大米|楊臣剛": [
    "老鼠愛大米 | 王啟文",
@@ -549,58 +614,55 @@
    "老鼠愛大米 (Live) | 呂珊",
    "老鼠愛大米 | 豪記之星"
   ],
-  "講乎自己聽|黃乙玲": [
-   "無字的情批 | 黃乙玲",
-   "啞巴情歌 | 黃乙玲",
-   "放我去飛 | 黃乙玲",
-   "愛情這歹找 | 黃乙玲",
-   "安娜欲安那 | 黃乙玲"
+  "黃昏的故鄉|文夏": [
+   "黃昏的故鄉 | 蔡振南",
+   "黃昏的故鄉 | 葉啟田",
+   "黃昏的故鄉(Live in summer) | 蘇打綠",
+   "黃昏的故鄉 (Live) | 江蕙",
+   "黃昏的故鄉 | 音樂磁場"
   ],
-  "Boulevard of Broken Dreams|Green Day": [
-   "Boulevard of Broken Dreams | 戴安娜克瑞兒",
-   "Boulevard of Broken Dreams | Esquivel",
-   "BOULEVARD OF BROKEN DREAMS | 張國榮",
-   "Boulevard of Broken Dreams | Codfish",
-   "Boulevard of Broken Dreams | Halie Loren"
+  "591|百合花": [],
+  "I Hate Myself Sometimes|派偉俊、李浩瑋": [
+   "I Hate Myself Sometimes (Instrumental) | 派偉俊 & 李浩瑋",
+   "Hold On | 高爾宣 & 派偉俊",
+   "左轉燈 (1000 Times+1) [feat. mac ova seas] | 派偉俊",
+   "3am - Demo Ver. | 派偉俊",
+   "忘記你 | 派偉俊 & Tyson Yoshi"
+  ],
+  "Without You|高爾宣": [
+   "Why You Gonna Lie | 高爾宣",
+   "愛上現在的我 (feat. 高爾宣 OSN) | 閻奕格",
+   "Hold On | 高爾宣 & 派偉俊",
+   "Be Alright | 高爾宣",
+   "Without You | 王浚羽"
+  ],
+  "叫你一聲My Love|施文彬": [
+   "茫茫到深更 | 施文彬",
+   "傷心酒店 (Remastered) | 江蕙 & 施文彬",
+   "叫你一聲 My Love (2025 Remastered) | 小虎隊",
+   "傷心酒店 (Remastered) | 施文彬 & 江蕙",
+   "叫你一聲 My Love | 小虎隊"
   ],
   "夜空ノムコウ|SMAP": [
    "夜空ノムコウ (オルゴール) | Relaxing Orgel",
    "夜空的彼岸 (ピアノ) | Toshiki Kato & Yuki Kume",
    "夜空ノムコウ (SMAP) | Vega☆オルゴール",
-   "夜空ノムコウ (原曲:SMAP) [オルゴール] | Tune Lab.",
-   "夜空ノムコウ | Shikao Suga"
+   "夜空ノムコウ | Shikao Suga",
+   "Yozora-no Mukoh | Mikihiko Matsumiya"
   ],
-  "心借過|郭忠祐": [
-   "重愛輕友 | 黎明",
-   "有夢不難 | 林俊傑",
-   "不服 | 符瓊音",
-   "Medley: 一擊即中 / 一了百了 / 無聲仿有聲 (Live) | 謝霆鋒",
-   "有沒有一種可能 | JKAI & 咻咻滿"
+  "港都夜雨|洪一峰": [
+   "港都夜曲 | 洪一峰",
+   "港都夜曲 | 洪榮宏",
+   "惜別夜港邊 | 洪一峰",
+   "淡水暮色 | 向婉馨",
+   "舊情綿綿 | 洪榮宏"
   ],
-  "思慕的人|洪一峰": [
-   "思慕的人 | 洪榮宏",
-   "思慕的人 | 葉啟田",
-   "思慕的人 (Live) | 莫文蔚",
-   "思慕的人 | 羅時豐",
-   "思慕的人 | 蔡秋鳳"
-  ],
-  "愛像太平洋|任賢齊": [
-   "傷心太平洋 | 任賢齊",
-   "任逍遙 | 任賢齊",
-   "對面的女孩看過來 | 任賢齊",
-   "我是一隻魚 | 任賢齊",
-   "心情車站 | 任賢齊"
-  ],
-  "捲菸|美秀集團": [
-   "捲菸 / 擋一根捲菸 - DJ小庭 Remix | 美秀集團 & 林汉庭",
-   "酷 | 謝和弦"
-  ],
-  "歹勢好勢|拍謝少年": [
-   "歹勢中年 | 拍謝少年",
-   "你愛咱的無仝款 | 拍謝少年",
-   "佇世界安靜的時 | 拍謝少年",
-   "踅夜市 (feat. 余佩真) | 拍謝少年",
-   "百百人生 (feat. the Huiting 陳惠婷) | 拍謝少年"
+  "眼前|李聖傑": [
+   "位置 | 李聖傑",
+   "眼底星空 | 李聖傑",
+   "眼底星空 | 李聖傑",
+   "靠近 | 李聖傑",
+   "靠近 | 李聖傑"
   ],
   "辣台妹|頑童MJ116": [
    "組曲: 傲嬌 / 辣台妹 (feat. 頑童MJ116) [Live] | 徐佳瑩",
@@ -609,68 +671,323 @@
    "Sing Forever (feat. 陳嘉唯) | 頑童MJ116",
    "夏日假期 (Live) | Rarpid望江晴, 葛兆恩, Lee A & Smelly D"
   ],
-  "都幾歲了|張惠妹": [
-   "別在傷口灑鹽 | 張惠妹",
-   "別在傷口灑鹽 | 張惠妹",
-   "別在傷口灑鹽 | 張惠妹",
-   "瀟灑走一回 | 葉蒨文",
-   "當時欲嫁 | 江蕙"
+  "非常女|黃妃": [
+   "恨世生 | 黃妃",
+   "See You 阿羅哈 | 黃妃",
+   "盼夢圓 | 黃妃",
+   "愛的腳步聲 | 黃妃",
+   "心甘情願 | 黃妃"
   ]
  },
- "apple_years": {},
+ "apple_years": {
+  "ANIMAL|BOYNEXTDOOR": "2026",
+  "As Time Goes By|BOYNEXTDOOR": "2025",
+  "Biri-Biri|YOASOBI": "2023",
+  "Candy Box Lover|Hearts2Hearts": "2026",
+  "Cheerleader|OMI": "2014",
+  "Dangerous|BOYNEXTDOOR": "2024",
+  "Deja Vu|ATEEZ": "2021",
+  "Diamonds|Rihanna": "2012",
+  "GROUNDWORK|KiiiKiii": "2025",
+  "Gentleman|PSY": "2013",
+  "Go Big or Go Home|ENHYPEN": "2021",
+  "HEART BEAT|YOASOBI": "2023",
+  "Hollywood Action|BOYNEXTDOOR": "2025",
+  "INVU|Taeyeon": "2022",
+  "Live In Paris|BOYNEXTDOOR": "2025",
+  "No Doubt|ENHYPEN": "2024",
+  "Royals|Lorde": "2013",
+  "Sherlock|SHINee": "2012",
+  "Very Very Very|I.O.I": "2016",
+  "WORK|ATEEZ": "2024",
+  "セブンティーン|YOASOBI": "2023",
+  "ロビンソン|スピッツ": "1995",
+  "優しい彗星|YOASOBI": "2021",
+  "我想要說|蔡旻佑": "2006",
+  "我愛的人|陳小春": "2001",
+  "老地方|蔡旻佑": "2008",
+  "雨夜花|鄧麗君": "1980",
+  "11:11|Taeyeon": "2016",
+  "Apple Pie|Hearts2Hearts": "2025",
+  "Can You Hear Me|蔡旻佑": "2006",
+  "Candy Pink Magic Hole Flip Phone|KiiiKiii": "2026",
+  "Chaconne|ENHYPEN": "2023",
+  "Circles|Post Malone": "2019",
+  "DANCING ALONE|KiiiKiii": "2025",
+  "Ever2Late!|KiiiKiii": "2026",
+  "Fly Me to the Moon|Frank Sinatra": "1964",
+  "Go On|KiiiKiii": "2026",
+  "Golden Hour|JVKE": "2022",
+  "Holssi|IU": "2024",
+  "IRIS OUT|米津玄師": "2025",
+  "POWER|G-DRAGON": "2024",
+  "Pop Off Pop Off|KiiiKiii": "2026",
+  "RUDE!|Hearts2Hearts": "2026",
+  "Strawberry Cheesegame|KiiiKiii": "2025",
+  "Uh-Oh|(G)I-DLE": "2019",
+  "Upper Side Dreamin'|ENHYPEN": "2021",
+  "Way Back Home|SHAUN": "2018",
+  "あの夢をなぞって|YOASOBI": "2020",
+  "台北21度C|蔡旻佑": "2008",
+  "吻得太逼真|張敬軒": "2008",
+  "寂寞,好了|蔡旻佑": "2009",
+  "幸福的風|楊宗緯": "2008",
+  "愛情陷阱|譚詠麟": "1984",
+  "我變了 我沒變|楊宗緯": "2015",
+  "會痛的石頭|蕭敬騰": "2009",
+  "舞台に立って|YOASOBI": "2024",
+  "裸の心|あいみょん": "2020",
+  "說給你聽|楊宗緯": "2021",
+  "那個男人|楊宗緯": "2011",
+  "隱形遊樂場|張敬軒": "2023",
+  "123-78|BOYNEXTDOOR": "2025",
+  "CEREMONY|Stray Kids": "2025",
+  "Fine|Taeyeon": "2017",
+  "Future Perfect (Pass the MIC)|ENHYPEN": "2022",
+  "Guerrilla|ATEEZ": "2022",
+  "HOME SWEET HOME|G-DRAGON": "2024",
+  "How can I love the heartbreak, you're the one I love|AKMU": "2019",
+  "Like Crazy|Jimin": "2023",
+  "Love Lee|AKMU": "2023",
+  "One Last Kiss|宇多田ヒカル": "2021",
+  "Rollin'|Brave Girls": "2017",
+  "Secret Recipe|Hearts2Hearts": "2026",
+  "So let's go see the stars|BOYNEXTDOOR": "2024",
+  "初愛|楊宗緯": "2013",
+  "小乖乖|蔡旻佑": "2009",
+  "我回來了|蔡旻佑": "2008",
+  "沒有人要的孩子|蔡旻佑": "2008",
+  "漣漪|陳百強": "1985",
+  "超人不在家|蔡旻佑": "2006",
+  "迷失表參道|張敬軒": "2007",
+  "馬と鹿|米津玄師": "2019",
+  "15-LOVE|Hearts2Hearts": "2026",
+  "ABCDLOVE|BOYNEXTDOOR": "2023",
+  "Baby steps|Hearts2Hearts": "2026",
+  "But I Like You|BOYNEXTDOOR": "2023",
+  "Delulu|KiiiKiii": "2026",
+  "Dizzy|KiiiKiii": "2026",
+  "Flicker|ENHYPEN": "2020",
+  "Gonna Be A Rock|BOYNEXTDOOR": "2024",
+  "Hey Hi|KiiiKiii": "2026",
+  "ICONIC HEART|Hearts2Hearts": "2026",
+  "I|Taeyeon": "2015",
+  "Lemon Drop|ATEEZ": "2025",
+  "MUNGNYANG|KiiiKiii": "2026",
+  "Mixed Up|ENHYPEN": "2021",
+  "ONE OFF|KiiiKiii": "2025",
+  "One Last Time|Ariana Grande": "2014",
+  "Replay|SHINee": "2008",
+  "Starboy|The Weeknd": "2016",
+  "Step By Step|BOYNEXTDOOR": "2025",
+  "THANXX|ATEEZ": "2020",
+  "The Real|ATEEZ": "2021",
+  "Time of Our Life|DAY6": "2019",
+  "Treasure|ATEEZ": "2019",
+  "heart emoji (♡)|Hearts2Hearts": "2026",
+  "ツバメ|YOASOBI": "2021",
+  "ラブレター|YOASOBI": "2021",
+  "一生不變|李克勤": "1989",
+  "俏郎君|張敬軒": "2021",
+  "傻女|陳慧嫻": "1989",
+  "想和你看五月的晚霞|陳華": "2022",
+  "我用一首Demo跟你告白XD|蔡旻佑": "2008",
+  "望春風|鄧麗君": "1980",
+  "殘酷月光|林宥嘉": "2008",
+  "簡單|蔡旻佑": "2006",
+  "給未來的自己|楊宗緯": "2008",
+  "讓|楊宗緯": "2008",
+  "Arriba|ATEEZ": "2023",
+  "But Sometimes|BOYNEXTDOOR": "2023",
+  "Call Me|BOYNEXTDOOR": "2024",
+  "Crying|BOYNEXTDOOR": "2023",
+  "DEBUT SONG|KiiiKiii": "2025",
+  "FOCUS|Hearts2Hearts": "2025",
+  "HALA HALA|ATEEZ": "2019",
+  "I Feel Good|BOYNEXTDOOR": "2025",
+  "Ice on My Teeth|ATEEZ": "2024",
+  "JAM!|BOYNEXTDOOR": "2025",
+  "Karma|ENHYPEN": "2023",
+  "Lemon Tang|Hearts2Hearts": "2026",
+  "Let Me In (20 CUBE)|ENHYPEN": "2020",
+  "Moonride|Hearts2Hearts": "2026",
+  "Nonstop|OH MY GIRL": "2020",
+  "Rain|Taeyeon": "2016",
+  "Rewrite the Stars|Zac Efron、Zendaya": "2017",
+  "STYLE|Hearts2Hearts": "2025",
+  "THERE THEY GO|KiiiKiii": "2025",
+  "Top of the World|Carpenters": "1972",
+  "U-Go-Girl|Lee Hyori": "2008",
+  "Untitled, 2014|G-DRAGON": "2017",
+  "Weekend|Taeyeon": "2021",
+  "もう少しだけ|YOASOBI": "2021",
+  "アドベンチャー|YOASOBI": "2023",
+  "三原色|YOASOBI": "2021",
+  "他的故事|張敬軒": "2008",
+  "保庇|王彩樺": "2010",
+  "大正浪漫|YOASOBI": "2021",
+  "對愛渴望|楊宗緯": "2008",
+  "底細|楊宗緯": "2011",
+  "我的天|張敬軒": "2007",
+  "旋轉門|蔡旻佑": "2006",
+  "男孩最痛|張敬軒": "2007",
+  "翻不完的夏天|蔡旻佑": "2006",
+  "青春常駐|張敬軒": "2014",
+  "ADIOS!|BOYNEXTDOOR": "2026",
+  "Blue Hour|KiiiKiii": "2026",
+  "Earth, Wind & Fire|BOYNEXTDOOR": "2024",
+  "Fireworks (I'm The One)|ATEEZ": "2021",
+  "Four Seasons|Taeyeon": "2019",
+  "HALAZIA|ATEEZ": "2022",
+  "Lucky Charm|BOYNEXTDOOR": "2024",
+  "Moonstruck|ENHYPEN": "2024",
+  "Next Mistake|BOYNEXTDOOR": "2025",
+  "OUR|BOYNEXTDOOR": "2024",
+  "Serenade|BOYNEXTDOOR": "2023",
+  "The Chase|Hearts2Hearts": "2025",
+  "Turbulence|ATEEZ": "2021",
+  "UNDEAD|YOASOBI": "2024",
+  "VIRAL|BOYNEXTDOOR": "2026",
+  "你看不到的天空|蔡旻佑": "2009",
+  "可惜我是水瓶座|楊千嬅": "2005",
+  "披星戴月|張敬軒": "2009",
+  "春秋|張敬軒": "2010",
+  "熱氣球|蔡旻佑": "2006",
+  "空白格|楊宗緯": "2013",
+  "若你碰到他|蔡健雅": "2009",
+  "重來好不好|楊宗緯": "2008",
+  "騷靈情歌|張敬軒": "2006",
+  "鴿子|楊宗緯": "2008",
+  "10 Minutes|Lee Hyori": "2003",
+  "404 (New Era)|KiiiKiii": "2026",
+  "Amnesia|BOYNEXTDOOR": "2024",
+  "BTG|KiiiKiii": "2025",
+  "Bad Desire (With or Without You)|ENHYPEN": "2025",
+  "Brought The Heat Back|ENHYPEN": "2024",
+  "Butterflies|Hearts2Hearts": "2025",
+  "Choo Choo TRAIN|EXILE": "2008",
+  "Cyberpunk|ATEEZ": "2022",
+  "Dear. My Darling|BOYNEXTDOOR": "2024",
+  "Eternal Sunshine|ATEEZ": "2021",
+  "Fadeaway|BOYNEXTDOOR": "2023",
+  "I DO ME|KiiiKiii": "2025",
+  "IF I SAY, I LOVE YOU|BOYNEXTDOOR": "2025",
+  "In Your Fantasy|ATEEZ": "2025",
+  "Is That True?|BOYNEXTDOOR": "2025",
+  "LATATA|(G)I-DLE": "2018",
+  "Mantra|JENNIE": "2024",
+  "My Way|張敬軒": "2002",
+  "Nice Guy|BOYNEXTDOOR": "2024",
+  "Not Okay|ATEEZ": "2025",
+  "Pretty Please|Hearts2Hearts": "2025",
+  "SWEET SOUR|KiiiKiii": "2026",
+  "Say My Name|ATEEZ": "2019",
+  "Tamed-Dashed|ENHYPEN": "2021",
+  "The Love I Know|蔡旻佑": "2008",
+  "UNDERDOGS|KiiiKiii": "2026",
+  "Up & Down|EXID": "2014",
+  "Wave|ATEEZ": "2019",
+  "ddok ddok ddok|BOYNEXTDOOR": "2026",
+  "きらり|藤井風": "2021",
+  "ミスター|YOASOBI": "2022",
+  "一千零一夜|李克勤": "1990",
+  "只是太愛你|張敬軒": "2011",
+  "只要你過得比我好|鍾鎮濤": "1989",
+  "夢不落帝國|蔡旻佑": "2006",
+  "好きだ|YOASOBI": "2022",
+  "存愛|楊宗緯": "2008",
+  "忘了我|楊宗緯": "2013",
+  "愛上未來的你|潘瑋柏": "2003",
+  "斷點|張敬軒": "2011",
+  "淚海|許茹芸": "1996",
+  "留低鎖匙|張敬軒": "2009",
+  "發光的簡訊|蔡旻佑": "2009",
+  "背叛|楊宗緯": "2007",
+  "酩酊天使|張敬軒": "2008",
+  "餘震|張敬軒": "2006",
+  "10 Months|ENHYPEN": "2020",
+  "Blessed-Cursed|ENHYPEN": "2022",
+  "Blue Moon|Hearts2Hearts": "2025",
+  "Flutter|Hearts2Hearts": "2025",
+  "Glimpse of Us|Joji": "2022",
+  "HAPPY|DAY6": "2024",
+  "INCEPTION|ATEEZ": "2020",
+  "Illusion|ATEEZ": "2019",
+  "Klaxon|(G)I-DLE": "2024",
+  "One and Only|BOYNEXTDOOR": "2023",
+  "Pirate King|ATEEZ": "2018",
+  "SAY CHEESE!|BOYNEXTDOOR": "2025",
+  "Sacrifice (Eat Me Up)|ENHYPEN": "2023",
+  "Shout Out|ENHYPEN": "2022",
+  "To Me From Me|KiiiKiii": "2025",
+  "XOXZ|IVE": "2025",
+  "ハルジオン|YOASOBI": "2020",
+  "不吐不快|張敬軒": "2008",
+  "回憶沙漠|楊宗緯": "2008",
+  "城外|蔡旻佑": "2006",
+  "想對你說|楊宗緯": "2013",
+  "打不倒男孩|蔡旻佑": "2009",
+  "浪子的心情|葉啟田": "1988",
+  "海のまにまに|YOASOBI": "2022",
+  "畫沙|袁詠琳、周杰倫": "2009",
+  "笑看風雲|鄭少秋": "1995",
+  "越過山丘|楊宗緯": "2017",
+  "過雲雨|張敬軒": "2006",
+  "阿姆斯壯|蔡旻佑": "2008"
+ },
  "parts": [
   {
    "part": 0,
-   "ok": 0,
+   "ok": 27,
    "miss": 15,
    "error": 0,
    "errors": []
   },
   {
    "part": 1,
-   "ok": 0,
-   "miss": 5,
+   "ok": 33,
+   "miss": 13,
    "error": 0,
    "errors": []
   },
   {
    "part": 2,
-   "ok": 0,
+   "ok": 21,
    "miss": 8,
    "error": 0,
    "errors": []
   },
   {
    "part": 3,
-   "ok": 0,
-   "miss": 9,
+   "ok": 36,
+   "miss": 11,
    "error": 0,
    "errors": []
   },
   {
    "part": 4,
-   "ok": 0,
-   "miss": 8,
+   "ok": 36,
+   "miss": 10,
    "error": 0,
    "errors": []
   },
   {
    "part": 5,
-   "ok": 0,
-   "miss": 18,
+   "ok": 25,
+   "miss": 15,
    "error": 0,
    "errors": []
   },
   {
    "part": 6,
-   "ok": 0,
-   "miss": 14,
+   "ok": 47,
+   "miss": 13,
    "error": 0,
    "errors": []
   },
   {
    "part": 7,
-   "ok": 0,
+   "ok": 29,
    "miss": 9,
    "error": 0,
    "errors": []
