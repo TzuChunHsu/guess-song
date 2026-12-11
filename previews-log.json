@@ -1,8 +1,8 @@
 {
  "songs": 4440,
- "bank": "05c3502983b2",
+ "bank": "0c8831c5450b",
  "parts_missing": [],
- "saved": 4354,
+ "saved": 4353,
  "found_now": 0,
  "missing": [
   "0X1=LOVESONG (I Know I Love You)|TOMORROW X TOGETHER",
@@ -23,6 +23,7 @@
   "Paradise|T-Max",
   "Taki Taki|DJ Snake",
   "Tie a Yellow Ribbon Round the Ole Oak Tree|Tony Orlando & Dawn",
+  "Treasure|ATEEZ",
   "Without You|高爾宣",
   "i GO|周湯豪",
   "らいおんハート|SMAP",
@@ -675,5 +676,12 @@
    "error": 0,
    "errors": []
   }
- ]
+ ],
+ "maintenance": {
+  "note": "移除錯誤混音版，等待預存排程以固定原版 Track ID 重新取得試聽 URL。既有 parts/Apple 查詢欄位為上一次自動查詢紀錄。",
+  "removed": [
+   "Treasure|ATEEZ"
+  ],
+  "expected_track_id": "1864856544"
+ }
 }

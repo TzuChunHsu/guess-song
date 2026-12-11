@@ -1349,7 +1349,7 @@ function candScore(song, name, artistName, album){
   return s;
 }
 // Pin a specific Apple recording when different editions carry different recordings under the same title.
-const PINNED_APPLE_TRACKS = { '最近|李聖傑': 178889250 };   // 關於妳的歌 (2006)
+const PINNED_APPLE_TRACKS = { '最近|李聖傑': 178889250, 'Treasure|ATEEZ': 1864856544 };   // 原始錄音：關於妳的歌 (2006)；TREASURE EP.1 (2018)
 const recordingKey = key => PINNED_APPLE_TRACKS[key] ? `${key}|apple:${PINNED_APPLE_TRACKS[key]}` : key;
 /* All studio versions that match the song, best first (several albums can carry it).
    Among equal matches the one released in the song's own year wins: 〈K歌之王〉 is on a Cantonese album (2000)
@@ -1376,7 +1376,7 @@ const mapDz = r => ({
 });
 async function searchItunes(song, term, country){
   const pinned = PINNED_APPLE_TRACKS[song.key];
-  const path = pinned ? 'lookup?id=' + pinned + '&country=TW'
+  const path = pinned ? 'lookup?id=' + pinned + '&country=' + (song.key === 'Treasure|ATEEZ' ? 'US' : 'TW')
     : 'search?term=' + encodeURIComponent(term) + '&country=' + country + '&media=music&entity=song&limit=25';
   const data = await jsonp('https://itunes.apple.com/' + path, 7000);
   return pickCands(song, (data && data.results) || [], mapIt);
