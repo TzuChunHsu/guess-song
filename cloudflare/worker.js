@@ -13,11 +13,11 @@ const device = /^d[a-z0-9]{8,20}$/;
    new version of the Worker by itself (no GitHub push); new rooms, new players and reconnects follow it,
    nobody already in a room is sent away, and a page already open shows the new player limit once it
    reconnects or reloads. A missing or malformed value falls back to the environment's default; a value
-   out of range is held at the environment's ceiling. Production rooms never take more than 12 players;
+   out of range is held at the environment's ceiling. Production rooms never take more than 20 players;
    30 is the most this code has been load-tested with. */
 const LIMITS = {
   // environment:            players (default, ceiling)   rooms (default, ceiling)   empty room kept (s)
-  'guess-song-production': { MAX_ROOM_PLAYERS: [12, 12], MAX_ACTIVE_ROOMS: [1000, 10000], EMPTY_ROOM_TTL_SECONDS: [600, 86400] },
+  'guess-song-production': { MAX_ROOM_PLAYERS: [20, 20], MAX_ACTIVE_ROOMS: [1000, 10000], EMPTY_ROOM_TTL_SECONDS: [600, 86400] },
   'guess-song-event': { MAX_ROOM_PLAYERS: [30, 30], MAX_ACTIVE_ROOMS: [5, 10000], EMPTY_ROOM_TTL_SECONDS: [300, 86400] },
   'guess-song-cf-preview': { MAX_ROOM_PLAYERS: [12, 30], MAX_ACTIVE_ROOMS: [1000, 10000], EMPTY_ROOM_TTL_SECONDS: [300, 86400] },
 };

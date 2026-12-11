@@ -49,7 +49,7 @@ const cfParam = cfSite === 'event' ? CF_WORKERS.event
   : null;
 const cfEnabled = cfParam !== null;
 const cfBase = cfEnabled ? cfParam + '/api' : '';
-let cfRoomMax = 12;                                  // players a room takes (with the host); a Worker says its own
+let cfRoomMax = 20;                                  // players a room takes (with the host); a Worker says its own
 /* the player this tab signs as: the id mpPid() last stored (calling mpPid() without a room could issue a
    new one in a tab that still holds an older-format id, and the Worker would see a different player) */
 function cfPlayer(){
