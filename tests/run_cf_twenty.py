@@ -1,6 +1,6 @@
-"""Twenty players in one Cloudflare room, each in their own browser: the lobby says 上限 20 人, twenty pages
-join by the invitation link, the 21st is turned away with the limit, and all twenty play a five-song game to
-the end with the same ranking on every device. All pages share one address, as a family or a class would,
+"""A full Cloudflare room, each player in their own browser, at whatever limit the Worker says (production: 20):
+the lobby shows that limit, that many pages join by the invitation link, one more is turned away with the
+limit, and all of them play a five-song game to the end with the same ranking on every device. All pages share one address, as a family or a class would,
 so the Worker's per-address request limit is in the test too.
 
     (cd cloudflare && npx wrangler dev --local --env production --var MAX_ROOM_PLAYERS:20)
@@ -9,9 +9,9 @@ so the Worker's per-address request limit is in the test too.
 import json, os, re, sys, time, urllib.request
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_battle.py"), encoding="utf-8").read().split("with sync_playwright() as p:")[0])
 assert CF, "set ERG_CF to a local Worker started with MAX_ROOM_PLAYERS:20"
-N = 20
 with urllib.request.urlopen(CF + "/health", timeout=10) as r: health = json.loads(r.read())
-check(f"the Worker takes {N} players a room", health.get("maxRoomPlayers") == N, health)
+N = int(health.get("maxRoomPlayers") or 0)    # the page must follow the Worker, not a number of its own
+check(f"the Worker takes {N} players a room", N >= 2, health)
 
 statuses = []
 def watch(pg):
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     H.click('.mode[data-mode="battle"]'); H.fill("#mp-name", "房主"); H.click("#btn-start")
     H.wait_for_selector("#lb-players .pl", timeout=20000)
     code = H.inner_text("#lb-code").strip()
-    check("the host's lobby shows the limit of 20", "上限 20 人" in H.inner_text("#lb-count"), H.inner_text("#lb-count"))
+    check(f"the host's lobby shows the limit of {N}", f"上限 {N} 人" in H.inner_text("#lb-count"), H.inner_text("#lb-count"))
     pages = [H]
     for i in range(1, N):
         c, pg = player(b, URL + f"&room={code}"); watch(pg)
@@ -52,14 +52,14 @@ with sync_playwright() as p:
     check(f"{N} players in the lobby, joined in {time.time() - t0:.0f} s", cf_room(code) and len(cf_room(code)["p"]) == N)
     for pg in pages: pg.wait_for_function(f"document.querySelectorAll('#lb-players .pl').length === {N}", timeout=30000)
     counts = [pg.inner_text("#lb-count") for pg in pages]
-    check(f"every device lists all {N} and the limit of 20", all(f"{N} 人" in c and "上限 20 人" in c for c in counts), counts[0])
+    check(f"every device lists all {N} and the limit of {N}", all(f"{N} 人" in c and f"上限 {N} 人" in c for c in counts), counts[0])
     socks = [pg.evaluate("window.__socks.filter(s => s.readyState === 1).length") for pg in pages]
     check(f"every device has its live connection open", all(s == 1 for s in socks), socks)
 
     cx, X = player(b, URL + f"&room={code}")
-    X.fill("#invite-name", "第21人"); X.click("#invite-join")
+    X.fill("#invite-name", f"第{N + 1}人"); X.click("#invite-join")
     X.wait_for_selector("#invite-error:not([hidden])", timeout=20000)
-    check("the 21st player is turned away with the limit", "最多 20 人" in X.inner_text("#invite-error"), X.inner_text("#invite-error"))
+    check(f"player {N + 1} is turned away with the limit", f"最多 {N} 人" in X.inner_text("#invite-error"), X.inner_text("#invite-error"))
     cx.close()
     check(f"the room still has {N} players", len(cf_room(code)["p"]) == N)
 
@@ -67,11 +67,11 @@ with sync_playwright() as p:
     H.wait_for_function("__erg.G && __erg.G.queue.length >= 2", timeout=90000)
     H.click("#lb-start")
     for pg in pages: pg.wait_for_selector("#game.active", timeout=30000)
-    check("all 20 move to the game", True)
+    check(f"all {N} move to the game", True)
     t1 = time.time()
     for k in range(5): answer_round(pages, k)
     for pg in pages: pg.wait_for_selector("#result.active", timeout=60000)
-    check(f"all 20 play five songs to the final ranking ({time.time() - t1:.0f} s)", True)
+    check(f"all {N} play five songs to the final ranking ({time.time() - t1:.0f} s)", True)
     # the public room read leaves answers out (no peeking), so count them on the host's page, and check that
     # each player's number of right answers in the room is the one they picked
     answered = H.evaluate("[0,1,2,3,4].map(k => Object.keys((__erg.mp.room.a || {})['n' + k] || {}).length)")

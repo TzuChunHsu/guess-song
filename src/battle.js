@@ -49,7 +49,8 @@ const cfParam = cfSite === 'event' ? CF_WORKERS.event
   : null;
 const cfEnabled = cfParam !== null;
 const cfBase = cfEnabled ? cfParam + '/api' : '';
-let cfRoomMax = 20;                                  // players a room takes (with the host); a Worker says its own
+const CF_ROOM_MAX_DEFAULT = 20;                      // shown until the Worker says its own (its dashboard's MAX_ROOM_PLAYERS)
+let cfRoomMax = CF_ROOM_MAX_DEFAULT;                  // players a room takes (with the host), as the Worker last said
 /* the player this tab signs as: the id mpPid() last stored (calling mpPid() without a room could issue a
    new one in a tab that still holds an older-format id, and the Worker would see a different player) */
 function cfPlayer(){
@@ -329,8 +330,10 @@ const MP_GRACE = 7000;         // extra time on top of the time limit for slow l
 const MP_HOLD = 5000;          // how long the answer and scores stay up before the next song
 const MP_AHEAD = 3;            // questions the host keeps written ahead of the current one (incl. it)
 const MP_ROOM_LIMIT = 12;                          // Firebase rooms; a Cloudflare Worker sets cfRoomMax from its dashboard
+/* the room limit every screen shows: the Worker's own (set in its dashboard), or Firebase's fixed one */
+const mpRoomMax = () => cfEnabled ? cfRoomMax : MP_ROOM_LIMIT;
 const MP_ROOM_FULL = 'room full';
-const mpFullText = () => `這個房間已滿（最多 ${cfEnabled ? cfRoomMax : MP_ROOM_LIMIT} 人，包含房主）`;
+const mpFullText = () => `這個房間已滿（最多 ${mpRoomMax()} 人，包含房主）`;
 const MP_HEARTBEAT = { modern: 10000, legacy: 4000, clock: 30000 };
 const MP_PRESENCE = { modern: { player: 30000, host: 35000 }, legacy: { player: 15000, host: 20000 } };
 // Old pages generate nine characters after "u" and still accept this longer ID.
@@ -896,7 +899,7 @@ function mpRenderLobby(now){
   $('#lb-code').textContent = mp.code;
   $('#lb-name').hidden = !room.nm;
   $('#lb-name').textContent = room.nm ? `房間名稱「${room.nm}」· 朋友輸入名稱或房號都能加入` : '';
-  $('#lb-count').textContent = `玩家 · ${mpPlaying(room, ps).length} 人${tv && mpWatcher(room, room.host) ? ' ＋ 主持人' : ''} · 上限 ${cfEnabled ? cfRoomMax : MP_ROOM_LIMIT} 人`;
+  $('#lb-count').textContent = `玩家 · ${mpPlaying(room, ps).length} 人${tv && mpWatcher(room, room.host) ? ' ＋ 主持人' : ''} · 上限 ${mpRoomMax()} 人`;
   // TV host: a big code and a QR code the others scan from the couch
   $('#lb-tv').hidden = !(tv && mp.isHost);
   if (tv && mp.isHost){

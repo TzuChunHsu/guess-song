@@ -81,7 +81,7 @@ Workers & Pages → 該 Worker → Settings → Variables and Secrets（純文�
 | 各環境預設與上限、格式錯誤（正式填 30 → 12、活動填 99／abc → 30／5、0、5） | `/health` 回報的實際值 | PASS |
 | 每個網址只連自己的後端（含部署雜湊網址、未知網址不連任何後端）；後端掛掉時排行榜顯示讀不到、單人遊戲照玩；`CF_PRODUCTION` 開關 | `python3 cloudflare/test/hosts.py`（失敗時結束碼非 0） | PASS 88/88 |
 | 好友對戰完整流程（建房、邀請、同步、計分、最快加分、斷線、晚加入、重新整理、房主接手、暫停與回房、最後一人離開刪房） | `ERG_CF=http://127.0.0.1:8787 python3 tests/run_battle.py index.html src/bank.txt` | PASS 70/70 |
-| 正式設定的 20 人房：20 個瀏覽器用邀請連結加入、大廳顯示「上限 20 人」、第 21 人被擋、20 人玩完 5 首且每台排名一致、共用同一個位址不被限流 | `npx wrangler dev --local --env production --var MAX_ROOM_PLAYERS:20`，再 `ERG_CF=http://127.0.0.1:8787 python3 tests/run_cf_twenty.py index.html src/bank.txt` | PASS 16/16 |
+| 滿房（人數照 Worker 回報，正式站 20）：該人數的瀏覽器用邀請連結加入、大廳顯示「上限 N 人」、第 N+1 人被擋、全部玩完 5 首且每台排名一致、共用同一個位址不被限流（20 與 16 都測過） | `npx wrangler dev --local --env production --var MAX_ROOM_PLAYERS:20`，再 `ERG_CF=http://127.0.0.1:8787 python3 tests/run_cf_twenty.py index.html src/bank.txt` | PASS 16/16 |
 | 換歌、副歌模式、電視主持、猜劇名 | 同上換成 run_battle_swap / chorus / run_tv / run_battle_work | PASS 17、10、33、22 |
 | preview 原有瀏覽器測試（桌機＋手機寬度、自動 pong、重連、背景暫停、房主交接、每日榜、分享連結） | `node dev.js` 後 `python3 test/browser.py` | PASS |
 | 歷史成績匯入與回滾匯出（合成資料：舊新格式、重複、無效、結算後才交的、同分、重跑；假 Firebase 分頁讀取、讀取錯誤中止；一般網址加 `/import` 一律 404；回滾只補 Firebase 沒有的且重跑不重複） | `node --test test/import.test.js`（Worker 要帶 `--var IMPORT_TOKEN:...`） | PASS 8/8 |
