@@ -81,8 +81,23 @@ async function cfRequest(method, path, value, signal){
   if (time && path.startsWith('rooms/')) clockSample(start, Date.now(), Number(time));
   return r.json();
 }
+/* Phones pause a page's timers while it is in the background, so on coming back the last message can be long
+   ago although the socket is fine. Then (and whenever the ping timer finds it was paused) a ping goes out
+   first and the socket gets PING_ASK ms to answer before it counts as gone. */
+const CF_PING_ASK = 5000;
 function cfListen(path, onData, onState){
-  let ws, tree, retry, timeout, pingTimer, lastSeen, stopped = false, delay = 500, synced = false;
+  let ws, tree, retry, timeout, pingTimer, askTimer, lastSeen, stopped = false, delay = 500, synced = false, askUntil = 0, ticked = 0;
+  const ask = () => {                                // a ping now; judge the socket only after it had time to answer
+    const sock = ws;
+    if (stopped || !sock || !synced) return;
+    if (sock.readyState !== WebSocket.OPEN) return sock.onclose();
+    askUntil = Date.now() + CF_PING_ASK;
+    try { sock.send('ping'); } catch(e){}
+    clearTimeout(askTimer);
+    askTimer = setTimeout(() => { if (!stopped && ws === sock && Date.now() - lastSeen >= CF_PING_ASK) sock.onclose(); }, CF_PING_ASK + 100);
+  };
+  const onVisible = () => { if (document.visibilityState === 'visible') ask(); };
+  document.addEventListener('visibilitychange', onVisible);
   function connect(){
     if (stopped) return;
     const started = Date.now();
@@ -111,8 +126,12 @@ function cfListen(path, onData, onState){
         if (tree && +tree.max) cfRoomMax = +tree.max;
         clockSample(started, Date.now(), event.now);
         // the Worker answers 'ping' itself (no code runs, nothing is written or sent to the others)
+        ticked = Date.now();
         pingTimer = setInterval(() => {
-          if (socket.readyState !== WebSocket.OPEN || Date.now() - lastSeen > 24000) reconnect();
+          const now = Date.now();
+          if (now - ticked > 16000) askUntil = now + CF_PING_ASK;   // the timer was paused (page in the background)
+          ticked = now;
+          if (socket.readyState !== WebSocket.OPEN || (now - lastSeen > 24000 && now >= askUntil)) reconnect();
           else socket.send('ping');
         }, 8000);
         synced = true; delay = 500; onState('open');
@@ -125,7 +144,7 @@ function cfListen(path, onData, onState){
   }
   connect();
   return {
-    close(){ stopped = true; clearTimeout(timeout); clearTimeout(retry); clearInterval(pingTimer); ws?.close(); },
+    close(){ stopped = true; document.removeEventListener('visibilitychange', onVisible); clearTimeout(askTimer); clearTimeout(timeout); clearTimeout(retry); clearInterval(pingTimer); ws?.close(); },
     polling: () => false
   };
 }
@@ -166,10 +185,34 @@ const fb = {
     return r.json();
   }
 };
+/* Try a request again (up to n tries) only after a network failure, a timeout or a server error (5xx): a
+   refusal (4xx: no access, a conflict, too large, too many requests) would only be refused again. */
+function fbRetryable(e){
+  const m = /^http (\d{3})$/.exec(String(e && e.message || ''));
+  return !m || +m[1] >= 500;
+}
 async function fbTry(fn, n = 3){
   for (let i = 0; ; i++){
-    try { return await fn(); } catch(e){ if (i >= n - 1) throw e; await sleep(700 * (i + 1)); }
+    try { return await fn(); } catch(e){ if (i >= n - 1 || !fbRetryable(e)) throw e; await sleep(700 * (i + 1)); }
   }
+}
+/* A write to a room ({ 'p/u…/s': 3200, cur: 4, … }, keys under rooms/CODE). When it has to be sent again,
+   only the keys this page hasn't written since go out (a newer write to the same key, a part of it or a key
+   that holds it wins), so a write that failed or timed out can't bring an older value back after a newer
+   one went out: an older score, an earlier song, an answer from before a new game cleared them. */
+const roomWrites = [];                               // this page's recent room writes, oldest first: { seq, code, keys, at }
+let roomWriteSeq = 0;
+const roomKeysMeet = (a, b) => a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
+function roomWrite(code, upd, send){
+  const seq = ++roomWriteSeq, keys = Object.keys(upd), now = Date.now();
+  while (roomWrites.length && now - roomWrites[0].at > 120000) roomWrites.shift();
+  roomWrites.push({ seq, code, keys, at: now });
+  return fbTry(() => {
+    const left = {};
+    for (const k of keys)
+      if (!roomWrites.some(w => w.seq > seq && w.code === code && w.keys.some(o => roomKeysMeet(o, k)))) left[k] = upd[k];
+    return Object.keys(left).length ? send(left) : null;
+  });
 }
 /* set a value inside a JSON tree by a slash path ("/q/n0"); null removes it */
 function treeSet(root, path, val){
@@ -661,7 +704,7 @@ function mpPatchRoom(v){
   for (const k in v) treeSet(mp.room, k, v[k]);
   mp.isHost = !!mp.room && mp.room.host === mp.pid;
   mp.patching++;
-  return fbTry(() => fb.patchSilent(`rooms/${code}`, v)).catch(() => toast('房間連線不順，請確認網路')).finally(() => { if (mp.session === session) mp.patching--; });
+  return roomWrite(code, v, w => fb.patchSilent(`rooms/${code}`, w)).catch(() => toast('房間連線不順，請確認網路')).finally(() => { if (mp.session === session) mp.patching--; });
 }
 function mpTick(){
   if (!mp.ready) return;
@@ -1089,7 +1132,7 @@ function mpOnExtend(){
   const k = `ext/n${R.mpIdx}/e${R.clipIdx}`;
   treeSet(mp.room, k, srvNow());
   const code = mp.code;
-  fbTry(() => fb.patchSilent(`rooms/${code}`, { [k]: SV_TS })).catch(() => {});
+  roomWrite(code, { [k]: SV_TS }, w => fb.patchSilent(`rooms/${code}`, w)).catch(() => {});
 }
 function mpPenalty(p){ return mpTvGuest() && R ? Math.min(mpExtCount(mp.room, R.mpIdx, srvNow()), EXT_MULT.length - 1) : p; }
 function mpCantPlay(){
@@ -1115,9 +1158,9 @@ function mpSubmit(a){
   const upd = { [`a/n${i}/${mp.pid}`]: a, [`p/${mp.pid}/s`]: G.score, [`p/${mp.pid}/c`]: G.correct, [`p/${mp.pid}/tt`]: Math.round((G.mpTime || 0) * 100) / 100 };
   for (const k in upd) treeSet(mp.room, k, upd[k]);
   const wire = cfEnabled ? upd : { ...upd, [`p/${pid}/hb`]: SV_TS };   // a Cloudflare room needs no heartbeat
-  fbTry(() => {
+  roomWrite(code, wire, w => {
     const sent = performance.now();
-    return fb.patchSilent(`rooms/${code}`, wire).then(() => {
+    return fb.patchSilent(`rooms/${code}`, w).then(() => {
       if (mp.sub === sub) mp.hbAt = Math.max(mp.hbAt, sent);
     });
   }).catch(() => toast('答案送出失敗，網路不太穩'));
@@ -1206,7 +1249,7 @@ function mpOnRoundOver(){
     G.score += MP_FAST;
     const code = mp.code, upd = { [`p/${mp.pid}/s`]: G.score };
     treeSet(mp.room, `p/${mp.pid}/s`, G.score);
-    fbTry(() => fb.patchSilent(`rooms/${code}`, upd)).catch(() => {});
+    roomWrite(code, upd, w => fb.patchSilent(`rooms/${code}`, w)).catch(() => {});
     setTimeout(() => {
       sfx.item(); toast(`🥇 最快答對！搶答獎勵 +${MP_FAST}`);
       const f = $('#float-pts'); f.textContent = '🥇 +' + MP_FAST; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
@@ -1338,7 +1381,7 @@ async function mpPrepare(){
       if (it.chorus){ q.ch = 1; q.ce = it.chorus.ce; }
       mp.local[k] = it;
       treeSet(mp.room, `q/n${k}`, q);
-      await fbTry(() => fb.putSilent(`rooms/${code}/q/n${k}`, q));
+      await roomWrite(code, { [`q/n${k}`]: q }, w => fb.putSilent(`rooms/${code}/q/n${k}`, w[`q/n${k}`]));
     }
   } catch(e){ toast('房間連線不順，重試中…'); }
   finally { mp.preparing = false; }
