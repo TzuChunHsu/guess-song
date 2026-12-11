@@ -2,8 +2,8 @@
  "songs": 4440,
  "bank": "0c8831c5450b",
  "parts_missing": [],
- "saved": 4353,
- "found_now": 0,
+ "saved": 4354,
+ "found_now": 1,
  "missing": [
   "0X1=LOVESONG (I Know I Love You)|TOMORROW X TOGETHER",
   "591|百合花",
@@ -23,7 +23,6 @@
   "Paradise|T-Max",
   "Taki Taki|DJ Snake",
   "Tie a Yellow Ribbon Round the Ole Oak Tree|Tony Orlando & Dawn",
-  "Treasure|ATEEZ",
   "Without You|高爾宣",
   "i GO|周湯豪",
   "らいおんハート|SMAP",
@@ -372,8 +371,8 @@
    "夜空ノムコウ (オルゴール) | Relaxing Orgel",
    "夜空的彼岸 (ピアノ) | Toshiki Kato & Yuki Kume",
    "夜空ノムコウ (SMAP) | Vega☆オルゴール",
-   "夜空ノムコウ | Shikao Suga",
-   "Yozora-no Mukoh | Mikihiko Matsumiya"
+   "夜空ノムコウ (原曲:SMAP) [オルゴール] | Tune Lab.",
+   "夜空ノムコウ | Shikao Suga"
   ],
   "愛到才知痛|孫淑媚": [
    "無卡紙 | 孫淑媚 & 阿杜",
@@ -618,7 +617,9 @@
    "心甘情願 | 黃妃"
   ]
  },
- "apple_years": {},
+ "apple_years": {
+  "Treasure|ATEEZ": "2018"
+ },
  "parts": [
   {
    "part": 0,
@@ -636,7 +637,7 @@
   },
   {
    "part": 2,
-   "ok": 0,
+   "ok": 1,
    "miss": 8,
    "error": 0,
    "errors": []
@@ -676,12 +677,5 @@
    "error": 0,
    "errors": []
   }
- ],
- "maintenance": {
-  "note": "移除錯誤混音版，等待預存排程以固定原版 Track ID 重新取得試聽 URL。既有 parts/Apple 查詢欄位為上一次自動查詢紀錄。",
-  "removed": [
-   "Treasure|ATEEZ"
-  ],
-  "expected_track_id": "1864856544"
- }
+ ]
 }
