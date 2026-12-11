@@ -83,6 +83,27 @@ test('atomic room ownership, validation, lifecycle and namespace isolation', asy
   await send(path, 'DELETE', b);
   assert.equal(await send(path), null);
 });
+
+test('a room deleted and opened again at once under the same code keeps the new room', async () => {
+  // closing a room empties its storage (deleteAll); the new room written right after must survive that
+  const a = player(), b = player(), path = '/api/rooms/' + code();
+  await send(path, 'PUT', a, lobby(a));
+  await send(path, 'DELETE', a);
+  const [made, got] = await Promise.all([send(path, 'PUT', b, lobby(b)), send(path)]);
+  assert.equal(made.host, b.id);
+  assert.ok(got === null || got.host === b.id);
+  await send(path + '/p/' + a.id, 'PATCH', a, { n: 'A' });
+  await new Promise((ok) => setTimeout(ok, 500));
+  const room = await send(path);
+  assert.equal(room.host, b.id);
+  assert.deepEqual(Object.keys(room.p).sort(), [a.id, b.id].sort());
+  // the last player leaving closes it the same way, and the code opens again
+  await send(path + '/p/' + a.id, 'DELETE', a);
+  await send(path + '/p/' + b.id, 'DELETE', b);
+  assert.equal(await send(path), null);
+  await send(path, 'PUT', a, lobby(a));
+  assert.equal((await send(path)).host, a.id);
+});
 test('daily atomic duplicate suppression, top ten, ties, rank, score cap and day isolation', async () => {
   // only today's board takes scores (Taiwan time); run against a fresh local state (see README)
   const day = twToday();

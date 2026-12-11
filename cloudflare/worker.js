@@ -426,7 +426,18 @@ export class Room extends DurableObject {
     this.state = { room: null, tokens: {} };
     this.kv.delete('state');
     this.broadcast({}, Date.now(), new Map());
-    if (this.nextAlarm !== null) {
+    if (!keepPlace) {
+      // The room is over and its callers write nothing after this: empty the storage completely, so the object
+      // stops taking (billed) space. Deleting keys leaves SQLite's own metadata behind; deleteAll() removes it,
+      // and with a compatibility date of 2026-02-24 or later the alarm too. Other events wait until it is done,
+      // so a room created right after under the same code can't be wiped by it. If it fails, the room is still
+      // gone (its keys were deleted above); only the leftovers stay, and a leftover alarm finds no room and stops.
+      // (clear(true) replaces a room with a new one at once, so it keeps to deleting keys.)
+      this.nextAlarm = null;
+      this.ctx.blockConcurrencyWhile(() =>
+        this.ctx.storage.deleteAll().catch((e) => console.warn({ event: 'storage_delete_failed', error: String(e) })),
+      );
+    } else if (this.nextAlarm !== null) {
       this.nextAlarm = null;
       // A leftover alarm only finds an empty room and stops, so a failed delete just gets logged.
       this.ctx.waitUntil(
