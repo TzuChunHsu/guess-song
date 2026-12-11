@@ -1,5 +1,5 @@
 {
-  "_": "Which backend each site address uses. Read by test/hosts.py (the page picks it) and test/origins.test.js (that Worker lets the page in, and no other Worker does). production = guess-song-production once CF_PRODUCTION is true, Firebase until then; none = no backend at all.",
+  "_": "Which backend each site address uses. Read by test/hosts.py (the page picks it) and test/origins.test.js (that Worker lets the page in, and no other Worker does). production = guess-song-production (CF_PRODUCTION = true; Firebase if it is set back to false); none = no backend at all.",
   "sites": {
     "https://songla-event.pages.dev": "event",
     "https://3f2a9c1e.songla-event.pages.dev": "event",

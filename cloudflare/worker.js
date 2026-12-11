@@ -340,7 +340,14 @@ export class Room extends DurableObject {
     const next = Math.min(...deadlines);
     if (Number.isFinite(next) && (this.nextAlarm === null || next < this.nextAlarm)) {
       this.nextAlarm = next;
-      this.ctx.waitUntil(this.ctx.storage.setAlarm(next));
+      // If storage refuses the alarm, forget it, so the next schedule() tries again instead of
+      // believing an alarm is already set (the room would never time out players or close).
+      this.ctx.waitUntil(
+        this.ctx.storage.setAlarm(next).catch((e) => {
+          if (this.nextAlarm === next) this.nextAlarm = null;
+          console.warn({ event: 'alarm_set_failed', error: String(e) });
+        }),
+      );
     }
   }
   wireRoom(room, now, online, modern) {
@@ -419,9 +426,23 @@ export class Room extends DurableObject {
     this.state = { room: null, tokens: {} };
     this.kv.delete('state');
     this.broadcast({}, Date.now(), new Map());
-    if (this.nextAlarm !== null) {
+    if (!keepPlace) {
+      // The room is over and its callers write nothing after this: empty the storage completely, so the object
+      // stops taking (billed) space. Deleting keys leaves SQLite's own metadata behind; deleteAll() removes it,
+      // and with a compatibility date of 2026-02-24 or later the alarm too. Other events wait until it is done,
+      // so a room created right after under the same code can't be wiped by it. If it fails, the room is still
+      // gone (its keys were deleted above); only the leftovers stay, and a leftover alarm finds no room and stops.
+      // (clear(true) replaces a room with a new one at once, so it keeps to deleting keys.)
       this.nextAlarm = null;
-      this.ctx.waitUntil(this.ctx.storage.deleteAlarm());
+      this.ctx.blockConcurrencyWhile(() =>
+        this.ctx.storage.deleteAll().catch((e) => console.warn({ event: 'storage_delete_failed', error: String(e) })),
+      );
+    } else if (this.nextAlarm !== null) {
+      this.nextAlarm = null;
+      // A leftover alarm only finds an empty room and stops, so a failed delete just gets logged.
+      this.ctx.waitUntil(
+        this.ctx.storage.deleteAlarm().catch((e) => console.warn({ event: 'alarm_delete_failed', error: String(e) })),
+      );
     }
   }
   markOffline(id, now, online) {
