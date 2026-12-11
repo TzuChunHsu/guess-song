@@ -1,12 +1,11 @@
+# Stopped since the site moved to Cloudflare (CF_PRODUCTION = true): the Worker ranks the daily board itself
+# and the page no longer reads rankings/. Only for the Firebase version: after a rollback to Firebase, run it
+# by hand (Actions → 每日挑戰排名快照 → Run workflow), or put the schedule back:
+#   - cron: '30 16 * * *'           # Taiwan time 00:30
+#   - cron: '0 0,4,8,12,20 * * *'   # Taiwan time 04:00, 08:00, 12:00, 16:00, 20:00
 name: 每日挑戰排名快照
 on:
-  schedule:
-    - cron: '30 16 * * *' # Taiwan time 00:30
-    - cron: '0 0,4,8,12,20 * * *' # Taiwan time 04:00, 08:00, 12:00, 16:00, 20:00
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['tools/rank_snapshots.py', 'tests/test_rank_snapshots.py', '.github/workflows/rank-snapshots.yml']
 permissions:
   contents: write
 concurrency:
