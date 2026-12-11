@@ -340,7 +340,14 @@ export class Room extends DurableObject {
     const next = Math.min(...deadlines);
     if (Number.isFinite(next) && (this.nextAlarm === null || next < this.nextAlarm)) {
       this.nextAlarm = next;
-      this.ctx.waitUntil(this.ctx.storage.setAlarm(next));
+      // If storage refuses the alarm, forget it, so the next schedule() tries again instead of
+      // believing an alarm is already set (the room would never time out players or close).
+      this.ctx.waitUntil(
+        this.ctx.storage.setAlarm(next).catch((e) => {
+          if (this.nextAlarm === next) this.nextAlarm = null;
+          console.warn({ event: 'alarm_set_failed', error: String(e) });
+        }),
+      );
     }
   }
   wireRoom(room, now, online, modern) {
@@ -421,7 +428,10 @@ export class Room extends DurableObject {
     this.broadcast({}, Date.now(), new Map());
     if (this.nextAlarm !== null) {
       this.nextAlarm = null;
-      this.ctx.waitUntil(this.ctx.storage.deleteAlarm());
+      // A leftover alarm only finds an empty room and stops, so a failed delete just gets logged.
+      this.ctx.waitUntil(
+        this.ctx.storage.deleteAlarm().catch((e) => console.warn({ event: 'alarm_delete_failed', error: String(e) })),
+      );
     }
   }
   markOffline(id, now, online) {

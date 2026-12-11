@@ -14,18 +14,19 @@ import json
 WORKER = {
     "event": "https://guess-song-event.xuzijun0201.workers.dev",
     "staging": "https://guess-song-cf-preview.xuzijun0201.workers.dev",
-    "production": "https://guess-song-f9971-default-rtdb.firebaseio.com",   # until CF_PRODUCTION
+    "production": "https://guess-song-production.xuzijun0201.workers.dev",   # CF_PRODUCTION = true
     "none": None,
 }
 # the same table the Worker CORS test reads (cloudflare/test/sites.json), so page and Worker agree
 SITES = {site + "/": WORKER[env] for site, env in json.loads((Path(__file__).parent / "sites.json").read_text())["sites"].items()}
 WORKERS = ("workers.dev", "firebaseio.com")
-# the production switch (CF_PRODUCTION = true) moves both production addresses to their Worker
-PROD = Path("/tmp/index-cf-production.html")
-PROD.write_text(INDEX.read_text(encoding="utf-8").replace("const CF_PRODUCTION = false;", "const CF_PRODUCTION = true;", 1), encoding="utf-8")
+# rolling back (CF_PRODUCTION = false) moves both production addresses back to Firebase
+BACK = Path("/tmp/index-cf-rollback.html")
+assert "const CF_PRODUCTION = true;" in INDEX.read_text(encoding="utf-8")
+BACK.write_text(INDEX.read_text(encoding="utf-8").replace("const CF_PRODUCTION = true;", "const CF_PRODUCTION = false;", 1), encoding="utf-8")
 CASES = [(site, want, INDEX) for site, want in SITES.items()] + [
-    ("https://songla.codegi.org/", "https://guess-song-production.xuzijun0201.workers.dev", PROD),
-    ("https://songla.pages.dev/", "https://guess-song-production.xuzijun0201.workers.dev", PROD)]
+    ("https://songla.codegi.org/", "https://guess-song-f9971-default-rtdb.firebaseio.com", BACK),
+    ("https://songla.pages.dev/", "https://guess-song-f9971-default-rtdb.firebaseio.com", BACK)]
 results = []
 def check(name, ok, info=""):
     results.append(ok); print(("PASS " if ok else "FAIL ") + name + (f"  [{info}]" if info and not ok else ""))
@@ -58,7 +59,7 @@ with sync_playwright() as p:
             if pg.locator("#btn-home-daily-refresh").is_visible(): pg.click("#btn-home-daily-refresh")
             pg.wait_for_timeout(1200)
             hosts = {urlsplit(u).scheme + "://" + urlsplit(u).hostname for u in calls}
-            tag = f"{urlsplit(site).hostname}{' [CF_PRODUCTION]' if page == PROD else ''}{' (backend down)' if broken else ''}"
+            tag = f"{urlsplit(site).hostname}{' [rollback: CF_PRODUCTION = false]' if page == BACK else ''}{' (backend down)' if broken else ''}"
             if want is None:
                 check(f"{tag}: no backend at all (never Firebase or another Worker)", not calls, calls)
                 check(f"{tag}: the daily board stays hidden, nothing crashes",
