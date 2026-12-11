@@ -28,7 +28,7 @@
    A new address for the event (a custom domain) has to be added here first.
    A room is followed over a WebSocket that carries the room once and then only its changes; the Worker
    answers its pings itself and keeps who is online, so there are no heartbeat writes. */
-const CF_PRODUCTION = false;
+const CF_PRODUCTION = true;
 const CF_WORKERS = {
   production: 'https://guess-song-production.xuzijun0201.workers.dev',
   event: 'https://guess-song-event.xuzijun0201.workers.dev',
