@@ -741,6 +741,32 @@ body.tv-host .support-mini{display:none}
   body:not(.tv-host) #lobby .lb-r > .sec:first-child{margin-top:6px}
 }
 @media (min-width:960px) and (prefers-reduced-motion:reduce){.mode[aria-checked="true"] .mode-no::before{animation:none}}
+
+/* ---------- limited-time studio birthday announcement ---------- */
+#wisley-birthday{color:#f5e6d2;background:#211c16;border:1px solid #574535;border-radius:20px;padding:16px 16px 14px;width:min(390px,calc(100vw - 30px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);margin:auto;overflow:auto;text-align:center;box-shadow:0 18px 65px #0008;font-family:var(--sans)}
+#wisley-birthday::backdrop{background:#0a0806c7;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#wisley-birthday .wb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+#wisley-birthday .wb-head span{font-size:11px;letter-spacing:.035em;font-weight:600;color:#dbb579}
+#wisley-birthday .wb-close{color:#c4b3a4;font-size:26px;line-height:1;padding:0 8px;min-width:36px;min-height:36px}
+#wisley-birthday h2{font-size:19px;line-height:1.35;margin:0 0 12px;color:#f5e6d2}
+#wisley-birthday .wb-photo{display:block;width:auto;max-width:100%;height:min(32vh,272px);height:min(32dvh,272px);object-fit:contain;margin:auto;border-radius:12px}
+#wisley-birthday .wb-name{font-family:system-ui,sans-serif;font-size:23px;font-weight:700;letter-spacing:-.025em;color:#f4cd83;margin:12px 0 8px;line-height:1.22}
+#wisley-birthday .wb-msg{margin:0 0 12px;font-size:14px;line-height:1.55;color:#e5d7c7}
+#wisley-birthday .wb-social{display:block;color:#e5d7c7;text-decoration:none;border:1px solid #594333;border-radius:10px;padding:8px;font-size:14px;margin:0 0 10px;line-height:1.4}
+#wisley-birthday .wb-social small{display:block;color:#bca99b;font-size:11px;margin-top:3px}
+#wisley-birthday .wb-primary{background:#e9bd78;color:#302016;border-radius:10px;padding:12px;width:100%;font-size:15px;font-weight:700}
+#wisley-birthday .wb-skip{display:block;margin:5px auto 0;color:#bca99b;font-size:12px;padding:7px;min-height:36px}
+#wisley-birthday :focus-visible{outline:2px solid #f4cd83;outline-offset:3px}
+#wisley-birthday .wb-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+#wisley-birthday .wb-confetti i{position:absolute;top:0;left:var(--x);width:5px;height:9px;border-radius:1px;background:var(--c);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  #wisley-birthday[open]{animation:wb-appear .22s ease-out}
+  #wisley-birthday[open] .wb-confetti i{animation:wb-fall 1.1s ease-out var(--delay) both}
+  @keyframes wb-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes wb-fall{0%{opacity:0;transform:translateY(-12px) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(125px) rotate(150deg)}}
+}
+@media(max-height:700px){#wisley-birthday{padding:12px 14px}#wisley-birthday .wb-photo{height:min(31vh,220px);height:min(31dvh,220px)}#wisley-birthday .wb-name{font-size:21px}#wisley-birthday .wb-msg{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -1112,6 +1138,19 @@ body.tv-host .support-mini{display:none}
   </a>
 </section>
 </div>
+
+
+<dialog id="wisley-birthday" aria-labelledby="wb-title" aria-describedby="wb-message">
+  <div class="wb-confetti" aria-hidden="true"><i style="--x:12%;--c:#e9bd78;--delay:0s"></i><i style="--x:29%;--c:#ff8a71;--delay:.08s"></i><i style="--x:63%;--c:#f4cd83;--delay:.13s"></i><i style="--x:85%;--c:#df9eb9;--delay:.03s"></i></div>
+  <header class="wb-head"><span>CODEGI STUDIO · SPECIAL DAY</span><button type="button" class="wb-close" aria-label="關閉" autofocus>×</button></header>
+  <h2 id="wb-title">今天是個特別的日子！🎉</h2>
+  <img class="wb-photo" data-src="/wisley-birthday.jpg" width="1152" height="1536" alt="Wisley 看著九歲生日蛋糕與數字九氣球">
+  <div class="wb-name">Happy 9th Birthday, Wisley!</div>
+  <p class="wb-msg" id="wb-message">今天是 Codegi Studio 團寵 Wisley 的 9 歲生日！<br>一起祝福我們的小柯基生日快樂吧！🐾</p>
+  <a class="wb-social" href="https://www.tiktok.com/@niwier12" target="_blank" rel="noopener noreferrer">♫　追蹤 Wisley 的 TikTok ↗<small>@niwier12</small></a>
+  <button type="button" class="wb-primary">🎂 生日快樂！開始猜歌</button>
+  <button type="button" class="wb-skip">略過祝福，繼續遊戲</button>
+</dialog>
 
 <div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><h3 id="modal-title"></h3><p id="modal-text"></p><div class="modal-actions" id="modal-actions"></div></div></div>
 <div class="modal" id="share-modal" hidden><div class="modal-card share-card" role="dialog" aria-modal="true" aria-label="分享成績">
@@ -3549,6 +3588,49 @@ document.addEventListener('keydown', e => {
 /*__BATTLE__*/
 if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, roomWrite, fbTry, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, rankFor, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
 renderHome();
+
+/* ---- one-time birthday announcement; no backend or extra requests after expiry ---- */
+function initWisleyBirthday(){
+  const start = Date.parse('2026-12-13T02:26:23Z');
+  const end = start + 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  if (now < start || now >= end) return;
+  const params = new URLSearchParams(location.search);
+  if (LINK || params.has('room') || params.has('daily') || !$('#home').classList.contains('active')) return;
+  try { if (sessionStorage.getItem('erg_mp_room')) return; } catch(e){}
+  const seenKey = 'erg_event_wisley9_seen';
+  if (store.get('event_wisley9_seen', false)) return;
+  try { if (sessionStorage.getItem(seenKey)) return; } catch(e){}
+  const dialog = $('#wisley-birthday');
+  if (!dialog || typeof dialog.showModal !== 'function' || !$('#modal').hidden || !$('#share-modal').hidden || !$('#tvhelp-modal').hidden) return;
+  const close = () => { if (dialog.open) dialog.close(); };
+  dialog.querySelector('.wb-close').addEventListener('click', close);
+  dialog.querySelector('.wb-skip').addEventListener('click', close);
+  dialog.querySelector('.wb-primary').addEventListener('click', () => {
+    close();
+    toast('謝謝你的生日祝福！🐾', true);
+    if ($('#home').classList.contains('active')) $('#btn-start').click();
+  });
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+  });
+  try { dialog.showModal(); } catch(e){ return; }
+  const photo = dialog.querySelector('.wb-photo');
+  photo.src = photo.dataset.src;
+  store.set('event_wisley9_seen', true);
+  try { sessionStorage.setItem(seenKey, '1'); } catch(e){}
+  const expire = () => { if (Date.now() >= end) close(); };
+  const timer = setTimeout(expire, Math.max(0, end - Date.now()));
+  document.addEventListener('visibilitychange', expire);
+  dialog.addEventListener('close', () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', expire);
+  }, {once:true});
+}
+initWisleyBirthday();
+
 })();
 </script>
 </body>
