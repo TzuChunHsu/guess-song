@@ -767,9 +767,38 @@ body.tv-host .support-mini{display:none}
 }
 @media(max-height:700px){#wisley-birthday{padding:12px 14px}#wisley-birthday .wb-photo{height:min(31vh,220px);height:min(31dvh,220px)}#wisley-birthday .wb-name{font-size:21px}#wisley-birthday .wb-msg{font-size:13px}}
 
+/* Local playback volume */
+.volume-slot{display:flex;justify-content:flex-end}
+.volume{position:relative;color:var(--cream);text-align:left}
+.volume summary{list-style:none;display:flex;align-items:center;gap:5px;min-height:38px;padding:0 9px;
+ border:1px solid var(--line2);border-radius:10px;font-size:12px;white-space:nowrap;cursor:pointer}
+.volume summary::-webkit-details-marker{display:none}
+.volume summary span:first-child{font-size:15px}
+.volume summary span:last-child{font-variant-numeric:tabular-nums}
+.volume-panel{position:absolute;z-index:6;right:0;top:calc(100% + 5px);width:218px;
+ padding:11px 12px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 7px 22px #0008}
+.volume-panel label{font-size:13px;font-weight:700}
+.volume-panel input{display:block;width:100%;height:28px;margin:4px 0;accent-color:var(--gold)}
+.volume-panel small{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+.volume-panel button{display:block;min-height:36px;color:var(--gold);font-size:13px;text-decoration:underline}
+.volume-panel button:focus-visible,.volume summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#home .volume-slot{margin:12px 0 0}
+#home .volume-panel{top:auto;bottom:calc(100% + 5px)}
+#result .volume-slot{margin-bottom:5px}
+@media (max-width:380px){.hud:has(.volume){gap:7px}}
 </style>
 </head>
 <body>
+<template id="volume-template">
+  <details class="volume">
+    <summary aria-label="音量"><span aria-hidden="true">🔊</span><span class="volume-value">100%</span></summary>
+    <div class="volume-panel">
+      <label>遊戲音量<input type="range" min="0" max="100" step="1" value="100"></label>
+      <small class="volume-device" hidden>此裝置請使用系統音量鍵調整。</small>
+      <button type="button" aria-pressed="false">靜音</button>
+    </div>
+  </details>
+</template>
 <div id="app">
 
 <!-- ================= HOME ================= -->
@@ -962,6 +991,7 @@ body.tv-host .support-mini{display:none}
     <span><b>codegi 出品 · 遊戲永遠免費</b><small>喜歡的話可以自由贊助，幫忙分擔伺服器和網域費用</small></span>
     <i>♡ 贊助</i>
   </a>
+  <div class="volume-slot" data-volume-slot></div>
   <p class="foot">
     <button class="link" id="btn-beep">🔊 測試聲音</button> · <button class="link" id="btn-sfx">音效：開</button><br>
     試聽音源來自 Apple Music 與 Deezer 的公開 30 秒試聽，需要連網。<br>
@@ -995,6 +1025,7 @@ body.tv-host .support-mini{display:none}
   <header class="hud">
     <button class="hud-quit" id="btn-quit" aria-label="離開">✕</button>
     <div class="hud-mid"><div id="hud-round">第 1 首</div><div class="hud-sub"><span id="hud-lives" class="lives"></span><span id="hud-time" class="clock"></span></div></div>
+    <div data-volume-slot></div>
     <div class="hud-score"><div id="hud-score">0</div><div id="hud-combo" class="combo"></div></div>
   </header>
   <div class="timer" id="timer"><i id="timer-fill"></i></div>
@@ -1127,6 +1158,7 @@ body.tv-host .support-mini{display:none}
     <ol class="mpboard final" id="daily-board"></ol>
   </div>
   <h2 class="sec">這局的歌 · 點 ▶ 重聽</h2>
+  <div class="volume-slot" data-volume-slot></div>
   <ul class="songlist" id="res-list"></ul>
   </div>
   <button class="start" id="btn-again">再玩一局</button>
@@ -1644,15 +1676,93 @@ async function prepareChorus(song, info, maxTries = 0){
 
 /* ================= sound effects ================= */
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+const savedVolume = Number(store.get('volume', 1));
+let volume = Number.isFinite(savedVolume) ? Math.max(0, Math.min(1, savedVolume)) : 1;
+let volumeMuted = store.get('volumeMuted', false) === true;
+const supportsMediaVolume = (() => {
+  const probe = document.createElement('audio');
+  try { probe.volume = .5; return probe.volume === .5; } catch(e){ return false; }
+})();
+const effectiveVolume = () => volumeMuted ? 0 : supportsMediaVolume ? volume : 1;
+function applyVolume(audio){
+  if (!audio) return;
+  const level = effectiveVolume();
+  audio.muted = level === 0;
+  if (supportsMediaVolume) audio.volume = level;
+}
+function syncVolume(){
+  const level = effectiveVolume();
+  applyVolume(player.audio);
+  applyVolume(beepAudio);
+  if (sfx.master) sfx.master.gain.value = level;
+  $$('.volume').forEach(control => {
+    control.querySelector('input').value = Math.round(volume * 100);
+    control.querySelector('summary span').textContent = level ? '🔊' : '🔇';
+    const value = volumeMuted ? '靜音' : supportsMediaVolume ? Math.round(level * 100) + '%' : '音量';
+    control.querySelector('.volume-value').textContent = value;
+    control.querySelector('summary').setAttribute('aria-label', '音量設定 · ' + value);
+    const mute = control.querySelector('button');
+    mute.textContent = level === 0 ? '取消靜音' : '靜音';
+    mute.setAttribute('aria-pressed', String(level === 0));
+  });
+}
+function initVolumeControls(){
+  $$('[data-volume-slot]').forEach(slot => {
+    slot.append($('#volume-template').content.cloneNode(true));
+    const input = slot.querySelector('input');
+    input.closest('label').hidden = !supportsMediaVolume;
+    slot.querySelector('.volume-device').hidden = supportsMediaVolume;
+    input.addEventListener('input', () => {
+      volume = Number(input.value) / 100;
+      store.set('volume', volume);
+      volumeMuted = false;
+      store.set('volumeMuted', false);
+      syncVolume();
+    });
+    slot.querySelector('button').addEventListener('click', () => {
+      if (!volumeMuted && effectiveVolume() === 0){
+        volume = 1;
+        store.set('volume', volume);
+      } else {
+        volumeMuted = !volumeMuted;
+      }
+      store.set('volumeMuted', volumeMuted);
+      syncVolume();
+    });
+    const control = slot.querySelector('details');
+    control.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && control.open){
+        control.open = false;
+        control.querySelector('summary').focus();
+      }
+    });
+  });
+  document.addEventListener('click', e => {
+    $$('.volume[open]').forEach(control => { if (!control.contains(e.target)) control.open = false; });
+  });
+  syncVolume();
+}
 const sfx = {
-  ctx: null, on: store.get('sfx', true),
-  init(){ if (!this.ctx){ try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); },
+  ctx: null, master: null, on: store.get('sfx', true),
+  init(){
+    if (!this.ctx){
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const master = ctx.createGain();
+        master.gain.value = effectiveVolume();
+        master.connect(ctx.destination);
+        this.ctx = ctx;
+        this.master = master;
+      } catch(e){}
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
   tone(f, d, type = 'triangle', v = .14, at = 0){
     if (!this.on || !this.ctx) return;
     const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + d + .05);
   },
   ok(){ this.tone(784, .14); this.tone(1175, .26, 'triangle', .14, .09); },
   no(){ this.tone(196, .3, 'sawtooth', .06); this.tone(147, .38, 'sawtooth', .06, .12); },
@@ -1723,8 +1833,7 @@ function playRange(audio, from, to, cb = {}){
   stopPlayback();
   const token = player.token;
   player.audio = audio;
-  audio.muted = false;
-  try { audio.volume = 1; } catch(e){}
+  applyVolume(audio);
   if (audio.readyState >= 1){ [from, to] = fitRange(audio, from, to); try { audio.currentTime = from; } catch(e){} }
   const at0 = +audio.currentTime || 0;
   let p, started = false;
@@ -1783,11 +1892,14 @@ function playOn(audio, to, cb = {}){
   setSpinning(true); tick();
 }
 /* A short beep played through a plain <audio> element, to check the device's sound output. */
-let beepUrl = null;
+let beepAudio = null;
 function beep(){
-  if (!beepUrl) beepUrl = makeWav(.45, 880, .6);
-  const a = new Audio(beepUrl);
-  try { return Promise.resolve(a.play()); } catch(e){ return Promise.reject(e); }
+  if (!beepAudio) beepAudio = new Audio(makeWav(.45, 880, .6));
+  applyVolume(beepAudio);
+  try {
+    beepAudio.currentTime = 0;
+    return Promise.resolve(beepAudio.play());
+  } catch(e){ return Promise.reject(e); }
 }
 function setSpinning(on){ $('#record').classList.toggle('playing', on); $('#eq').classList.toggle('on', on); }
 function setRing(p){ $('#ring-fg').style.strokeDashoffset = (301.6 * (1 - p)).toFixed(1); }
@@ -2042,6 +2154,7 @@ function linkSongsFor(sel, poolArr){
 
 /* ================= home screen ================= */
 function show(id){
+  $$('.volume[open]').forEach(control => { control.open = false; });
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   if (id !== 'result') $('#share-modal').hidden = true;          // a share picture never stays over another screen
   mpPlaceOpts(); window.scrollTo(0, 0);
@@ -2342,6 +2455,7 @@ $('#btn-start').addEventListener('click', () => {
   sfx.init(); audioPool.unlock(); if (settings.mode === 'battle') mpStartButton(); else newGame();
 });
 $('#btn-beep').addEventListener('click', () => {
+  if (!effectiveVolume()) return toast('遊戲已靜音，請先到音量設定開啟聲音');
   beep().then(() => toast('有聽到「嗶」一聲嗎？沒有的話請檢查靜音開關和音量'))
         .catch(() => toast('這個瀏覽器擋下了聲音播放，請換 Safari 或 Chrome'));
 });
@@ -3578,6 +3692,7 @@ $('#btn-quit').addEventListener('click', () => {
 });
 document.addEventListener('keydown', e => {
   if (!$('#modal').hidden || !$('#game').classList.contains('active') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target instanceof Element && e.target.closest('.volume')) return;
   if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;          // typing a title
   if (e.key === ' '){ e.preventDefault(); $('#record').click(); }
   else if (/^[1-9]$/.test(e.key)){ const b = $(`#options .opt[data-i="${+e.key - 1}"]`); if (b && !b.classList.contains('removed')) b.click(); }
@@ -3587,6 +3702,7 @@ document.addEventListener('keydown', e => {
 
 /*__BATTLE__*/
 if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, roomWrite, fbTry, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, rankFor, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
+initVolumeControls();
 renderHome();
 
 /* ---- one-time birthday announcement; no backend or extra requests after expiry ---- */
