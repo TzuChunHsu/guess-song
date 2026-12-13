@@ -5581,11 +5581,7 @@ function initWisleyBirthday(){
   const close = () => { if (dialog.open) dialog.close(); };
   dialog.querySelector('.wb-close').addEventListener('click', close);
   dialog.querySelector('.wb-skip').addEventListener('click', close);
-  dialog.querySelector('.wb-primary').addEventListener('click', () => {
-    close();
-    toast('謝謝你的生日祝福！🐾', true);
-    if ($('#home').classList.contains('active')) $('#btn-start').click();
-  });
+  dialog.querySelector('.wb-primary').addEventListener('click', close);
   dialog.addEventListener('click', e => {
     if (e.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
