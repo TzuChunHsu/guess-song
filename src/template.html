@@ -1949,7 +1949,10 @@ const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西
 /* themes are grouped by where the music comes from, so a theme never mixes languages */
 const hasTag = (s, t) => s.tags.includes(t);
 const fromKind = (s, ...kinds) => !!s.work && kinds.includes(s.work.kind);
-const isMain = s => !s.kids && !s.extra;                     // the songs a normal game draws from
+const isMain = s => !s.kids && !s.extra;
+const isLanguageHit = s => isMain(s) && !hasTag(s, 'lang-x');
+const LANGUAGE_HITS = BANK.filter(isLanguageHit);
+const optionFallback = game => game.sel.by === 'lang' && !game.sel.ask && !game.daily ? LANGUAGE_HITS : BANK;
 const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '其他']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
 const THEMES = [
@@ -2194,7 +2197,7 @@ function inSel(s, sel){
   if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && THEME_OF[k].test(s));
   if (sel.by === 'singer') return !s.kids && !s.score && s.artists.some(a => sel.singers.includes(a));
   if (sel.ask === 'work') return !s.kids && sel.cats.includes(s.cat);           // 猜劇名 by language: theme songs off the beaten track too
-  return isMain(s) && sel.cats.includes(s.cat);                                // kids songs and deep cuts only come up when picked
+  return isLanguageHit(s) && sel.cats.includes(s.cat);
 }
 function poolSel(sel, y0, y1){ const p = BANK.filter(s => inSel(s, sel) && inYears(s, y0, y1)); return sel.ask === 'work' ? p.map(asWork) : p; }
 function poolFor(cats, y0, y1){ return poolSel({ by: 'lang', cats }, y0, y1); }
@@ -2480,8 +2483,17 @@ function dailyOrder(list, dateKey){
 }
 function dailyPool(dateKey){
   // Keep the day's songs and distractors stable when a release adds songs during that challenge.
-  return BANK.filter(s => s.cat === 'zh' && isMain(s) && !hasTag(s, 'anime') &&
-    !s.tags.some(tag => tag.startsWith('daily-') && tag.slice(6) > dateKey));
+  const songs = [];
+  for (const s of BANK){
+    if (!isMain(s) || hasTag(s, 'anime')) continue;
+    if (s.tags.some(tag => tag.startsWith('daily-') && tag.slice(6) > dateKey)) continue;
+    if (s.cat === 'zh') songs.push(s);
+    else if (s.tags.some(tag => tag.startsWith('mandarin-before-') && dateKey < tag.slice('mandarin-before-'.length))){
+      // A corrected language should not change questions or choices for an earlier challenge.
+      songs.push({ ...s, cat: 'zh' });
+    }
+  }
+  return songs;
 }
 /* ---- the next game, made ready on the result screen ----
    「再玩一局」 used to start from nothing and the first song took a while to load. When a game ends,
@@ -2795,7 +2807,7 @@ function titleSim(a, b){
   if (sc && x.len === y.len) sc += 1;
   return sc;
 }
-function buildOptions(song, n, diff, rng, seen, pool){
+function buildOptions(song, n, diff, rng, seen, pool, fallback = BANK){
   const used = new Set(song.keys);
   const who = s => s.anyArtist ? [] : s.artists;                 // nursery songs have no singer of their own
   const usedArtists = new Set(who(song));
@@ -2806,7 +2818,7 @@ function buildOptions(song, n, diff, rng, seen, pool){
   const workAns = asksWork(song);
   const kinds = list => workAns ? new Set(list.filter(s => s.title !== song.title).map(s => s.title)).size : list.length;
   let base = pool && pool.length ? pool.filter(s => s.id !== song.id && (!workAns || asksWork(s))) : [];
-  if (kinds(base) < n + 3) base = workAns ? BANK.filter(s => s.work && s.id !== song.id).map(asWork) : BANK.filter(s => s.id !== song.id);
+  if (kinds(base) < n + 3) base = fallback.filter(s => s.id !== song.id && (!workAns || s.work)).map(s => workAns ? asWork(s) : s);
   // a film melody's wrong choices are other films
   const tiers = [...(song.asWork ? [s => s.work && s.work.kind === song.work.kind && s.cat === song.cat, s => s.work && s.work.kind === song.work.kind] : []),
     s => s.cat === song.cat && s.kids === song.kids && s.score === song.score, s => s.kids === song.kids && s.score === song.score, s => s.kids === song.kids, s => s.cat === song.cat];
@@ -2848,7 +2860,7 @@ function buildOptions(song, n, diff, rng, seen, pool){
   take(mix(rest), 99, true);
   take(mix(all), 99, false);
   if (out.length < n - 1) take(mix(base), 99, false);                                       // a narrow group ran out
-  if (out.length < n - 1) take(mix(workAns ? BANK.filter(s => s.work).map(asWork) : BANK.filter(s => s.id !== song.id)), 99, false);
+  if (out.length < n - 1) take(mix(fallback.filter(s => s.id !== song.id && (!workAns || s.work)).map(s => workAns ? asWork(s) : s)), 99, false);
   const opts = shuffle([song, ...out], rng);
   if (seen) opts.forEach(s => seen.ids.add(s.id));
   return opts;
@@ -2919,7 +2931,7 @@ async function nextRound(isSkip){
     R.lens = lens;
     R.start = Math.min(it.start, Math.max(0, 29.5 - maxLen));
   }
-  R.options = g.typing ? [it.song, GIVE_UP] : buildOptions(it.song, optionCount(), g.diff, rng, g.daily ? null : g.optSeen, g.poolArr);
+  R.options = g.typing ? [it.song, GIVE_UP] : buildOptions(it.song, optionCount(), g.diff, rng, g.daily ? null : g.optSeen, g.poolArr, optionFallback(g));
 
   if (R.event){
     const e = EVENTS[R.event];

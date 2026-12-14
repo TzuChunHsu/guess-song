@@ -280,7 +280,7 @@ Bad Boy|張惠妹|1997|party
 半糖主義|S.H.E|2003
 春泥|庾澄慶|2003
 從開始到現在|張信哲|2003
-黑色毛衣|周杰倫|2004
+黑色毛衣|周杰倫|2004|lang-x
 天使|五月天|2004
 雨天|孫燕姿|2004
 Lydia|飛兒樂團|2004|ktv,ost|偶像劇:鬥魚
@@ -325,9 +325,9 @@ Lydia|飛兒樂團|2004|ktv,ost|偶像劇:鬥魚
 穩穩的幸福|陳奕迅|2010|wed
 那些你很冒險的夢|林俊傑|2011|ktv
 學不會|林俊傑|2011
-諾亞方舟|五月天|2011
+諾亞方舟|五月天|2011|lang-x
 你給我聽好|陳奕迅|2011
-給未來的自己|梁靜茹|2011|cheer
+給未來的自己|梁靜茹|2011|cheer,lang-x
 紅塵客棧|周杰倫|2012
 傷心的人別聽慢歌|五月天|2013
 李白|李榮浩|2013
@@ -342,8 +342,8 @@ Lydia|飛兒樂團|2004|ktv,ost|偶像劇:鬥魚
 來自天堂的魔鬼|鄧紫棋|2015
 讓我留在你身邊|陳奕迅|2015|ost|電影:從你的全世界路過
 謝謝妳愛我|謝和弦|2015
-床邊故事|周杰倫|2016
-好好|五月天|2016
+床邊故事|周杰倫|2016|lang-x
+好好|五月天|2016|lang-x
 如果我們不曾相遇|五月天|2016
 以後別做朋友|周興哲|2014|ktv,ost,sad|偶像劇:16個夏天
 帥到分手|周湯豪|2016
@@ -355,9 +355,9 @@ Mojito|周杰倫|2020
 想見你想見你想見你|八三夭|2020|crush,ost|台劇:想見你
 刻在我心底的名字|盧廣仲|2020|ost,sad|電影:刻在你心底的名字
 孤勇者|陳奕迅|2021|cheer,game,ost|動畫:英雄聯盟：雙城之戰
-最偉大的作品|周杰倫|2022
+最偉大的作品|周杰倫|2022|lang-x
 我要的幸福|孫燕姿|2000
-火力全開|王力宏|2008
+火力全開|王力宏|2008|lang-x
 不該|周杰倫、張惠妹|2016
 披星戴月的想你|告五人|2019
 北方的狼/狼|齊秦|1985
@@ -407,7 +407,7 @@ Mojito|周杰倫|2020
 2002年的第一場雪|刀郎|2004
 兩隻蝴蝶|龐龍|2004
 特務J|蔡依林|2005
-花田錯|王力宏|2005
+花田錯|王力宏|2005|lang-x
 下雨天|南拳媽媽|2005
 特別的人|方大同|2005
 背叛|曹格|2005|ktv,sad
@@ -418,7 +418,7 @@ Mojito|周杰倫|2020
 我可以|蔡旻佑|2006
 我愛台妹|熱狗|2006|party
 最長的電影|周杰倫|2007
-甜甜的|周杰倫|2007|crush
+甜甜的|周杰倫|2007|crush,lang-x
 陽光宅男|周杰倫|2007|party
 私奔到月球|五月天、陳綺貞|2007
 豆漿油條|林俊傑|2007
@@ -435,7 +435,7 @@ Mojito|周杰倫|2020
 那些年|胡夏|2011|crush,grad,ktv,ktv100,ost|電影:那些年，我們一起追的女孩
 達爾文|蔡健雅|2011
 明明就|周杰倫|2012
-因你而在|林俊傑|2013
+因你而在|林俊傑|2013|lang-x
 模特|李榮浩|2013
 我好想你|蘇打綠|2013|ost|電影:小時代
 Play我呸/我呸|蔡依林|2014|party
@@ -445,7 +445,7 @@ Play我呸/我呸|蔡依林|2014|party
 步步|五月天|2016
 大魚|周深|2016|ost,x|動畫電影:大魚海棠
 大風吹|草東沒有派對|2016
-偉大的渺小|林俊傑|2017
+偉大的渺小|林俊傑|2017|lang-x
 如果雨之後|周興哲|2017
 愛了很久的朋友|田馥甄|2018|ost|電影:後來的我們
 如願|王菲|2021|ost|電影:我和我的父輩
@@ -495,16 +495,16 @@ Play我呸/我呸|蔡依林|2014|party
 有一種悲傷|A-Lin|2018|ost,sad|電影:比悲傷更悲傷的故事
 起風了|吳青峰|2019|grad,ost|陸劇:加油你是最棒的
 Without You|高爾宣|2019
-CHANGE|瘦子E.SO|2020
+CHANGE|瘦子E.SO|2020|lang-x
 我這個人|艾怡良|2021
 好不容易|告五人|2021|ost|台劇:華燈初上
 想知道你在想什麼|周興哲|2022
 訣愛|詹雯婷|2022|ost|古裝劇:蒼蘭訣
 眼淚記得你|孫盛希|2022|ost|電影:想見你
-離開的一路上|理想混蛋|2023|x
+離開的一路上|理想混蛋|2023|daily-2026-12-15
 若月亮沒來/若是月亮還沒來|王宇宙Leto、喬浚丞|2024
-I Hate Myself Sometimes|派偉俊、李浩瑋|2024
-一起寂寞|邱鋒澤、艾薇|2024
+I Hate Myself Sometimes|派偉俊、李浩瑋|2024|lang-x
+一起寂寞|邱鋒澤、艾薇|2024|lang-x
 都是 weather 你/都是weather你|JOYCE就以斯|2024
 愛情的大壞蛋|美秀集團|2024
 青春紀念冊|可米小子|2002|grad
@@ -543,7 +543,7 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 渡口|蔡琴|1990
 奉獻|蘇芮|1990
 風中的承諾|李翊君|1990
-來生緣|劉德華|1991
+來生緣|劉德華|1991|lang-x
 漂洋過海來看你|金智娟|1991
 那麼愛你為什麼|黃品源|1992
 熱情的沙漠|庾澄慶|1992
@@ -563,7 +563,7 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 剪愛|張惠妹|1996
 愛你一萬年|伍佰|1996|wed
 你快樂所以我快樂|王菲|1996
-天意|劉德華|1997
+天意|劉德華|1997|lang-x
 你最珍貴|張學友、高慧君|1997|wed
 有沒有一首歌會讓你想起我|周華健|1997
 春天花會開|任賢齊|1997
@@ -571,7 +571,7 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 雨一直下|張宇|1998
 瘋狂世界|五月天|1999
 白鴿|伍佰|1999
-缺口|庾澄慶|1999|ost|電影:等一個人咖啡
+缺口|庾澄慶|1999|ost,lang-x|電影:等一個人咖啡
 成全|劉若英|1999|ktv,ktv100
 如果這都不算愛|張學友|1999
 浪花一朵朵|任賢齊|1999
@@ -582,18 +582,18 @@ I Hate Myself Sometimes|派偉俊、李浩瑋|2024
 愛情萬歲|五月天|2000
 K歌之王|陳奕迅|2001
 蒙娜麗莎的眼淚|林志炫|2000
-威廉古堡|周杰倫|2001|rap
-依然愛你|王力宏|2001
+威廉古堡|周杰倫|2001|rap,lang-x
+依然愛你|王力宏|2001|lang-x
 如果你也聽說|張惠妹|2001|ktv,ktv100
 刀馬旦|李玟|2001
 痛哭的人|伍佰|2001
 情深深雨濛濛|趙薇|2001|ost|陸劇:情深深雨濛濛
 爺爺泡的茶|周杰倫|2002
-龍拳|周杰倫|2002|rap
+龍拳|周杰倫|2002|rap,lang-x
 找自己|陶喆|2002
 我不難過|孫燕姿|2002
 我也很想他|孫燕姿|2002
-愛情證書|孫燕姿|2002
+愛情證書|孫燕姿|2002|lang-x
 會呼吸的痛|梁靜茹|2002|ktv,ktv100,sad
 一個人的精彩|蕭亞軒|2002
 太聰明|陳綺貞|2002
@@ -617,10 +617,10 @@ Melody|陶喆|2003
 電台情歌|莫文蔚|2005
 愛轉角|羅志祥|2006|ost|偶像劇:轉角遇到愛
 第一次愛的人|王心凌|2005|crush,ktv,ktv100
-寓言|張韶涵|2005
+寓言|張韶涵|2005|lang-x
 類似愛情|蕭亞軒|2005
 千年之戀|飛兒樂團|2005
-第幾個100天|林俊傑|2006
+第幾個100天|林俊傑|2006|lang-x
 Kiss Goodbye|王力宏|2006
 燕尾蝶|梁靜茹|2006
 左邊|楊丞琳|2006
@@ -646,7 +646,7 @@ Kiss Goodbye|王力宏|2006
 孤獨患者|陳奕迅|2011
 頑固|五月天|2011
 星空|五月天|2011|ost|電影:星空
-第二人生|五月天|2011
+第二人生|五月天|2011|lang-x
 笑忘歌|五月天|2011|grad
 浪費|林宥嘉|2012|sad
 失戀無罪|A-Lin|2011|ktv,sad
@@ -654,19 +654,19 @@ Kiss Goodbye|王力宏|2006
 幸福了 然後呢/幸福了然後呢|A-Lin|2014
 其實都沒有|楊宗緯|2015
 任意門|五月天|2016
-生存以上生活以下|五月天|2016
+生存以上生活以下|五月天|2016|lang-x
 派對動物|五月天|2016
 年輪說|楊丞琳|2016
 連名帶姓|張惠妹|2017|ktv,ktv100
-淋雨一直走|張韶涵|2017|cheer
+淋雨一直走|張韶涵|2017|cheer,lang-x
 還是會|韋禮安|2011|ost|偶像劇:我可能不會愛你
-不愛我就拉倒|周杰倫|2018
+不愛我就拉倒|周杰倫|2018|lang-x
 慢慢喜歡你|莫文蔚|2018|wed
 句號|鄧紫棋|2019
 交換餘生|林俊傑|2020
-很久以後|鄧紫棋|2020
-還在流浪|周杰倫|2022
-紅顏如霜|周杰倫|2022
+很久以後|鄧紫棋|2020|lang-x
+還在流浪|周杰倫|2022|lang-x
+紅顏如霜|周杰倫|2022|lang-x
 親愛的對象|蔡依林|2023
 遲到|劉文正|1979
 情字這條路|潘越雲|1989
@@ -680,7 +680,9 @@ Kiss Goodbye|王力宏|2006
 羞答答的玫瑰靜悄悄地開|孟庭葦|1994
 分享|伍思凱|1994
 親密愛人|梅艷芳|1991
-神話情話|周華健、齊豫|1995
+@yue
+神話情話|周華健、齊豫|1995|mandarin-before-2026-12-15,ost|港劇:神鵰俠侶
+@zh
 祝你一路順風|吳奇隆|1995|grad
 Susan說|陶喆|1997
 比我幸福|陳曉東|1998
@@ -710,16 +712,16 @@ One Night in 北京|信樂團|2002
 你在煩惱什麼|蘇打綠|2009
 空白格|蔡健雅|2010
 對的時間點|林俊傑|2013
-我是如此相信|周杰倫|2019
-透明|鄧紫棋|2019
+我是如此相信|周杰倫|2019|lang-x
+透明|鄧紫棋|2019|lang-x
 在這座城市遺失了你|告五人|2021
 摯友|A-Lin|2021
 我很好騙|動力火車|2021
 最後一堂課|周興哲|2022|ost|台劇:媽，別鬧了！
 怪獸|徐懷鈺|1999
 好想好好愛你|周蕙|2001
-體溫|周蕙|2002
-風鈴|周蕙|2003
+體溫|周蕙|2002|lang-x
+風鈴|周蕙|2003|lang-x
 可不可以不勇敢|范瑋琪|2009
 喜歡兩個人|彭佳慧|2009
 給自己的歌|李宗盛|2010
@@ -729,22 +731,22 @@ One Night in 北京|信樂團|2002
 迷迭香|周杰倫|2006
 我不配|周杰倫|2007|ktv,ktv100
 Always Online|林俊傑|2008
-任性|孫燕姿|2001
+任性|孫燕姿|2001|lang-x
 暗號|周杰倫|2002
 美人計|蔡依林|2009|x
 水手怕水|周杰倫|2011|x
 我比從前想你了|畢書盡|2019
-無人知曉|田馥甄|2020
+無人知曉|田馥甄|2020|lang-x
 偷走你的心|陳零九、邱鋒澤|2022
-孤獨娛樂|林俊傑|2023
+孤獨娛樂|林俊傑|2023|lang-x
 假裝|蔡依林|2006
 觸電|S.H.E|2006
-親親|梁靜茹|2006
+親親|梁靜茹|2006|lang-x
 遇上愛|楊丞琳|2006
 給我你的愛|Tank|2006
 不是因為天氣晴朗才愛你|理想混蛋|2023
 月牙灣|飛兒樂團|2004
-脆弱一分鐘|林宥嘉|2008
+脆弱一分鐘|林宥嘉|2008|lang-x
 我還年輕 我還年輕|老王樂隊|2016
 激情過後|張清芳|1985
 如果還有明天|薛岳|1990
@@ -769,14 +771,14 @@ I Believe|范逸臣|2001
 唯一|告五人|2021
 任性|五月天|2024
 太陽與地球|盧廣仲|2025
-怪情歌|林宥嘉|2025
-瞬間的瞬間|林俊傑|2025
-Pleasure|蔡依林|2025
+怪情歌|林宥嘉|2025|lang-x
+瞬間的瞬間|林俊傑|2025|lang-x
+Pleasure|蔡依林|2025|lang-x
 不佔地方|洪佩瑜|2025
 浪人的|張震嶽|2025
 幸福在歌唱|A-Lin|2025
 沒有人像我一樣|宇宙人|2026
-我對緣分小心翼翼|林俊傑|2026
+我對緣分小心翼翼|林俊傑|2026|lang-x
 那天下雨了|周杰倫|2026
 這世界那麼多人|莫文蔚|2021|ost|電影:我要我們在一起
 忍者|周杰倫|2001|rap,x
@@ -852,7 +854,7 @@ Angel|李聖傑|2006|x
 絲路|梁靜茹|2005|x
 美麗人生|梁靜茹|2004|x
 沒有如果|梁靜茹|2009|ost|偶像劇:敗犬女王
-愛久見人心|梁靜茹|2009|x
+愛久見人心|梁靜茹|2012|daily-2026-12-15
 今天情人節|梁靜茹|2007|x
 龍的傳人|王力宏|2000|x
 蓋世英雄|王力宏|2005|x
@@ -907,16 +909,16 @@ Remember|S.H.E|2003|x
 ENCORE|S.H.E|2004|x
 我愛你|S.H.E|2005|x
 SHERO|S.H.E|2010|x
-安靜了|S.H.E|2006|x
+安靜了|S.H.E|2006|daily-2026-12-15
 痛快|S.H.E|2003|x
-天天|陶喆|1999|x
+天天|陶喆|1999|daily-2026-12-15
 二十二|陶喆|2002|x
 討厭紅樓夢|陶喆|1997|x
 心亂飛|陶喆|1999|x
 Angel|陶喆|1997|x
 王八蛋|陶喆|2002|x
 樂之路|陶喆|2003|x
-旋木|王菲|2003|x
+旋木|王菲|2003|daily-2026-12-15
 但願人長久|王菲|1995|x
 天空|王菲|1994|x
 胡思亂想|王菲|1994|x
@@ -930,9 +932,9 @@ Angel|陶喆|1997|x
 渺小|田馥甄|2013
 兜圈|林宥嘉|2015|ost|偶像劇:必娶女人
 海芋戀|蕭敬騰|2009
-高手|潘瑋柏|2005|rap
+高手|潘瑋柏|2005|rap,lang-x
 我要快樂|張惠妹|2006
-一想到你呀|張惠妹|1996
+一想到你呀|張惠妹|1996|lang-x
 Letting Go|蔡健雅|2013
 我不會喜歡你|陳柏霖|2012|ost|偶像劇:我可能不會愛你
 解脫|張惠妹|2001|ktv,ktv100
@@ -953,7 +955,7 @@ LOVE!|田馥甄|2010|x
 My Love|田馥甄|2011|x
 懸日|田馥甄|2020|x
 人間煙火|田馥甄|2020|x
-不醉不會|田馥甄|2016
+不醉不會|田馥甄|2016|lang-x
 請你給我好一點的情敵|田馥甄|2016|x
 理想情人|楊丞琳|2005|ost,x|偶像劇:惡魔在身邊
 只想愛你|楊丞琳|2005|x
@@ -969,7 +971,7 @@ In Your Eyes|楊丞琳、羅志祥|2009|ost,x|偶像劇:海派甜心
 失憶的金魚|楊丞琳|2014
 點水|楊丞琳|2014|x
 我想愛|楊丞琳|2014|x
-背影|林宥嘉|2007|ost,x|偶像劇:鬥牛，要不要
+背影|林宥嘉|2007|ost,daily-2026-12-15|偶像劇:鬥牛，要不要
 眼色|林宥嘉|2008|x
 伯樂|林宥嘉|2008|x
 你是我的眼|林宥嘉|2009
@@ -984,9 +986,9 @@ In Your Eyes|楊丞琳、羅志祥|2009|ost,x|偶像劇:海派甜心
 愛情的盡頭|伍佰|1996|x
 牽掛|伍佰|1996|x
 淚橋|伍佰|2003|x
-小宇宙|蘇打綠|2006
+小宇宙|蘇打綠|2006|lang-x
 左邊|蘇打綠|2007
-陪我歌唱|蘇打綠|2008
+陪我歌唱|蘇打綠|2008|lang-x
 控制狂|蘇打綠|2009|x
 他夏了夏天|蘇打綠|2009|x
 再遇見|蘇打綠|2010|x
@@ -1004,7 +1006,7 @@ How We Roll|頑童MJ116|2008|rap,x
 嗨嗨人生|熱狗|2012|rap,x
 Life's a Struggle|宋岳庭|2002|rap,x
 超大行李|兄弟本色|2016|rap,x
-台北直直撞|李英宏|2017|rap,x
+台北直直撞|李英宏|2016|rap,daily-2026-12-15
 三年二班|周杰倫|2003|rap
 爸我回來了|周杰倫|2001|rap
 免費教學錄影帶|周杰倫|2003|rap,x
@@ -1045,12 +1047,12 @@ Journey|張韶涵|2003|ost,x|偶像劇:海豚灣戀人
 小烏龜|張棟樑|2006|ost|偶像劇:微笑Pasta
 黃昏曉|王心凌|2006|ost,x|偶像劇:微笑Pasta
 怎麼辦|S.H.E|2006|ost|偶像劇:花樣少年少女
-口袋的天空|張韶涵|2006|ost|偶像劇:愛殺17
+口袋的天空|張韶涵|2006|ost,lang-x|偶像劇:愛殺17
 曾經太年輕|藍又時|2006|ost,x|台劇:白色巨塔
 Goodbye My Love|何俊明|2007|ost,x|偶像劇:放羊的星星
 不想懂得|張韶涵|2007|ost|偶像劇:公主小妹
 出神入化|飛輪海|2007|ost,x|偶像劇:終極一家
-99次我愛他|元若藍|2008|ost|偶像劇:命中注定我愛你
+99次我愛他|元若藍|2008|ost,lang-x|偶像劇:命中注定我愛你
 心願便利貼|元若藍、吳忠明|2008|crush,ost|偶像劇:命中注定我愛你
 半情歌|元若藍|2008|ost|偶像劇:命中注定我愛你
 我的快樂|錦繡二重唱|2008|ost,x|偶像劇:命中注定我愛你
@@ -1068,9 +1070,9 @@ Someday or One Day|孫盛希|2019|ost|台劇:想見你
 無樂不作|范逸臣|2008|ost|電影:海角七號
 野玫瑰|范逸臣、中孝介|2008|ost,x|電影:海角七號
 等一個人|林芯儀|2014|ost|電影:等一個人咖啡
-半句再見|孫燕姿|2016|ost|電影:六弄咖啡館
+半句再見|孫燕姿|2016|ost,lang-x|電影:六弄咖啡館
 幾分之幾|盧廣仲|2017|ost|電影:花甲大人轉男孩
-黃金甲|周杰倫|2006|ost|電影:滿城盡帶黃金甲
+黃金甲|周杰倫|2006|ost,lang-x|電影:滿城盡帶黃金甲
 飄移|周杰倫|2005|ost|電影:頭文字D
 致青春|王菲|2013|grad,ost|電影:致我們終將逝去的青春
 時間煮雨|郁可唯|2013|ost|電影:小時代
@@ -1084,13 +1086,13 @@ Someday or One Day|孫盛希|2019|ost|台劇:想見你
 平凡之路|朴樹|2014|grad,ost|電影:後會無期
 # ---- 古裝劇・陸劇 ----
 殺破狼|JS|2005|ost|古裝劇:仙劍奇俠傳
-六月的雨|胡歌|2005|ost|古裝劇:仙劍奇俠傳
+六月的雨|胡歌|2005|ost,lang-x|古裝劇:仙劍奇俠傳
 逍遙嘆|胡歌|2005|ost,x|古裝劇:仙劍奇俠傳
 此生不換|青鳥飛魚|2009|ost,x|古裝劇:仙劍奇俠傳三
 忘記時間|胡歌|2009|ost,x|古裝劇:仙劍奇俠傳三
 星月神話|金莎|2010|ost|古裝劇:神話
 美麗的神話|胡歌、白冰|2010|ost,x|古裝劇:神話
-一念執著|胡歌、阿蘭|2011|ost|古裝劇:步步驚心
+一念執著|胡歌、阿蘭|2011|ost,lang-x|古裝劇:步步驚心
 三寸天堂|嚴藝丹|2011|ost,x|古裝劇:步步驚心
 菩薩蠻|姚貝娜|2011|ost,x|古裝劇:甄嬛傳
 紅顏劫|姚貝娜|2011|ost,x|古裝劇:甄嬛傳
@@ -1157,7 +1159,7 @@ Fly Away|梁靜茹|2003|x
 嘉賓|張遠|2020|sad,x
 我想要佔據你|告五人|2023|crush
 從沒去過巴塞隆納|告五人|2019|x
-烏梅子醬|李榮浩|2022|crush,x
+烏梅子醬|李榮浩|2022|crush,daily-2026-12-15
 你不屬於我|周興哲|2021|sad,x
 受夠|周興哲|2020|sad,x
 妙妙妙|徐懷鈺|1998
@@ -1234,41 +1236,41 @@ Woosa Woosa|王心凌|2006|x
 我很好，那麼你呢/我很好那麼你呢|王心凌|2009|daily-2026-12-11,ktv,sad
 下一頁的我|王心凌|2011|daily-2026-12-11,ktv
 黏黏黏黏|王心凌|2011|x
-變成陌生人|王心凌|2012|daily-2026-12-11,ktv,sad
+變成陌生人|王心凌|2012|daily-2026-12-11,ktv,sad,lang-x
 任性情人|王心凌|2012|x
 愛不愛|王心凌|2012|x
-Baby Boy|王心凌|2014|daily-2026-12-11,party
-從未到過的地方|王心凌|2014|daily-2026-12-11,ktv,sad
-在青春迷失的咖啡館|王心凌|2018|daily-2026-12-11,ktv,sad
+Baby Boy|王心凌|2014|daily-2026-12-11,party,lang-x
+從未到過的地方|王心凌|2014|daily-2026-12-11,ktv,sad,lang-x
+在青春迷失的咖啡館|王心凌|2018|daily-2026-12-11,ktv,sad,lang-x
 劈你的雷正在路上|王心凌|2020|x
-BITE BACK|王心凌|2023|daily-2026-12-11,party
-感情用事|王心凌|2023|daily-2026-12-11,ktv,sad
+BITE BACK|王心凌|2023|daily-2026-12-11,party,lang-x
+感情用事|王心凌|2023|daily-2026-12-11,ktv,sad,lang-x
 裹著心的光|林俊傑|2021|cheer,daily-2026-12-11
 浪漫血液|林俊傑|2014|daily-2026-12-11,ktv
 聽爸爸的話|周杰倫|2014|daily-2026-12-11,ktv
 河濱公園|S.H.E|2003|daily-2026-12-11,ktv,sad
 我們怎麼了|S.H.E|2006|daily-2026-12-11,ktv,sad
-深呼吸|范曉萱|1996|daily-2026-12-11,ktv
+深呼吸|范曉萱|1996|daily-2026-12-11,ktv,lang-x
 你的甜蜜|范曉萱|1996|crush,daily-2026-12-11
-眼淚|范曉萱|1995|daily-2026-12-11,ktv,sad
+眼淚|范曉萱|1995|daily-2026-12-11,ktv,sad,lang-x
 Darling|范曉萱|1998|crush,daily-2026-12-11,ktv
 愛的路上只有我和你|任賢齊|2000|daily-2026-12-11,ktv,wed
-呢喃|任賢齊|1998|daily-2026-12-11,ktv
+呢喃|任賢齊|1998|daily-2026-12-11,ktv,lang-x
 沖動的懲罰/衝動的懲罰|刀郎|2004|daily-2026-12-11,ktv
 你的電話|李聖傑|2006|daily-2026-12-11,ktv,sad
 眼前|李聖傑|2008|daily-2026-12-11,ktv,sad
 我這個你不愛的人|迪克牛仔|1999|daily-2026-12-11,ktv,sad
 傷心1999|王傑|1999|daily-2026-12-11,ktv,sad
 放手|李聖傑|2009|daily-2026-12-11,ktv,sad
-愛轉動|庾澄慶|2008|daily-2026-12-11,ktv
+愛轉動|庾澄慶|2008|daily-2026-12-11,ktv,lang-x
 我離開我自己|楊乃文|2006|daily-2026-12-11,ktv,sad
-微光|華晨宇|2014|cheer,daily-2026-12-11
-老伴|李榮浩|2014|daily-2026-12-11,ktv,wed
+微光|華晨宇|2014|cheer,daily-2026-12-11,lang-x
+老伴|李榮浩|2014|daily-2026-12-11,ktv,wed,lang-x
 天真有邪|林宥嘉|2016|daily-2026-12-11,ktv,sad
-善良的我們|蔡健雅|2024|daily-2026-12-11,ost|台劇:不夠善良的我們
+善良的我們|蔡健雅|2024|daily-2026-12-11,ost,lang-x|台劇:不夠善良的我們
 你敢不敢|徐佳瑩|2012|daily-2026-12-11,ktv,sad
 踮起腳尖愛|洪佩瑜|2011|daily-2026-12-11,ktv,ost|偶像劇:我可能不會愛你
-都幾歲了|張惠妹|2017|daily-2026-12-11,ktv,sad
+都幾歲了|張惠妹|2017|daily-2026-12-11,ktv,sad,lang-x
 # ---- 歌手專精：專輯曲、單曲與代表作 ----
 拯救世界|八三夭|2008|x
 來去夏威夷|八三夭|2008|x
@@ -1597,7 +1599,7 @@ Cappuccino|蕭亞軒|1999|x
 笑著愛你|蕭亞軒|2002|x
 愛的主打歌|蕭亞軒|2002|x
 他和她的故事|蕭亞軒|2002|x
-U Make Me Wanna|蕭亞軒、Blue|2002|x
+U Make Me Wanna|蕭亞軒、Blue|2002|daily-2026-12-15
 吻|蕭亞軒|2002|x
 穿越時空遇見你|蕭亞軒|2002|x
 想念聖誕節|蕭亞軒|2002|x
@@ -1695,7 +1697,7 @@ So Crazy|李玟|2001|x
 想你的心情|張震嶽|1993|x
 討厭夏天|張震嶽|1993|x
 花開了沒有|張震嶽|1994|x
-秘密|張震嶽|1997|x
+秘密|張震嶽|1997|daily-2026-12-15
 怎麼辦|張震嶽|1997|x
 你會等我嗎|張震嶽|1997|x
 喝酒|張震嶽|1997|x
@@ -2091,7 +2093,7 @@ AI|李聖傑|2025|x
 懶得管|莫文蔚|2000|x
 寂寞的戀人啊|莫文蔚|2000|x
 兩個女孩|莫文蔚|2000|x
-十二樓|莫文蔚|2000|x
+十二樓|莫文蔚|2000|daily-2026-12-15
 單人房雙人床|莫文蔚|2002|x
 左岸,右轉|莫文蔚|2002|x
 如果你是李白|莫文蔚|2002|x
@@ -2109,7 +2111,7 @@ AI|李聖傑|2025|x
 黑白配|范瑋琪|2006|x
 我們的紀念日|范瑋琪|2006|x
 I Think I|范瑋琪|2005|x
-不眠|范瑋琪|2005|x
+不眠|范瑋琪|2005|daily-2026-12-15
 一比一|范瑋琪|2005|x
 鞦韆|范瑋琪|2005|x
 最重要的決定|范瑋琪|2011|x
@@ -2145,14 +2147,14 @@ I Think I|范瑋琪|2005|x
 情人的眼淚|林憶蓮|1990|x
 走在大街的女子|林憶蓮|1990|x
 哈囉寂寞|林憶蓮|1990|x
-遠走高飛|林憶蓮|2000|x
+遠走高飛|林憶蓮|2000|daily-2026-12-15
 寂寞流星群|林憶蓮|2000|x
 聽說愛情回來過|林憶蓮|1995|x
 誘惑的街|林憶蓮|1996|x
 不許哭|林憶蓮|1996|x
 不必在乎我是誰|林憶蓮|1993|x
 鏗鏘玫瑰|林憶蓮|1999|x
-詞不達意|林憶蓮|2006|x
+詞不達意|林憶蓮|2006|daily-2026-12-15
 紙飛機|林憶蓮|2001|x
 無言歌|林憶蓮|2012|x
 玫瑰香|林憶蓮|1994|x
@@ -2293,17 +2295,17 @@ The Love I Know|蔡旻佑|2008|x
 一支小雨傘|洪榮宏、江淑娜|1986
 愛人跟人走|陳小雲|1990
 講什麼山盟海誓|黃乙玲|1990
-風吹的願望|江蕙|1994
+風吹的願望|江蕙|1994|lang-x
 含淚跳恰恰|謝金燕|1995
 垃圾車|五月天|1999
 雪中花|王識賢、孫淑媚|2005
 一片天|王識賢|2005
 炮仔聲|江蕙|2007
-愛著啊|江蕙|2009
+愛著啊|江蕙|2009|lang-x
 夜市人生|翁立友|2009
 一級棒|謝金燕|2013|party
 下輩子|玖壹壹|2014
-憨阿嬤|江蕙|2014
+憨阿嬤|江蕙|2014|lang-x
 癡情玫瑰花|Under Lover|2015
 伊的身邊已經有別人|許富凱|2016
 電火王|美秀集團|2019
@@ -2312,7 +2314,7 @@ The Love I Know|蔡旻佑|2008|x
 再會中港路|玖壹壹|2014
 打鐵|玖壹壹|2015|rap
 捲菸|美秀集團|2019
-一生只督妳一人|玖壹壹|2023
+一生只督妳一人|玖壹壹|2023|lang-x
 再會啦心愛的無緣的人|李千娜、黃奇斌|2025
 你著忍耐|江蕙|1983|x
 無人熟識|張清芳|1996
@@ -2321,23 +2323,23 @@ The Love I Know|蔡旻佑|2008|x
 無你的將來|陳勢安|2025
 若是明仔載|曹雅雯|2020
 人生的滋味|蔡佳麟、郭婷筠|2021|x
-決心|許富凱|2021
-今生的願望|許富凱、曹雅雯|2019
+決心|許富凱|2021|lang-x
+今生的願望|許富凱、曹雅雯|2019|lang-x
 思念的歌|曹雅雯|2018
 做夥|羅志祥|2025
 還鄉|江蕙|1984|x
 不想伊|江蕙|1985|x
 傷心的所在|江蕙|1986|x
 褪色的戀情|江蕙|1987|x
-心愛的再會啦|伍佰|1998|x
+心愛的再會啦|伍佰|1998
 煞到妳|伍佰|2005
 雙面人|伍佰|2005|x
 釘子花|伍佰|2016|x
 蹦孔/磅空|伍佰|2016|x
-歪國人|玖壹壹|2015
+歪國人|玖壹壹|2015|lang-x
 嘻哈庄腳情|玖壹壹、黃路梓茵|2015
 9453|玖壹壹|2015|x
-來個蹦蹦|玖壹壹、Ella|2019
+來個蹦蹦|玖壹壹、Ella|2019|lang-x
 末日派對|玖壹壹、徐若瑄|2022|x
 歡迎光臨|玖壹壹|2022|x
 AMIGO|玖壹壹|2022|x
@@ -2361,25 +2363,25 @@ AMIGO|玖壹壹|2022|x
 扛壩子|草屯囝仔|2017|rap,x
 
 堅持|翁立友|2006|cheer,ktv
-送行|翁立友|2008|ktv
+送行|翁立友|2008|ktv,lang-x
 迷魂香|翁立友|2007|ktv
-前途|翁立友|2005|ktv
-一路行來|翁立友|2007|ktv
-感情放一邊|江蕙|2005|ktv,sad
-返來阮身邊|江蕙|1993|ktv,sad
-月娘半屏圓|江蕙|1999|ktv
-夢中之歌|江蕙|1999|ktv
-想起伊|江蕙|1999|ktv,sad
-沒你卡快活|黃乙玲|1996|ktv,sad
+前途|翁立友|2005|ktv,lang-x
+一路行來|翁立友|2007|ktv,lang-x
+感情放一邊|江蕙|2005|ktv,sad,lang-x
+返來阮身邊|江蕙|1993|ktv,sad,lang-x
+月娘半屏圓|江蕙|1999|ktv,lang-x
+夢中之歌|江蕙|1999|ktv,lang-x
+想起伊|江蕙|1999|ktv,sad,lang-x
+沒你卡快活|黃乙玲|1996|ktv,sad,lang-x
 愛你無條件|黃乙玲|2003|ktv
 講乎自己聽|黃乙玲|2005|ktv,sad
-世界無比大|黃乙玲|2008|ktv
+世界無比大|黃乙玲|2008|ktv,lang-x
 海波浪|黃乙玲、郭桂彬|2000|ktv
 錯愛|翁立友、龍千玉|2005|ktv,sad
 男人情女人心|龍千玉、袁小迪|2002|ktv
 不如甭相識|龍千玉、蔡小虎|2000|ktv,sad
 春夏秋冬|蔡小虎|1998|ktv
-心借過|郭忠祐|2018|ktv,sad
+心借過|郭忠祐|2018|ktv,sad,lang-x
 將你放袂記|曾瑋中|2018|ktv,sad
 你愛的不是我|孫淑媚|2005|ktv,sad
 婆娑世界|孫淑媚|2002|ktv
@@ -2389,15 +2391,15 @@ AMIGO|玖壹壹|2022|x
 有影無|陳雷|1993|ktv
 港都夜雨|洪一峰|1962|ktv
 男兒哀歌|郭金發|1969|ktv
-寫乎你的歌|許富凱|2011|ktv
-一寸真心|許富凱|2014|ktv
-想你的時陣|許富凱|2016|ktv
-故鄉的門口埕|許富凱|2013
-阿母的青春|許富凱|2025
-無聲|許富凱|2021|ktv
-唱甲燒聲|許富凱|2018|ktv
-換我甲你疼|許富凱|2014|ktv
-今夜相思飛滿天|許富凱|2015|ktv
+寫乎你的歌|許富凱|2011|ktv,lang-x
+一寸真心|許富凱|2014|ktv,lang-x
+想你的時陣|許富凱|2016|ktv,lang-x
+故鄉的門口埕|許富凱|2013|lang-x
+阿母的青春|許富凱|2025|lang-x
+無聲|許富凱|2021|ktv,lang-x
+唱甲燒聲|許富凱|2018|ktv,lang-x
+換我甲你疼|許富凱|2014|ktv,lang-x
+今夜相思飛滿天|許富凱|2015|ktv,lang-x
 阿嬤的背影|許富凱|2011|x
 癡心等待你|許富凱|2013|x
 寫故事的人|許富凱|2015|x
@@ -2408,16 +2410,16 @@ AMIGO|玖壹壹|2022|x
 南都夜曲|洪一峰|1962|ktv
 車頂美姑娘|葉啟田|1968|ktv
 敬自由|伍佰|2019
-踅夜市|拍謝少年|2017
-暗流|拍謝少年|2017
-歹勢好勢|拍謝少年|2021
-佇世界安靜的時|拍謝少年|2021
+踅夜市|拍謝少年|2017|lang-x
+暗流|拍謝少年|2017|lang-x
+歹勢好勢|拍謝少年|2021|lang-x
+佇世界安靜的時|拍謝少年|2021|lang-x
 千千萬萬|鄭宜農|2022
-591|百合花|2021
-燒金蕉|百合花|2019
-鳥仔|百合花|2019
-海上的人|滅火器|2009|cheer
-十二月的妳/十二月的你|滅火器|2019
+591|百合花|2021|lang-x
+燒金蕉|百合花|2019|lang-x
+鳥仔|百合花|2019|lang-x
+海上的人|滅火器|2009|cheer,lang-x
+十二月的妳/十二月的你|滅火器|2019|lang-x
 有你的所在|李千娜|2019|ktv
 查某囡仔|李千娜|2018|ktv,sad
 # ---- 歌手專精：專輯曲、單曲與代表作 ----
@@ -2516,7 +2518,7 @@ AMIGO|玖壹壹|2022|x
 出運啦|蕭煌奇|2011|x
 你置佗|蕭煌奇|2011|x
 阿爸的虱目魚|蕭煌奇|2011|x
-上水的花|蕭煌奇|2014|x
+上水的花|蕭煌奇|2014
 命運點歌|蕭煌奇|2014|x
 銀角仔|蕭煌奇|2014|x
 阿公的舊皮衫|蕭煌奇|2014|x
@@ -2593,7 +2595,7 @@ AMIGO|玖壹壹|2022|x
 夏天的思念|王識賢|2026|x
 
 # ---- 五月天歌手專精曲目 ----
-軋車|五月天|1999|x
+軋車|五月天|1999
 Hosee|五月天|1999|x
 黑白講|五月天|1999|x
 I Love You 無望|五月天|1999|x
@@ -2603,7 +2605,7 @@ I Love You 無望|五月天|1999|x
 有你的將來|五月天|2000|x
 叫我第一名|五月天|2000|x
 雨眠|五月天|2000|x
-好不好|五月天|2001|x
+好不好|五月天|2001
 OK啦!|五月天|2001|x
 借問眾神明|五月天|2001|x
 永遠的永遠|五月天|2001|x
@@ -2757,7 +2759,7 @@ Stay|The Kid LAROI、Justin Bieber|2021
 Beautiful Things|Benson Boone|2024
 Birds of a Feather|Billie Eilish|2024
 Golden|HUNTR/X|2025|anime|動畫電影:KPop 獵魔女團
-Soda Pop|Saja Boys|2025|anime,x|動畫電影:KPop 獵魔女團
+Soda Pop|Saja Boys|2025|anime|動畫電影:KPop 獵魔女團
 Ordinary|Alex Warren|2025
 Something Just Like This|The Chainsmokers、Coldplay|2017
 Dancing With Your Ghost|Sasha Alex Sloan|2018
@@ -2775,7 +2777,7 @@ Everybody (Backstreet's Back)/Everybody|Backstreet Boys|1997
 Un-Break My Heart/Unbreak My Heart|Toni Braxton|1996
 Because You Loved Me|Celine Dion|1996
 That's Why (You Go Away)/That's Why You Go Away|Michael Learns to Rock|1995
-Sleeping Child|Michael Learns to Rock|1993
+Sleeping Child|Michael Learns to Rock|1993|lang-x
 Seasons in the Sun|Westlife|1999
 Uptown Girl|Westlife|2001
 Flying Without Wings|Westlife|1999
@@ -2800,8 +2802,8 @@ Memories|Maroon 5|2019
 One Call Away|Charlie Puth|2015
 Demons|Imagine Dragons|2012
 Thunder|Imagine Dragons|2017
-Natural|Imagine Dragons|2018
-Bones|Imagine Dragons|2022
+Natural|Imagine Dragons|2018|lang-x
+Bones|Imagine Dragons|2022|lang-x
 Unstoppable|Sia|2016|cheer
 Titanium|David Guetta、Sia|2011|cheer
 Easy On Me|Adele|2021
@@ -2883,7 +2885,7 @@ Remember Me|Miguel、Natalia Lafourcade|2017|anime,x|動畫電影:可可夜總�
 Try Everything|Shakira|2016|anime,cheer,x|動畫電影:動物方城市
 Accidentally in Love|Counting Crows|2004|anime,x|動畫電影:史瑞克2
 Surface Pressure|Jessica Darrow|2021|anime,x|動畫電影:魔法滿屋
-Your Idol|Saja Boys|2025|anime,x|動畫電影:KPop 獵魔女團
+Your Idol|Saja Boys|2025|anime|動畫電影:KPop 獵魔女團
 How It's Done|HUNTR/X|2025|anime,x|動畫電影:KPop 獵魔女團
 Gangsta's Paradise|Coolio|1995|rap
 U Can't Touch This|MC Hammer|1990|rap
@@ -2900,10 +2902,10 @@ Dilemma|Nelly、Kelly Rowland|2002|rap,x
 Gold Digger|Kanye West|2005|rap,x
 Stronger|Kanye West|2007|rap,x
 Empire State of Mind|Jay-Z、Alicia Keys|2009|rap
-God's Plan|Drake|2018|rap,x
+God's Plan|Drake|2018|rap
 Hotline Bling|Drake|2015|rap
 HUMBLE.|Kendrick Lamar|2017|rap,x
-Not Like Us|Kendrick Lamar|2024|rap,x
+Not Like Us|Kendrick Lamar|2024|rap
 rockstar|Post Malone、21 Savage|2017|rap,x
 SICKO MODE|Travis Scott|2018|rap,x
 Thrift Shop|Macklemore、Ryan Lewis|2012|rap,x
@@ -2921,7 +2923,7 @@ Industry Baby|Lil Nas X、Jack Harlow|2021|rap,x
 Lucid Dreams|Juice WRLD|2018|rap,x
 Style|Taylor Swift|2014
 All Too Well|Taylor Swift|2012
-Delicate|Taylor Swift|2017
+Delicate|Taylor Swift|2017|lang-x
 
 22|Taylor Swift|2012|x
 I Knew You Were Trouble|Taylor Swift|2012|x
@@ -2930,7 +2932,7 @@ Wildest Dreams|Taylor Swift|2014|x
 Look What You Made Me Do|Taylor Swift|2017|x
 cardigan|Taylor Swift|2020|x
 Enchanted|Taylor Swift|2010|x
-The Lazy Song|Bruno Mars|2011|
+The Lazy Song|Bruno Mars|2011
 Treasure|Bruno Mars|2013|x
 Count on Me|Bruno Mars|2010|x
 That's What I Like|Bruno Mars|2017|x
@@ -2953,13 +2955,13 @@ Tears in Heaven|Eric Clapton|1992
 Bad Day|Daniel Powter|2005
 You're Beautiful|James Blunt|2005
 The A Team|Ed Sheeran|2011
-Lego House|Ed Sheeran|2011
+Lego House|Ed Sheeran|2011|lang-x
 Kiss Me|Ed Sheeran|2011|x
 Give Me Love|Ed Sheeran|2012|x
-Sing|Ed Sheeran|2014
+Sing|Ed Sheeran|2014|lang-x
 Don't|Ed Sheeran|2014|x
 All of the Stars|Ed Sheeran|2014|ost,x|電影:生命中的美好缺憾
-Castle on the Hill|Ed Sheeran|2017
+Castle on the Hill|Ed Sheeran|2017|lang-x
 Galway Girl|Ed Sheeran|2017|x
 Happier|Ed Sheeran|2017|x
 Dive|Ed Sheeran|2017|x
@@ -2970,7 +2972,7 @@ Shivers|Ed Sheeran|2021
 Eyes Closed|Ed Sheeran|2023|x
 Trouble|Coldplay|2000|x
 Shiver|Coldplay|2000|x
-In My Place|Coldplay|2002
+In My Place|Coldplay|2002|lang-x
 Clocks|Coldplay|2002
 Speed of Sound|Coldplay|2005|x
 Talk|Coldplay|2005|x
@@ -2979,7 +2981,7 @@ Every Teardrop Is a Waterfall|Coldplay|2011|x
 Charlie Brown|Coldplay|2011|x
 Princess of China|Coldplay、Rihanna|2011|x
 Magic|Coldplay|2014|x
-Adventure of a Lifetime|Coldplay|2015
+Adventure of a Lifetime|Coldplay|2015|lang-x
 Up&Up|Coldplay|2015|x
 Higher Power|Coldplay|2021|x
 My Universe|Coldplay、BTS|2021
@@ -2993,10 +2995,10 @@ Man in the Mirror|Michael Jackson|1987|cheer
 Smooth Criminal|Michael Jackson|1987
 Dirty Diana|Michael Jackson|1987|x
 Black or White|Michael Jackson|1991
-Remember the Time|Michael Jackson|1991
+Remember the Time|Michael Jackson|1991|lang-x
 Will You Be There|Michael Jackson|1991|x
 Earth Song|Michael Jackson|1995
-You Are Not Alone|Michael Jackson|1995
+You Are Not Alone|Michael Jackson|1995|lang-x
 They Don't Care About Us|Michael Jackson|1995|x
 You Rock My World|Michael Jackson|2001|x
 Love Never Felt So Good|Michael Jackson|2014|x
@@ -3022,7 +3024,7 @@ Stayin' Alive|Bee Gees|1977|ost|電影:週末夜狂熱
 Up Where We Belong|Joe Cocker、Jennifer Warnes|1982|ost,x|電影:軍官與紳士
 Flashdance... What a Feeling/What a Feeling|Irene Cara|1983|ost|電影:閃舞
 Footloose|Kenny Loggins|1984|ost,x|電影:渾身是勁
-Ghostbusters|Ray Parker Jr.|1984|ost|電影:魔鬼剋星
+Ghostbusters|Ray Parker Jr.|1984|ost,lang-x|電影:魔鬼剋星
 Take My Breath Away|Berlin|1986|ost|電影:捍衛戰士
 Danger Zone|Kenny Loggins|1986|ost|電影:捍衛戰士
 (I've Had) The Time of My Life/The Time of My Life|Bill Medley、Jennifer Warnes|1987|ost|電影:熱舞17
@@ -3099,14 +3101,14 @@ Hayya Hayya (Better Together)/Hayya Hayya|Trinidad Cardona、Davido、Aisha|2022
 Seven Nation Army|The White Stripes|2003|sport
 Remember the Name|Fort Minor|2005|sport,x
 Centuries|Fall Out Boy|2014|sport
-Whatever It Takes|Imagine Dragons|2017|cheer,sport
+Whatever It Takes|Imagine Dragons|2017|cheer,sport,lang-x
 Thunderstruck|AC/DC|1990|sport
 Jump Around|House of Pain|1992|sport,x
 Song 2|Blur|1997|sport
 Rise|Katy Perry|2016|cheer,sport,x
 Sweet Caroline|Neil Diamond|1969|sport
 # ---- 更多迪士尼・動畫電影 ----
-Go the Distance|Michael Bolton|1997|anime|動畫電影:大力士
+Go the Distance|Michael Bolton|1997|anime,lang-x|動畫電影:大力士
 When You Wish Upon a Star|Cliff Edwards|1940|anime,x|動畫電影:木偶奇遇記
 Un Poco Loco|Anthony Gonzalez、Gael García Bernal|2017|anime,x|動畫電影:可可夜總會
 Dos Oruguitas|Sebastián Yatra|2021|anime,x|動畫電影:魔法滿屋
@@ -3161,11 +3163,11 @@ Don't You Worry Child|Swedish House Mafia|2012|x
 Symphony|Clean Bandit、Zara Larsson|2017|x
 Rockabye|Clean Bandit|2016|x
 Are You with Me|Lost Frequencies|2014|x
-Sandstorm|Darude|1999|x
+Sandstorm|Darude|1999
 Better Off Alone|Alice Deejay|1999|x
 Roses|The Chainsmokers|2015|x
 Paris|The Chainsmokers|2017|x
-Slide|Goo Goo Dolls|1998
+Slide|Goo Goo Dolls|1998|lang-x
 Manchild|Sabrina Carpenter|2025
 Undressed|sombr|2025
 Messy|Lola Young|2024
@@ -3176,8 +3178,8 @@ The Subway|Chappell Roan|2025
 End of Beginning|Djo|2022
 Die for You|The Weeknd|2016
 Less Than Zero|The Weeknd|2022
-Decode|Paramore|2008|ost|電影:暮光之城－無懼的愛
-Misery Business|Paramore|2007
+Decode|Paramore|2008|ost,lang-x|電影:暮光之城－無懼的愛
+Misery Business|Paramore|2007|lang-x
 The Only Exception|Paramore|2009|wed
 Somewhere Only We Know|Keane|2004
 Everybody's Changing|Keane|2004
@@ -3383,28 +3385,28 @@ Any Song/아무노래|ZICO|2020|rap
 You Were Beautiful/예뻤어|DAY6|2017
 Welcome to the Show|DAY6|2024
 
-Fire/불타오르네/Burning Up (FIRE)|BTS|2016|x
-I NEED U|BTS|2015|x
-Save ME|BTS|2016|x
+Fire/불타오르네/Burning Up (FIRE)|BTS|2016
+I NEED U|BTS|2015
+Save ME|BTS|2016
 Not Today|BTS|2017|x
-Dope/쩔어|BTS|2015|x
+Dope/쩔어|BTS|2015
 ON|BTS|2020|x
 Black Swan|BTS|2020|x
 Yet To Come|BTS|2022|x
 Euphoria|BTS|2018|x
-Forever Young|BLACKPINK|2018|x
+Forever Young|BLACKPINK|2018
 STAY|BLACKPINK|2016|x
 Don't Know What to Do|BLACKPINK|2019|x
-Pretty Savage|BLACKPINK|2020|x
+Pretty Savage|BLACKPINK|2020
 Typa Girl|BLACKPINK|2022|x
 Ready for Love|BLACKPINK|2022|x
 Ice Cream|BLACKPINK、Selena Gomez|2020|x
-You&I/너랑 나|IU|2011
+You&I/너랑 나|IU|2011|lang-x
 Hold My Hand/내 손을 잡아|IU|2011|ost,x|韓劇:最佳愛情
 The Red Shoes/분홍신|IU|2013|x
 Friday/금요일에 만나요|IU|2014|x
 Meaning of You/너의 의미|IU|2014|x
-Twenty-three/스물셋|IU|2015
+Twenty-three/스물셋|IU|2015|lang-x
 Knees/무릎|IU|2015|x
 Palette/팔레트|IU|2017
 Autumn Morning/가을 아침|IU|2017|x
@@ -3416,26 +3418,26 @@ LILAC/라일락|IU|2021
 Strawberry Moon|IU|2021|x
 Coin|IU|2021|x
 Like OOH-AHH/OOH-AHH하게|TWICE|2015
-Knock Knock|TWICE|2017
+Knock Knock|TWICE|2017|lang-x
 Signal|TWICE|2017|x
 Likey|TWICE|2017
 Heart Shaker|TWICE|2017|x
-Dance The Night Away|TWICE|2018
+Dance The Night Away|TWICE|2018|lang-x
 YES or YES|TWICE|2018
 I CAN'T STOP ME|TWICE|2020
 MORE & MORE|TWICE|2020|x
-Alcohol-Free|TWICE|2021|x
-The Feels|TWICE|2021|x
+Alcohol-Free|TWICE|2021
+The Feels|TWICE|2021
 SCIENTIST|TWICE|2021|x
-Talk that Talk|TWICE|2022|x
+Talk that Talk|TWICE|2022
 SET ME FREE|TWICE|2023|x
-Strategy|TWICE|2024|x
+Strategy|TWICE|2024
 Sunset Glow/붉은 노을|BIGBANG|2008|x
-Tonight|BIGBANG|2011
+Tonight|BIGBANG|2011|lang-x
 Love Song|BIGBANG|2011|x
 Blue|BIGBANG|2012
 Monster|BIGBANG|2012|x
-Bae Bae|BIGBANG|2015
+Bae Bae|BIGBANG|2015|lang-x
 Let's Not Fall in Love/우리 사랑하지 말아요|BIGBANG|2015|x
 If You|BIGBANG|2015|x
 Sober/맨정신|BIGBANG|2015|x
@@ -3483,69 +3485,69 @@ Wolf/늑대와 미녀|EXO|2013
 Miracles in December/12월의 기적|EXO|2013
 Overdose/중독|EXO|2014
 Love Me Right|EXO|2015
-Sing For You|EXO|2015
+Sing For You|EXO|2015|lang-x
 Unfair/불공평해|EXO|2015|x
 Lightsaber|EXO|2015|x
-Lucky One|EXO|2016
+Lucky One|EXO|2016|lang-x
 Monster|EXO|2016
-Lotto|EXO|2016
+Lotto|EXO|2016|lang-x
 For Life|EXO|2016|x
 Ko Ko Bop|EXO|2017
 The Eve/전야|EXO|2017
-Power|EXO|2017
-Universe|EXO|2017
+Power|EXO|2017|lang-x
+Universe|EXO|2017|lang-x
 Tempo|EXO|2018
 Obsession|EXO|2019
-Don't Fight the Feeling|EXO|2021
+Don't Fight the Feeling|EXO|2021|lang-x
 Cream Soda|EXO|2023
 Hear Me Out|EXO|2023|x
-Adore U/아낀다|SEVENTEEN|2015
-Mansae/만세|SEVENTEEN|2015
-Pretty U/예쁘다|SEVENTEEN|2016
+Adore U/아낀다|SEVENTEEN|2015|lang-x
+Mansae/만세|SEVENTEEN|2015|lang-x
+Pretty U/예쁘다|SEVENTEEN|2016|lang-x
 BOOMBOOM/붐붐|SEVENTEEN|2016|x
 Don't Wanna Cry/울고 싶지 않아|SEVENTEEN|2017
-Clap/박수|SEVENTEEN|2017
-Thanks/고맙다|SEVENTEEN|2018
-Oh My!/어쩌나|SEVENTEEN|2018
-Home|SEVENTEEN|2019
-Fear/독|SEVENTEEN|2019
-Hit|SEVENTEEN|2019
+Clap/박수|SEVENTEEN|2017|lang-x
+Thanks/고맙다|SEVENTEEN|2018|lang-x
+Oh My!/어쩌나|SEVENTEEN|2018|lang-x
+Home|SEVENTEEN|2019|lang-x
+Fear/독|SEVENTEEN|2019|lang-x
+Hit|SEVENTEEN|2019|lang-x
 Left & Right|SEVENTEEN|2020
-HOME;RUN|SEVENTEEN|2020
-Ready to Love|SEVENTEEN|2021
+HOME;RUN|SEVENTEEN|2020|lang-x
+Ready to Love|SEVENTEEN|2021|lang-x
 Rock with you|SEVENTEEN|2021
 HOT|SEVENTEEN|2022
 _WORLD/WORLD|SEVENTEEN|2022
 Darl+ing/Darling|SEVENTEEN|2022|x
-F*ck My Life|SEVENTEEN|2023
+F*ck My Life|SEVENTEEN|2023|lang-x
 MAESTRO|SEVENTEEN|2024
-LOVE, MONEY, FAME|SEVENTEEN|2024
-THUNDER|SEVENTEEN|2025
+LOVE, MONEY, FAME|SEVENTEEN|2024|lang-x
+THUNDER|SEVENTEEN|2025|lang-x
 Black Mamba|aespa|2020
 Forever/약속|aespa|2021|x
 Savage|aespa|2021
-Dreams Come True|aespa|2021
+Dreams Come True|aespa|2021|lang-x
 Lucid Dream|aespa|2021|x
 aenergy|aespa|2021|x
 YEPPI YEPPI|aespa|2021|x
-Girls|aespa|2022
-Illusion/도깨비불|aespa|2022
+Girls|aespa|2022|lang-x
+Illusion/도깨비불|aespa|2022|lang-x
 Life's Too Short|aespa|2022|x
-Hold On Tight|aespa|2023|ost|電影:俄羅斯方塊
+Hold On Tight|aespa|2023|ost,lang-x|電影:俄羅斯方塊
 Welcome To MY World|aespa|2023|x
-Thirsty|aespa|2023
-Better Things|aespa|2023
+Thirsty|aespa|2023|lang-x
+Better Things|aespa|2023|lang-x
 Trick or Trick|aespa|2023|x
 Armageddon|aespa|2024
 Live My Life|aespa|2024|x
 Mine|aespa|2024|x
-Dirty Work|aespa|2025
+Dirty Work|aespa|2025|lang-x
 Rich Man|aespa|2025
 3D|Jung Kook|2023
 Still With You|Jung Kook|2020
-My You|Jung Kook|2022
-Stay Alive|Jung Kook|2022
-Never Let Go|Jung Kook|2024
+My You|Jung Kook|2022|lang-x
+Stay Alive|Jung Kook|2022|lang-x
+Never Let Go|Jung Kook|2024|lang-x
 Yes or No|Jung Kook|2023|x
 Hate You|Jung Kook|2023|x
 Closer to You|Jung Kook|2023|x
@@ -3560,49 +3562,49 @@ My Time/시차|BTS、Jung Kook|2020|x
 Begin|BTS、Jung Kook|2016|x
 Come Back to Me/와줘|SE7EN|2003
 Baby I Like You Like That|SE7EN|2003|x
-Passion/열정|SE7EN|2004
+Passion/열정|SE7EN|2004|lang-x
 Crazy|SE7EN|2004|x
 I Just Wanna Be|SE7EN|2004|x
-I Know/난 알아요|SE7EN|2006
-La La La|SE7EN|2006
+I Know/난 알아요|SE7EN|2006|lang-x
+La La La|SE7EN|2006|lang-x
 Come Back to Me Part 2/와줘 PART2|SE7EN|2006|x
 밤새도록/All Night Long|SE7EN|2006|x
 Run|SE7EN|2006|x
 Love Story|SE7EN|2006|x
 Girl Friend|SE7EN|2006|x
 Be Good to You|SE7EN|2006|x
-Better Together|SE7EN|2010
+Better Together|SE7EN|2010|lang-x
 Digital Bounce|SE7EN|2010|x
-I'm Going Crazy|SE7EN|2010
+I'm Going Crazy|SE7EN|2010|lang-x
 Money Can't Buy Me Love|SE7EN|2010|x
-When I Can't Sing/내가 노래를 못해도|SE7EN|2012
+When I Can't Sing/내가 노래를 못해도|SE7EN|2012|lang-x
 Somebody Else|SE7EN|2012|x
 Understand|SE7EN|2012|x
 God's Menu/神메뉴|Stray Kids|2020
 Back Door|Stray Kids|2020
-Thunderous/소리꾼|Stray Kids|2021
+Thunderous/소리꾼|Stray Kids|2021|lang-x
 MANIAC|Stray Kids|2022
-CASE 143|Stray Kids|2022
+CASE 143|Stray Kids|2022|lang-x
 S-Class/특|Stray Kids|2023
 LALALALA/락|Stray Kids|2023
 Chk Chk Boom|Stray Kids|2024
-Walkin On Water|Stray Kids|2024
+Walkin On Water|Stray Kids|2024|lang-x
 Do It|Stray Kids|2025
 Given-Taken|ENHYPEN|2020
 FEVER|ENHYPEN|2021
 Drunk-Dazed|ENHYPEN|2021
 Polaroid Love|ENHYPEN|2022
 Bite Me|ENHYPEN|2023
-Sweet Venom|ENHYPEN|2023
+Sweet Venom|ENHYPEN|2023|lang-x
 XO (Only If You Say Yes)|ENHYPEN|2024
 CROWN/어느날 머리에서 뿔이 자랐다|TOMORROW X TOGETHER|2019
 Blue Hour/5시 53분의 하늘에서 발견한 너와 나|TOMORROW X TOGETHER|2020
 0X1=LOVESONG (I Know I Love You)|TOMORROW X TOGETHER|2021
-LO$ER=LO♡ER/Loser Lover|TOMORROW X TOGETHER|2021
+LO$ER=LO♡ER/Loser Lover|TOMORROW X TOGETHER|2021|lang-x
 Sugar Rush Ride|TOMORROW X TOGETHER|2023
 Deja Vu|TOMORROW X TOGETHER|2024
 Kick It/영웅|NCT 127|2020
-Sticker|NCT 127|2021
+Sticker|NCT 127|2021|lang-x
 Cherry Bomb|NCT 127|2017
 Hot Sauce/맛|NCT DREAM|2021
 Hello Future|NCT DREAM|2021
@@ -3627,13 +3629,13 @@ Shine/빛나리|PENTAGON|2018
 Really Really|WINNER|2017
 WANNABE|ITZY|2020
 DALLA DALLA/달라달라|ITZY|2019
-ICY|ITZY|2019
+ICY|ITZY|2019|lang-x
 Not Shy|ITZY|2020
 LOCO|ITZY|2021
-UNTOUCHABLE|ITZY|2024
+UNTOUCHABLE|ITZY|2024|lang-x
 Mr. Chu|Apink|2014
 NoNoNo|Apink|2013
-LUV|Apink|2014
+LUV|Apink|2014|lang-x
 I'm so sick/1도 없어|Apink|2018
 Me Gustas Tu/오늘부터 우리는|GFRIEND|2015
 Rough/시간을 달려서|GFRIEND|2016
@@ -3647,14 +3649,14 @@ ASAP|STAYC|2021
 RUN2U|STAYC|2022
 Teddy Bear|STAYC|2023
 O.O|NMIXX|2022
-DICE|NMIXX|2022
+DICE|NMIXX|2022|lang-x
 Love Me Like This|NMIXX|2023
-DASH|NMIXX|2024
+DASH|NMIXX|2024|lang-x
 Super Lady|(G)I-DLE|2024
 Wife|(G)I-DLE|2024
 Fate/나는 아픈 건 딱 질색이니까|(G)I-DLE|2024
-HEYA/해야|IVE|2024
-Baddie|IVE|2023
+HEYA/해야|IVE|2024|lang-x
+Baddie|IVE|2023|lang-x
 REBEL HEART|IVE|2025
 ATTITUDE|IVE|2025
 UNFORGIVEN|LE SSERAFIM|2023
@@ -3667,21 +3669,21 @@ Cherish (My Love)|ILLIT|2024
 Lucky Girl Syndrome|ILLIT|2024
 Tick-Tack|ILLIT|2024
 ETA|NewJeans|2023
-Cool With You|NewJeans|2023
+Cool With You|NewJeans|2023|lang-x
 Bubble Gum|NewJeans|2024
-Supernatural|NewJeans|2024
+Supernatural|NewJeans|2024|lang-x
 Russian Roulette/러시안 룰렛|Red Velvet|2016
-Dumb Dumb|Red Velvet|2015
+Dumb Dumb|Red Velvet|2015|lang-x
 Peek-A-Boo/피카부|Red Velvet|2017
 Bad Boy|Red Velvet|2018
 Feel My Rhythm|Red Velvet|2022
-Cosmic|Red Velvet|2024
+Cosmic|Red Velvet|2024|lang-x
 Oh!|少女時代|2010
 The Boys|少女時代|2011
 I Got a Boy|少女時代|2013
 FOREVER 1|少女時代|2022
 Step|KARA|2011
-I Do I Do|KARA|2024
+I Do I Do|KARA|2024|lang-x
 SUGAR FREE|T-ara|2014
 Lovey-Dovey|T-ara|2012
 Touch My Body|SISTAR|2014
@@ -3763,12 +3765,12 @@ Jingle Bell Rock|aespa|2023|x
 # ---- 補充熱門歌（2026-12）----
 Replay/누난 너무 예뻐|SHINee|2008
 Sherlock/셜록|SHINee|2012
-XOXZ|IVE|2025
+XOXZ|IVE|2025|lang-x
 LATATA|(G)I-DLE|2018
-Uh-Oh|(G)I-DLE|2019
+Uh-Oh|(G)I-DLE|2019|lang-x
 Klaxon|(G)I-DLE|2024
 CEREMONY|Stray Kids|2025
-Holssi/홀씨|IU|2024
+Holssi/홀씨|IU|2024|lang-x
 Like Crazy|Jimin|2023
 Mantra|JENNIE|2024
 Untitled, 2014|G-DRAGON|2017|sad
@@ -3793,29 +3795,29 @@ Fine|Taeyeon|2017|sad
 Four Seasons/사계|Taeyeon|2019
 Weekend|Taeyeon|2021
 INVU|Taeyeon|2022
-Deja Vu|ATEEZ|2021
-Say My Name|ATEEZ|2019
-Guerrilla|ATEEZ|2022
-HALAZIA|ATEEZ|2022
+Deja Vu|ATEEZ|2021|lang-x
+Say My Name|ATEEZ|2019|lang-x
+Guerrilla|ATEEZ|2022|lang-x
+HALAZIA|ATEEZ|2022|lang-x
 WORK|ATEEZ|2024
 Ice on My Teeth|ATEEZ|2024
-Lemon Drop|ATEEZ|2025
+Lemon Drop|ATEEZ|2025|lang-x
 Tamed-Dashed|ENHYPEN|2021
-Future Perfect (Pass the MIC)|ENHYPEN|2022
-Sacrifice (Eat Me Up)|ENHYPEN|2023
+Future Perfect (Pass the MIC)|ENHYPEN|2022|lang-x
+Sacrifice (Eat Me Up)|ENHYPEN|2023|lang-x
 No Doubt|ENHYPEN|2024
 Bad Desire (With or Without You)|ENHYPEN|2025
-But I Like You/돌아버리겠다|BOYNEXTDOOR|2023
+But I Like You/돌아버리겠다|BOYNEXTDOOR|2023|lang-x
 Earth, Wind & Fire|BOYNEXTDOOR|2024
 Nice Guy|BOYNEXTDOOR|2024
 IF I SAY, I LOVE YOU/오늘만 I LOVE YOU|BOYNEXTDOOR|2025
 I Feel Good|BOYNEXTDOOR|2025
-Hollywood Action|BOYNEXTDOOR|2025
+Hollywood Action|BOYNEXTDOOR|2025|lang-x
 The Chase|Hearts2Hearts|2025
 STYLE|Hearts2Hearts|2025
 FOCUS|Hearts2Hearts|2025
 RUDE!|Hearts2Hearts|2026
-Lemon Tang|Hearts2Hearts|2026
+Lemon Tang|Hearts2Hearts|2026|lang-x
 I DO ME|KiiiKiii|2025
 DANCING ALONE|KiiiKiii|2025
 404 (New Era)|KiiiKiii|2026
@@ -3844,16 +3846,16 @@ Flicker|ENHYPEN|2020|x
 Upper Side Dreamin'|ENHYPEN|2021|x
 Go Big or Go Home|ENHYPEN|2021|x
 Mixed Up|ENHYPEN|2021|x
-Blessed-Cursed|ENHYPEN|2022
+Blessed-Cursed|ENHYPEN|2022|lang-x
 Shout Out|ENHYPEN|2022|x
 Karma|ENHYPEN|2023|x
 Chaconne|ENHYPEN|2023|x
-Brought The Heat Back|ENHYPEN|2024
+Brought The Heat Back|ENHYPEN|2024|lang-x
 Moonstruck|ENHYPEN|2024|x
-One and Only|BOYNEXTDOOR|2023
+One and Only|BOYNEXTDOOR|2023|lang-x
 Serenade|BOYNEXTDOOR|2023|x
 Crying|BOYNEXTDOOR|2023|x
-But Sometimes/뭣 같아|BOYNEXTDOOR|2023
+But Sometimes/뭣 같아|BOYNEXTDOOR|2023|lang-x
 ABCDLOVE|BOYNEXTDOOR|2023|x
 Fadeaway|BOYNEXTDOOR|2023|ost,x
 OUR|BOYNEXTDOOR|2024|x
@@ -3891,7 +3893,7 @@ Candy Box Lover|Hearts2Hearts|2026|x
 DEBUT SONG|KiiiKiii|2025|x
 GROUNDWORK|KiiiKiii|2025|x
 THERE THEY GO|KiiiKiii|2025|x
-BTG|KiiiKiii|2025
+BTG|KiiiKiii|2025|lang-x
 ONE OFF/한 개뿐인|KiiiKiii|2025|x
 Strawberry Cheesegame/딸기게임|KiiiKiii|2025|x
 To Me From Me|KiiiKiii|2025|ost,x
@@ -3948,7 +3950,7 @@ Subtitle|Official髭男dism|2022|ost|日劇:silent
 アイドル/Idol|YOASOBI|2023|anime|動畫:我推的孩子
 Bling-Bang-Bang-Born|Creepy Nuts|2024|anime|動畫:肌肉魔法使
 
-島唄|THE BOOM|1992
+島唄|THE BOOM|1992|lang-x
 Tomorrow never knows|Mr.Children|1994|ost|日劇:若者のすべて
 春よ、来い|松任谷由実|1994|ost|日劇:春よ、来い
 硝子の少年|KinKi Kids|1997
@@ -3993,8 +3995,8 @@ SPECIALZ|King Gnu|2023|anime|動畫:咒術迴戰
 I LOVE...|Official髭男dism|2020
 一途|King Gnu|2021|anime,x|動畫電影:咒術迴戰 0
 逆夢|King Gnu|2021|anime,x|動畫電影:咒術迴戰 0
-カメレオン|King Gnu|2022|ost|日劇:ミステリと言う勿れ
-飛行艇|King Gnu|2019
+カメレオン|King Gnu|2022|ost,lang-x|日劇:ミステリと言う勿れ
+飛行艇|King Gnu|2019|lang-x
 怪獣の花唄|Vaundy|2020
 猫|DISH//|2017
 カタオモイ|Aimer|2016
@@ -4008,7 +4010,7 @@ CHA-LA HEAD-CHA-LA|影山ヒロノブ|1989|anime|動畫:七龍珠Z
 ウィーアー!/ウィーアー|きただにひろし|1999|anime|動畫:航海王
 ブルーバード|いきものがかり|2008|anime|動畫:火影忍者疾風傳
 GO!!!|FLOW|2004|anime,x|動畫:火影忍者
-God knows...|平野綾|2006|anime,x|動畫:涼宮春日的憂鬱
+God knows...|平野綾|2006|anime|動畫:涼宮春日的憂鬱
 only my railgun|fripSide|2009|anime,x|動畫:科學超電磁砲
 シルエット|KANA-BOON|2014|anime,x|動畫:火影忍者疾風傳
 青春コンプレックス|結束バンド|2022|anime,x|動畫:孤獨搖滾！
@@ -4072,7 +4074,7 @@ again|YUI|2009|anime|動畫:鋼之鍊金術師 FULLMETAL ALCHEMIST
 メリッサ|ポルノグラフィティ|2003|anime|動畫:鋼之鍊金術師
 イマジネーション|SPYAIR|2014|anime,x|動畫:排球少年!!
 めざせポケモンマスター|松本梨香|1997|anime|動畫:精靈寶可夢
-喜劇|星野源|2022|anime|動畫:SPY×FAMILY 間諜家家酒
+喜劇|星野源|2022|anime,lang-x|動畫:SPY×FAMILY 間諜家家酒
 魂のルフラン|高橋洋子|1997|anime|動畫電影:新世紀福音戰士劇場版
 ひこうき雲|荒井由実|1973|anime,x|動畫電影:風起
 崖の上のポニョ|藤岡藤巻と大橋のぞみ|2007|anime|動畫電影:崖上的波妞
@@ -4100,13 +4102,13 @@ Sleep Walking Orchestra|BUMP OF CHICKEN|2024|anime,x|動畫:迷宮飯
 ピースサイン|米津玄師|2017|anime|動畫:我的英雄學院
 # ---- 日劇 ----
 SAY YES|CHAGE and ASKA|1991|ost|日劇:101次求婚
-Can You Keep A Secret?|宇多田ヒカル|2001|ost|日劇:HERO
+Can You Keep A Secret?|宇多田ヒカル|2001|ost,lang-x|日劇:HERO
 Prisoner Of Love|宇多田ヒカル|2008|ost|日劇:Last Friends
 3月9日|レミオロメン|2004|ost,x|日劇:一公升的眼淚
 Sign|Mr.Children|2004|ost,x|日劇:Orange Days
 POISON|反町隆史|1998|ost,x|日劇:麻辣教師GTO
 # ---- 更多動畫 ----
-自由の翼|Linked Horizon|2013|anime|動畫:進擊的巨人
+自由の翼|Linked Horizon|2013|anime,lang-x|動畫:進擊的巨人
 The Rumbling|SiM|2022|anime,x|動畫:進擊的巨人
 明け星|LiSA|2021|anime,x|動畫:鬼滅之刃
 ADAMAS|LiSA|2018|anime,x|動畫:刀劍神域
@@ -4130,9 +4132,9 @@ Catch You Catch Me|グミ|1998|anime,x|動畫:庫洛魔法使
 空に歌えば|amazarashi|2017|anime,x|動畫:我的英雄學院
 Sincerely|TRUE|2018|anime,x|動畫:紫羅蘭永恆花園
 Hacking to the Gate|いとうかなこ|2011|anime,x|動畫:命運石之門
-光|宇多田ヒカル|2002|game,x|遊戲:王國之心
+光|宇多田ヒカル|2002|game|遊戲:王國之心
 secret base ~君がくれたもの~|ZONE|2001
-TRAIN-TRAIN|THE BLUE HEARTS|1988
+TRAIN-TRAIN|THE BLUE HEARTS|1988|lang-x
 リンダリンダ|THE BLUE HEARTS|1987
 たぶん|YOASOBI|2020
 アイネクライネ|米津玄師|2014
@@ -4144,16 +4146,16 @@ TRAIN-TRAIN|THE BLUE HEARTS|1988
 幾億光年|Omoinotake|2024|ost|日劇:Eye Love You
 One more time, One more chance|山崎まさよし|1997|anime|動畫電影:秒速五公分
 # ---- 補充熱門歌（2026-12）----
-馬と鹿|米津玄師|2019|ost|日劇:No Side Game
+馬と鹿|米津玄師|2019|ost,lang-x|日劇:No Side Game
 IRIS OUT|米津玄師|2025|anime|動畫電影:鏈鋸人 蕾潔篇
 裸の心|あいみょん|2020
 きらり|藤井風|2021
 One Last Kiss|宇多田ヒカル|2021|anime|動畫電影:新世紀福音戰士新劇場版：終
 ロビンソン|スピッツ|1995
 Choo Choo TRAIN|EXILE|2003
-ハルジオン/Halzion|YOASOBI|2020
+ハルジオン/Halzion|YOASOBI|2020|lang-x
 三原色/Sangenshoku|YOASOBI|2021
-優しい彗星/Comet|YOASOBI|2021|anime|動畫:BEASTARS
+優しい彗星/Comet|YOASOBI|2021|anime,lang-x|動畫:BEASTARS
 # ---- YOASOBI 歌手專精曲目 ----
 あの夢をなぞって/Ano Yume wo Nazotte|YOASOBI|2020
 もう少しだけ/Mou Sukoshi Dake|YOASOBI|2021|x
@@ -4168,7 +4170,7 @@ Choo Choo TRAIN|EXILE|2003
 Biri-Biri|YOASOBI|2023|x
 HEART BEAT|YOASOBI|2023|x
 舞台に立って/Butai ni Tatte|YOASOBI|2024|x
-UNDEAD|YOASOBI|2024|anime
+UNDEAD|YOASOBI|2024|anime,lang-x
 @yue
 半斤八兩|許冠傑|1976
 浪子心聲|許冠傑|1976
@@ -4188,7 +4190,7 @@ Monica|張國榮|1984
 壞女孩|梅艷芳|1985
 誰能明白我|林子祥|1985
 當年情|張國榮|1986|ost|電影:英雄本色
-共同渡過|張國榮|1987
+共同渡過|張國榮|1987|lang-x
 倩女幽魂|張國榮|1987|ost|電影:倩女幽魂
 胭脂扣|梅艷芳|1987|ost|電影:胭脂扣
 敢愛敢做|林子祥|1987
@@ -4235,13 +4237,17 @@ Monica|張國榮|1984
 再見二丁目|楊千嬅|1997
 約定|王菲|1997
 暗湧|王菲|1997
-眉飛色舞|鄭秀文|1999
+@zh
+眉飛色舞|鄭秀文|2000|daily-2026-12-15
+@yue
 謝謝你的愛1999|謝霆鋒|1999
 我|張國榮|2000
 少女的祈禱|楊千嬅|2000
 花花宇宙|陳慧琳|2000
 活著VIVA|謝霆鋒|2000
-短髮|梁詠琪|2000
+@zh
+短髮|梁詠琪|1997|daily-2026-12-15
+@yue
 單車|陳奕迅|2001
 Shall We Talk|陳奕迅|2001
 終身美麗|鄭秀文|2001
@@ -4274,23 +4280,25 @@ Shall We Talk|陳奕迅|2001
 天蠶變|關正傑|1979|ost|港劇:天蠶變
 楚留香|鄭少秋|1979|ost|港劇:楚留香
 一生所愛|盧冠廷|1995|ost|電影:大話西遊
-記事本|陳慧琳|2002
+@zh
+記事本|陳慧琳|1998|daily-2026-12-15
+@yue
 必殺技|古巨基|2004
 相依為命|陳小春|2003
 處處吻|楊千嬅|2004
 
-餓狼傳說|張學友|1994|x
-相思風雨中|張學友、湯寶如|1993|x
+餓狼傳說|張學友|1994
+相思風雨中|張學友、湯寶如|1993
 愛是永恆|張學友|1997|x
-暗裡著迷|劉德華|1994|x
+暗裡著迷|劉德華|1994
 獨自去偷歡|劉德華|1994|x
 開心的馬騮|劉德華|1995|x
 愛不完|劉德華|1993|x
-漫步人生路|鄧麗君|1983|x
+漫步人生路|鄧麗君|1983
 為你鍾情|張國榮|1985
-有誰共鳴|張國榮|1986|x
-無心睡眠|張國榮|1987
-拒絕再玩|張國榮|1987|x
+有誰共鳴|張國榮|1986
+無心睡眠|張國榮|1987|lang-x
+拒絕再玩|張國榮|1987
 風再起時|張國榮|1989
 這些年來|張國榮|1989|x
 紅|張國榮|1996|x
@@ -4301,12 +4309,12 @@ Shall We Talk|陳奕迅|2001
 再見理想|Beyond|1986|x
 舊日的足跡|Beyond|1987|x
 午夜怨曲|Beyond|1988|x
-歲月無聲|Beyond|1989
+歲月無聲|Beyond|1989|lang-x
 真的見証/真的見證|Beyond|1989|x
 抗戰二十年|Beyond|1990|x
-誰伴我闖蕩|Beyond|1990|x
-Amani|Beyond|1991|x
-長城|Beyond|1992
+誰伴我闖蕩|Beyond|1990
+Amani|Beyond|1991
+長城|Beyond|1992|lang-x
 不可一世|Beyond|1992|x
 我是憤怒|Beyond|1993|x
 滄海一聲笑|許冠傑|1990|ost|電影:笑傲江湖
@@ -4319,10 +4327,10 @@ Amani|Beyond|1991|x
 兩忘煙水裡|關正傑|1982|ost|港劇:天龍八部
 大地恩情|關正傑|1980|ost|港劇:大地恩情
 京華春夢|汪明荃|1980|ost,x|港劇:京華春夢
-天若有情|袁鳳瑛|1990|ost,x|電影:天若有情
+天若有情|袁鳳瑛|1990|ost|電影:天若有情
 不如不見|陳奕迅|2006
 夕陽無限好|陳奕迅|2005
-落花流水|陳奕迅|2006|x
+落花流水|陳奕迅|2006
 只想一生跟你走/祇想一生跟你走/袛想一生跟你走|張學友|1993
 夏日傾情|黎明|1993
 小城大事|楊千嬅|2004
@@ -4347,7 +4355,9 @@ Amani|Beyond|1991|x
 一人之境|林家謙|2020
 蒙著嘴說愛你|姜濤|2020
 Warrior|MIRROR|2021
-A.I.N.Y./AINY|鄧紫棋|2009
+@zh
+A.I.N.Y./AINY|鄧紫棋|2009|daily-2026-12-15
+@yue
 睡公主|鄧紫棋|2008|x
 Where Did U Go|鄧紫棋|2008|x
 等一個他|鄧紫棋|2008|x
@@ -4358,7 +4368,7 @@ Get Over You|鄧紫棋|2010|x
 記憶棉|張天賦|2021|sad
 老派約會之必要|張天賦|2022
 世一|張天賦|2023
-抽|張天賦|2023
+抽|張天賦|2023|lang-x
 Good Time|張天賦|2021|x
 反對無效|張天賦|2021|x
 時候不早|張天賦|2021|x
@@ -4383,7 +4393,7 @@ Good Time|張天賦|2021|x
 無名氏|張天賦|2026|x
 男人怎可以|張天賦|2026|x
 至少相擁沒錯|張天賦|2026|x
-失憶蝴蝶|陳奕迅|2013|ktv,sad
+失憶蝴蝶|陳奕迅|2013|ktv,sad,lang-x
 沙龍|陳奕迅|2009|ktv
 今日|陳奕迅|1999|ktv
 一絲不掛|陳奕迅|2010|ktv,sad
@@ -4408,7 +4418,7 @@ Lonely Christmas|陳奕迅|2002|x
 完|陳奕迅|2012|x
 任我行|陳奕迅|2013|x
 斯德哥爾摩情人|陳奕迅|2013|x
-無條件|陳奕迅|2015|x
+無條件|陳奕迅|2015
 黑洞|陳奕迅|2015|x
 一個靈魂的獨白|陳奕迅|2015|x
 盲婚啞嫁|陳奕迅|2023|x
@@ -4420,7 +4430,7 @@ Lonely Christmas|陳奕迅|2002|x
 不是偶然|古巨基|1995|x
 想說笑|古巨基|1995|x
 歡樂今宵|古巨基|1998|x
-友共情|古巨基|1998|x
+友共情|古巨基|1998
 愛神|古巨基|2003|x
 在這離別時候|古巨基|2003|x
 任天堂流淚|古巨基|2003|x
@@ -4467,8 +4477,8 @@ Lonely Christmas|陳奕迅|2002|x
 一生不變|李克勤|1989
 笑看風雲|鄭少秋|1994|ost|港劇:笑看風雲
 愛情陷阱|譚詠麟|1985
-餘震|張敬軒|2006|sad
-披星戴月|張敬軒|2009
+餘震|張敬軒|2006|sad,lang-x
+披星戴月|張敬軒|2009|lang-x
 春秋|張敬軒|2010
 # ---- 張敬軒歌手專精曲目 ----
 My Way|張敬軒|2002|x
@@ -4482,7 +4492,7 @@ My Way|張敬軒|2002|x
 酩酊天使|張敬軒|2008|x
 他的故事|張敬軒|2008|x
 過雲雨|張敬軒|2006|x
-俏郎君|張敬軒|2021|x
+俏郎君|張敬軒|2021
 留低鎖匙|張敬軒|2009|x
 @ot
 La Vie en Rose|Édith Piaf|1947
@@ -4522,22 +4532,22 @@ The Eternal Vow|譚盾|2000|score|電影:臥虎藏龍
 
 @zh
 # ---- 周興哲、5566、陳綺貞歌手專精曲目 ----
-學著愛|周興哲|2014|daily-2026-12-15
+學著愛|周興哲|2014|daily-2026-12-15,lang-x
 在你耳邊說|周興哲|2014|x
 跟鋼琴說話|周興哲|2014|x
 怎麼好意思|周興哲|2014|x
 愛情導演|周興哲|2014|x
 會飛的想念|周興哲|2014|x
 再愛你|周興哲|2014|x
-Let It Go|周興哲|2016|daily-2026-12-15
+Let It Go|周興哲|2016|daily-2026-12-15,lang-x
 負一分鐘|周興哲|2016|x
 明明|周興哲|2016|x
 我愛的那種|周興哲|2016|x
 愛情教會我們的事|周興哲|2016|x
-想回到那一天|周興哲|2016|daily-2026-12-15,ost|陸劇:奇妙的時光之旅
+想回到那一天|周興哲|2016|daily-2026-12-15,ost,lang-x|陸劇:奇妙的時光之旅
 Old Days|周興哲|2019|x
 Nobody But Me|周興哲|2018|x
-至少我還記得|周興哲|2019|daily-2026-12-15
+至少我還記得|周興哲|2019|daily-2026-12-15,lang-x
 終於了解自由|周興哲|2019|daily-2026-12-15
 Without Her|周興哲|2017|x
 易碎品|周興哲|2017|x
@@ -4551,15 +4561,15 @@ Without Her|周興哲|2017|x
 不喜歡沒有你的地方|周興哲|2023|daily-2026-12-15
 槍聲/鎗聲|5566|2002|x
 神話|5566|2002|x
-一光年|5566|2002|daily-2026-12-15
+一光年|5566|2002|daily-2026-12-15,lang-x
 無所謂|5566|2002|daily-2026-12-15,ost|偶像劇:MVP情人
 哇沙米|5566|2002|x
 Without Your Love|5566|2002|x
 愛情漫遊|5566|2002|x
 跟他拼|5566|2002|x
 勇士們|5566|2002|x
-挑撥|5566|2002|daily-2026-12-15,ost|偶像劇:MVP情人
-怎樣|5566|2002|daily-2026-12-15,ost|偶像劇:MVP情人
+挑撥|5566|2002|daily-2026-12-15,ost,lang-x|偶像劇:MVP情人
+怎樣|5566|2002|daily-2026-12-15,ost,lang-x|偶像劇:MVP情人
 Easy come easy go|5566|2004|x
 最後一秒|5566|2004|x
 綻放|5566|2004|x
@@ -4586,21 +4596,139 @@ One More Try|5566|2004|x
 慢歌 3/慢歌3|陳綺貞|2000|x
 告訴我|陳綺貞|2000|x
 我親愛的偏執狂|陳綺貞|2002|x
-小步舞曲|陳綺貞|2002|daily-2026-12-15
+小步舞曲|陳綺貞|2002|daily-2026-12-15,lang-x
 1234567|陳綺貞|2002|x
 躺在你的衣櫃|陳綺貞|2002|daily-2026-12-15
-吉他手|陳綺貞|2002|daily-2026-12-15
+吉他手|陳綺貞|2002|daily-2026-12-15,lang-x
 黑眼圈|陳綺貞|2002|x
 小塵埃|陳綺貞|2002|x
-華麗的冒險|陳綺貞|2005|daily-2026-12-15
+華麗的冒險|陳綺貞|2005|daily-2026-12-15,lang-x
 太多|陳綺貞|2005|daily-2026-12-15
 花的姿態|陳綺貞|2005|x
 80%完美的日子/百分之八十完美的日子|陳綺貞|2005|x
 表面的和平|陳綺貞|2005|x
 太陽|陳綺貞|2009|daily-2026-12-15
 失敗者的飛翔|陳綺貞|2008|daily-2026-12-15
-下個星期去英國|陳綺貞|2009|daily-2026-12-15
+下個星期去英國|陳綺貞|2009|daily-2026-12-15,lang-x
 煙火|陳綺貞|2009|x
-台北某個地方|陳綺貞|2018|daily-2026-12-15
-殘缺的彩虹|陳綺貞|2018|daily-2026-12-15
+台北某個地方|陳綺貞|2018|daily-2026-12-15,lang-x
+殘缺的彩虹|陳綺貞|2018|daily-2026-12-15,lang-x
 小船|陳綺貞|2018|x
+
+@zh
+# ---- 依語言：熱門曲目補充（2026-12） ----
+離開我的依賴|王艷薇|2020|daily-2026-12-15
+甲乙丙丁/甲乙丙丁Strangers|李佳薇|2026|daily-2026-12-15
+海嶼你|馬也_Crabbit、Cole先生|2022|daily-2026-12-15
+跳樓機|LBI利比|2025|daily-2026-12-15
+愛你但說不出口|Karencici|2024|daily-2026-12-15
+一夜一夜一夜|盧廣仲|2025|daily-2026-12-15
+像晴天像雨天|汪蘇瀧|2025|daily-2026-12-15,ost|陸劇:難哄
+不愛就不愛|艾薇|2024|daily-2026-12-15
+看著我的眼睛說|張遠|2025|daily-2026-12-15
+在加納共和國離婚|菲道爾、DIOR 大穎|2023|daily-2026-12-15
+推開世界的門|楊乃文|2016|daily-2026-12-15
+蘇州河|薛凱琪|2009|daily-2026-12-15
+匿名的好友|楊丞琳|2009|daily-2026-12-15
+原來|林俊傑|2006|daily-2026-12-15
+是我不夠好|李毓芬|2016|daily-2026-12-15
+寂寞沙洲冷|周傳雄|2005|daily-2026-12-15
+水星記|郭頂|2016|daily-2026-12-15
+你的眼睛|熊天平、許茹芸|1997|daily-2026-12-15
+手心的薔薇|林俊傑、鄧紫棋|2014|daily-2026-12-15
+世界贈予我的|王菲|2025|daily-2026-12-15
+願與愁|林俊傑|2023|daily-2026-12-15
+夢一場|那英|1999|daily-2026-12-15
+如果的事|范瑋琪、張韶涵|2005|daily-2026-12-15
+當時的月亮|王菲|1999|daily-2026-12-15
+愛情怎麼了嗎|盧廣仲|2019|daily-2026-12-15
+嫉妒|陳綺貞|1998|daily-2026-12-15
+再見的時候|洪佩瑜|2025|daily-2026-12-15,ost|電影:陽光女子合唱團
+聲音的隱喻|徐佳瑩|2026|daily-2026-12-15
+有些|顏人中|2019|daily-2026-12-15
+
+@tw
+# ---- 依語言：熱門曲目補充（2026-12） ----
+繁華攏是夢|陳美鳳|1997
+茫茫到深更|施文彬|1995
+雪中紅|張秀卿、王建傑|1990
+台灣製造|伍佰|2005
+風真透|陳雷|1993
+台北今夜冷清清|洪榮宏|1985
+無言花|江蕙|1994
+墓仔埔也敢去|伍佰|1995
+
+@yue
+# ---- 依語言：熱門曲目補充（2026-12） ----
+殘酷遊戲|衛蘭|2009
+花火|梁詠琪|2000
+16號愛人|容祖兒|2004
+人非草木|吳雨霏|2012
+離家出走|衛蘭|2006
+失樂園|草蜢|1997
+習慣失戀|容祖兒|2003
+羅生門|麥浚龍、謝安琪|2015
+蜚蜚|陳僖儀|2012
+緣份/緣分|張國榮、梅艷芳|1984|ost|電影:緣份
+你的名字我的姓氏|張學友|1996
+銀河修理員|Dear Jane|2020
+小玩意|彭羚|1995
+半點心|草蜢|1990
+綿綿|陳奕迅|2000
+黑玻璃|洪嘉豪|2024
+
+@en
+# ---- 依語言：熱門曲目補充（2026-12） ----
+Beauty and a Beat|Justin Bieber、Nicki Minaj|2012
+DAISIES|Justin Bieber|2025
+Opalite|Taylor Swift|2025
+Zoo|Shakira|2025|anime|動畫電影:動物方城市2
+Man I Need|Olivia Dean|2025
+So Easy (To Fall In Love)|Olivia Dean|2025
+I Just Might|Bruno Mars|2026
+Lush Life|Zara Larsson|2015
+WILDFLOWER|Billie Eilish|2024
+WHERE IS MY HUSBAND!|RAYE|2025
+Stateside|PinkPantheress、Zara Larsson|2025
+toxic till the end|ROSÉ|2024
+What It Sounds Like|HUNTR/X|2025|anime|動畫電影:KPop 獵魔女團
+Just Dance|Lady Gaga、Colby O'Donis|2008
+With or Without You|U2|1987
+Breaking the Habit|Linkin Park|2003
+
+@kr
+# ---- 依語言：熱門曲目補充（2026-12） ----
+Good Goodbye|HWASA|2025
+SWIM|BTS|2026
+REDRED|CORTIS|2026
+LEMONADE|aespa|2026
+SPAGHETTI|LE SSERAFIM、j-hope|2025
+BANG BANG|IVE|2026
+NOT CUTE ANYMORE|ILLIT|2025
+GO!|CORTIS|2025
+THIS IS FOR|TWICE|2025
+earthquake|JISOO|2025
+TOO BAD|G-DRAGON、Anderson .Paak|2025
+
+@jp
+# ---- 依語言：熱門曲目補充（2026-12） ----
+Soranji|Mrs. GREEN APPLE|2022
+君はロックを聴かない/Kimi Wa Rock Wo Kikanai|あいみょん|2017
+ノーダウト/No Doubt|Official髭男dism|2018
+初恋|宇多田ヒカル|2018
+RAIN|SEKAI NO OWARI|2017|anime|動畫電影:瑪麗與魔女之花
+Hope|安室奈美恵|2017|anime|動畫:航海王
+ハッピーエンド/Happy End|back number|2016
+花/Hana|藤井風|2023|ost|日劇:最喜歡的花
+ダンスホール/Dance Hall|Mrs. GREEN APPLE|2022
+愛唄/Aiuta|GReeeeN|2007
+
+@ot
+# ---- 依語言：熱門曲目補充（2026-12） ----
+DtMF|Bad Bunny|2025
+BAILE INoLVIDABLE|Bad Bunny|2025
+Tití Me Preguntó|Bad Bunny|2022
+La Bicicleta|Carlos Vives、Shakira|2016
+Si Antes Te Hubiera Conocido|KAROL G|2024
+Naatu Naatu|Rahul Sipligunj、Kaala Bhairava、M.M. Keeravani|2021|ost|電影:RRR
+Sarà perché ti amo/Sara Perche Ti Amo|Ricchi & Poveri|1981

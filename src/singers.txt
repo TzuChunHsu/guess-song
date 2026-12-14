@@ -1033,3 +1033,37 @@ BOYNEXTDOOR|M
 Hearts2Hearts|F
 KiiiKiii|F
 EXILE|M
+
+# General language playlist additions
+Bad Bunny|m
+CORTIS|M
+Carlos Vives|m
+Colby O'Donis|m
+Cole先生|m
+DIOR 大穎|f
+HWASA|f
+KAROL G|f
+Kaala Bhairava|m
+Karencici|f
+LBI利比|m
+M.M. Keeravani|m
+Olivia Dean|f
+PinkPantheress|f
+RAYE|f
+Rahul Sipligunj|m
+Ricchi & Poveri|x
+U2|M
+back number|M
+彭羚|f
+李毓芬|f
+汪蘇瀧|m
+洪嘉豪|m
+王建傑|m
+王艷薇|f
+菲道爾|m
+郭頂|m
+陳僖儀|f
+陳美鳳|f
+顏人中|m
+馬也_Crabbit|m
+麥浚龍|m

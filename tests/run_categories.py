@@ -47,6 +47,17 @@ with sync_playwright() as p:
       const langAll = E.poolSel({ by: 'lang', cats: ['zh','tw','yue','en','kr','jp','ot'] }, 1900, 2100);
       out.kidsInLang = langAll.filter(s => s.kids).length;
       out.extraInLang = langAll.filter(s => s.extra).length;
+      out.curated = {
+        hidden: langAll.filter(s => s.tags.includes('lang-x')).length,
+        hits: ['離開我的依賴|王艷薇', '軋車|五月天', '漫步人生路|鄧麗君', 'Man I Need|Olivia Dean',
+               'Good Goodbye|HWASA', 'Soranji|Mrs. GREEN APPLE', 'DtMF|Bad Bunny'].every(key =>
+          langAll.some(s => s.key === key)),
+        language: ['眉飛色舞|鄭秀文', '短髮|梁詠琪', '記事本|陳慧琳'].every(key =>
+          langAll.some(s => s.key === key && s.cat === 'zh')),
+        daily: E.dailyPool('2026-12-14').some(s => s.key === '神話情話|周華健、齊豫' && s.cat === 'zh') &&
+          !E.dailyPool('2026-12-15').some(s => s.key === '神話情話|周華健、齊豫') &&
+          !E.dailyPool('2026-12-14').some(s => s.key === '離開我的依賴|王艷薇'),
+      };
       out.extra = B.filter(s => s.extra).length;
       out.extraInThemes = E.poolSel({ by: 'theme', themes: E.THEMES.map(t => t[0]) }, 1900, 2100).filter(s => s.extra).length;
       out.kids = B.filter(s => s.kids).map(s => s.cat + '|' + s.artist);
@@ -119,8 +130,10 @@ with sync_playwright() as p:
     check("singers: at most two groups", all(1 <= len(g) <= 2 for g in d["singerGroups"].values()) and d["singerGroups"]["李玟"] == ["zh", "en"])
     check("singers: one or two songs keep an artist in their main group", d["singerGroups"]["盧廣仲"] == ["zh"] and d["singerGroups"]["BLACKPINK"] == ["kr"])
     hidden = pg.evaluate("""() => { const sing = new Set(__erg.SINGERS.map(x => x[0]));
-      return __erg.BANK.filter(s => s.extra && !s.kids && !__erg.THEMES.some(t => t[4](s)) && !s.artists.some(a => sing.has(a))).map(s => s.title + '|' + s.artist); }""")
+      return __erg.BANK.filter(s => (s.extra || s.tags.includes('lang-x')) && !s.kids && !__erg.THEMES.some(t => t[4](s)) && !s.artists.some(a => sing.has(a))).map(s => s.title + '|' + s.artist); }""")
     check("every song kept out of the language pools still comes up in some theme or singer", not hidden, hidden[:5])
+    check("curated language pools exclude deep cuts and include hits across all seven languages", d["curated"]["hidden"] == 0 and d["curated"]["hits"], d["curated"])
+    check("language corrections and new hits preserve the previous daily pool", d["curated"]["language"] and d["curated"]["daily"], d["curated"])
     check("singers: new ones added", all(a in d["singers"] for a in ["張惠妹", "江蕙", "田馥甄", "伍佰", "Beyond", "Ed Sheeran", "IU", "TWICE", "王心凌", "EXO", "SEVENTEEN", "aespa", "Jung Kook", "SE7EN", "許富凱"]), d["singers"])
     check("singers: 李聖傑 has a category with deep cuts", "李聖傑" in d["singers"] and d["lee"] >= 20 and d["leeExtra"] >= 10, (d["lee"], d["leeExtra"]))
     check("new singer categories have enough tracks for a full game", all(n >= 20 for n in d["newPools"]), d["newPools"])

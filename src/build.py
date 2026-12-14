@@ -161,7 +161,7 @@ ALIASES = {
     "椎名林檎": ["Sheena Ringo", "Ringo Sheena"], "浜崎あゆみ": ["Ayumi Hamasaki"], "夏川りみ": ["Rimi Natsukawa"],
     "中島美嘉": ["Mika Nakashima"], "大塚愛": ["Ai Otsuka"], "平井堅": ["Ken Hirai"], "嵐": ["ARASHI"],
     "GReeeeN": [], "いきものがかり": ["Ikimonogakari"], "RADWIMPS": [], "米津玄師": ["Kenshi Yonezu"],
-    "あいみょん": ["Aimyon"], "YOASOBI": [], "LiSA": [], "Official髭男dism": ["Official HIGE DANdism"], "King Gnu": [],
+    "あいみょん": ["Aimyon"], "YOASOBI": [], "LiSA": [], "Official髭男dism": ["Official HIGE DANdism", "Official鬍子男dism"], "King Gnu": [],
     "Ado": [], "優里": ["Yuuri"], "藤井風": ["Fujii Kaze"], "Aimer": [], "Creepy Nuts": [],
     "韋禮安": ["WeiBird"], "YOYO家族藝人": ["YOYO家族", "YOYO Family"], "朱主愛": [], "湯寶如": [], "陳柏霖": ["Bolin Chen"], "Auliʻi Cravalho": ["Auli'i Cravalho"], "大杉久美子": ["Kumiko Osugi"], "井上あずみ": ["Azumi Inoue"], "木村弓": ["Yumi Kimura"],
     "つじあやの": ["Ayano Tsuji"], "岩崎良美": ["Yoshimi Iwasaki"], "高橋洋樹": ["Hiroki Takahashi"], "田村直美": ["Naomi Tamura"],
@@ -207,8 +207,8 @@ def main(template, bank_path, out):
         assert len(f) in (3, 4, 5), l
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
-        scheduled = {tag for tag in tags if re.fullmatch(r"daily-\d{4}-\d{2}-\d{2}", tag)}
-        assert len(scheduled) <= 1 and tags - scheduled <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "ktv100", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "x"}, l
+        scheduled = {tag for tag in tags if re.fullmatch(r"(?:daily-|mandarin-before-)\d{4}-\d{2}-\d{2}", tag)}
+        assert len(scheduled) <= 1 and tags - scheduled <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "ktv100", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "x", "lang-x"}, l
         src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
         assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|台劇|陸劇|古裝劇|電視劇|港劇|日劇|韓劇|影集|遊戲):[^:|]+$", src), "source must be 類型:作品: " + l
         assert "score" not in tags or src, "a film melody needs its film: " + l

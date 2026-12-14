@@ -1375,7 +1375,7 @@ async function mpPrepare(){
       }
       const now = mp.room;
       if (!now || (now.q && now.q['n' + k])){ g.queue.unshift(it); continue; }   // filled meanwhile by another device
-      const opts = buildOptions(it.song, g.nopt, g.diff, cryptoRnd, g.optSeen, g.poolArr);
+      const opts = buildOptions(it.song, g.nopt, g.diff, cryptoRnd, g.optSeen, g.poolArr, optionFallback(g));
       const info = it.info;
       mp.netRetry = 0;
       // the exact preview this device will play (for chorus questions it can be another album's or Deezer's)
