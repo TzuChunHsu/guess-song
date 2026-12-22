@@ -3,6 +3,14 @@
 import json, os, re, sys, unicodedata, opencc
 
 ALIASES = {
+    "信": ["Shin", "蘇見信", "Su Chien Hsin"],
+    "冰球樂團": ["icyball", "icyball 冰球樂團"],
+    "鄧麗欣": ["Stephy Tang"],
+    "吳若希": ["Jinny Ng"],
+    "連詩雅": ["Shiga Lin"],
+    "陳蕾": ["Panther Chan"],
+    "西野カナ": ["Kana Nishino", "西野加奈"],
+    "Ariana Grande": ["亞莉安娜格蘭德", "亞莉安娜", "Ariana"],
     "張天賦": ["MC 張天賦", "MC Cheung"], "姜濤": ["Keung To"], "林家謙": ["Terence Lam"], "衛蘭": ["Janice Vidal", "Janice M. Vidal"], "薛凱琪": ["Fiona Sit"],
     "林峯": ["Raymond Lam"], "吳雨霏": ["Kary Ng"], "方力申": ["Alex Fong"], "周柏豪": ["Pakho Chau"], "鄭融": ["Stephanie Cheng"], "張智霖": ["Chilam Cheung"],
     "許秋怡": [], "鄭欣宜": ["Joyce Cheng"],
@@ -171,14 +179,14 @@ ALIASES = {
 
 # Bands: every song of theirs is in the 搖滾樂團 theme. Rappers: every song of theirs is in 饒舌嘻哈
 # (other rap songs carry the rap tag in bank.txt).
-ROCK = {x.replace("_", " ") for x in """五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
+ROCK = {x.replace("_", " ") for x in """back_number 五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
 Beyond 張震嶽 動力火車 The_Beatles Queen Eagles Journey Toto Survivor Guns_N'_Roses Nirvana Oasis Bon_Jovi Coldplay Linkin_Park
 Imagine_Dragons OneRepublic The_Police Green_Day Radiohead The_Cranberries Goo_Goo_Dolls The_Killers Twenty_One_Pilots Walk_the_Moon
 Train Maroon_5 Fool's_Garden Avril_Lavigne Bryan_Adams Plain_White_T's Sixpence_None_the_Richer Counting_Crows Glass_Animals
 X_JAPAN スピッツ Mr.Children サザンオールスターズ BUMP_OF_CHICKEN B'z レミオロメン Mrs._GREEN_APPLE SEKAI_NO_OWARI SPYAIR RADWIMPS
 Official髭男dism King_Gnu 10-FEET MONGOL800 WANDS BAAD FLOW KANA-BOON 結束バンド THE_BOOM TK_from_凛として時雨 ZARD SIAM_SHADE
 JUDY_AND_MARY Dragon_Ash DAY6 Aerosmith Paramore Keane The_Fray THE_BLUE_HEARTS サカナクション 拍謝少年 百合花""".split()}
-INDIE = {x.replace("_", " ") for x in """告五人 草東沒有派對 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 1976 落日飛車 deca_joins
+INDIE = {x.replace("_", " ") for x in """冰球樂團 告五人 草東沒有派對 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 1976 落日飛車 deca_joins
 好樂團 康士坦的變化球 拍謝少年 百合花""".split()}
 RAP = {x.replace("_", " ") for x in """熱狗 Eminem Coolio MC_Hammer Vanilla_Ice 50_Cent OutKast Nelly Kanye_West Jay-Z Drake Kendrick_Lamar Travis_Scott
 Macklemore Nicki_Minaj Cardi_B Lil_Wayne B.o.B Flo_Rida 2Pac Dr._Dre Snoop_Dogg Kris_Kross Lil_Nas_X Juice_WRLD Wiz_Khalifa
