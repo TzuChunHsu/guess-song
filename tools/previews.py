@@ -7,10 +7,10 @@ so a saved link is exactly what the game would have found by itself.
     python3 tools/previews.py harvest PART PARTS OUT [all|missing]   # one slice of the bank
     python3 tools/previews.py merge OUT part-*.json                  # parts + the old file -> previews.json
 
-previews-audio.json: the same with the sound links only (the game reads it first, the rest in the background)
+previews-audio.json: the same with the sound links only in a short form (the game reads it first, the rest in the background)
 previews.json: { "v": 1, "ts": ms, "pre": {prefixes}, "p": { "title|artist": [preview, artwork, trackId, store if not tw] } }
 """
-import hashlib, json, os, re, sys, time, pathlib
+import base64, hashlib, json, os, re, sys, time, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PRE = {"u": "https://audio-ssl.itunes.apple.com/itunes-assets/", "a": "https://is1-ssl.mzstatic.com/image/thumb/"}
@@ -27,6 +27,15 @@ def load_old():
 
 def short(url, pre):
     return url[len(pre):] if url.startswith(pre) else url
+
+
+def pack(link):
+    """AudioPreview211/v4/ff/d9/7d/ffd97df5-…/mzaf_607….plus.aac.p.m4a -> 211~ and its 24 random bytes in base64
+    (unpackLink in template.html turns it back). Links of any other shape stay as they are."""
+    m = re.fullmatch(r"AudioPreview(\d+)/v4/(..)/(..)/(..)/(\2\3\4[0-9a-f]{2}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/mzaf_([1-9]\d*)\.plus\.aac\.p\.m4a", link)
+    if not m or int(m[6]) >= 1 << 64:
+        return link
+    return m[1] + "~" + base64.b64encode(bytes.fromhex(m[5].replace("-", "")) + int(m[6]).to_bytes(8, "big")).decode()
 
 
 def harvest(part, parts, out, mode):
@@ -116,7 +125,10 @@ def merge(out, files):
     pathlib.Path(out).write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # the sound links alone: what a game needs to start, about half the download. Songs pinned to one recording keep their track id.
     pinned = set(re.findall(r"'([^']+)': \d+", re.search(r"PINNED_APPLE_TRACKS = \{(.*?)\}", (ROOT / "src" / "template.html").read_text(encoding="utf-8")).group(1)))
-    audio = {"v": 1, "ts": doc["ts"], "pre": PRE, "p": {k: [v[0], "", v[2]] if k in pinned else [v[0]] for k, v in merged.items()}}
+    audio = {"v": 2, "ts": doc["ts"], "pre": PRE, "s": {}}      # by singer: { artist: { title: link } }
+    for k, v in merged.items():
+        t, a = k.rsplit("|", 1)
+        audio["s"].setdefault(a, {})[t] = [pack(v[0]), v[2]] if k in pinned else pack(v[0])
     pathlib.Path(out).with_name("previews-audio.json").write_text(json.dumps(audio, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     seen = {k: v for l in logs for k, v in l.pop("seen", {}).items() if k not in merged}
     years = {k: v for l in logs for k, v in l.pop("years", {}).items()}

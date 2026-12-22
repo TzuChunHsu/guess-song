@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14100d">
 <title>耳熟能詳 · 金曲猜歌王</title>
-<meta name="description" content="聽一小段旋律，猜出是哪首歌。2000 多首華語、台語、粵語、西洋、日韓熱門金曲，可以選答案或打字，開房間跟朋友對戰，或把手機投到電視開猜歌派對。">
+<meta name="description" content="聽一小段旋律，猜出是哪首歌。9000 多首華語、台語、粵語、西洋、日韓熱門金曲，可以選答案或打字，開房間跟朋友對戰，或把手機投到電視開猜歌派對。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="耳熟能詳">
 <meta property="og:title" content="耳熟能詳 · 猜歌王｜好友連線對戰">
@@ -1509,16 +1509,29 @@ function saveCache(){
    by everyone behind the same mobile-network address). The live search stays as the fallback for songs
    missing there, or whose saved link doesn't play.
    previews-audio.json holds just the sound links, all a game needs to start; the covers and Apple Music links
-   (previews.json, twice the size) follow in the background and are in place by the time an answer is shown. */
+   (previews.json, almost three times the size) follow in the background and are in place by the time an answer is shown. */
 let PRE = null, ART = null;                              // ART: the full list, once it's here
 const preBad = new Set();                                // saved links that didn't play on this device
 const preFull = () => window.__previews ? window.__preGet('previews.json').then(j => { if (j && j.p){ ART = j; if (!PRE) PRE = j; } return ART; }) : Promise.resolve(null);
 let artPromise = null;
 const prePromise = Promise.resolve(window.__previews || null).then(j => {
-  if (j && j.p && !PRE) PRE = j;
+  if (j && j.s && !PRE){                                 // { singer: { title: link } }
+    const p = {};
+    for (const a in j.s) for (const t in j.s[a]){ const v = j.s[a][t]; p[t + '|' + a] = Array.isArray(v) ? [v[0], '', v[1]] : [v]; }
+    PRE = { pre: j.pre, p };
+  }
   artPromise = preFull();
   return PRE || artPromise.then(() => PRE);              // no sound-only file: the full list does
 });
+/* 「211~base64」 is Apple's usual path, AudioPreview211/v4/ff/d9/7d/ffd97df5-…/mzaf_607….plus.aac.p.m4a: 16 bytes of the id, 8 of the number (see pack in tools/previews.py) */
+function unpackLink(v){
+  const m = /^(\d+)~(.+)$/.exec(v);
+  if (!m) return v;
+  const b = [...atob(m[2])].map(c => c.charCodeAt(0)), h = b.slice(0, 16).map(x => (x < 16 ? '0' : '') + x.toString(16)).join('');
+  let d = [0];                                           // 64 bits don't fit a JS number: decimal digits, lowest first
+  for (const x of b.slice(16)){ let c = x; d = d.map(q => { const n = q * 256 + c; c = Math.floor(n / 10); return n % 10; }); while (c){ d.push(c % 10); c = Math.floor(c / 10); } }
+  return `AudioPreview${m[1]}/v4/${h.slice(0, 2)}/${h.slice(2, 4)}/${h.slice(4, 6)}/${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}/mzaf_${d.reverse().join('')}.plus.aac.p.m4a`;
+}
 function preInfo(song){
   const key = song.key;
   const e = PRE && PRE.p[key];
@@ -1528,7 +1541,7 @@ function preInfo(song){
   const full = (v, pre) => !v ? '' : /^https?:/.test(v) ? v : (pre || '') + v;
   const pic = size => { const x = full(more()[1], ((ART && ART.pre) || P).a); return x ? x + '/' + size + 'bb.jpg' : ''; };
   // read when they're shown, not now: the covers may still be on their way
-  return { u: full(e[0], P.u), get art(){ return pic('600x600'); }, get thumb(){ return pic('100x100'); },
+  return { u: full(unpackLink(e[0]), P.u), get art(){ return pic('600x600'); }, get thumb(){ return pic('100x100'); },
     get link(){ const m = more(); return m[2] ? `https://music.apple.com/${m[3] || 'tw'}/song/${m[2]}` : ''; }, src: 'Apple Music', alts: [], ts: Date.now(), pre: true };
 }
 const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.track; };   // K-pop: the English group name
@@ -3732,7 +3745,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, roomWrite, fbTry, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, rankFor, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, roomWrite, fbTry, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, unpackLink, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, rankFor, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
 initVolumeControls();
 renderHome();
 

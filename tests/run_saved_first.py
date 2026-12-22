@@ -5,6 +5,7 @@
 A  one singer, half of the songs just added (no saved link yet): a game never waits for a live search
 B  the page reads previews-audio.json first and previews.json afterwards; covers and Apple Music links are there at the answer
 C  no previews-audio.json: the full list is used instead
+E  the short form of the links in previews-audio.json unpacks to the original
 D  deep (album songs) only come up in the singer's own category
 """
 import json, re, sys, os, pathlib, threading, http.server, functools, tempfile, shutil
@@ -20,7 +21,7 @@ full = {b["key"]: [f"{b['id']}-pre.m4a", f"Music1/{b['id']}.jpg", str(9000 + b["
 def site(with_audio):
     d = pathlib.Path(tempfile.mkdtemp()); shutil.copy(GAME, d / "index.html")
     (d / "previews.json").write_text(json.dumps({"v": 1, "pre": PREFIX, "p": full}))
-    if with_audio: (d / "previews-audio.json").write_text(json.dumps({"v": 1, "pre": PREFIX, "p": {k: v[:1] for k, v in full.items()}}))
+    if with_audio: (d / "previews-audio.json").write_text(json.dumps({"v": 2, "pre": PREFIX, "s": {WHO: {k.split("|")[0]: v[0] for k, v in full.items()}}}))
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(d)))
@@ -61,4 +62,12 @@ with sync_playwright() as p:
             check("D: deep songs only under their singer", r["deep"] and not r["inThemes"] and not r["inLang"] and r["own"], r)
         c.close()
     b.close()
+# E: every saved link comes back from its short form exactly
+root = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root / "tools")); from previews import pack
+links = [v[0] for v in json.loads((root / "previews.json").read_text(encoding="utf-8"))["p"].values()]
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(); pg.route(re.compile("^https"), lambda r: r.abort()); pg.goto(GAME.as_uri() + "?debug", wait_until="domcontentloaded")
+    back = pg.evaluate("a => a.map(__erg.unpackLink)", [pack(u) for u in links])
+    check("E: short links unpack to the original", back == links, len(links)); b.close()
 sys.exit(bool(bad))

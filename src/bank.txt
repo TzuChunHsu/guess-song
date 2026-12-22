@@ -6042,7 +6042,6 @@ DADA|RADWIMPS|2011|deep,x
 TWILIGHT|RADWIMPS|2021|deep,x
 KANASHIBARI|RADWIMPS|2023|deep,x
 正解|RADWIMPS|2024
-TRY ME 〜私を信じて〜|安室奈美恵|1995|deep,x
 poker face|浜崎あゆみ|1998|deep,x
 YOU|浜崎あゆみ|1998|deep,x
 WHATEVER|浜崎あゆみ|1999|deep,x
@@ -8083,7 +8082,6 @@ Goodbye Windflower|熊天平|1997|deep,x
 單數|許美靜|1997|deep,x
 生活|許美靜|1997|deep,x
 漩渦|許美靜|1997|deep,x
-星閃閃|許美靜|1988|deep,x
 如此|許美靜|1997|deep,x
 別走|許美靜|1997|deep,x
 答案|許美靜|1997|deep,x
@@ -8912,7 +8910,6 @@ Turn口罩|謝金燕|2018|deep,x
 自信勇敢咱的名|滅火器|2019|deep,x
 今天的我|滅火器|2025|deep,x
 心內話|滅火器|2013|deep,x
-繼續向前行|滅火器|2016|deep,x
 人生尾路|滅火器|2023|deep,x
 曾經瘋狂|滅火器|2016|deep,x
 海島冒險王|滅火器|2019|deep,x
@@ -9135,15 +9132,11 @@ Saranghae|側田|2011|deep,x
 半杯入魂|側田|2018|deep,x
 一律建議分手|側田|2023|deep,x
 只要為你活一天|謝霆鋒|1999|deep,x
-如果一開始你愛上的人是我|謝霆鋒|1999|deep,x
 你微笑時好美|謝霆鋒|2005|deep,x
-舊傷口|謝霆鋒|1999|deep,x
 無聲仿有聲|謝霆鋒|1997|deep,x
 一了百了|謝霆鋒|2000|deep,x
-你不會了解|謝霆鋒|2000|deep,x
 281公里|謝霆鋒|2000|deep,x
 前前後後左左右右|謝霆鋒|1998|deep,x
-寂寞堂口|謝霆鋒|2005|deep,x
 一擊即中|謝霆鋒|2000|deep,x
 天使|謝霆鋒|2002|deep,x
 @zh
@@ -9384,7 +9377,6 @@ To Whom|Supper Moment|2018|deep,x
 ポケット|大塚愛|2007|deep,x
 ユメクイ|大塚愛|2006|deep,x
 ネコに風船|大塚愛|2005|deep,x
-星 -せい-|大塚愛|2018|deep,x
 スターターピストル|大塚愛|2017|deep,x
 モノクロ|大塚愛|2017|deep,x
 ドラセナ|大塚愛|2018|deep,x
