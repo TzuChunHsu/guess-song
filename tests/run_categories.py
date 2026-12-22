@@ -186,7 +186,7 @@ with sync_playwright() as p:
     check("home: 更多歌手 shows all singers in the current group", pg.locator("#chips-cat button[data-singer]").count() == sum("zh" in g for g in d["singerGroups"].values()))
     check("home: 依歌手 starts with nothing picked", pg.locator("#chips-cat button[data-singer].on").count() == 0 and "還沒選歌手" in pg.inner_text("#pick-sum"))
     pg.click('#chips-cat button[data-singer-region="tw"]')
-    check("home: Taiwanese singers listed separately", pg.locator('#chips-cat button[data-singer="孫淑媚"]').is_visible() and not pg.locator('#chips-cat button[data-singer="Adele"]').count())
+    check("home: Taiwanese singers listed separately", pg.locator('#chips-cat button[data-singer="許富凱"]').is_visible() and not pg.locator('#chips-cat button[data-singer="Adele"]').count())
     for query, artist in [("Crowd Lu", "盧廣仲"), ("831", "八三夭"), ("盧廣仲", "盧廣仲"), ("stray kids", "Stray Kids"), ("coco", "李玟"), ("elva", "蕭亞軒"), ("Phil Chang", "張宇"), ("Sam Lee", "李聖傑")]:
         pg.fill("#singer-search", query)
         check(f"home: singer search finds {artist} with {query}", pg.locator(f'#chips-cat button[data-singer="{artist}"]').first.is_visible() and pg.evaluate("document.activeElement.id") == 'singer-search')

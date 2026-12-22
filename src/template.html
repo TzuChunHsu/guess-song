@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14100d">
-<title>耳熟能詳 · 華語金曲猜歌王</title>
+<title>耳熟能詳 · 金曲猜歌王</title>
 <meta name="description" content="聽一小段旋律，猜出是哪首歌。2000 多首華語、台語、粵語、西洋、日韓熱門金曲，可以選答案或打字，開房間跟朋友對戰，或把手機投到電視開猜歌派對。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="耳熟能詳">
@@ -811,7 +811,7 @@ body.tv-host .support-mini{display:none}
 <section id="home" class="screen active" aria-label="主選單">
   <div class="hero">
     <div class="hero-clip" aria-hidden="true"><div class="hero-disc"><div class="disc"><div class="disc-label">耳</div></div></div></div>
-    <div class="kicker">華語金曲 · 猜歌王</div>
+    <div class="kicker">金曲 · 猜歌王</div>
     <h1 class="title">耳熟<br><em>能詳</em></h1>
     <p class="sub">聽一小段旋律，猜出是哪首歌。<br>收錄 <b id="bank-count">0</b> 首華語、台語、粵語、西洋、日韓金曲，也能依主題（影視、動漫、YOYO 兒歌…）或單一歌手出題，還能投到電視開派對。</p>
     <p class="hero-copy">聽一小段旋律，猜出是哪首歌</p>
@@ -2739,7 +2739,8 @@ function diverseOrder(list, rng, avoid, recentIds){
   const fresh = new Map();                                   // songs per singer not heard recently
   groups.forEach((arr, a) => fresh.set(a, arr.filter(x => !recentIds.has(x.id)).length));
   const recentA = [], out = [];
-  while (groups.size){
+  // no game gets past a few hundred songs: drawing thousands one by one would only hold up the start on a phone
+  while (groups.size && out.length < 300){
     const blocked = new Set(recentA.flat());
     const keys = [...groups.keys()];
     let cands = keys.filter(a => { const arr = groups.get(a); return !arr[arr.length - 1].artists.some(x => blocked.has(x)); });
@@ -2755,7 +2756,7 @@ function diverseOrder(list, rng, avoid, recentIds){
     recentA.push(song.artists);                              // the singers of the last few songs
     while (recentA.length > cool) recentA.shift();
   }
-  return out;
+  return out.concat(shuffle([...groups.values()].flat(), rng).sort((x, y) => (recentIds.has(x.id) ? 1 : 0) - (recentIds.has(y.id) ? 1 : 0)));
 }
 function recentArtistPenalty(){
   const m = new Map();
@@ -3337,7 +3338,7 @@ function renderHud(pop){
 
 /* ---- end ---- */
 const RESULT_RANKS = [
-  [100, '👑 華語歌神', '這不是猜歌，根本是你的個人演唱會。'],
+  [100, '👑 猜歌王', '這不是猜歌，根本是你的個人演唱會。'],
   [90, '🏆 金曲活字典', '耳朵根本是一台點唱機。'],
   [80, '🎤 KTV 麥霸', '前奏一下，麥克風就是你的。'],
   [70, '💿 行走的歌單', '你的腦袋裡是不是住著一個 Spotify？'],

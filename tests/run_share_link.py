@@ -35,7 +35,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     c, pg = ctx(b); go(pg)
 
-    tags = ["📻 多聽點廣播吧", "🎼 副歌才會唱", "🎧 偶爾哼兩句", "🚿 浴室歌手", "🎶 金曲愛好者", "🎵 點歌達人", "💿 行走的歌單", "🎤 KTV 麥霸", "🏆 金曲活字典", "👑 華語歌神"]
+    tags = ["📻 多聽點廣播吧", "🎼 副歌才會唱", "🎧 偶爾哼兩句", "🚿 浴室歌手", "🎶 金曲愛好者", "🎵 點歌達人", "💿 行走的歌單", "🎤 KTV 麥霸", "🏆 金曲活字典", "👑 猜歌王"]
     thresholds = [0, 10, 30, 40, 50, 60, 70, 80, 90, 100]
     expected = [next(tags[i] for i in reversed(range(len(tags))) if pct >= thresholds[i]) for pct in range(101)]
     for mode in ['classic', 'daily', 'survival', 'stage']:
