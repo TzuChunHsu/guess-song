@@ -4732,3 +4732,330 @@ La Bicicleta|Carlos Vives、Shakira|2016
 Si Antes Te Hubiera Conocido|KAROL G|2024
 Naatu Naatu|Rahul Sipligunj、Kaala Bhairava、M.M. Keeravani|2021|ost|電影:RRR
 Sarà perché ti amo/Sara Perche Ti Amo|Ricchi & Poveri|1981
+@en
+The Way|Ariana Grande|2013
+Baby I|Ariana Grande|2013
+Problem|Ariana Grande|2014
+Break Free|Ariana Grande|2014
+Love Me Harder|Ariana Grande|2014
+Santa Tell Me|Ariana Grande|2014
+Be My Baby|Ariana Grande|2014|x
+Focus|Ariana Grande|2015
+Dangerous Woman|Ariana Grande|2016
+Into You|Ariana Grande|2016
+Side to Side|Ariana Grande|2016
+Be Alright|Ariana Grande|2016|x
+no tears left to cry|Ariana Grande|2018
+God is a woman|Ariana Grande|2018
+breathin|Ariana Grande|2018|x
+break up with your girlfriend, i'm bored|Ariana Grande|2019
+needy|Ariana Grande|2019|x
+positions|Ariana Grande|2020
+34+35|Ariana Grande|2020
+pov|Ariana Grande|2020|x
+yes, and?|Ariana Grande|2024
+we can't be friends (wait for your love)/we can't be friends|Ariana Grande|2024
+the boy is mine|Ariana Grande|2024|x
+eternal sunshine|Ariana Grande|2024|x
+@kr
+Cat & Dog|TOMORROW X TOGETHER|2019
+9 and Three Quarters (Run Away)/Run Away|TOMORROW X TOGETHER|2019
+Our Summer|TOMORROW X TOGETHER|2019|x
+Angel Or Devil|TOMORROW X TOGETHER|2019|x
+Can't You See Me?|TOMORROW X TOGETHER|2020
+PUMA|TOMORROW X TOGETHER|2020|x
+Drama|TOMORROW X TOGETHER|2020|x
+We Lost The Summer|TOMORROW X TOGETHER|2020|x
+Anti-Romantic|TOMORROW X TOGETHER|2021
+Frost|TOMORROW X TOGETHER|2021|x
+No Rules|TOMORROW X TOGETHER|2021|x
+Good Boy Gone Bad|TOMORROW X TOGETHER|2022
+Opening Sequence|TOMORROW X TOGETHER|2022|x
+Thursday's Child Has Far To Go|TOMORROW X TOGETHER|2022|x
+Chasing That Feeling|TOMORROW X TOGETHER|2023
+Tinnitus (Wanna be a rock)/Tinnitus|TOMORROW X TOGETHER|2023|x
+Farewell, Neverland|TOMORROW X TOGETHER|2023|x
+Over The Moon|TOMORROW X TOGETHER|2024
+I'll See You There Tomorrow|TOMORROW X TOGETHER|2024|x
+@zh
+惦記這一些|王傑|1987|daily-2026-12-24
+故事的角色|王傑|1987|x,daily-2026-12-24
+讓我永遠愛你|王傑|1988|x,daily-2026-12-24
+孤星|王傑|1989|daily-2026-12-24
+她的背影|王傑|1989|x,daily-2026-12-24
+我要飛|王傑|1990|daily-2026-12-24
+向太陽怒吼|王傑|1990|daily-2026-12-24
+忘記你不如忘記自己|王傑|1991|daily-2026-12-24
+為了愛夢一生|王傑|1991|x,daily-2026-12-24
+英雄淚|王傑|1992|daily-2026-12-24
+我能感覺你在說謊|王傑|1992|x,daily-2026-12-24
+回家|王傑|1992|x,daily-2026-12-24
+@yue
+幾分傷心幾分痴/幾分傷心幾分癡|王傑|1989
+可能|王傑|1989|x
+人在風雨中|王傑|1990|x
+今生無悔|王傑|1991|x
+不浪漫罪名|王傑|2001
+心癮|王傑|2000|x
+@zh
+無情的情書|動力火車|1997|daily-2026-12-24
+不甘心不放手|動力火車|1997|daily-2026-12-24
+還隱隱作痛|動力火車|1997|x,daily-2026-12-24
+想你是臨睡的習慣|動力火車|1997|x,daily-2026-12-24
+明天的明天的明天|動力火車|1998|daily-2026-12-24
+單程車票|動力火車|1998|x,daily-2026-12-24
+我不知道|動力火車|1998|x,daily-2026-12-24
+除了愛你還能愛誰|動力火車|1998|x,daily-2026-12-24
+背叛情歌|動力火車|1999|daily-2026-12-24
+陌生的夜|動力火車|1999|x,daily-2026-12-24
+酒醉的探戈2001|動力火車|2001|x,daily-2026-12-24
+繼續轉動|動力火車|2009|x,daily-2026-12-24
+彩虹|動力火車|2004|x,daily-2026-12-24
+終於明白|動力火車|2005|x,daily-2026-12-24
+光|動力火車|2013|x,daily-2026-12-24
+跟自己合唱|動力火車|2016|x,daily-2026-12-24
+如果海能夠|動力火車|2021|daily-2026-12-24
+二月|動力火車|2021|x,daily-2026-12-24
+跳上車子離開傷心的台北|動力火車|2021|x,daily-2026-12-24
+我恨妳/我恨你|信|2007|daily-2026-12-24
+傷城|信|2007|x,daily-2026-12-24
+幹什麼|信|2007|x,daily-2026-12-24
+錯了|信|2007|x,daily-2026-12-24
+手擁|信|2007|x,daily-2026-12-24
+英國的夏天|信|2007|x,daily-2026-12-24
+你說的都對|信|2007|x,daily-2026-12-24
+朋友的詩|信|2007|x,daily-2026-12-24
+天知道|信|2007|x,daily-2026-12-24
+Shut Up|信|2007|x,daily-2026-12-24
+Take Me To The Star|信|2008|x,daily-2026-12-24
+前面|信|2008|x,daily-2026-12-24
+告別的時代|信|2008|x,daily-2026-12-24
+態度|信|2008|x,daily-2026-12-24
+超越|信|2008|x,daily-2026-12-24
+小時候|信|2008|x,daily-2026-12-24
+不OK|信|2008|x,daily-2026-12-24
+魂|信|2008|x,daily-2026-12-24
+釋放|信|2008|x,daily-2026-12-24
+不滅信念|信|2008|x,daily-2026-12-24
+趁我|信|2009|daily-2026-12-24
+不能沒有你|信|2009|x,daily-2026-12-24
+黎明之前|信|2011|daily-2026-12-24
+遠得要命的愛情|信|2011|x,daily-2026-12-24
+我選擇笑|信|2012|x,daily-2026-12-24
+響起|冰球樂團|2017|x,daily-2026-12-24
+你對我說|冰球樂團|2017|x,daily-2026-12-24
+迴圈|冰球樂團|2017|x,daily-2026-12-24
+靠過來|冰球樂團|2017|x,daily-2026-12-24
+船歌|冰球樂團|2017|x,daily-2026-12-24
+在2103公里之間|冰球樂團|2020|x,daily-2026-12-24
+別無所求|冰球樂團|2021|x,daily-2026-12-24
+斯文巨獸|冰球樂團|2021|daily-2026-12-24
+小可愛|冰球樂團|2021|x,daily-2026-12-24
+醉後喜歡我|冰球樂團|2021|daily-2026-12-24
+讓我餘生只為你唱情歌|冰球樂團|2021|daily-2026-12-24
+只想愛你|冰球樂團|2021|x,daily-2026-12-24
+搖啊搖|冰球樂團|2021|x,daily-2026-12-24
+能不能和我留在台北/能不能和我留在台北陪我幾天|冰球樂團|2022|daily-2026-12-24
+愛做的事|冰球樂團|2023|x,daily-2026-12-24
+不小心|冰球樂團|2024|x,daily-2026-12-24
+愛的表情|冰球樂團|2024|x,daily-2026-12-24
+請你跟我這麼做|冰球樂團|2025|x,daily-2026-12-24
+好朋友|冰球樂團|2025|x,daily-2026-12-24
+不在乎|冰球樂團|2025|x,daily-2026-12-24
+說愛我吧|冰球樂團|2025|x,daily-2026-12-24
+寵壞|冰球樂團|2025|x,daily-2026-12-24
+你要是真的愛我才不會這樣|冰球樂團|2025|x,daily-2026-12-24
+有點喜歡|冰球樂團|2025|x,daily-2026-12-24
+世紀末寂寞|冰球樂團|2025|x,daily-2026-12-24
+@yue
+狼來了|楊千嬅|1996|x
+直覺|楊千嬅|1997|x
+抬起我的頭來|楊千嬅|1999|x
+如果東京不快樂|楊千嬅|2000|x
+最後的歌|楊千嬅|2000|x
+姊妹|楊千嬅|2001
+假如讓我說下去|楊千嬅|2001|x
+勇|楊千嬅|2002
+楊千嬅|楊千嬅|2002|x
+閃靈|楊千嬅|2002|x
+飛女正傳|楊千嬅|2003|x
+自由行|楊千嬅|2003|x
+煉金術|楊千嬅|2004|x
+大傻|楊千嬅|2006|x
+化|楊千嬅|2007|x
+火鳥|楊千嬅|2012|x
+最好的債|楊千嬅|2015
+未知|容祖兒|1999
+逃避你|容祖兒|1999|x
+心淡|容祖兒|2003
+誰來愛我|容祖兒|2000|x
+痛愛|容祖兒|2001
+隆重登場|容祖兒|2001|x
+怯|容祖兒|2001|x
+爭氣|容祖兒|2002
+啜泣|容祖兒|2002|x
+世上只有|容祖兒|2004|x
+明日恩典|容祖兒|2005|x
+越唱越強|容祖兒|2005|x
+華麗邂逅|容祖兒|2006
+愛一個上一課|容祖兒|2007|x
+跑步機上|容祖兒|2008|x
+搜神記|容祖兒|2009
+雙冠軍|容祖兒|2009|x
+破相|容祖兒|2010|x
+天窗|容祖兒|2013
+續集|容祖兒|2013|x
+無人知道雙子座|容祖兒|2016|x
+他不准我哭|鄧麗欣|2005
+藍鞋子|鄧麗欣|2005|x
+青山散步 Walkin' Aoyama/青山散步|鄧麗欣|2005|x
+黑白照|鄧麗欣|2005
+鈴鼓咖啡店|鄧麗欣|2005|x
+親朋勿友|鄧麗欣|2005|x
+小紅帽|鄧麗欣|2005|x
+話別|鄧麗欣|2005|x
+十分愛|鄧麗欣|2006
+零與零之間|鄧麗欣|2006|x
+被遺棄的公主|鄧麗欣|2006|x
+禮物|鄧麗欣|2006|x
+姊妹淘|鄧麗欣|2006|x
+占星術|鄧麗欣|2006|x
+蝴蝶飛了|鄧麗欣|2006|x
+蘋果|鄧麗欣|2006|x
+電燈膽|鄧麗欣|2007
+日久生情|鄧麗欣|2007|x
+初見|鄧麗欣|2007|x
+念念不忘|鄧麗欣|2007|x
+七夕|鄧麗欣|2007|x
+等你約會我|鄧麗欣|2007|x
+不速之約|鄧麗欣|2007|x
+我未願意|鄧麗欣|2007|x
+2001太空漫遊|陳奕迅|2001|x
+七百年後|陳奕迅|2009
+猜情尋|陳奕迅|2003|x
+黑擇明|陳奕迅|2006
+裙下之臣|陳奕迅|2006|x
+不來也不去|陳奕迅|2009|x
+遠在咫尺|陳奕迅|2013
+是但求其愛|陳奕迅|2020
+絲絲記憶|張學友|1985
+交叉算了|張學友|1985|x
+太陽星辰|張學友|1987
+夕陽醉了|張學友|1989
+只願一生愛一人|張學友|1989|x
+一顆不變心|張學友|1991
+真情流露|張學友|1992|x
+暗戀你|張學友|1992
+等你等到我心痛|張學友|1993
+妳是我今生唯一傳奇|張學友|1993|x
+來來回回|張學友|1994
+這個冬天不太冷|張學友|1994
+秘密警察|Beyond|1988|x
+衝開一切|Beyond|1988|x
+逝去日子|Beyond|1989
+爆裂都市|Beyond|1989|x
+俾面派對|Beyond|1990
+戰勝心魔|Beyond|1990|x
+高溫派對|Beyond|1991|x
+早班火車|Beyond|1992|x
+遙望|Beyond|1992|x
+無盡空虛|Beyond|1992
+越難越愛|吳若希|2014
+眼淚的秘密|吳若希|2015
+愛要撐下去|吳若希|2014
+到此為止|連詩雅|2012
+好好過|連詩雅|2012
+只要和你在一起|連詩雅|2014
+神的不在場證明|陳蕾|2024
+下流社會|陳蕾|2022
+念|陳蕾|2024
+@jp
+time will tell|宇多田ヒカル|1998|x
+Movin' on without you|宇多田ヒカル|1999
+Addicted To You|宇多田ヒカル|1999
+Wait & See ～リスク～/Wait & See|宇多田ヒカル|2000
+For You|宇多田ヒカル|2000
+タイム・リミット|宇多田ヒカル|2000|x
+FINAL DISTANCE|宇多田ヒカル|2001|x
+traveling|宇多田ヒカル|2001
+SAKURAドロップス|宇多田ヒカル|2002|x
+Letters|宇多田ヒカル|2002|x
+COLORS|宇多田ヒカル|2003
+Be My Last|宇多田ヒカル|2005|x
+Passion|宇多田ヒカル|2005
+Keep Tryin'|宇多田ヒカル|2006|x
+Flavor Of Life|宇多田ヒカル|2007
+Beautiful World|宇多田ヒカル|2007
+HEART STATION|宇多田ヒカル|2008|x
+花束を君に|宇多田ヒカル|2016
+真夏の通り雨|宇多田ヒカル|2016|x
+君に夢中|宇多田ヒカル|2021|x
+ゴーゴー幽霊船|米津玄師|2012|x
+サンタマリア|米津玄師|2013|x
+MAD HEAD LOVE|米津玄師|2013|x
+アンビリーバーズ|米津玄師|2015|x
+Flowerwall|米津玄師|2015|x
+LOSER|米津玄師|2016
+ナンバーナイン|米津玄師|2016|x
+orion|米津玄師|2017
+灰色と青|米津玄師|2017
+春雷|米津玄師|2017|x
+Flamingo|米津玄師|2018
+TEENAGE RIOT|米津玄師|2018|x
+海の幽霊|米津玄師|2019
+カムパネルラ|米津玄師|2020|x
+Pale Blue|米津玄師|2021
+M八七|米津玄師|2022
+POP SONG|米津玄師|2022|x
+月を見ていた|米津玄師|2023|x
+がらくた|米津玄師|2024
+花束|back number|2011
+思い出せなくなるその日まで|back number|2011|x
+恋|back number|2012|x
+日曜日|back number|2012|x
+わたがし|back number|2012
+青い春|back number|2012
+高嶺の花子さん|back number|2013
+繋いだ手から|back number|2014|x
+ヒロイン|back number|2015
+クリスマスソング|back number|2015
+SISTER|back number|2015|x
+手紙|back number|2015|x
+僕の名前を|back number|2016|x
+瞬き|back number|2017|x
+大不正解|back number|2018
+オールドファッション|back number|2018
+HAPPY BIRTHDAY|back number|2019
+エメラルド|back number|2020|x
+水平線|back number|2021
+怪盗|back number|2021|x
+ベルベットの詩|back number|2022|x
+アイラブユー|back number|2022
+冬と春|back number|2024|x
+君に会いたくなるから|西野カナ|2009
+もっと…|西野カナ|2009
+Dear…|西野カナ|2009
+Best Friend|西野カナ|2010
+会いたくて 会いたくて|西野カナ|2010
+if|西野カナ|2010|x
+君って|西野カナ|2010|x
+Distance|西野カナ|2011|x
+Esperanza|西野カナ|2011
+たとえ どんなに…|西野カナ|2011|x
+SAKURA, I love you?|西野カナ|2012|x
+私たち|西野カナ|2012
+GO FOR IT !!|西野カナ|2012|x
+Believe|西野カナ|2013|x
+涙色|西野カナ|2013|x
+さよなら|西野カナ|2013|x
+We Don't Stop|西野カナ|2014|x
+Darling|西野カナ|2014
+好き|西野カナ|2014
+もしも運命の人がいるのなら|西野カナ|2015|x
+トリセツ|西野カナ|2015
+あなたの好きなところ|西野カナ|2016|x
+Dear Bride|西野カナ|2016
+パッ|西野カナ|2017|x
+Girls|西野カナ|2017|x
+アイラブユー|西野カナ|2018|x
+Bedtime Story|西野カナ|2018|x
