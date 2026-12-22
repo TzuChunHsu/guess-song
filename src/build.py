@@ -3,6 +3,8 @@
 import json, os, re, sys, unicodedata, opencc
 
 ALIASES = {
+    "炎亞綸": ["Aaron Yan"], "魏如萱": ["Waa Wei", "娃娃魏如萱"], "許慧欣": ["Evonne Hsu"], "家家": ["JiaJia", "紀家盈"], "白安": ["Ann Bai"], "持修": ["Chih Siou"],
+    "朱俐靜": ["Miu Chu"], "鼓鼓": ["GBOYSWAG", "呂思緯"], "魏嘉瑩": ["Arrow Wei"], "旺福": ["Won Fu"], "詹雅雯": ["Chan Ya-Wen"], "倉木麻衣": ["Mai Kuraki"],
     "ONE OK ROCK": ["ワンオクロック", "ワンオク"], "MAMAMOO": ["마마무"], "ZEROBASEONE": ["제로베이스원", "ZB1"], "One Direction": ["1D", "1世代"],
     "信": ["Shin", "蘇見信", "Su Chien Hsin"],
     "冰球樂團": ["icyball", "icyball 冰球樂團"],
@@ -180,7 +182,7 @@ ALIASES = {
 
 # Bands: every song of theirs is in the 搖滾樂團 theme. Rappers: every song of theirs is in 饒舌嘻哈
 # (other rap songs carry the rap tag in bank.txt).
-ROCK = {x.replace("_", " ") for x in """ONE_OK_ROCK back_number 五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
+ROCK = {x.replace("_", " ") for x in """ONE_OK_ROCK RubberBand Supper_Moment Dear_Jane 旺福 back_number 五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
 Beyond 張震嶽 動力火車 The_Beatles Queen Eagles Journey Toto Survivor Guns_N'_Roses Nirvana Oasis Bon_Jovi Coldplay Linkin_Park
 Imagine_Dragons OneRepublic The_Police Green_Day Radiohead The_Cranberries Goo_Goo_Dolls The_Killers Twenty_One_Pilots Walk_the_Moon
 Train Maroon_5 Fool's_Garden Avril_Lavigne Bryan_Adams Plain_White_T's Sixpence_None_the_Richer Counting_Crows Glass_Animals
