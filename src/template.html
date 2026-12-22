@@ -20,6 +20,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="耳熟能詳">
 <meta name="author" content="codegi">
+<script>
+/* the saved sound links start downloading while the page itself is still loading (see prePromise) */
+window.__preGet = function(f){ return fetch(f, { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); };
+window.__previews = /^https?:$/.test(location.protocol) && window.fetch ? window.__preGet('previews-audio.json') : null;
+</script>
+<link rel="preconnect" href="https://audio-ssl.itunes.apple.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -1501,22 +1507,29 @@ function saveCache(){
    its preview link in previews.json. A game then needs no search at all for those songs, so it doesn't
    depend on the player's network reaching the search services or on Apple's ~20-a-minute limit (shared
    by everyone behind the same mobile-network address). The live search stays as the fallback for songs
-   missing there, or whose saved link doesn't play. */
-let PRE = null;
+   missing there, or whose saved link doesn't play.
+   previews-audio.json holds just the sound links, all a game needs to start; the covers and Apple Music links
+   (previews.json, twice the size) follow in the background and are in place by the time an answer is shown. */
+let PRE = null, ART = null;                              // ART: the full list, once it's here
 const preBad = new Set();                                // saved links that didn't play on this device
-const prePromise = (/^https?:$/.test(location.protocol)
-  ? fetch('previews.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-  : Promise.resolve(null)).then(j => { if (j && j.p && !PRE) PRE = j; return PRE; });
+const preFull = () => window.__previews ? window.__preGet('previews.json').then(j => { if (j && j.p){ ART = j; if (!PRE) PRE = j; } return ART; }) : Promise.resolve(null);
+let artPromise = null;
+const prePromise = Promise.resolve(window.__previews || null).then(j => {
+  if (j && j.p && !PRE) PRE = j;
+  artPromise = preFull();
+  return PRE || artPromise.then(() => PRE);              // no sound-only file: the full list does
+});
 function preInfo(song){
   const key = song.key;
   const e = PRE && PRE.p[key];
   const pinned = PINNED_APPLE_TRACKS[key];
   if (!e || !e[0] || preBad.has(key) || (pinned && Number(e[2]) !== pinned)) return null;
-  const P = PRE.pre || {};
+  const P = PRE.pre || {}, more = () => (ART && ART.p[key]) || e;
   const full = (v, pre) => !v ? '' : /^https?:/.test(v) ? v : (pre || '') + v;
-  const pic = full(e[1], P.a);
-  return { u: full(e[0], P.u), art: pic ? pic + '/600x600bb.jpg' : '', thumb: pic ? pic + '/100x100bb.jpg' : '',
-    link: e[2] ? `https://music.apple.com/${e[3] || 'tw'}/song/${e[2]}` : '', src: 'Apple Music', alts: [], ts: Date.now(), pre: true };
+  const pic = size => { const x = full(more()[1], ((ART && ART.pre) || P).a); return x ? x + '/' + size + 'bb.jpg' : ''; };
+  // read when they're shown, not now: the covers may still be on their way
+  return { u: full(e[0], P.u), get art(){ return pic('600x600'); }, get thumb(){ return pic('100x100'); },
+    get link(){ const m = more(); return m[2] ? `https://music.apple.com/${m[3] || 'tw'}/song/${m[2]}` : ''; }, src: 'Apple Music', alts: [], ts: Date.now(), pre: true };
 }
 const appleTerm = song => { const a0 = song.artists[0], en = (ALIASES[a0] || [])[0]; return (song.cat === 'kr' && en && /[a-z]/i.test(en) ? en : a0) + ' ' + song.track; };   // K-pop: the English group name
 async function resolveSong(song, opt = {}){
@@ -2194,7 +2207,7 @@ addEventListener('popstate', () => {
 const inYears = (s, y0, y1) => !s.year || (s.year >= y0 && s.year <= y1);   // nursery songs have no year: always in
 function inSel(s, sel){
   if (sel.ask === 'work' && !s.work) return false;                              // 猜劇名: only songs from a film, drama, anime or game
-  if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && THEME_OF[k].test(s));
+  if (sel.by === 'theme') return sel.themes.some(k => THEME_OF[k] && !hasTag(s, 'deep') && THEME_OF[k].test(s));       // deep: album songs only for that singer's own category
   if (sel.by === 'singer') return !s.kids && !s.score && s.artists.some(a => sel.singers.includes(a));
   if (sel.ask === 'work') return !s.kids && sel.cats.includes(s.cat);           // 猜劇名 by language: theme songs off the beaten track too
   return isLanguageHit(s) && sel.cats.includes(s.cat);
@@ -2567,20 +2580,21 @@ function makeGame(){
   const y0 = daily ? MINY : settings.y0, y1 = daily ? MAXY : settings.y1;
   const dateKey = todayKey();
   const poolArr = daily ? dailyPool(dateKey) : poolSel(sel, y0, y1);
-  let bag, seed = null;
+  let bag, seed = null, fixed = false;
   if (daily){
     bag = dailyOrder(poolArr, dateKey);
   } else {
     bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])));
     const first = linkSongsFor(sel, poolArr);                       // a friend's shared game: their songs, in their order
     if (first){
+      fixed = true;
       const same = x => first.some(f => f.id === x.id || (x.asWork && f.work && workId(f) === workId(x)));
       bag = first.concat(bag.filter(x => !same(x)));
     }
     seed = (first && LINK.seed) || randSeed();                      // clip starts, choices and events follow it, so a shared game plays the same
   }
   return {
-    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, seed, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey, cfg: DIFF[diff],
+    mode, diff, nopt, y0, y1, cats, sel, poolArr, daily, seed, fixed, typing: !daily && settings.answer === 'type', tlimit: daily ? 20 : settings.tlimit, chorus: !daily && settings.clip === 'chorus', blobs: [], dateKey, cfg: DIFF[diff],
     rounds: MODES[mode].rounds, roundNo: 0, score: 0, combo: 0, maxCombo: 0,
     lives: mode === 'survival' ? 3 : 0, level: 0, correct: 0,
     items: daily ? { cut: 0, free: 0, skip: 0 } : { cut: 1, free: 1, skip: 1 },   // 每日挑戰: five songs, the same for everyone, so no items
@@ -2605,25 +2619,28 @@ function markDead(song){
 }
 function fillQueue(g = G){
   if (!g || g.dead) return;
-  const workers = g.mode === 'battle' ? 3 : 1;
+  // two at once in a solo game, so one slow song doesn't hold up the next; one at a time where the order is fixed (每日挑戰, a friend's shared game)
+  const workers = g.mode === 'battle' ? 3 : g.daily || g.fixed ? 1 : 2;
   while ((g.filling || 0) < workers){
     g.filling = (g.filling || 0) + 1;
     fillWorker(g).catch(() => {}).finally(() => { g.filling--; flushWaiters(g); });
   }
 }
 async function fillWorker(g){
-  const ahead = g.mode === 'battle' ? 3 : 2;
+  const ahead = 3;
+  if (!PRE) await Promise.race([prePromise, sleep(4000)]);   // which songs have a saved link decides what to play first
   while (!g.dead && g.queue.length + (g.inflight || 0) < ahead && !g.netError){
     if (!g.bag.length && !refillBag(g)) break;
     let song = g.bag.shift();
     if (g.played.has(song.id) || g.failed.has(song.id)) continue;
     if ((g.chorus && chorusSkip(song)) || isDead(song)){ failSong(g, song); continue; }   // failed: a refill never loops on them
-    // this song needs a live search (slow, or impossible on some networks) and the player is waiting, or Apple
-    // has been failing here: take a nearby song with a saved link first; this one is tried a few songs later
+    // this song needs a live search (slow, limited to ~20 a minute, impossible on some networks): songs with a
+    // saved link anywhere in the line-up go first, so a singer added a moment ago never means waiting song by song.
+    // A shared game keeps its order unless the player is waiting or Apple has been failing here.
     const searchBad = srcStat.itStrikes > 0 || Date.now() < srcStat.itDownUntil;
-    if (PRE && !g.daily && (!g.queue.length || searchBad) && !preInfo(song)){
-      const j = g.bag.findIndex((s, i) => i < 12 && preInfo(s) && !g.played.has(s.id) && !g.failed.has(s.id) && !isDead(s) && !(g.chorus && chorusSkip(s)));
-      if (j >= 0){ const t = g.bag.splice(j, 1)[0]; g.bag.splice(Math.min(3, g.bag.length), 0, song); song = t; }
+    if (PRE && !g.daily && (!g.fixed || !g.queue.length || searchBad) && !preInfo(song)){
+      const j = g.bag.findIndex((s, i) => (!g.fixed || i < 12) && preInfo(s) && !g.played.has(s.id) && !g.failed.has(s.id) && !isDead(s) && !(g.chorus && chorusSkip(s)));
+      if (j >= 0){ const t = g.bag.splice(j, 1)[0]; g.bag.splice(g.fixed ? Math.min(3, g.bag.length) : g.bag.length, 0, song); song = t; }
     }
     g.inflight = (g.inflight || 0) + 1;
     let r;
@@ -2648,6 +2665,7 @@ async function prepareSong(g, song){
     return 'skip';                                       // move straight on to another song
   }
   g.netFails = 0;
+  if (g.mode === 'battle' && info && info.pre && !ART && artPromise) await Promise.race([artPromise, sleep(2500)]);   // a room's question carries its cover
   if (g.dead) return 'stop';
   if (!info){
     const n = g.retry.get(song.id) || 0;

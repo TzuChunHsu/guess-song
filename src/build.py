@@ -3,6 +3,7 @@
 import json, os, re, sys, unicodedata, opencc
 
 ALIASES = {
+    "ONE OK ROCK": ["ワンオクロック", "ワンオク"], "MAMAMOO": ["마마무"], "ZEROBASEONE": ["제로베이스원", "ZB1"], "One Direction": ["1D", "1世代"],
     "信": ["Shin", "蘇見信", "Su Chien Hsin"],
     "冰球樂團": ["icyball", "icyball 冰球樂團"],
     "鄧麗欣": ["Stephy Tang"],
@@ -179,7 +180,7 @@ ALIASES = {
 
 # Bands: every song of theirs is in the 搖滾樂團 theme. Rappers: every song of theirs is in 饒舌嘻哈
 # (other rap songs carry the rap tag in bank.txt).
-ROCK = {x.replace("_", " ") for x in """back_number 五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
+ROCK = {x.replace("_", " ") for x in """ONE_OK_ROCK back_number 五月天 伍佰 信樂團 蘇打綠 告五人 八三夭 草東沒有派對 逃跑計劃 理想混蛋 美秀集團 老王樂隊 茄子蛋 滅火器 珂拉琪 宇宙人 飛兒樂團
 Beyond 張震嶽 動力火車 The_Beatles Queen Eagles Journey Toto Survivor Guns_N'_Roses Nirvana Oasis Bon_Jovi Coldplay Linkin_Park
 Imagine_Dragons OneRepublic The_Police Green_Day Radiohead The_Cranberries Goo_Goo_Dolls The_Killers Twenty_One_Pilots Walk_the_Moon
 Train Maroon_5 Fool's_Garden Avril_Lavigne Bryan_Adams Plain_White_T's Sixpence_None_the_Richer Counting_Crows Glass_Animals
@@ -216,7 +217,7 @@ def main(template, bank_path, out):
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
         scheduled = {tag for tag in tags if re.fullmatch(r"(?:daily-|mandarin-before-)\d{4}-\d{2}-\d{2}", tag)}
-        assert len(scheduled) <= 1 and tags - scheduled <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "ktv100", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "x", "lang-x"}, l
+        assert len(scheduled) <= 1 and tags - scheduled <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "ktv100", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "x", "deep", "lang-x"}, l
         src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
         assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|台劇|陸劇|古裝劇|電視劇|港劇|日劇|韓劇|影集|遊戲):[^:|]+$", src), "source must be 類型:作品: " + l
         assert "score" not in tags or src, "a film melody needs its film: " + l

@@ -1074,3 +1074,7 @@ back number|M
 連詩雅|f
 陳蕾|f
 西野カナ|f
+ONE OK ROCK|M
+ZEROBASEONE|M
+MAMAMOO|F
+One Direction|M

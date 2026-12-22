@@ -7,6 +7,7 @@ so a saved link is exactly what the game would have found by itself.
     python3 tools/previews.py harvest PART PARTS OUT [all|missing]   # one slice of the bank
     python3 tools/previews.py merge OUT part-*.json                  # parts + the old file -> previews.json
 
+previews-audio.json: the same with the sound links only (the game reads it first, the rest in the background)
 previews.json: { "v": 1, "ts": ms, "pre": {prefixes}, "p": { "title|artist": [preview, artwork, trackId, store if not tw] } }
 """
 import hashlib, json, os, re, sys, time, pathlib
@@ -113,12 +114,16 @@ def merge(out, files):
     bank_hash = hashlib.sha1(bank_text.encode("utf-8")).hexdigest()[:12]      # which song list these links were saved for
     doc = {"v": 1, "ts": int(time.time() * 1000), "bank": bank_hash, "pre": PRE, "p": merged}
     pathlib.Path(out).write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # the sound links alone: what a game needs to start, about half the download. Songs pinned to one recording keep their track id.
+    pinned = set(re.findall(r"'([^']+)': \d+", re.search(r"PINNED_APPLE_TRACKS = \{(.*?)\}", (ROOT / "src" / "template.html").read_text(encoding="utf-8")).group(1)))
+    audio = {"v": 1, "ts": doc["ts"], "pre": PRE, "p": {k: [v[0], "", v[2]] if k in pinned else [v[0]] for k, v in merged.items()}}
+    pathlib.Path(out).with_name("previews-audio.json").write_text(json.dumps(audio, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     seen = {k: v for l in logs for k, v in l.pop("seen", {}).items() if k not in merged}
     years = {k: v for l in logs for k, v in l.pop("years", {}).items()}
     names = {pathlib.Path(f).name for f in files}
     parts_missing = [i for i in range(int(os.environ.get("PREVIEW_PARTS", "8"))) if f"part-{i}.json" not in names]
     summary = {"songs": len(bank), "bank": bank_hash, "parts_missing": parts_missing, "saved": len(merged), "found_now": len(new),
-               "missing": sorted(bank - set(merged))[:300], "apple_answered": seen, "apple_years": years, "parts": logs}
+               "missing": sorted(bank - set(merged)), "apple_answered": seen, "apple_years": years, "parts": logs}
     (ROOT / "previews-log.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(merged)}/{len(bank)} songs have a saved link ({len(new)} found now)")
 

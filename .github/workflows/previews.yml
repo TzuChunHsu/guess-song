@@ -1,17 +1,20 @@
 # Looks every song up on Apple Music in advance and saves its preview link in previews.json,
 # so players don't depend on reaching the search services themselves (see tools/previews.py).
+# New songs: push them to a catalog/… branch first. This looks them up and saves the links on that branch,
+# so the songs and their links reach main (and the players) together. Songs pushed straight to main work too,
+# but until this finishes players have to search for them live, which is slow.
 name: 預存試聽連結
 on:
   workflow_dispatch:
   schedule:
     - cron: '23 19 * * 0'          # every Monday 03:23 Taiwan time: refresh every song
   push:
-    branches: [main]
+    branches: [main, 'catalog/**']
     paths: ['src/bank.txt', 'tools/previews.py', '.github/workflows/previews.yml']
 permissions:
   contents: write
 concurrency:
-  group: previews
+  group: previews-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   harvest:
@@ -20,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]   # separate machines, each well under Apple's per-address limit
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]   # separate machines, each well under Apple's per-address limit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,7 +31,7 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Look songs up
-        run: python3 tools/previews.py harvest ${{ matrix.part }} 8 part-${{ matrix.part }}.json ${{ github.event_name == 'push' && 'missing' || 'all' }}
+        run: python3 tools/previews.py harvest ${{ matrix.part }} 16 part-${{ matrix.part }}.json ${{ github.event_name == 'push' && 'missing' || 'all' }}
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.part }}
@@ -40,24 +43,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main                   # merge into the newest song list, not the one this run started from
+          ref: ${{ github.ref_name }}   # merge into the newest song list, not the one this run started from
       - uses: actions/download-artifact@v4
         with:
           pattern: part-*
           merge-multiple: true
       - name: Merge and save
+        env:
+          BRANCH: ${{ github.ref_name }}
+          PREVIEW_PARTS: '16'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # songs removed meanwhile drop out, songs added meanwhile get looked up by the run their push started;
-          # if main moves while saving, start over from it
+          # if the branch moves while saving, start over from it
           for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
+            git fetch -q origin "$BRANCH" && git reset -q --hard "origin/$BRANCH"
             python3 tools/previews.py merge previews.json part-*.json
-            git add previews.json previews-log.json
+            git add previews.json previews-audio.json previews-log.json
             if git diff --cached --quiet; then echo "no change"; exit 0; fi
             git commit -q -m "更新預存試聽連結（$(date -u +%F)）"
-            git push -q origin HEAD:main && exit 0
+            git push -q origin "HEAD:$BRANCH" && exit 0
             sleep 5
           done
           exit 1
