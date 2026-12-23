@@ -1,0 +1,24 @@
+name: tmp-ask
+on: {push: {branches: ['tmp/ask2'], paths: ['ask.json']}}
+permissions: {contents: write}
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: {matrix: {part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ask.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ans-${{ matrix.part }}', path: 'ans-${{ matrix.part }}.json'}
+  save:
+    needs: ask
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'ans-*', merge-multiple: true}
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add ans-*.json; git commit -qm answers; git push -q
