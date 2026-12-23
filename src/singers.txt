@@ -1113,10 +1113,7 @@ BY2|F
 馬良|m
 汪峰|m
 GALA|f
-成龍|m
-黃耀明|m
 零點樂隊|M
-南征北戰NZBZ|M
 TFBOYS|M
 阿肆|f
 陳芳語|f
@@ -1146,7 +1143,6 @@ Kim Bum Soo|m
 Sung Si Kyung|m
 Baek Z Young|f
 Kim Bo Kyung|f
-Huh Gak|m
 Kim Soo Hyun|m
 Hyolyn|f
 Every Single Day|M
@@ -1201,7 +1197,6 @@ SG Wannabe|M
 M.C THE MAX|M
 Lasse Lindh|m
 Urban Zakapa|x
-Jung Joon Il|m
 YESUNG|m
 Zia|f
 Brother Su|m
@@ -1348,7 +1343,6 @@ Dick Dale|m
 Chuck Berry|m
 Pixies|M
 Wet Wet Wet|M
-Des'ree|f
 The Cardigans|F
 KT Tunstall|f
 Lana Del Rey|f
@@ -1415,10 +1409,8 @@ Dean Martin|m
 Bing Crosby|m
 Paul McCartney|m
 Band Aid|x
-The Jackson 5|M
 Nat King Cole|m
 Chris Rea|m
-Burl Ives|m
 Andy Williams|m
 Eartha Kitt|f
 Jonas Brothers|M

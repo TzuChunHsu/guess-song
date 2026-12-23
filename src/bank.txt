@@ -9495,7 +9495,7 @@ Now You See Me|周杰倫|2016|ost,x|電影:出神入化2
 季節雨|楊耀東|1981|folk,x
 如果|邰肇玫、施碧梧|1977|folk,x
 婚禮的祝福|陳奕迅|1999|wed,x
-愛的主旋律|黃鴻升、卓文萱|2010|wed,x
+愛的主旋律|黃鴻升、卓文萱|2007|wed,x
 有點甜|汪蘇瀧、BY2|2012|wed,x
 往後餘生|馬良|2018|wed,x
 愛的箴言|鄧麗君|1984|wed,x
@@ -9504,20 +9504,16 @@ I Do|莫文蔚|2003|wed,x
 飛得更高|汪峰|2004|cheer,x
 怒放的生命|汪峰|2005|cheer,x
 追夢赤子心|GALA|2011|cheer,x
-真心英雄|周華健、李宗盛、成龍、黃耀明|1993|cheer,x
-相信自己|零點樂隊|2005|cheer,x
-我的天空|南征北戰NZBZ|2014|cheer,x
+相信自己|零點樂隊|2002|cheer,x
 大夢想家|TFBOYS|2015|cheer,x
 你要相信這不是最後一天|華晨宇|2020|cheer,x
-驕傲的少年|南征北戰NZBZ|2016|cheer,x
-熱愛105°C的你|阿肆|2021|party,x
-High High High|張惠妹|2003|party,x
-大丈夫|蔡依林|2012|party,x
+熱愛105°C的你|阿肆|2019|party,x
+High High High|張惠妹|1998|party,x
+大丈夫|蔡依林|2009|party,x
 玻璃心|黃明志、陳芳語|2021|party,x
 我的地盤|周杰倫|2004|party,x
 嘻唰唰|花兒樂隊|2005|party,x
 小雞小雞|王蓉|2014|party,x
-江南style|PSY|2012|party,x
 時間都去哪兒了|王錚亮|2014|grad,x
 我們都是好孩子|王箏|2006|grad,x
 老男孩|筷子兄弟|2010|grad,x
@@ -9526,13 +9522,12 @@ High High High|張惠妹|2003|party,x
 朋友別哭|呂方|1994|grad,x
 明天你好|牛奶咖啡|2011|grad,x
 嘴巴嘟嘟|劉子璇|2010|crush,x
-我喜歡|梁靜茹|2004|crush,x
-戀|梁靜茹|2010|crush,x
-喜歡你|陳潔儀|2003|crush,x
+我喜歡|梁靜茹|2002|crush,x
+喜歡你|陳潔儀|1996|crush,x
 只對你說|林俊傑|2006|crush,x
-Baby Baby|林俊傑|2011|crush,x
+Baby Baby|林俊傑|2007|crush,x
 趁早|張惠妹|1999|sad,x
-無條件為你|梁靜茹|2003|sad,x
+無條件為你|梁靜茹|2001|sad,x
 離開我|陶晶瑩|1999|sad,x
 原諒|張玉華|2000|sad,x
 我們的歌|王力宏|2007|sad,x
@@ -9761,7 +9756,7 @@ ImaTK|熱狗|2006|deep,x
 白色風車|周杰倫|2006|daily-2026-12-25
 四季列車|周杰倫|2012|deep,x
 比較大的大提琴|周杰倫|2012|deep,x
-我落淚情緒零碎|周杰倫|2010|deep,x
+我落淚情緒零碎/我落涙 . 情緒零碎|周杰倫|2010|deep,x
 好久不見|周杰倫|2010|daily-2026-12-25
 淘金小鎮|周杰倫|2026|deep,x
 心雨|周杰倫|2006|deep,x
@@ -10392,7 +10387,6 @@ Storm|吳青峰|2022|deep,x
 不無非|王菲|2026|deep,x
 親愛|王菲|2026|deep,x
 百年孤寂|王菲|1999|daily-2026-12-25
-你快樂|王菲|1997|daily-2026-12-25
 開到荼蘼|王菲|1999|daily-2026-12-25
 我也不想這樣|王菲|1997|deep,x
 矜持|王菲|1994|daily-2026-12-25
@@ -10776,7 +10770,6 @@ Hello|曹格|2019|deep,x
 女字旁|丁噹|2022|deep,x
 邊界1999|許美靜|1999|deep,x
 迫在眉梢|許美靜|2000|deep,x
-星閃閃|許美靜|1988|deep,x
 發呆|許美靜|1997|deep,x
 夢見|許美靜|1997|deep,x
 海市蜃樓|許美靜|1999|deep,x
@@ -10786,7 +10779,6 @@ Hello|曹格|2019|deep,x
 揮別|許美靜|1997|deep,x
 風的嘆息|許美靜|1999|deep,x
 今天的太陽|許美靜|2000|deep,x
-我到底要什麼|許美靜|1988|deep,x
 白日夢|許美靜|1997|deep,x
 帶我走|許美靜|1996|deep,x
 蓋被|許美靜|1999|deep,x
@@ -10914,7 +10906,6 @@ OOTD|蔡旻佑|2025|deep,x
 裝|蔡旻佑|2019|deep,x
 誰知道|蔡旻佑|2012|deep,x
 一樣的月光 I|蘇芮|1983|deep,x
-酒矸倘賣無|蘇芮|1983|deep,x
 沉默的母親|蘇芮|1985|deep,x
 不回首|蘇芮|1984|deep,x
 明天還是要繼續|蘇芮|1984|deep,x
@@ -11203,7 +11194,6 @@ Only Scott Knows|美秀集團|2017|deep,x
 花光月影|美秀集團|2021|deep,x
 紙花|美秀集團|2025|deep,x
 大火車|美秀集團|2026|deep,x
-掏空 - 電影|美秀集團|2024|deep,x
 戰鬥菸|美秀集團|2021|deep,x
 不能重生的冒險|美秀集團|2021|deep,x
 書籤|美秀集團|2026|deep,x
@@ -11413,7 +11403,6 @@ You Are My Spring|Sung Si Kyung|2011|ost,x|韓劇:秘密花園
 Don't Forget|Baek Z Young|2009|ost,x|韓劇:IRIS
 Stand by Me|SHINee|2009|ost|韓劇:花樣男子
 Suddenly|Kim Bo Kyung|2011|ost,x|韓劇:城市獵人
-Don't Forget Me|Huh Gak|2011|ost,x|韓劇:最佳愛情
 After a Long Time|Baek Z Young|2012|ost,x|韓劇:屋塔房王世子
 The One and Only You|Kim Soo Hyun|2012|ost,x|韓劇:擁抱太陽的月亮
 Touch Love|Yoon Mi-rae|2013|ost|韓劇:主君的太陽
@@ -11423,9 +11412,7 @@ Echo|Every Single Day|2013|ost,x|韓劇:聽見你的聲音
 Pinocchio|Roy Kim|2014|ost,x|韓劇:皮諾丘
 It's You|Henry|2017|ost,x|韓劇:當你沉睡時
 I Love You Boy|SUZY|2017|ost,x|韓劇:當你沉睡時
-Please Say Something, Even Though It Is a Lie|Park Boram|2016|ost,x|韓劇:W－兩個世界
 If It Is You|Jung Seung Hwan|2016|ost|韓劇:又，吳海英
-Like a Dream|Ben|2016|ost,x|韓劇:又，吳海英
 Maybe I|Roy Kim|2016|ost,x|韓劇:又，吳海英
 The Road|Kim Yuna|2016|ost,x|韓劇:信號
 All For You|Seo In Guk、Jung Eun Ji|2012|ost|韓劇:請回答1997
@@ -11501,7 +11488,6 @@ My Eyes|10CM|2016|ost|韓劇:孤單又燦爛的神－鬼怪
 Who Are You|Sam Kim|2016|ost|韓劇:孤單又燦爛的神－鬼怪
 Wish|Urban Zakapa|2017|ost|韓劇:孤單又燦爛的神－鬼怪
 Heaven|Roy Kim|2017|ost,x|韓劇:孤單又燦爛的神－鬼怪
-First Snow|Jung Joon Il|2016|ost,x|韓劇:孤單又燦爛的神－鬼怪
 My Memory|Ryu|2002|ost,x|韓劇:冬季戀歌
 It Has To Be You|YESUNG|2010|ost|韓劇:灰姑娘的姐姐
 Sometimes|Zia|2015|ost,x|韓劇:她很漂亮
@@ -11733,7 +11719,6 @@ Misirlou|Dick Dale|1962|ost,x|電影:黑色追緝令
 You Never Can Tell|Chuck Berry|1964|ost,x|電影:黑色追緝令
 Where Is My Mind?|Pixies|1988|ost|電影:鬥陣俱樂部
 Love Is All Around|Wet Wet Wet|1994|ost,x|電影:你是我今生的新娘
-Kissing You|Des'ree|1996|ost,x|電影:羅密歐與茱麗葉
 Lovefool|The Cardigans|1996|ost|電影:羅密歐與茱麗葉
 Only Hope|Mandy Moore|2002|ost,x|電影:留住一片情
 Suddenly I See|KT Tunstall|2004|ost|電影:穿著Prada的惡魔
@@ -11819,11 +11804,9 @@ Do They Know It's Christmas?|Band Aid|1984|xmas
 Happy Xmas (War Is Over)|John Lennon|1971|xmas
 Underneath the Tree|Kelly Clarkson|2013|xmas
 Snowman|Sia|2017|xmas
-Santa Claus Is Coming to Town|The Jackson 5|1970|xmas
 The Christmas Song|Nat King Cole|1961|xmas
 Merry Christmas|Ed Sheeran、Elton John|2021|xmas
 Driving Home for Christmas|Chris Rea|1986|xmas
-Holly Jolly Christmas|Burl Ives|1964|xmas
 Christmas (Baby Please Come Home)|Mariah Carey|1994|xmas
 It's the Most Wonderful Time of the Year|Andy Williams|1963|xmas
 Santa Baby|Eartha Kitt|1953|xmas

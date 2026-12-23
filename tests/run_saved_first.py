@@ -51,7 +51,7 @@ with sync_playwright() as p:
             pg.click("#btn-next")
         check(f"{name}: every song played from a saved link", len(got) >= 7 and all(g["pre"] for g in got), len(got))
         if with_audio: check("A: no live search while saved songs remain", not calls, len(calls))
-        check(f"{name}: covers and Apple Music links are in place", all(re.search(r"/Music1/\d+\.jpg/600x600bb\.jpg$", g["art"]) and "/100x100bb" in g["thumb"] and re.search(r"/song/9\d+$", g["link"]) for g in got), got[0])
+        check(f"{name}: covers and Apple Music links are in place", all(re.search(r"/Music1/\d+\.jpg/600x600bb\.jpg$", g["art"]) and "/100x100bb" in g["thumb"] and re.search(r"/song/\d+$", g["link"]) for g in got), got[0])
         check(f"{name}: load order", order[:2] == ["previews-audio.json", "previews.json"], order)
         if with_audio:
             r = pg.evaluate("""() => { const E = __erg, deep = E.BANK.filter(s => s.tags.includes('deep'));

@@ -74,9 +74,9 @@ with sync_playwright() as p:
       let ok = 0, all = 0; for (let i = 0; i < 40; i++){ const s = p[i * 3 % p.length]; const o = __erg.buildOptions(s, 6, 'normal', Math.random, null, p); all++; if (o.filter(x => x.id !== s.id).every(x => x.work.kind === s.work.kind)) ok++; } return [ok, all, p.length, p.every(x => x.work)]; }""")
     check("D: wrong choices are works of the same kind (偶像劇 with 偶像劇)", same[0] >= same[1] * 0.8 and same[2] >= 150 and same[3], same)
 
-    fb = pg.evaluate("""() => { const p = __erg.poolSel({ by: 'singer', singers: ['周杰倫'], ask: 'work' }, 1950, 2030);
+    fb = pg.evaluate("""() => { const p = __erg.poolSel({ by: 'singer', singers: ['林宥嘉'], ask: 'work' }, 1950, 2030);
       const o = __erg.buildOptions(p[0], 9, 'normal', Math.random, null, p); return [p.length, o.length, o.every(x => x.work && (x.asWork || x.score)), new Set(o.map(x => x.title)).size]; }""")
-    check("D: a small 猜劇名 pool (周杰倫) still gets 9 different works as choices, no song names", fb[0] < 12 and fb[1] == 9 and fb[2] and fb[3] == 9, fb)
+    check("D: a small 猜劇名 pool (林宥嘉) still gets 9 different works as choices, no song names", fb[0] < 12 and fb[1] == 9 and fb[2] and fb[3] == 9, fb)
     # every 猜劇名 song, 4 / 6 / 9 choices: the right count, all different works, the answer among them
     bad = pg.evaluate("""() => { const bad = [];
       for (const sel of [{ by: 'lang', cats: ['zh', 'tw'] }, { by: 'lang', cats: ['jp'] }, { by: 'lang', cats: ['kr'] }, { by: 'theme', themes: ['kr-ost'] }, { by: 'theme', themes: ['zh-cdrama'] }, { by: 'singer', singers: ['周杰倫'] }]){
