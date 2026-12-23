@@ -206,7 +206,8 @@ with sync_playwright() as p:
     pg.click('#chips-cat button[data-singer="周杰倫"]'); pg.click('#chips-cat button[data-singer="五月天"]')
 
     # ================= PLAYING A SINGER =================
-    jay = {x["title"] for x in bank if "周杰倫" in x["artist"]}
+    # every singer on the line counts, not just the first: 〈畫沙〉 is 袁詠琳、周杰倫
+    jay = {f[0].split("/")[0] for f in (l.split("|") for l in open(sys.argv[2], encoding="utf-8") if not l.startswith("#")) if len(f) > 2 and "周杰倫" in f[1].split("、")}
     pg.click("#btn-start"); pg.wait_for_selector("#game.active")
     bad = []
     for r in range(3):
