@@ -1979,9 +1979,8 @@ const isMain = s => !s.kids && !s.extra;
 const isLanguageHit = s => isMain(s) && !hasTag(s, 'lang-x');
 const LANGUAGE_HITS = BANK.filter(isLanguageHit);
 const optionFallback = game => game.sel.by === 'lang' && !game.sel.ask && !game.daily ? LANGUAGE_HITS : BANK;
-const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['title', '歌名線索'], ['score', '其他']];
+const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '其他']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
-const inTitle = (s, re) => ZHY.includes(s.cat) && !s.kids && !s.score && re.test(s.track);      // 歌名線索: the song's own name has the word
 // 武俠・仙俠: known by the work, whatever kind of show it was
 const WUXIA = /^(射鵰英雄傳|神鵰俠侶|天龍八部|笑傲江湖|倚天屠龍記|小李飛刀|楚留香|天蠶變|雪山飛狐|大俠霍元甲|霍元甲|黃飛鴻|臥虎藏龍|仙劍奇俠傳|古劍奇譚|花千骨|三生三世|香蜜沉沉|陳情令|蒼蘭訣|長相思|蓮花樓|扶搖)/;
 const THEMES = [
@@ -2019,13 +2018,6 @@ const THEMES = [
   ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !hasTag(s, 'anime') && s.cat === 'en'],
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
-
-  ['t-rain', '歌名有風、雨、雪', '〈雨愛〉〈龍捲風〉〈認真的雪〉', 'title', s => inTitle(s, /[風雨雪]/)],
-  ['t-sky', '歌名有日、月、星空', '〈星晴〉〈夜空中最亮的星〉〈城裡的月光〉', 'title', s => inTitle(s, /月亮|月光|月琴|月牙|月圓|明月|滿月|日出|太陽|陽光|天空|夜空|星(?!期|術|座)/)],
-  ['t-num', '歌名有數字', '〈十年〉〈99次我愛他〉〈愛情36計〉', 'title', s => inTitle(s, /[二三四五六七八九十百千萬兩0-9]/)],
-  ['t-color', '歌名有顏色', '〈紅豆〉〈綠光〉〈青花瓷〉', 'title', s => inTitle(s, /[紅藍綠紫灰橙]|青花|彩虹|黃(?!昏)|黑(?!白講)|白(?=色|月|鴿|馬|玫)/)],
-  ['t-flower', '歌名有花', '〈菊花台〉〈女人花〉〈那些花兒〉', 'title', s => inTitle(s, /花(?!錢)|玫瑰|薔薇|桂花|曇花/)],
-  ['t-night', '歌名有夜晚', '〈夜曲〉〈三天三夜〉〈星期五晚上〉', 'title', s => inTitle(s, /[夜晚]/)],
 
   ['xmas', '聖誕歌', '〈Last Christmas〉〈聖誕結〉〈Santa Tell Me〉', 'score', s => hasTag(s, 'xmas')],
   ['ktv100', 'KTV 百大金曲', '華語、台語、粵語的 100 首傳唱金曲', 'score', s => hasTag(s, 'ktv100')],
