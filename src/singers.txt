@@ -1091,3 +1091,346 @@ One Direction|M
 詹雅雯|f
 RubberBand|M
 倉木麻衣|f
+# 2026-12-23 新增
+張靚穎|f
+劉濤|f
+楊洋|m
+鍾漢良|m
+王俊琪|m
+董貞|f
+王笑文|m
+李心艾|f
+譚維維|f
+胡彥斌|m
+雷光夏|f
+黃大城|m
+王海玲|f
+蔡藍欽|m
+楊耀東|m
+邰肇玫|f
+施碧梧|m
+BY2|F
+馬良|m
+汪峰|m
+GALA|f
+成龍|m
+黃耀明|m
+零點樂隊|M
+南征北戰NZBZ|M
+TFBOYS|M
+阿肆|f
+陳芳語|f
+花兒樂隊|M
+王蓉|f
+王錚亮|m
+王箏|f
+呂方|m
+牛奶咖啡|F
+劉子璇|f
+陳潔儀|f
+張玉華|f
+林生祥|m
+林保怡|m
+陳豪|m
+黃德斌|m
+Loco|m
+Baekhyun|m
+Xiumin|m
+Monday Kiz|M
+Baek Yerin|f
+10CM|m
+Kihyun|m
+SEOLA|f
+Ben|f
+Kim Bum Soo|m
+Sung Si Kyung|m
+Baek Z Young|f
+Kim Bo Kyung|f
+Huh Gak|m
+Kim Soo Hyun|m
+Hyolyn|f
+Every Single Day|M
+Roy Kim|m
+SUZY|f
+Jung Seung Hwan|m
+Kim Yuna|f
+Seo In Guk|m
+Jung Eun Ji|f
+Kim Feel|m
+Kim Chang Wan|m
+Noel|M
+JOY|f
+Kwon Jin Ah|f
+Mido and Falasol|x
+KYUHYUN|m
+Lee Mujin|m
+Ha Hyun Woo|m
+Lee Chan Sol|m
+Janet Suhh|f
+Sam Kim|m
+Park Won|m
+YONGZOO|m
+Zion.T|m
+Hwa Sa|f
+Kim Jong Wan|m
+WENDY|f
+CHA EUN-WOO|m
+Solar|f
+John Park|m
+Car, the garden|m
+Choi Yu Ree|f
+Kim Kyung Hee|f
+DOKYEOM|m
+BIBI|f
+JIHYO|f
+Wonstein|m
+SUNWOOJUNGA|f
+Kelley McRae|f
+N.Flying|M
+JONG HO|m
+BSS|M
+d.ear|m
+Kwak Jin Eon|m
+JeHwi|m
+Vincent Blue|m
+Rachael Yamagata|f
+SURAN|f
+Richard Yongjae O'Neill|m
+XIA|m
+SG Wannabe|M
+M.C THE MAX|M
+Lasse Lindh|m
+Urban Zakapa|x
+Jung Joon Il|m
+YESUNG|m
+Zia|f
+Brother Su|m
+Tiger JK|m
+Yuk Jidam|f
+Girls' Generation-TTS|F
+D-51|M
+Aqua Timez|M
+SUEMITSU & THE SUEMITH|m
+サンボマスター|M
+伊藤由奈|f
+Uru|f
+SUPER BEAVER|M
+椎名豪|m
+中川奈美|f
+MY FIRST STORY|M
+HYDE|m
+YOSHIKI|m
+ヒグチアイ|f
+ALI|M
+崎山蒼志|m
+Who-ya Extended|M
+羊文学|F
+女王蜂|M
+GEMN|M
+yama|f
+大槻真希|f
+BOYSTYLE|F
+little by little|M
+Akeboshi|m
+nobodyknows+|M
+NICO Touches the Walls|M
+UVERworld|M
+Rie fu|f
+シド|M
+福原美穂|f
+CHEMISTRY|M
+北出菜奈|f
+CHiCO with HoneyWorks|F
+Tommy heavenly6|f
+BURNOUT SYNDROMES|M
+スキマスイッチ|M
+大黒摩季|f
+The Birthday|M
+GARNET CROW|F
+aiko|f
+hitomi|f
+dream|F
+Do As Infinity|F
+藍井エイル|f
+Kalafina|F
+Lia|f
+多田葵|f
+Galileo Galilei|M
+wacci|M
+7!!|F
+コアラモード.|F
+JAM Project|M
+鈴木雅之|m
+伊原六花|f
+幾田りら|f
+アイナ・ジ・エンド|f
+ずっと真夜中でいいのに。|F
+YUNGBLUD|m
+SawanoHiroyuki[nZk]|m
+Felix|m
+sumika|M
+T.M.Revolution|m
+See-Saw|F
+MYTH & ROID|F
+茅原実里|f
+millennium parade|x
+Belle|f
+アン・サリー|f
+菅田将暉|m
+the peggies|F
+スピラ・スピカ|F
+あかせあかり|f
+ANNA TSUCHIYA inspi' NANA|f
+OLIVIA|f
+SEATBELTS|x
+m.o.v.e|x
+キング・クリームソーダ|m
+加藤登紀子|f
+上々颱風|x
+セシル・コルベル|f
+GLAY|M
+植松伸夫|m
+2 Chainz|m
+Teriyaki Boyz|M
+Chad Kroeger|m
+Josey Scott|m
+Dashboard Confessional|M
+Blackway|m
+Black Caviar|M
+Metro Boomin|m
+Blue Swede|M
+Redbone|M
+Electric Light Orchestra|M
+Chris Cornell|m
+Tina Turner|f
+Carly Simon|f
+Shirley Bassey|f
+Duran Duran|M
+Garbage|F
+Roy Orbison|m
+Ronan Keating|m
+Elvis Costello|m
+Billy Mack|m
+Hugh Grant|m
+Haley Bennett|f
+Keira Knightley|f
+Glen Hansard|m
+Marketa Irglova|f
+La La Land Cast|x
+Ziv Zaifman|m
+Hugh Jackman|m
+Michelle Williams|f
+Loren Allred|f
+Troy|m
+Gabriella|f
+High School Musical Cast|x
+Anna Kendrick|f
+Gerard Butler|m
+Emmy Rossum|f
+Anne Hathaway|f
+Samantha Barks|f
+Lil' Kim|f
+Mya|f
+Nicole Kidman|f
+Ewan McGregor|m
+Judy Garland|f
+Gene Kelly|m
+John Travolta|m
+Olivia Newton-John|f
+B.J. Thomas|m
+Simple Minds|M
+Huey Lewis & The News|M
+Sarah McLachlan|f
+Clive Griffin|m
+Faith Hill|f
+Nancy Sinatra|f
+Dick Dale|m
+Chuck Berry|m
+Pixies|M
+Wet Wet Wet|M
+Des'ree|f
+The Cardigans|F
+KT Tunstall|f
+Lana Del Rey|f
+The Civil Wars|x
+James Newton Howard|m
+Jennifer Lawrence|f
+Liam Payne|m
+Rita Ora|f
+Muse|M
+Iron & Wine|M
+Charli xcx|f
+Cynthia Erivo|f
+Karen O|f
+Josh Groban|m
+Glenn Frey|m
+Peter Cetera|m
+Jamie O'Neal|f
+Geri Halliwell|f
+Destiny's Child|F
+Metallica|M
+Dan Stevens|m
+Hoku|f
+Smash Mouth|M
+Julie Fowlis|f
+Tori Kelly|f
+Liz Callaway|f
+All-4-One|M
+Ilene Woods|f
+Mary Costa|f
+Bill Shirley|m
+Susan Egan|f
+Lillias White|f
+Josh Gad|m
+Stephanie Beatriz|f
+Diane Guerrero|f
+Rumi|f
+Jinu|m
+Jeremy Irons|m
+The Citizens of Halloween|x
+The Rembrandts|M
+Kate Bush|f
+The Clash|M
+The Cramps|M
+Phantom Planet|M
+Barenaked Ladies|M
+Snow Patrol|M
+Cecilia Krull|f
+Badfinger|M
+Glee Cast|x
+Nick Cave & The Bad Seeds|M
+Alabama 3|M
+Massive Attack|x
+Remy Zero|M
+Labrinth|m
+Linda Ronstadt|f
+Jimi Jamison|m
+Pomme|f
+Ashnikko|f
+Woodkid|m
+Bobby Helms|m
+Brenda Lee|f
+José Feliciano|m
+Dean Martin|m
+Bing Crosby|m
+Paul McCartney|m
+Band Aid|x
+The Jackson 5|M
+Nat King Cole|m
+Chris Rea|m
+Burl Ives|m
+Andy Williams|m
+Eartha Kitt|f
+Jonas Brothers|M
+Etta James|f
+James Arthur|m
+Stephen Sanchez|m
+Shania Twain|f
+George Benson|m
+Dan + Shay|M
+Gloria Gaynor|f
+Andra Day|f
+Panic! At The Disco|M
+American Authors|M
+Hozier|m
+Roxette|F

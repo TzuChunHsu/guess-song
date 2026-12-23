@@ -2012,6 +2012,7 @@ const THEMES = [
   ['kr-ost', '韓劇 OST', '太陽的後裔、鬼怪、梨泰院Class', 'kr', s => hasTag(s, 'ost') && s.cat === 'kr'],
   ['disney', '迪士尼・動畫電影', '冰雪奇緣、獅子王、阿拉丁', 'en', s => hasTag(s, 'anime') && s.cat === 'en'],
   ['en-movie', '好萊塢電影金曲', '鐵達尼號、終極保鑣、捍衛戰士', 'en', s => s.cat === 'en' && !s.score && fromKind(s, '電影')],
+  ['en-tv', '歐美影集主題曲', '六人行、怪奇物語、實習醫生', 'en', s => s.cat === 'en' && fromKind(s, '影集')],
   ['en-rap', '西洋饒舌', 'Eminem、Drake、Kendrick Lamar', 'en', s => hasTag(s, 'rap') && s.cat === 'en'],
   ['en-rock', '西洋搖滾', 'Queen、Bon Jovi、Coldplay', 'en', s => hasTag(s, 'rock') && s.cat === 'en'],
   ['en-edm', '西洋電子樂', 'Avicii、Alan Walker、The Chainsmokers、Daft Punk', 'en', s => hasTag(s, 'edm') && s.cat === 'en'],
