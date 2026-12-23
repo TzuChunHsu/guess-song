@@ -1979,12 +1979,16 @@ const isMain = s => !s.kids && !s.extra;
 const isLanguageHit = s => isMain(s) && !hasTag(s, 'lang-x');
 const LANGUAGE_HITS = BANK.filter(isLanguageHit);
 const optionFallback = game => game.sel.by === 'lang' && !game.sel.ask && !game.daily ? LANGUAGE_HITS : BANK;
-const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '其他']];
+const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['title', '歌名線索'], ['score', '其他']];
 const ZH = ['zh', 'tw'], ZHY = ['zh', 'tw', 'yue'];
+const inTitle = (s, re) => ZHY.includes(s.cat) && !s.kids && !s.score && re.test(s.track);      // 歌名線索: the song's own name has the word
+// 武俠・仙俠: known by the work, whatever kind of show it was
+const WUXIA = /^(射鵰英雄傳|神鵰俠侶|天龍八部|笑傲江湖|倚天屠龍記|小李飛刀|楚留香|天蠶變|雪山飛狐|大俠霍元甲|霍元甲|黃飛鴻|臥虎藏龍|仙劍奇俠傳|古劍奇譚|花千骨|三生三世|香蜜沉沉|陳情令|蒼蘭訣|長相思|蓮花樓|扶搖)/;
 const THEMES = [
   ['zh-idol', '台灣偶像劇・台劇', '流星花園、命中注定我愛你、想見你', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '偶像劇', '台劇')],
   ['zh-film', '華語電影金曲', '〈小幸運〉〈那些年〉〈國境之南〉', 'zhtv', s => ZH.includes(s.cat) && !s.score && fromKind(s, '電影', '動畫電影')],
   ['zh-cdrama', '古裝劇・陸劇', '還珠格格、仙劍奇俠傳、三生三世', 'zhtv', s => ZH.includes(s.cat) && fromKind(s, '古裝劇', '陸劇')],
+  ['zh-wuxia', '武俠・仙俠', '射鵰英雄傳、笑傲江湖、仙劍奇俠傳', 'zhtv', s => ZHY.includes(s.cat) && !s.score && !!s.work && WUXIA.test(s.work.name)],
   ['zh-rap', '中文饒舌', '玖壹壹、兄弟本色、頑童MJ116、熱狗', 'zh', s => hasTag(s, 'rap') && ZHY.includes(s.cat)],
   ['zh-band', '華語樂團', '五月天、蘇打綠、Beyond', 'zh', s => hasTag(s, 'rock') && ZHY.includes(s.cat)],
   ['zh-indie', '台灣獨立樂團', '告五人、草東沒有派對、落日飛車、美秀集團', 'zh', s => hasTag(s, 'indie') && ZH.includes(s.cat)],
@@ -2000,6 +2004,7 @@ const THEMES = [
   ['zh-party', '派對神曲', '〈三天三夜〉〈練舞功〉〈卡路里〉', 'zhmood', s => hasTag(s, 'party') && ZH.includes(s.cat)],
   ['yue-ost', '港劇・港片金曲', '〈上海灘〉〈倩女幽魂〉〈當年情〉', 'yue', s => hasTag(s, 'ost') && s.cat === 'yue'],
   ['jp-anime', '日本動畫', '宮崎駿、鬼滅之刃、航海王', 'jp', s => hasTag(s, 'anime') && s.cat === 'jp'],
+  ['jp-film', '日本動畫電影', '你的名字、神隱少女、鬼滅之刃無限列車篇', 'jp', s => s.cat === 'jp' && !s.score && fromKind(s, '動畫電影')],
   ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => hasTag(s, 'ost') && s.cat === 'jp'],
   ['jp-band', '日本樂團', 'Mr.Children、髭男dism、King Gnu', 'jp', s => hasTag(s, 'rock') && s.cat === 'jp'],
   ['kr-boy', 'K-pop 男團', 'EXO、SEVENTEEN、BTS、Stray Kids', 'kr', s => s.group && s.v === 'm' && s.cat === 'kr'],
@@ -2014,6 +2019,14 @@ const THEMES = [
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
 
+  ['t-rain', '歌名有風、雨、雪', '〈雨愛〉〈龍捲風〉〈認真的雪〉', 'title', s => inTitle(s, /[風雨雪]/)],
+  ['t-sky', '歌名有日、月、星空', '〈星晴〉〈夜空中最亮的星〉〈城裡的月光〉', 'title', s => inTitle(s, /月亮|月光|月琴|月牙|月圓|明月|滿月|日出|太陽|陽光|天空|夜空|星(?!期|術|座)/)],
+  ['t-num', '歌名有數字', '〈十年〉〈99次我愛他〉〈愛情36計〉', 'title', s => inTitle(s, /[二三四五六七八九十百千萬兩0-9]/)],
+  ['t-color', '歌名有顏色', '〈紅豆〉〈綠光〉〈青花瓷〉', 'title', s => inTitle(s, /[紅藍綠紫灰橙]|青花|彩虹|黃(?!昏)|黑(?!白講)|白(?=色|月|鴿|馬|玫)/)],
+  ['t-flower', '歌名有花', '〈菊花台〉〈女人花〉〈那些花兒〉', 'title', s => inTitle(s, /花(?!錢)|玫瑰|薔薇|桂花|曇花/)],
+  ['t-night', '歌名有夜晚', '〈夜曲〉〈三天三夜〉〈星期五晚上〉', 'title', s => inTitle(s, /[夜晚]/)],
+
+  ['xmas', '聖誕歌', '〈Last Christmas〉〈聖誕結〉〈Santa Tell Me〉', 'score', s => hasTag(s, 'xmas')],
   ['ktv100', 'KTV 百大金曲', '華語、台語、粵語的 100 首傳唱金曲', 'score', s => hasTag(s, 'ktv100')],
   ['tw-ktv', '台語 KTV 金曲', '江蕙、陳小雲、茄子蛋、許富凱', 'score', s => s.cat === 'tw' && hasTag(s, 'ktv')],
   ['game', '電玩・電競', '英雄聯盟、Final Fantasy、〈孤勇者〉', 'score', s => hasTag(s, 'game')],
