@@ -205,6 +205,7 @@ python3 make_assets.py ..        # 只有改圖示或預覽圖時需要
 pip install playwright && playwright install chromium
 python3 tests/run_v12.py index.html src/bank.txt            # 單人模式完整檢查
 python3 tests/run_battle.py index.html src/bank.txt         # 三人連線對戰（含斷線、中途加入、房主接手）
+python3 tests/run_battle_rounds.py index.html src/bank.txt  # 選幾首就玩滿幾首：歌池太小、很多手機回報播不出來、音樂暫時連不上；房主一直載不到歌就結束並說明原因
 python3 tests/run_battle_chorus.py index.html src/bank.txt  # 副歌模式對戰；加 --no-stream 測輪詢備援
 python3 tests/run_battle_swap.py index.html src/bank.txt    # 朋友載不出的歌先換掉；下一首晚到時上一首繼續播
 python3 tests/run_board.py index.html src/bank.txt          # 每日挑戰排行榜；一天只能挑戰一次（中途關掉也算、聽到第一首前離開不算）

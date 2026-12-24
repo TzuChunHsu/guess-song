@@ -257,6 +257,7 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .net .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
 .net.ok .dot{background:var(--green)}
 .net.bad{color:var(--red)}
+.res-early{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--red)}
 .net.bad .dot{background:var(--red)}
 .net.checking .dot{background:var(--gold);animation:blink .8s steps(2) infinite}
 .seg.seg2{grid-template-columns:1fr 1fr}
@@ -1139,6 +1140,7 @@ body.tv-host .support-mini{display:none}
     <div class="rank" id="res-rank"></div>
     <p class="rank-sub" id="res-rank-sub"></p>
     <div class="bigscore" id="res-score">0</div>
+    <p class="res-early" id="res-early" hidden></p>
     <div id="res-newrec"></div>
     <div class="grid-emoji" id="res-grid"></div>
     <div class="stats" id="res-stats"></div>
@@ -2652,7 +2654,7 @@ async function fillWorker(g){
     if (!g.bag.length && !refillBag(g)) break;
     let song = g.bag.shift();
     if (g.played.has(song.id) || g.failed.has(song.id)) continue;
-    if ((g.chorus && chorusSkip(song)) || isDead(song)){ failSong(g, song); continue; }   // failed: a refill never loops on them
+    if ((g.chorus && chorusSkip(song)) || isDead(song)){ if (!(g.chorus && chorusSkip(song))) benchSong(g, song); failSong(g, song); continue; }   // failed: a refill never loops on them
     // this song needs a live search (slow, limited to ~20 a minute, impossible on some networks): songs with a
     // saved link anywhere in the line-up go first, so a singer added a moment ago never means waiting song by song.
     // A shared game keeps its order unless the player is waiting or Apple has been failing here.
@@ -2729,11 +2731,16 @@ async function prepareSong(g, song){
     audioPool.release(audio);
     if (navigator.onLine !== false) markDead(song);      // offline for a moment is not the song's fault
     g.skipped++; failSong(g, song);
-    if (++g.audioFails >= 6){ g.netError = true; g.audioError = true; return 'stop'; }
+    if (g.mode === 'battle') (g.audioRun = g.audioRun || []).push(song);
+    if (++g.audioFails >= 6){
+      // six files in a row: the connection's fault, not the songs'. A battle goes on once it is back, so they count again
+      (g.audioRun || []).forEach(s => { g.failed.delete(s.id); delete deadSongs[recordingKey(s.key)]; if (!g.bag.includes(s)) g.bag.push(s); });
+      if (g.audioRun){ g.audioRun = []; store.set('deadSongs', deadSongs); }
+      g.netError = true; g.audioError = true; return 'stop'; }
     noteNet('找歌中…（略過一首無法播放的試聽）');
     return 'skip';
   }
-  g.audioFails = 0;
+  g.audioFails = 0; g.audioRun = [];
   g.played.add(song.id);
   g.queue.push({ song, info, audio, start, chorus, url: audio.src, srcUrl, verified: check === 'ok' });
   flushWaiters(g);
@@ -2790,6 +2797,7 @@ function failSong(g, song){
   if (alt) g.bag.unshift(alt);
 }
 function refillBag(g){
+  if (g.mode === 'battle') return refillBattle(g);
   if (g.mode !== 'survival' && g.mode !== 'stage') return false;
   const works = new Set(g.history.filter(h => h.song.asWork).map(h => workId(h.song)));      // 猜劇名: works already asked
   let left = g.poolArr.filter(s => !g.played.has(s.id) && !g.failed.has(s.id) && !works.has(workId(s)));
@@ -2799,6 +2807,37 @@ function refillBag(g){
     g.played = new Set();
   }
   g.bag = diverseOrder(left, cryptoRnd, null, new Set(g.history.slice(-30).map(h => h.song.id)));
+  return g.bag.length > 0;
+}
+/* A room plays as many songs as its host chose. When the songs run out, those swapped away because someone's
+   phone couldn't load them come back first (once, and they stay this time); after that songs already asked
+   repeat, those asked longest ago first (never one that is written ahead or was among the last few). */
+function benchSong(g, song){                                // out for now, not for good
+  if (g.mode === 'battle' && !(g.returned && g.returned.has(song.id))) (g.benched = g.benched || new Map()).set(song.id, song);
+}
+function refillBattle(g){
+  const id = s => s.asWork ? workId(s) : s.id, benched = g.benched || new Map();
+  const order = [...g.played], seen = new Map(order.map((x, i) => [x, i]));   // a Set keeps the order songs were taken in
+  const last = new Map();
+  g.poolArr.forEach(s => { if (seen.has(s.id)) last.set(id(s), Math.max(seen.get(s.id), last.get(id(s)) ?? -1)); });
+  const playable = g.poolArr.filter(s => !g.failed.has(s.id));
+  let left = playable.filter(s => !last.has(id(s)));
+  if (!left.length && benched.size){
+    left = [...benched.values()];
+    g.returned = g.returned || new Set();
+    left.forEach(s => { g.returned.add(s.id); g.failed.delete(s.id); g.played.delete(s.id); delete deadSongs[recordingKey(s.key)]; });
+    store.set('deadSongs', deadSongs);
+    benched.clear();
+  }
+  if (!left.length){
+    const kinds = [...new Set(playable.map(id))].sort((a, b) => last.get(a) - last.get(b));
+    const free = new Set(kinds.slice(0, Math.max(1, Math.ceil(kinds.length / 2))));
+    left = playable.filter(s => free.has(id(s)));
+    if (!left.length) return false;
+    left.forEach(s => g.played.delete(s.id));
+    g.poolArr.forEach(s => { if (free.has(id(s))) g.played.delete(s.id); });
+  }
+  g.bag = diverseOrder(left, cryptoRnd, null, new Set());
   return g.bag.length > 0;
 }
 function flushWaiters(g){ g.waiters = g.waiters.filter(fn => !fn()); }
@@ -3396,6 +3435,7 @@ function endGame(){
   $('#res-kicker').textContent = g.daily ? `每日挑戰 · ${g.dateKey}` : g.mode === 'stage' ? `闖關模式 · ${g.cleared ? '闖過 ' + g.cleared + ' 關' : '第 ' + (g.stage + 1) + ' 關止步'} · ${g.typing ? '打字 · ' : ''}${g.chorus ? '副歌 · ' : ''}${selLabel(g.sel)}` : `${MODES[g.mode].name} · ${g.chorus ? '副歌 · ' : ''}${g.cfg.name} · ${g.typing ? '打字輸入' : g.nopt + ' 選 1'} · ${g.tlimit ? g.tlimit + ' 秒' : '不限時'} · ${selLabel(g.sel)} · ${rangeLabel(g.y0, g.y1)}`;
   $('#res-rank').textContent = rank;
   $('#res-rank-sub').textContent = sub;
+  $('#res-early').hidden = true;
   $('#res-newrec').innerHTML = newRec ? '<span class="newrec">新紀錄！</span>' : '';
   const per = g.mode === 'stage' ? STAGE_Q : 10, rows = [];
   for (let i = 0; i < g.history.length; i += per) rows.push(g.history.slice(i, i + per).map(h => h.emoji).join(''));
@@ -3751,7 +3791,7 @@ document.addEventListener('keydown', e => {
 });
 
 /*__BATTLE__*/
-if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, roomWrite, fbTry, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, unpackLink, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, rankFor, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
+if (/[?&]debug\b/.test(location.search)) window.__erg = { BANK, roomWrite, fbTry, next: () => nextG, audioBusy: () => audioPool.els.filter(a => a._busy).length, cleanSel, jsonp, searchItunes, candScore, appleTerm, toS, setPreviews: j => { PRE = j; }, unpackLink, preInfo, diverseOrder, buildOptions, titleSim, THEMES, SINGERS, poolSel, dailyOrder, dailyPool, drawShareCard, rankFor, settings, typedMatch, titleHint, workText, selNow, asWork, workId, failSong, benchSong, refillBattle, todayKey, poolFor, recentArtistPenalty, setupQuery, parseSetup, curSetup, gameSetup, songCode, songByCode, shareUrl, shareText, siteUrl, LINK, endGame: () => endGame(), mp, srvNow, MP_PAUSE, MP_LISTEN, mpSeen, get G(){ return G; }, get R(){ return R; } };   // test hook
 initVolumeControls();
 renderHome();
 

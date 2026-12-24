@@ -329,6 +329,7 @@ const MP_LEAD = 3000;          // countdown before a song starts
 const MP_GRACE = 7000;         // extra time on top of the time limit for slow loaders
 const MP_HOLD = 5000;          // how long the answer and scores stay up before the next song
 const MP_AHEAD = 3;            // questions the host keeps written ahead of the current one (incl. it)
+const MP_NET_WAIT = 30000;     // everyone is waiting and the host can't load any song: keep trying this long, then the game ends and says why
 const MP_ROOM_LIMIT = 12;                          // Firebase rooms; a Cloudflare Worker sets cfRoomMax from its dashboard
 /* the room limit every screen shows: the Worker's own (set in its dashboard), or Firebase's fixed one */
 const mpRoomMax = () => cfEnabled ? cfRoomMax : MP_ROOM_LIMIT;
@@ -408,6 +409,7 @@ function mpWatching(){ return !!mp.code && !!mp.room && mpWatcher(mp.room, mp.pi
 function mpTvGuest(){ return !!mp.code && !!mp.room && mpTv(mp.room.cfg) && !mp.isHost; }
 function mpPlaying(room, list){ return list.filter(p => !mpWatcher(room, p.id)); }
 function mpCfgN(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return [4, 6, 9].includes(+c.n) ? +c.n : MP_DIFF[d].n; }
+const mpRounds = c => Math.max(1, Math.min(30, +(c || {}).r || 10));
 function mpCfgT(c){ const d = MP_DIFF[c.diff] ? c.diff : 'normal'; return MP_TIMES.includes(+c.t) ? +c.t : MP_DIFF[d].t; }
 function mpCfgCats(c){ const a = mpArr(c.cats).filter(k => CATS.some(x => x[0] === k)); return a.length ? a : ['zh']; }
 /* which songs the room plays: by language (rooms from older versions only have cats), theme or singer */
@@ -885,6 +887,7 @@ function mpRender(){
     return;
   }
   if (room.gk && mp.gameKey !== room.gk) mpStartLocal(room);
+  if (room.st === 'play' && G && G.mode === 'battle') G.rounds = mpRounds(room.cfg);   // the room's count, whatever this page saw when the game began
   if (room.st === 'play') mpRenderPlay(now);
   else if (room.st === 'end'){ mpShowFinal(); if ($('#lobby').classList.contains('active')) mpRenderLobby(now); }
   if (mp.isHost && room.st === 'play') mpHostDuties(now);
@@ -947,7 +950,7 @@ function mpNewG(c){
   const poolArr = poolSel(sel, y0, y1);
   return {
     mode: 'battle', diff, nopt: mpCfgN(c), y0, y1, cats, sel, poolArr, daily: false, typing: mpTyping(c), tv: mpTv(c), tlimit: mpCfgT(c), mpWrong: MP_DIFF[diff].wrong, mpTime: 0, chorus: c.clip === 'chorus', blobs: [], dateKey: todayKey(), cfg: DIFF[diff],
-    rounds: Math.max(1, Math.min(30, +c.r || 10)), roundNo: 0, score: 0, combo: 0, maxCombo: 0, lives: 0, level: 0, correct: 0,
+    rounds: mpRounds(c), roundNo: 0, score: 0, combo: 0, maxCombo: 0, lives: 0, level: 0, correct: 0,
     items: { cut: 0, free: 0, skip: 0 },
     history: [], played: new Set(), failed: new Set(), retry: new Map(), optSeen: { ids: new Set(), artists: new Map() }, bag: [], poolIds: new Set(poolArr.map(s => s.id)),
     queue: [], waiters: [], filling: 0, inflight: 0, netFails: 0, audioFails: 0, skipped: 0, netError: false, audioError: false, dead: false
@@ -979,7 +982,7 @@ function mpStartLocal(room){
   else G = mpNewG(c);
   const me = room.p && room.p[mp.pid];
   if (me){ G.score = +me.s || 0; G.correct = +me.c || 0; G.mpTime = +me.tt || 0; }       // back in after a reload
-  Object.assign(mp, { gameKey: room.gk, roundIdx: -1, aud: {}, local: {}, overAt: {}, preparing: false, noMore: false, producer: reuse, finalShown: false, boardHtml: '', cd: 0, netRetry: 0, waitSince: 0, swaps: {} });
+  Object.assign(mp, { gameKey: room.gk, roundIdx: -1, aud: {}, local: {}, overAt: {}, preparing: false, noMore: false, producer: reuse, finalShown: false, boardHtml: '', cd: 0, netRetry: 0, netSince: 0, waitSince: 0, swaps: {} });
   R = null;
   $('#game').classList.toggle('n9', G.nopt === 9 && !G.typing);
   $('#game').classList.toggle('typing', !!G.typing);
@@ -1310,6 +1313,11 @@ function mpHostDuties(now){
   if (!mp.preparing && !mp.noMore && [...Array(MP_AHEAD).keys()].some(d => i + d < G.rounds && !hasQ(i + d))) mpPrepare();
   if (mp.patching) return;
   if (mpSwapBad(room, i, now)) return;
+  if (hasQ(i) || !mp.netRetry) mp.netSince = 0;
+  else {                                                                // everyone waits for a song this device can't load
+    mp.netSince = mp.netSince || now;
+    if (now - mp.netSince >= MP_NET_WAIT){ mpPatchRoom({ st: 'end' }); return; }
+  }
   if (!hasQ(i)){
     if (mp.noMore && !mp.preparing) mpPatchRoom({ st: 'end' });          // ran out of songs that play
     return;
@@ -1330,6 +1338,12 @@ function mpQSong(q){
   if (!me) return BANK[+q.s] || null;
   return BANK.find(x => x.artist === me[2] && (x.title === me[1] || (x.id === +q.s && x.work && x.work.name === me[1]))) || null;
 }
+/* are there more songs left than the questions still to be written? */
+function mpSpare(room){
+  const kinds = new Set(G.poolArr.filter(s => !G.played.has(s.id) && !G.failed.has(s.id)).map(s => s.asWork ? workId(s) : s.id));
+  const written = Object.keys(room.q || {}).filter(n => room.q[n]).length;
+  return kinds.size + G.queue.length > G.rounds - written;
+}
 function mpSwapBad(room, i, now){
   const bad = room.bad || {};
   for (const key of Object.keys(bad)){
@@ -1339,9 +1353,12 @@ function mpSwapBad(room, i, now){
     const q = room.q['n' + k], who = Object.keys(bad[key] || {}).filter(id => String(bad[key][id]) === String(q.s));
     // a report about a song that was already swapped, or a device that can't play anything (3 swaps is enough): it sits out
     if (!who.length || !who.some(id => (mp.swaps[id] || 0) < 3)){ mpPatchRoom({ [`bad/${key}`]: null }); continue; }
-    who.forEach(id => { mp.swaps[id] = (mp.swaps[id] || 0) + 1; });
+    // a full room can report songs faster than a small choice has them: never swap away the ones this game still needs
+    // …nor a song that has already come back after being swapped
     const song = mpQSong(q);
-    if (song){ markDead(song); if (G) failSong(G, G.sel && G.sel.ask === 'work' && song.work ? asWork(song) : song); }   // 猜劇名: another song of the same work comes next
+    if (G && (!mpSpare(room) || (song && G.returned && G.returned.has(song.id)))){ mpPatchRoom({ [`bad/${key}`]: null }); continue; }
+    who.forEach(id => { mp.swaps[id] = (mp.swaps[id] || 0) + 1; });
+    if (song){ const s = G && G.sel && G.sel.ask === 'work' && song.work ? asWork(song) : song; markDead(song); if (G){ benchSong(G, s); failSong(G, s); } }   // 猜劇名: another song of the same work comes next
     if (mp.local[k]){ audioPool.release(mp.local[k].audio); delete mp.local[k]; }
     if (mp.aud[k]){ audioPool.release(mp.aud[k].audio); delete mp.aud[k]; }
     const upd = { [`q/n${k}`]: null, [`bad/${key}`]: null };
@@ -1366,7 +1383,8 @@ async function mpPrepare(){
       const it = await nextReady();
       if (g !== G || g.dead || code !== mp.code){ if (it) audioPool.release(it.audio); break; }
       if (!it){
-        if (g.netError && (mp.netRetry = (mp.netRetry || 0) + 1) <= 12){     // a shaky phone connection: keep trying
+        if (g.netError){                                                      // a shaky connection: keep trying (mpHostDuties gives up)
+          mp.netRetry = (mp.netRetry || 0) + 1;
           if (mp.netRetry === 1 || mp.netRetry % 4 === 0) toast('找歌的網路不太順，繼續試…');
           Object.assign(g, { netError: false, audioError: false, netFails: 0, audioFails: 0 });
           await sleep(2000); continue;
@@ -1454,6 +1472,10 @@ function mpShowFinal(){
   $('#res-rank').textContent = rank[0];
   $('#res-rank-sub').textContent = rank[1];
   $('#res-newrec').innerHTML = '';
+  // ended before the last song (only when the host's device had none to play): say so on every screen
+  const cur = +room.cur || 0, full = mpRounds(room.cfg), done = cur + (room.q && room.q['n' + cur] ? 1 : 0);
+  $('#res-early').hidden = done >= full;
+  $('#res-early').textContent = done >= full ? '' : `提早結束：玩了 ${done}／${full} 首。${mp.isHost ? '你的裝置' : '房主的裝置'}載不到歌，請${mp.isHost ? '' : '房主'}檢查網路後再開一局。`;
   $('#res-grid').textContent = watch ? '' : g.history.map(h => h.emoji).join('');
   $('#res-stats').innerHTML = (watch ? [[String(ps.length), '玩家'], [String(g.history.length || g.rounds), '首歌'], [top ? fmt(top.s) : '–', '冠軍分數']]
     : [[`${myRank}/${ps.length}`, '名次'], [`${g.correct}/${g.history.length || g.rounds}`, '答對'], [okTimes.length ? avgT.toFixed(1) + 's' : '–', '平均答對秒數']])
