@@ -237,7 +237,13 @@ details.more[open]>summary::after{transform:rotate(180deg)}
   body.tv-host #game .opt .t{font-size:max(15px,3.2vh)}
   body.tv-host #game .opt .k{display:none}
   body.tv-host #game .mpboard{grid-area:board;margin:0;align-self:start;max-height:84vh;overflow:auto}
-  body.tv-host #game .mpboard .pl{font-size:max(14px,2.8vh);padding-top:.9vh;padding-bottom:.9vh}
+  body.tv-host #game .mpboard{--h:8.6vh;gap:.8vh;row-gap:.8vh}
+  body.tv-host #game .mpboard .pl{font-size:max(13px,2.7vh)}
+  body.tv-host #game .mpboard[data-cols="2"],body.tv-host #game .mpboard[data-cols="3"]{--h:7.1vh;column-gap:.8vw}
+  body.tv-host #game .mpboard[data-cols="2"] .pl{font-size:max(13px,2.4vh);gap:.6vw;padding-left:.6vw;padding-right:.8vw}
+  body.tv-host #game .mpboard[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(var(--r3),var(--h))}
+  body.tv-host #game .mpboard[data-cols="3"] .pl{font-size:max(12px,2.1vh);gap:.4vw;padding-left:.4vw;padding-right:.5vw}
+  body.tv-host #game.mp-many.active{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:2.4vw}
   body.tv-host #game #btn-next{grid-area:next;margin-top:1.5vh}
   body.tv-host #game .typebox input{font-size:max(16px,3vh)}
   body.tv-host #lobby.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4vw;align-content:start}
@@ -322,7 +328,7 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .mp-hint{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
 .room-code{font-family:var(--serif);font-weight:900;font-size:clamp(58px,20vw,86px);letter-spacing:.16em;color:var(--gold);line-height:1.05;margin:10px 0 2px;padding-left:.16em;font-variant-numeric:tabular-nums}
 .players,.mpboard{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.pl{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.pl{display:flex;align-items:center;gap:10px;min-height:48px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
 .pl.me{border-color:rgba(242,193,78,.55);background:linear-gradient(100deg,rgba(242,193,78,.10),rgba(242,193,78,.02))}
 .pl.off{opacity:.45}
 .pl-rank{width:28px;flex:none;text-align:center;font-family:var(--serif);font-weight:900;font-size:16px;color:var(--muted)}
@@ -330,13 +336,26 @@ details.more[open]>summary::after{transform:rotate(180deg)}
 .pl-name small{color:var(--gold);font-weight:700;font-size:11.5px;margin-left:6px}
 .pl-round{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .pl-round.ok{color:var(--green)}.pl-round.no{color:var(--red)}
-.pl-who{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
-.pl-pick{font-size:.88em;line-height:1.35;color:var(--red);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
 .pl-total{font-family:var(--serif);font-weight:900;font-size:17px;min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
 .mpboard{margin:14px 0 0}
 .mpboard .mp-head{font-size:12px;letter-spacing:.16em;color:var(--dim);font-weight:700;text-align:center;padding:2px 0}
 .mpboard.final .pl-rank{font-size:20px}
-@media (max-width:359px){#mp-board .pl{gap:6px;padding-left:8px;padding-right:10px}#mp-board .pl-rank{width:20px}#mp-board .pl-round{font-size:12px}#mp-board .pl-total{min-width:44px;font-size:16px}}
+/* the scoreboard in a song: every row is two lines and one height, whatever the player did; what doesn't fit ends in … */
+#mp-board{--h:54px;grid-auto-rows:auto;gap:6px}
+#mp-board .pl{height:var(--h);box-sizing:border-box;padding-top:0;padding-bottom:0;font-size:15px}
+#mp-board .pl-rank{width:24px;font-size:1.05em}
+#mp-board .pl-who{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+#mp-board .pl-name{line-height:1.3}
+#mp-board .pl-how,#mp-board .pl-pts{font-size:.86em;line-height:1.3;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+#mp-board .pl-how{overflow:hidden;text-overflow:ellipsis}
+#mp-board .pl-sum{flex:none;min-width:3.6em;display:grid;gap:3px;justify-items:end}
+#mp-board .pl-total{min-width:0;font-size:1.12em;line-height:1.16}
+#mp-board .pl .ok{color:var(--green)}#mp-board .pl .no{color:var(--red)}
+@media (max-width:359px){#mp-board .pl{gap:7px;padding-left:8px;padding-right:10px}#mp-board .pl-rank{width:20px}}
+@media (min-width:640px){
+  #mp-board[data-cols="2"],#mp-board[data-cols="3"]{grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(var(--r2),var(--h));column-gap:12px}
+  #mp-board .mp-head{grid-row:1;grid-column:1/-1}
+}
 .daily-refresh{margin-top:12px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:14px;min-height:44px}
 .daily-refresh:disabled{opacity:.6}
 .daily-rank{display:grid;gap:14px;margin:16px 0;padding:clamp(16px,4vw,22px);border:1px solid var(--line2);border-radius:18px;background:var(--card)}
@@ -431,7 +450,7 @@ body.tv-host .support-mini{display:none}
 .eq i:nth-child(2){animation-delay:-.2s}.eq i:nth-child(3){animation-delay:-.5s}.eq i:nth-child(4){animation-delay:-.1s}.eq i:nth-child(5){animation-delay:-.35s}
 .eq:not(.on) i{animation:none}
 @keyframes eq{50%{height:100%}}
-.reveal{text-align:center;padding:8px 0 2px;min-height:58px;animation:fadein .35s ease}
+.reveal{text-align:center;padding:8px 0 10px;min-height:58px;animation:fadein .35s ease}
 .rv-verdict{font-size:13px;font-weight:700;letter-spacing:.12em}
 .rv-verdict.ok{color:var(--green)}.rv-verdict.no{color:var(--red)}
 .rv-title{font-family:var(--serif);font-weight:900;font-size:24px;margin:4px 0 2px}
@@ -703,7 +722,8 @@ body.tv-host .support-mini{display:none}
   body:not(.tv-host) #game .items{margin-top:14px}
   body:not(.tv-host) #game .item:not(:disabled):hover{border-color:var(--line2)}
   body:not(.tv-host) #game #btn-next{margin-top:14px}
-  body:not(.tv-host) #game #mp-board{margin-top:16px}
+  body:not(.tv-host) #game #mp-board{margin-top:16px;row-gap:0;column-gap:24px}
+  body:not(.tv-host) #game.mp-many .stage{align-self:start;position:sticky;top:24px}
   body:not(.tv-host) #game .kbd-hint{grid-area:kbd;margin-top:18px}
   body:not(.tv-host) #game .foot{grid-area:foot;margin-top:8px}
 
@@ -796,6 +816,8 @@ body.tv-host .support-mini{display:none}
 #home .volume-panel{top:auto;bottom:calc(100% + 5px)}
 #result .volume-slot{margin-bottom:5px}
 @media (max-width:380px){.hud:has(.volume){gap:7px}}
+.hud-mid{min-width:0}#hud-round,.hud-sub>*{white-space:nowrap}
+@media (max-width:359px){.hud .volume summary span:last-child{display:none}.hud .hud-sub{gap:6px}.hud .hud-sub>*{letter-spacing:0;font-size:12px}#hud-score{font-size:20px}}
 </style>
 </head>
 <body>

@@ -487,6 +487,7 @@ function mpBodyClass(room){
   document.body.classList.toggle('tv-host', tv && mp.isHost);
   document.body.classList.toggle('tv-guest', tv && !mp.isHost);
   document.body.classList.toggle('tv-watch', tv && mpWatcher(room, mp.pid));
+  if (!room) $('#game').classList.remove('mp-many');
   mpKeepAwake(tv && mp.isHost);
 }
 function mpT(room){ return mpCfgT((room && room.cfg) || {}); }
@@ -1290,14 +1291,25 @@ function mpRenderBoard(note){
   const fast = R.mpOver && ps.length > 1 ? mpFastest(room, i, R.song) : new Set();
   const html = `<li class="mp-head">${esc(head)}</li>` + ps.map(p => {
     const a = ans[p.id];
-    let res = R.mpOver ? '<span class="pl-round">沒作答</span>' : '<span class="pl-round">作答中…</span>';
-    if (a && !over) res = '<span class="pl-round ok">已作答</span>';
-    else if (a) res = +a.k === -2 ? '<span class="pl-round">播不出來</span>' : +a.k === R.song.id ? `<span class="pl-round ok">${fast.has(p.id) ? '🥇' : '✓'} ${(+a.t || 0).toFixed(1)}s · +${fmt((+a.p || 0) + (fast.has(p.id) ? MP_FAST : 0))}</span>` : +a.k === -1 ? '<span class="pl-round no">時間到</span>' : +a.p < 0 ? `<span class="pl-round no">${fmt(+a.p)}</span>` : '';
-    const wrong = a && over && ![-1, -2, R.song.id].includes(+a.k) ? `<span class="pl-pick">✗\u00a0${esc(mpWrongPick(a))}</span>` : '';   // under the name: a title needs the width
+    // every row has the same two lines: the name over how it went, the total over this song's points
+    let how = over ? '沒作答' : '作答中…', tone = '', pts = over ? 0 : null;
+    if (a && !over){ how = '已作答'; tone = ' ok'; }
+    else if (a && +a.k === -2) how = '播不出來';
+    else if (a && +a.k === R.song.id){ how = `${fast.has(p.id) ? '🥇' : '✓'} ${(+a.t || 0).toFixed(1)} 秒`; tone = ' ok'; pts = (+a.p || 0) + (fast.has(p.id) ? MP_FAST : 0); }
+    else if (a){ how = +a.k === -1 ? '時間到' : `✗ ${mpWrongPick(a)}`; tone = ' no'; pts = Math.min(0, +a.p || 0); }
     const rank = 1 + ps.filter(x => x.s > p.s).length;
-    return `<li class="pl${p.id === mp.pid ? ' me' : ''}${act.has(p.id) ? '' : ' off'}"><span class="pl-rank">${rank}</span><span class="pl-who"><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span>${wrong}</span>${res}<b class="pl-total">${fmt(p.s)}</b></li>`;
+    return `<li class="pl${p.id === mp.pid ? ' me' : ''}${act.has(p.id) ? '' : ' off'}"><span class="pl-rank">${rank}</span><span class="pl-who"><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span><span class="pl-how${tone}" title="${esc(how)}">${esc(how)}</span></span><span class="pl-sum"><b class="pl-total">${fmt(p.s)}</b>${pts === null ? '' : `<span class="pl-pts${pts > 0 ? ' ok' : pts < 0 ? ' no' : ''}">${pts < 0 ? '−' : '+'}${fmt(Math.abs(pts))}</span>`}</span></li>`;
   }).join('');
-  if (html !== mp.boardHtml){ mp.boardHtml = html; $('#mp-board').innerHTML = html; }
+  if (html !== mp.boardHtml){
+    mp.boardHtml = html;
+    const el = $('#mp-board');
+    el.innerHTML = html;
+    // wide screens put a big room in two columns (three on a TV past 20 players), ranked down each column
+    const cols = ps.length > 20 ? 3 : ps.length > 8 ? 2 : 1;
+    el.dataset.cols = cols;
+    el.style.setProperty('--r2', Math.ceil(ps.length / 2)); el.style.setProperty('--r3', Math.ceil(ps.length / 3));
+    $('#game').classList.toggle('mp-many', cols > 1);
+  }
   $('#mp-board').hidden = false;
   renderHud();
 }
