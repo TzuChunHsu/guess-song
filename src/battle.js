@@ -1264,6 +1264,14 @@ function mpOnRoundOver(){
   }
   mpRenderBoard();
 }
+/* what a player answered instead (shown once the song is over): the choice they picked, or the last title they typed */
+function mpWrongPick(a){
+  if (a.g) return `「${[...String(a.g)].slice(0, 20).join('')}」`;
+  if (+a.k === GIVE_UP.id) return '不知道';
+  const q = mp.room.q && mp.room.q['n' + R.mpIdx];
+  const hit = R.options.find(o => o.id === +a.k) || (o => o && { title: o[1] })(mpArr(q && q.op).map(o => mpArr(o)).find(o => +o[0] === +a.k));
+  return hit && hit.title ? String(hit.title) : '答錯';
+}
 function mpRenderBoard(note){
   const room = mp.room;
   if (!room || !R) return;
@@ -1284,9 +1292,10 @@ function mpRenderBoard(note){
     const a = ans[p.id];
     let res = R.mpOver ? '<span class="pl-round">沒作答</span>' : '<span class="pl-round">作答中…</span>';
     if (a && !over) res = '<span class="pl-round ok">已作答</span>';
-    else if (a) res = +a.k === -2 ? '<span class="pl-round">播不出來</span>' : +a.k === R.song.id ? `<span class="pl-round ok">${fast.has(p.id) ? '🥇' : '✓'} ${(+a.t || 0).toFixed(1)}s · +${fmt((+a.p || 0) + (fast.has(p.id) ? MP_FAST : 0))}</span>` : `<span class="pl-round no">${+a.k === -1 ? '時間到' : +a.p < 0 ? '✗ ' + fmt(+a.p) : a.g ? '✗ 「' + esc(String(a.g).slice(0, 12)) + '」' : '✗ 答錯'}</span>`;
+    else if (a) res = +a.k === -2 ? '<span class="pl-round">播不出來</span>' : +a.k === R.song.id ? `<span class="pl-round ok">${fast.has(p.id) ? '🥇' : '✓'} ${(+a.t || 0).toFixed(1)}s · +${fmt((+a.p || 0) + (fast.has(p.id) ? MP_FAST : 0))}</span>` : +a.k === -1 ? '<span class="pl-round no">時間到</span>' : +a.p < 0 ? `<span class="pl-round no">${fmt(+a.p)}</span>` : '';
+    const wrong = a && over && ![-1, -2, R.song.id].includes(+a.k) ? `<span class="pl-pick">✗\u00a0${esc(mpWrongPick(a))}</span>` : '';   // under the name: a title needs the width
     const rank = 1 + ps.filter(x => x.s > p.s).length;
-    return `<li class="pl${p.id === mp.pid ? ' me' : ''}${act.has(p.id) ? '' : ' off'}"><span class="pl-rank">${rank}</span><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span>${res}<b class="pl-total">${fmt(p.s)}</b></li>`;
+    return `<li class="pl${p.id === mp.pid ? ' me' : ''}${act.has(p.id) ? '' : ' off'}"><span class="pl-rank">${rank}</span><span class="pl-who"><span class="pl-name">${esc(p.n || '玩家')}${p.id === mp.pid ? '<small>你</small>' : ''}</span>${wrong}</span>${res}<b class="pl-total">${fmt(p.s)}</b></li>`;
   }).join('');
   if (html !== mp.boardHtml){ mp.boardHtml = html; $('#mp-board').innerHTML = html; }
   $('#mp-board').hidden = false;

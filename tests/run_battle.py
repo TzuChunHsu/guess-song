@@ -161,8 +161,11 @@ with sync_playwright() as p:
     s1 = {n: v["s"] for n, v in scores(A).items()}
     check("song 1: fastest right answer gets the +200 bonus", s1["阿明"] > s1["小美"] >= 500 and s1["阿明"] >= 900, s1)
     check("song 1: wrong answer scores 0", s1["阿明2"] == 0)
-    boardA = A.inner_text("#mp-board");
-    check("board marks the fastest with 🥇", "🥇" in boardA and "✗ 答錯" in boardA, boardA.replace("\n", " | ")[:160])
+    boardA = A.inner_text("#mp-board"); picked = C.inner_text("#options .opt.wrong .t").strip()
+    check("board marks the fastest with 🥇", "🥇" in boardA, boardA.replace("\n", " | ")[:160])
+    for who, pg in (("host", A), ("another player", B), ("the player", C)):
+        check(f"{who} sees which wrong song was picked", f"✗ {picked}" in pg.inner_text("#mp-board").replace("\u00a0", " "), picked)
+    if os.environ.get("SHOT"): A.locator("#mp-board").scroll_into_view_if_needed(); A.screenshot(path=os.environ["SHOT"])
     play_round([A, B, C], ["right", "wrong", "right"], 1)
     s2 = {n: v["s"] for n, v in scores(A).items()}
     gainA = s2["阿明"] - s1["阿明"]
