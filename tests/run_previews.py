@@ -108,6 +108,14 @@ with sync_playwright() as p:
         pg.reload(); pg.wait_for_selector("#home.active")
         check("D: " + name, pg.evaluate("__erg.settings.y0") == want, pg.evaluate("[__erg.settings.y0, __erg.settings.y1]"))
 
+    # A reported song belonged to a different singer with a similar name.
+    sc = pg.evaluate("""() => { const s = __erg.BANK.find(x => x.title === '倒帶' && x.artist === '蔡依林');
+      return { removed: !__erg.BANK.some(x => x.key === '失眠晚餐|蔡依林'),
+        scores: ['蔡依林', 'Jolin Tsai', '蔡依林不帥', '蔡依林不帅', 'Jolin Tsai Tribute', '蔡依林、陶喆', '陶喆 & Jolin Tsai'].map(a => __erg.candScore(s, s.title, a, '')) }; }""")
+    check("E: wrong artist credit is removed from the bank", sc["removed"], sc)
+    scores = sc["scores"]
+    check("E: full artist aliases and collaboration credits match, lookalikes do not", all(scores[i] > 0 for i in (0, 1, 5, 6)) and all(scores[i] < 0 for i in (2, 3, 4)), scores)
+
     # E: 鄧麗君〈償還〉 is a Mandarin song; Apple also sells her Japanese 〈つぐない〉 under the same title
     sc = pg.evaluate("""() => { const s = __erg.BANK.find(x => x.title === '償還' && x.artist === '鄧麗君');
       return [['償還', '君之日和 鄧麗君'], ['償還 (日文)', '君天籟之音101'], ['償還 (日語)', '天國的情人'], ['償還', '復黑: Teresa Teng Best 20 (日文專輯)'], ['償還', '君之千言萬語 - 日語3']]
