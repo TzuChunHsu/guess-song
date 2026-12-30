@@ -818,6 +818,61 @@ body.tv-host .support-mini{display:none}
 @media (max-width:380px){.hud:has(.volume){gap:7px}}
 .hud-mid{min-width:0}#hud-round,.hud-sub>*{white-space:nowrap}
 @media (max-width:359px){.hud .volume summary span:last-child{display:none}.hud .hud-sub{gap:6px}.hud .hud-sub>*{letter-spacing:0;font-size:12px}#hud-score{font-size:20px}}
+#reset-pick{margin-left:auto;color:var(--gold);font-size:14px;letter-spacing:0;padding:6px 10px;border:1px solid var(--line2);border-radius:8px}
+@media(min-width:960px){
+ #home.active{margin-top:0;column-gap:clamp(24px,3vw,48px);grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+ #home .hero{padding:0 0 12px;margin-bottom:16px;column-gap:16px}
+ #home .hero .title{font-size:40px}
+ #home .hero .hero-disc{width:48px;height:48px}
+ #home .sec.step,#home #opts-wrap>.sec.step:not(:first-child){margin:10px 0}
+ #home .sec.step i{font-size:22px}
+ #reset-pick{order:2}
+ .modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .modes .mode-group,.mode[data-mode="battle"]{grid-column:1/-1}
+ .modes .mode-group{margin:5px 0 0;padding:0 0 4px}
+ .modes .mode{padding:10px;gap:5px;flex-wrap:wrap;border:1px solid var(--hair);border-radius:9px}
+ .modes .mode[aria-checked="true"]{border-color:var(--red)}
+ .modes .mode-no{display:none}
+ .modes .mode-body b{font-size:16px}
+ .modes .mode-body small{font-size:12px;line-height:1.4}
+ .modes .mode-best:empty{display:none}
+ #home .tabs{margin-bottom:10px}
+ #home .tabs button{padding-bottom:8px}
+ #home .seg button{padding:9px 6px}
+ #home .pick-hint,#home .pick-sum{margin-top:6px}
+ #home details.more{margin-top:12px}
+ #home details.more>summary{padding:11px 2px}
+ #home .start-dock{margin-top:8px;padding:8px 0;background:var(--bg)}
+ #home .start-dock .start{padding:13px}
+ #home .sec:not(.step),#home .home-b .howto{margin:12px 0 6px}
+ #home .mp-box{padding:10px;gap:6px}
+ #home .mp-box input{padding:8px}
+ #home .mp-hint{font-size:12px;line-height:1.4}
+ .chips.cats.themes button[data-theme]{padding:8px 10px}
+ #chips-cat .singer-regions{flex-wrap:wrap;overflow:visible}
+ #chips-cat button[data-singer]{padding:7px 10px}
+
+ body:not(.tv-host) #lobby.active{padding-top:8px;column-gap:30px}
+ body:not(.tv-host) #lobby .room-code{font-size:72px}
+ body:not(.tv-host) #lb-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+ body:not(.tv-host) #lb-players .pl{padding:7px 3px;min-width:0}
+ body:not(.tv-host) #result .bigscore{font-size:82px}
+ body:not(.tv-host) #res-list .song{padding:6px 2px;gap:8px}
+ body:not(.tv-host) #res-list .song img,body:not(.tv-host) #res-list .noart{width:36px;height:36px}
+ #grp-free:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+ #grp-free>h2:first-child{grid-column:1;grid-row:1}
+ #grp-free>#seg-diff{grid-column:1;grid-row:2}
+ #grp-free>#grp-n{grid-column:2;grid-row:1/3;min-width:0}
+ #grp-free>h2:last-of-type,#grp-free>#seg-time{grid-column:1/-1}
+ #grp-free:has(#grp-n[hidden]){display:block}
+ #grp-free .seg button{padding:8px 2px}
+ #grp-free .seg small{font-size:11px}
+ #chips-cat .page-nav{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:var(--muted)}
+ #chips-cat .page-nav button{padding:6px 14px}
+ #chips-cat .page-nav button::before{content:none}
+ #chips-cat .page-nav button:disabled{opacity:.35}
+ #home .home-b{align-self:end}
+}
 </style>
 </head>
 <body>
@@ -884,8 +939,8 @@ body.tv-host .support-mini{display:none}
   <div id="battle-wrap" hidden>
     <h2 class="sec">對戰方式</h2>
     <div class="seg seg2" id="seg-mpm">
-      <button data-m="tv"><b><span class="emo">📺 </span>主持模式</b><small>手機投到電視放歌，大家用手機作答</small></button>
       <button data-m="online"><b><span class="emo">📱 </span>線上對戰</b><small>各自用手機聽歌、作答，不用同一個地方</small></button>
+      <button data-m="tv"><b><span class="emo">📺 </span>主持模式</b><small>手機投到電視放歌，大家用手機作答</small></button>
     </div>
     <button class="link tv-help-link" id="btn-tv-help" type="button">📺 怎麼投到電視？看主持模式說明</button>
     <div class="mp-box">
@@ -905,7 +960,7 @@ body.tv-host .support-mini{display:none}
 
   <div class="home-r">
   <div id="opts-home-slot"><div id="opts-wrap">
-    <h2 class="sec step"><i>2</i>出題範圍 · 可複選</h2>
+    <h2 class="sec step"><i>2</i>出題範圍 · 可複選<button type="button" id="reset-pick" class="link" hidden>重設</button></h2>
     <div class="tabs" id="tabs-by" role="tablist" aria-label="出題範圍">
       <button role="tab" data-by="lang">依語言</button>
       <button role="tab" data-by="theme">依主題</button>
@@ -1124,8 +1179,8 @@ body.tv-host .support-mini{display:none}
     <p class="mp-hint" style="margin:10px 2px 0">房主可以直接在下面調整，所有人會同步看到。</p>
     <h2 class="sec">對戰方式</h2>
     <div class="seg seg2" id="lb-mpm">
-      <button data-m="tv"><b><span class="emo">📺 </span>主持模式</b><small>這台投到電視放歌，大家用手機作答</small></button>
       <button data-m="online"><b><span class="emo">📱 </span>線上對戰</b><small>各自用手機聽歌、作答</small></button>
+      <button data-m="tv"><b><span class="emo">📺 </span>主持模式</b><small>這台投到電視放歌，大家用手機作答</small></button>
     </div>
     <label class="check" id="lb-hp-wrap"><input type="checkbox" id="lb-hp"><span><b>房主也一起作答計分</b><small id="lb-hp-note">在大螢幕上點選項，畫面不會標出你選哪個</small></span></label>
     <button class="link tv-help-link" id="lb-tv-help" type="button">📺 怎麼投到電視？看說明</button>
@@ -2007,7 +2062,7 @@ const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西
 const hasTag = (s, t) => s.tags.includes(t);
 const fromKind = (s, ...kinds) => !!s.work && kinds.includes(s.work.kind);
 const isMain = s => !s.kids && !s.extra;
-const isLanguageHit = s => isMain(s) && !hasTag(s, 'lang-x');
+const isLanguageHit = s => !s.kids && !s.score && (hasTag(s, 'hit') || (isMain(s) && !hasTag(s, 'lang-x')));
 const LANGUAGE_HITS = BANK.filter(isLanguageHit);
 const optionFallback = game => game.sel.by === 'lang' && !game.sel.ask && !game.daily ? LANGUAGE_HITS : BANK;
 const THEME_GROUPS = [['zh', '華語'], ['zhmood', '華語心情'], ['zhtv', '華語影視'], ['yue', '粵語'], ['jp', '日本'], ['kr', '韓國'], ['en', '西洋'], ['score', '其他']];
@@ -2032,27 +2087,27 @@ const THEMES = [
   ['zh-grad', '青春・畢業歌', '〈青春紀念冊〉〈乾杯〉〈朋友〉', 'zhmood', s => hasTag(s, 'grad') && ZH.includes(s.cat)],
   ['zh-crush', '暗戀・告白情歌', '〈小酒窩〉〈告白氣球〉〈暖暖〉', 'zhmood', s => hasTag(s, 'crush') && ZH.includes(s.cat)],
   ['zh-party', '派對神曲', '〈三天三夜〉〈練舞功〉〈卡路里〉', 'zhmood', s => hasTag(s, 'party') && ZH.includes(s.cat)],
-  ['yue-ost', '港劇・港片金曲', '〈上海灘〉〈倩女幽魂〉〈當年情〉', 'yue', s => hasTag(s, 'ost') && s.cat === 'yue'],
-  ['jp-anime', '日本動畫', '宮崎駿、鬼滅之刃、航海王', 'jp', s => hasTag(s, 'anime') && s.cat === 'jp'],
+  ['yue-ost', '港劇・港片金曲', '〈上海灘〉〈倩女幽魂〉〈當年情〉', 'yue', s => fromKind(s, '港劇', '電影') && !s.score && s.cat === 'yue'],
+  ['jp-anime', '日本動畫', '宮崎駿、鬼滅之刃、航海王', 'jp', s => fromKind(s, '動畫', '動畫電影') && !s.score && s.cat === 'jp'],
   ['jp-film', '日本動畫電影', '你的名字、神隱少女、鬼滅之刃無限列車篇', 'jp', s => s.cat === 'jp' && !s.score && fromKind(s, '動畫電影')],
-  ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => hasTag(s, 'ost') && s.cat === 'jp'],
+  ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => fromKind(s, '日劇', '電影') && !s.score && s.cat === 'jp'],
   ['jp-band', '日本樂團', 'Mr.Children、髭男dism、King Gnu', 'jp', s => hasTag(s, 'rock') && s.cat === 'jp'],
   ['kr-boy', 'K-pop 男團', 'EXO、SEVENTEEN、BTS、Stray Kids', 'kr', s => s.group && s.v === 'm' && s.cat === 'kr'],
   ['kr-girl', 'K-pop 女團', 'aespa、BLACKPINK、TWICE、IVE', 'kr', s => s.group && s.v === 'f' && s.cat === 'kr'],
-  ['kr-ost', '韓劇 OST', '太陽的後裔、鬼怪、梨泰院Class', 'kr', s => hasTag(s, 'ost') && s.cat === 'kr'],
-  ['disney', '迪士尼・動畫電影', '冰雪奇緣、獅子王、阿拉丁', 'en', s => hasTag(s, 'anime') && s.cat === 'en'],
+  ['kr-ost', '韓劇 OST', '太陽的後裔、鬼怪、梨泰院Class', 'kr', s => fromKind(s, '韓劇') && s.cat === 'kr'],
+  ['disney', '迪士尼・動畫電影', '冰雪奇緣、獅子王、阿拉丁', 'en', s => fromKind(s, '動畫電影') && !s.score && s.cat === 'en'],
   ['en-movie', '好萊塢電影金曲', '鐵達尼號、終極保鑣、捍衛戰士', 'en', s => s.cat === 'en' && !s.score && fromKind(s, '電影')],
   ['en-tv', '歐美影集主題曲', '六人行、怪奇物語、實習醫生', 'en', s => s.cat === 'en' && fromKind(s, '影集')],
   ['en-rap', '西洋饒舌', 'Eminem、Drake、Kendrick Lamar', 'en', s => hasTag(s, 'rap') && s.cat === 'en'],
   ['en-rock', '西洋搖滾', 'Queen、Bon Jovi、Coldplay', 'en', s => hasTag(s, 'rock') && s.cat === 'en'],
   ['en-edm', '西洋電子樂', 'Avicii、Alan Walker、The Chainsmokers、Daft Punk', 'en', s => hasTag(s, 'edm') && s.cat === 'en'],
-  ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !hasTag(s, 'anime') && s.cat === 'en'],
+  ['en-group', '西洋團體', 'ABBA、新好男孩、西城男孩', 'en', s => s.group && !hasTag(s, 'rock') && !fromKind(s, '動畫電影') && !s.score && s.cat === 'en'],
   ['en-wed', '西洋婚禮情歌', 'Marry You、Perfect', 'en', s => hasTag(s, 'wed') && s.cat === 'en'],
   ['en-cheer', '西洋勵志歌', 'We Will Rock You、Eye of the Tiger', 'en', s => hasTag(s, 'cheer') && s.cat === 'en'],
 
   ['xmas', '聖誕歌', '〈Last Christmas〉〈聖誕結〉〈Santa Tell Me〉', 'score', s => hasTag(s, 'xmas')],
   ['ktv100', 'KTV 百大金曲', '華語、台語、粵語的 100 首傳唱金曲', 'score', s => hasTag(s, 'ktv100')],
-  ['tw-ktv', '台語 KTV 金曲', '江蕙、陳小雲、茄子蛋、許富凱', 'score', s => s.cat === 'tw' && hasTag(s, 'ktv')],
+  ['tw-ktv', '台語 KTV 金曲', '江蕙、陳小雲、茄子蛋、黃奇斌', 'score', s => s.cat === 'tw' && hasTag(s, 'ktv')],
   ['game', '電玩・電競', '英雄聯盟、Final Fantasy、〈孤勇者〉', 'score', s => hasTag(s, 'game')],
   ['sport', '運動・世界盃', 'Waka Waka、We Are the Champions、〈我和你〉', 'score', s => hasTag(s, 'sport')],
   ['score', '電影旋律', '神鬼奇航、星際大戰、哈利波特、龍貓（猜電影）', 'score', s => hasTag(s, 'score')],
@@ -2086,7 +2141,7 @@ const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手�
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: ['zh', 'tw'], stageStart: 1,
   by: 'lang', themes: [THEMES[0][0]], singers: [], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
 if (!['choice', 'type', 'work'].includes(settings.answer)) settings.answer = 'choice';
-if (!['tv', 'online'].includes(settings.mpm)) settings.mpm = 'online';
+settings.mpm = 'online'; // An active room restores its own configuration in battle.js.
 function cleanSel(x){
   const by = ['lang', 'theme', 'singer'].includes(x.by) ? x.by : 'lang';
   let cats = (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.some(k => k[0] === c));
@@ -2339,6 +2394,9 @@ function renderHome(){
   renderLinkCard();
 }
 /* ---- what to play: by language, theme or singer ---- */
+let singerPage = 0;
+const widePicker = matchMedia("(min-width:960px)");
+widePicker.addEventListener("change", () => { singerPage = 0; renderPick(); });
 let singersAll = false, singerRegion = null, themeRegion = null;
 /* how many songs a single pick gives: within the years set, or — when that's too few and picking it would open the
    years up (a theme of older songs such as 校園民歌) — over all the years */
@@ -2349,7 +2407,16 @@ function chipCount(x){
   const all = chipPool(x, MINY, MAXY);
   return all >= MIN_POOL ? all : n;
 }
+$('#reset-pick').addEventListener('click', () => {
+  if (settings.by === 'singer'){
+    singerPage = 0; settings.singers = []; $('#singer-search').value = ''; singersAll = false; singerRegion = null;
+  } else if (settings.by === 'theme'){
+    settings.themes = []; themeRegion = null;
+  } else return;
+  saveSettings();
+});
 function renderPick(){
+  $('#reset-pick').hidden = settings.by === 'lang';
   const by = settings.by;
   $('#singer-search-wrap').hidden = by !== 'singer';
   $$('#tabs-by button').forEach(b => { b.classList.toggle('on', b.dataset.by === by); b.setAttribute('aria-selected', String(b.dataset.by === by)); });
@@ -2378,12 +2445,14 @@ function renderPick(){
       const groups = SINGER_GROUPS.filter(([key]) => SINGERS.some(([, , langs]) => langs.includes(key)));
       singerRegion ||= SINGERS.find(([a]) => a === settings.singers[0])?.[2][0] || groups[0][0];
       const list = SINGERS.filter(([, , langs]) => langs.includes(singerRegion));
-      const shown = singersAll ? list : list.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
+      const pages = Math.ceil(list.length / SINGER_SHOW);
+      singerPage = Math.min(singerPage, pages - 1);
+      const shown = widePicker.matches ? list.slice(singerPage * SINGER_SHOW, (singerPage + 1) * SINGER_SHOW) : singersAll ? list : list.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
       html = '<div class="singer-regions" role="group" aria-label="歌手分類">' + groups.map(([key, label]) => {
         const on = key === singerRegion;
         return `<button data-singer-region="${key}" class="${on ? 'on' : ''}" aria-pressed="${on}">${label}</button>`;
       }).join('') + '</div>' + shown.map(singerChip).join('')
-        + (list.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : '更多歌手'}</button>` : '');
+        + (widePicker.matches && pages > 1 ? `<div class="page-nav"><button data-page="-1" ${singerPage === 0 ? 'disabled' : ''}>上一頁</button><span aria-live="polite">${singerPage+1} / ${pages}</span><button data-page="1" ${singerPage+1 === pages ? 'disabled' : ''}>下一頁</button></div>` : list.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : '更多歌手'}</button>` : '');
     }
   }
   else html = CATS.map(([k, name]) => chip('cat', k, name, count({ by: 'lang', cats: [k] }), settings.cats.includes(k))).join('');
@@ -2465,7 +2534,9 @@ $('#seg-clip').addEventListener('click', e => { const b = e.target.closest('butt
 $('#chips-cat').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.more){ singersAll = !singersAll; renderPick(); return; }
-  if (b.dataset.singerRegion){ singerRegion = b.dataset.singerRegion; singersAll = false; renderPick(); return; }
+  if (b.disabled) return;
+  if (b.dataset.page){ singerPage = Math.max(0, singerPage + Number(b.dataset.page)); renderPick(); return; }
+  if (b.dataset.singerRegion){ singerPage = 0; singerRegion = b.dataset.singerRegion; singersAll = false; renderPick(); return; }
   if (b.dataset.region){ themeRegion = b.dataset.region; renderPick(); return; }
   const [field, k, what] = b.dataset.cat ? ['cats', b.dataset.cat, '語言'] : b.dataset.theme ? ['themes', b.dataset.theme, '主題'] : ['singers', b.dataset.singer, '歌手'];
   const list = settings[field], has = list.includes(k);
@@ -2509,6 +2580,7 @@ $('#btn-share-setup').addEventListener('click', async () => {
   toast(await copyText(text + ' ' + url) ? '已複製連結，朋友打開就是同一組題目' : '複製失敗');
 });
 $$('.mode').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.mode === 'battle' && settings.mode !== 'battle') settings.mpm = 'online';
   settings.mode = b.dataset.mode;
   saveSettings();
   if (settings.mode === 'daily') dailyRefresh(todayKey());
@@ -2634,7 +2706,7 @@ function makeGame(){
   if (daily){
     bag = dailyOrder(poolArr, dateKey);
   } else {
-    bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])));
+    bag = diverseOrder(poolArr, cryptoRnd, null, new Set(store.get('recent', [])), sel.by === 'lang' && !sel.ask);
     const first = linkSongsFor(sel, poolArr);                       // a friend's shared game: their songs, in their order
     if (first){
       fixed = true;
@@ -2779,8 +2851,10 @@ async function prepareSong(g, song){
    Truly random: every song in the pool has the same chance (crypto RNG). Only two rules on top:
    the same singer can't come back within the next few songs, and songs heard in recent games are
    drawn after the ones you haven't heard yet. */
-function diverseOrder(list, rng, avoid, recentIds){
+function diverseOrder(list, rng, avoid, recentIds, preferHits = false){
   rng = rng || cryptoRnd; avoid = avoid || new Map(); recentIds = recentIds || new Set();
+  // Weight individual fresh recordings before applying the existing artist cooldown.
+  const weight = s => preferHits && hasTag(s, 'hit') ? 12 : 1;
   const groups = new Map();
   if (list.some(s => s.asWork)){ const seen = new Set(); list = shuffle(list.slice(), rng).filter(s => !seen.has(workId(s)) && seen.add(workId(s))); }   // 猜劇名: one song per work
   for (const s of shuffle(list.slice(), rng)){
@@ -2788,11 +2862,15 @@ function diverseOrder(list, rng, avoid, recentIds){
     if (!groups.has(a)) groups.set(a, []);
     groups.get(a).push(s);
   }
+  if (preferHits){
+    const rank = new Map(list.map(s => [s.id, Math.pow(rng(), 1 / weight(s))]));
+    groups.forEach(arr => arr.sort((a,b) => rank.get(a.id) - rank.get(b.id)));
+  }
   // within an artist, songs heard recently go last (the end of the array is taken first)
   groups.forEach(arr => arr.sort((x, y) => (recentIds.has(y.id) ? 1 : 0) - (recentIds.has(x.id) ? 1 : 0)));
   const cool = Math.max(1, Math.min(5, Math.floor(groups.size * 0.5)));
   const fresh = new Map();                                   // songs per singer not heard recently
-  groups.forEach((arr, a) => fresh.set(a, arr.filter(x => !recentIds.has(x.id)).length));
+  groups.forEach((arr, a) => fresh.set(a, arr.reduce((n, x) => n + (recentIds.has(x.id) ? 0 : weight(x)), 0)));
   const recentA = [], out = [];
   // no game gets past a few hundred songs: drawing thousands one by one would only hold up the start on a phone
   while (groups.size && out.length < 300){
@@ -2805,7 +2883,7 @@ function diverseOrder(list, rng, avoid, recentIds){
     let r = rng() * w.reduce((x, y) => x + y, 0), i = 0;
     while (i < cands.length - 1 && (r -= w[i]) > 0) i++;
     const a = cands[i], arr = groups.get(a), song = arr.pop();
-    if (!recentIds.has(song.id)) fresh.set(a, fresh.get(a) - 1);
+    if (!recentIds.has(song.id)) fresh.set(a, fresh.get(a) - weight(song));
     if (!arr.length) groups.delete(a);
     out.push(song);
     recentA.push(song.artists);                              // the singers of the last few songs

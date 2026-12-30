@@ -291,7 +291,7 @@ def main(template, bank_path, out):
         t, a, y = f[:3]
         tags = set(filter(None, (f[3] if len(f) > 3 else "").split(",")))
         scheduled = {tag for tag in tags if re.fullmatch(r"(?:daily-|mandarin-before-)\d{4}-\d{2}-\d{2}", tag)}
-        assert len(scheduled) <= 1 and tags - scheduled <= {"anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "ktv100", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "xmas", "x", "deep", "lang-x"}, l
+        assert len(scheduled) <= 1 and tags - scheduled <= {"hit", "anime", "kids", "rap", "ost", "wed", "cheer", "score", "ktv", "ktv100", "sad", "grad", "party", "game", "sport", "folk", "crush", "edm", "xmas", "x", "deep", "lang-x"}, l
         src = f[4].strip() if len(f) > 4 else ""                # where the song comes from: 類型:作品
         assert not src or re.match(r"^(電影|動畫|動畫電影|偶像劇|台劇|陸劇|古裝劇|電視劇|港劇|日劇|韓劇|影集|遊戲):[^:|]+$", src), "source must be 類型:作品: " + l
         assert "score" not in tags or src, "a film melody needs its film: " + l

@@ -1,0 +1,28 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const html=fs.readFileSync(process.argv[2] || 'index.html','utf8');
+const section=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i,a);return html.slice(i,j)};
+const code=[...html.matchAll(/^const (?:BANK_RAW|T2S|VOICE|ALIASES) = .*;/gm)].map(m=>m[0]).concat(
+ section('function shuffle(', '\n'),section('const CJK =','/* ================= online preview'),section('const CATS =','const SINGER_SHOW'),section('const inYears =','const workMode ='),section('function diverseOrder(', 'function recentArtistPenalty('),
+ '({BANK,SINGERS,THEMES,poolSel,diverseOrder})').join('\n');
+const {BANK,SINGERS,THEMES,poolSel,diverseOrder}=vm.runInNewContext(code);
+const theme=k=>poolSel({by:'theme',themes:[k]},0,2100);
+const lang=(cats,y=0)=>poolSel({by:'lang',cats},y,2100);
+console.log('languages', ...['zh','tw','en','yue','jp','kr','ot'].map(c=>c+' '+lang([c]).length));
+console.log('themes', ...THEMES.map(([k])=>k+' '+theme(k).length));
+const pool=lang(['zh','tw'],1985);
+console.log('default',pool.length);
+if(process.argv[2])process.exit();
+for(const [k] of THEMES)assert(theme(k).length>=10,k);
+assert.equal(theme('ktv100').length,100);
+for(const a of ['Bruno Mars','Sia','P!nk','Kelly Clarkson','Avicii'])assert(SINGERS.some(([name,n])=>name===a&&n>=20),a);
+for(const t of ['我難過','死了都要愛','王妃'])assert(theme('zh-ktv').some(s=>s.title===t),t);
+assert(!theme('zh-ktv').some(s=>['在青春迷失的咖啡館','明天見','下一頁的我'].includes(s.title)));
+assert(theme('kr-ost').every(s=>s.work.kind==='韓劇'));
+let seed=1203,hits=0;
+const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+for(let i=0;i<100;i++){
+ const ten=diverseOrder(pool,rng,null,new Set(),true).slice(0,10);
+ assert.equal(new Set(ten.map(s=>s.id)).size,10);
+ hits+=ten.filter(s=>s.tags.includes('hit')).length;
+}
+console.log('hits/1000',hits);assert(hits>600);
