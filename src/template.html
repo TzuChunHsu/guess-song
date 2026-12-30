@@ -2046,7 +2046,7 @@ const EVENTS = {
 const ITEM_NAMES = { cut: '刪去一半', free: '免費延長', skip: '換一首' };
 const YEARS = BANK.map(s => s.year).filter(Boolean);
 const MINY = Math.min(...YEARS), MAXY = Math.max(...YEARS);
-const Y_DEF = 1985;                      // default year range: 1985 – the newest song
+const Y_DEF = 1990;                      // default year range: 1990 – the newest song
 const MIN_POOL = 10;
 const OPT_MULT = { 4: 1, 6: 1.15, 9: 1.3 };
 const TYPE_MULT = 1.6;                                   // typing the title scores more than picking it
@@ -2055,7 +2055,7 @@ const TYPE_MULT = 1.6;                                   // typing the title sco
    and 1,000 (an instant answer) × 6 × 10,000 / 6,000 = 10,000 (1,670 + 1,830 + 2,000 + 2,170 + 2,330). */
 const DAILY_K = 10000 / 6000;
 const GIVE_UP = { id: -3, title: '（不知道）', artist: '', artists: [], keys: [], tags: [] };
-const PRESETS = [['1985 至今', Y_DEF, MAXY], ['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
+const PRESETS = [['1990 至今', Y_DEF, MAXY], ['全部', MINY, MAXY], ['80 年代以前', MINY, 1989], ['90 年代', 1990, 1999], ['2000 年代', 2000, 2009], ['2010 以後', 2010, MAXY], ['近十年', MAXY - 9, MAXY], ['懷舊（2000 前）', MINY, 1999], ['千禧世代', 1998, 2012]];
 const TIME_OPTS = [0, 10, 15, 20, 30];
 const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西洋'], ['kr', '韓語'], ['jp', '日語'], ['ot', '其他語言']];
 /* themes are grouped by where the music comes from, so a theme never mixes languages */
@@ -2173,7 +2173,11 @@ settings.mode = /[?&]daily\b/.test(location.search) ? 'daily' : 'classic';
   settings.y0 = Math.max(MINY, Math.min(+settings.y0 || MINY, MAXY));
   settings.y1 = Math.max(settings.y0, Math.min(+settings.y1 || MAXY, MAXY));
   settings.ySeen = [MINY, MAXY];
-  if (!settings.yDef){ if (settings.y0 <= MINY) settings.y0 = Y_DEF; settings.yDef = Y_DEF; } }   // the new default, once, for whoever had 「全部」
+  // Migrate the previous full default once. Keep explicit ranges and the all-years preset.
+  if ((!settings.yDef && settings.y0 <= MINY && settings.y1 === MAXY) ||
+      (settings.yDef === 1985 && settings.y0 === 1985 && settings.y1 === MAXY)) settings.y0 = Y_DEF;
+  settings.yDef = Y_DEF;
+}
 if (!MODES[settings.mode]) settings.mode = 'classic';
 if (!TIME_OPTS.includes(+settings.tlimit)) settings.tlimit = 20;
 settings.tlimit = +settings.tlimit;

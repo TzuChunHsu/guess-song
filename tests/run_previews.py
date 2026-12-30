@@ -1,12 +1,12 @@
 import re
-"""Preview links looked up in advance (previews.json) and the 1985 default year range.
+"""Preview links looked up in advance (previews.json) and the 1990 default year range.
 
     python3 tests/run_previews.py index.html src/bank.txt
 
 A  with saved links, a game needs no search at all (Apple and Deezer are never asked)
 B  a saved link that won't play on this device: the song is looked up live instead
 C  the error message shows the lookup numbers (for a screenshot)
-D  years: 1985 – now for a new player; an old 「全部」 moves to 1985 once; a chosen range stays
+D  years: 1990 – now for a new player; an old 「全部」 moves to 1990 once; a chosen range stays
 E  a song never takes another language's recording (〈償還 (日文)〉, an album 「(日文專輯)」, 〈拒絕再玩 (國)〉, 〈Kill This Love (Japan Version)〉);
    a live, re-recorded or otherwise named version ranks under the plain one, a version named in the song's own language above it
 F  a pinned recording is used even if a player or the preview file has an older edition cached
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     c, pg = page(b, live=False)
     yr = pg.evaluate("[__erg.settings.y0, __erg.settings.y1]")
     maxy = max(x["year"] for x in bank)
-    check("D: a new player starts at 1985 – now", yr == [1985, maxy], yr)
+    check("D: a new player starts at 1990 – now", yr == [1990, maxy], yr)
     check("D: a new player starts with 華語 + 台語", pg.evaluate("__erg.settings.cats") == ["zh", "tw"], pg.evaluate("__erg.settings.cats"))
     pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", {"cats": ["zh", "tw", "yue", "en", "kr", "jp", "ot"]})
     pg.reload(); pg.wait_for_selector("#home.active")
@@ -100,10 +100,10 @@ with sync_playwright() as p:
     pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", {"cats": ["zh", "tw", "yue", "en", "kr", "jp", "ot"], "catsDef": 1})
     pg.reload(); pg.wait_for_selector("#home.active")
     check("D: every language chosen after the change stays", len(pg.evaluate("__erg.settings.cats")) == 7, pg.evaluate("__erg.settings.cats"))
-    check("D: there's a 1985 至今 preset, lit by default", "1985 至今" in (pg.text_content("#yr-presets") or "") and pg.evaluate("document.querySelector('#yr-presets button.on')?.textContent") == "1985 至今")
-    for saved_s, want, name in [({"y0": min(x["year"] for x in bank), "y1": maxy, "ySeen": [min(x["year"] for x in bank), maxy]}, 1985, "an old 「全部」 moves to 1985 once"),
+    check("D: there's a 1990 至今 preset, lit by default", "1990 至今" in (pg.text_content("#yr-presets") or "") and pg.evaluate("document.querySelector('#yr-presets button.on')?.textContent") == "1990 至今")
+    for saved_s, want, name in [({"y0":1985,"y1":maxy,"yDef":1985},1990,"old default migrates"), ({"y0":1985,"y1":2005,"yDef":1985},1985,"custom end stays"), ({"y0": min(x["year"] for x in bank), "y1": maxy, "ySeen": [min(x["year"] for x in bank), maxy]}, 1990, "an old 「全部」 moves to 1990 once"),
                                 ({"y0": 1990, "y1": 2005}, 1990, "a chosen range stays"),
-                                ({"y0": min(x["year"] for x in bank), "y1": maxy, "yDef": 1985}, min(x["year"] for x in bank), "「全部」 chosen after the change stays")]:
+                                ({"y0": min(x["year"] for x in bank), "y1": maxy, "yDef": 1990}, min(x["year"] for x in bank), "「全部」 chosen after the change stays")]:
         pg.evaluate("s => localStorage.setItem('erg_settings', JSON.stringify(s))", saved_s)
         pg.reload(); pg.wait_for_selector("#home.active")
         check("D: " + name, pg.evaluate("__erg.settings.y0") == want, pg.evaluate("[__erg.settings.y0, __erg.settings.y1]"))
