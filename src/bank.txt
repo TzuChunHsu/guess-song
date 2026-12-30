@@ -12075,3 +12075,19 @@ Crying in the Party|陳奕迅|2007|hit
 不想回家|陳蕾|2020|deep,x
 日有所思|盧巧音|2000|deep,x
 女魔術師的催眠療法|盧巧音|2000|deep,x
+
+# YOASOBI 歌手專區，日文原曲
+@jp
+ハルカ/Haruka|YOASOBI|2020|deep,x
+アンコール/Encore|YOASOBI|2021|deep,x
+もしも命が描けたら/Moshimo Inochi ga Egaketara|YOASOBI|2021|deep,x
+モノトーン/Monotone|YOASOBI|2024|deep,x
+New me|YOASOBI|2024|deep,x
+PLAYERS|YOASOBI|2025|deep,x
+Watch me!|YOASOBI|2025|deep,x
+劇上/Gekijo|YOASOBI|2025|deep,x
+アドレナ/Adrena|YOASOBI|2026|deep,x
+BABY|YOASOBI|2026|deep,x
+オリオン/Orion|YOASOBI|2026|deep,x
+咲き誇れ/Sakihokore|YOASOBI|2026|deep,x
+KILLA|YOASOBI|2026|deep,x

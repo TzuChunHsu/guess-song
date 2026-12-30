@@ -26,3 +26,8 @@ for(let i=0;i<100;i++){
  hits+=ten.filter(s=>s.tags.includes('hit')).length;
 }
 console.log('hits/1000',hits);assert(hits>600);
+const yoasobi=poolSel({by:'singer',singers:['YOASOBI']},1990,2100);
+assert(yoasobi.length>=37);
+assert.equal(new Set(yoasobi.map(s=>s.key)).size,yoasobi.length);
+assert(yoasobi.every(s=>s.artists.includes('YOASOBI')));
+console.log('YOASOBI',yoasobi.length);
