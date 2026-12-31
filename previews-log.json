@@ -1,9 +1,9 @@
 {
  "songs": 12862,
- "bank": "5df9eba4e880",
+ "bank": "ee9aff11bee4",
  "parts_missing": [],
  "saved": 12764,
- "found_now": 47,
+ "found_now": 0,
  "missing": [
   "0X1=LOVESONG (I Know I Love You)|TOMORROW X TOGETHER",
   "591|百合花",
@@ -106,11 +106,11 @@
  ],
  "apple_answered": {
   "CAN YOU CELEBRATE?|安室奈美恵": [
-   "I'm Not Yours (feat. 安室奈美惠) | JOLIN蔡依林",
    "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) [ピアノ] | Relaxing Piano",
    "CAN YOU CELEBRATE ? Originally Performed By 安室奈美恵 (オルゴール) | Orgel Sound J-Pop",
    "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) [オルゴール] | Relaxing Orgel",
-   "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) | Relaxing Piano"
+   "CAN YOU CELEBRATE? (Originally performed by 安室奈美恵) | Relaxing Piano",
+   "Can You Celebrate? | 德永英明"
   ],
   "Taki Taki|DJ Snake": [
    "Let Me Love You (feat. Justin Bieber) | Dj Snake",
@@ -292,10 +292,10 @@
   ],
   "真的見証|Beyond": [
    "真的愛妳 (Live In Hong Kong) | Beyond",
-   "Europe (家駒 Version) [Venture Out In the New World Demo] | Beyond",
-   "永遠等待 (Live In Hong Kong) | Beyond",
    "一無所有 (Live In Hong Kong) | Beyond",
-   "喜歡妳 (Live In Hong Kong) | Beyond"
+   "喜歡妳 (Live In Hong Kong) | Beyond",
+   "Europe (家駒 Version) [Venture Out In the New World Demo] | Beyond",
+   "永遠等待 (Live In Hong Kong) | Beyond"
   ],
   "跟你說聽你說|陳淑樺": [
    "夢醒時分 | 陳淑樺",
@@ -389,7 +389,12 @@
    "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 羅樺",
    "十分十二吋: 愛到發燒 / 200度 / 漫漫前路 / 天籟星河傳說 / 天鳥 / 妳的眼神 / 震盪 / Monica / 不羈的風 / 開心鬼 / 飛躍舞台 / 激光中 / 世間始終你好 / 成吉思汗 / 亞里巴巴 / 財神到 / 愛情陷阱 / 夏日寒風 / 酒干倘賣無 (Live) | 方麗盈, 林靜儀, 魯振順, Aman Fong, 吳冰, 麥德羅 & 鄧瑞霞"
   ],
-  "南都夜曲|洪一峰": [],
+  "南都夜曲|洪一峰": [
+   "港都夜曲 | 洪一峰",
+   "港都夜曲 | 洪榮宏",
+   "港都夜曲 | 洪榮宏",
+   "港都夜曲 | 洪榮宏"
+  ],
   "放手|李聖傑": [
    "手放開 | 李聖傑",
    "遠走高飛 | 李聖傑",
@@ -696,122 +701,74 @@
    "業余音樂家 | 金鑫"
   ]
  },
- "apple_years": {
-  "Only One|張棟樑": "2004",
-  "只因為你|張棟樑": "2004",
-  "城裡的月光|Tank": "2007",
-  "激戰|Tank": "2006",
-  "狙擊手|Tank": "2006",
-  "錯了再錯|張棟樑": "2001",
-  "晚安，寶貝|張棟樑": "2007",
-  "拭去你的眼淚|孟庭葦": "1990",
-  "沉默的瞬間|張棟樑": "2009",
-  "重傷|張棟樑": "2004",
-  "Hurt|張棟樑": "2004",
-  "寂寞邊界|張棟樑": "2004",
-  "生還者|Tank": "2009",
-  "街頭霸王|Tank": "2007",
-  "時間仍然繼續在走|萬芳": "1992",
-  "痛徹心扉|張棟樑": "2004",
-  "蟑螂小強|Tank": "2006",
-  "愛情終究是一場難圓的夢|童安格": "1990",
-  "慢動作|張棟樑": "2024",
-  "我真的以為|張棟樑": "2004",
-  "那年|張棟樑": "2004",
-  "如果我變成回憶|Tank": "2009",
-  "最幸福的事|梁文音": "2008",
-  "幾分之幾|Tank": "2006",
-  "最後的微笑|Tank": "2007",
-  "錯愛|張棟樑": "2004",
-  "你和我|張棟樑": "2004",
-  "Your Heart My Heart|張棟樑": "2004",
-  "挺你到底|Tank": "2006",
-  "日日夜夜|張棟樑": "2004",
-  "讓我陪你|張棟樑": "2004",
-  "這首歌|張棟樑": "2004",
-  "陌路|張棟樑": "2001",
-  "千年淚|Tank": "2006",
-  "夠幸福了|梁文音": "2011",
-  "如果|張棟樑": "2001",
-  "獨唱情歌|Tank": "2006",
-  "繃帶俱樂部|Tank": "2009",
-  "付出|張棟樑": "2004",
-  "嵐|Tank": "2007",
-  "延長比賽|Tank": "2007",
-  "我們小時候|Tank": "2006",
-  "曙光|Tank": "2006",
-  "潔西卡|Tank": "2006",
-  "王子|張棟樑": "2001",
-  "相信|張棟樑": "2007",
-  "過渡期|張棟樑": "2004"
- },
+ "apple_years": {},
  "parts": [
   {
    "part": 0,
-   "ok": 2,
+   "ok": 0,
    "miss": 4,
    "error": 0,
    "errors": []
   },
   {
    "part": 1,
-   "ok": 4,
+   "ok": 0,
    "miss": 8,
    "error": 0,
    "errors": []
   },
   {
    "part": 10,
-   "ok": 1,
+   "ok": 0,
    "miss": 5,
    "error": 0,
    "errors": []
   },
   {
    "part": 11,
-   "ok": 3,
+   "ok": 0,
    "miss": 3,
    "error": 0,
    "errors": []
   },
   {
    "part": 12,
-   "ok": 4,
+   "ok": 0,
    "miss": 5,
    "error": 0,
    "errors": []
   },
   {
    "part": 13,
-   "ok": 1,
+   "ok": 0,
    "miss": 5,
    "error": 0,
    "errors": []
   },
   {
    "part": 14,
-   "ok": 2,
+   "ok": 0,
    "miss": 5,
    "error": 0,
    "errors": []
   },
   {
    "part": 15,
-   "ok": 4,
+   "ok": 0,
    "miss": 5,
    "error": 0,
    "errors": []
   },
   {
    "part": 2,
-   "ok": 2,
+   "ok": 0,
    "miss": 7,
    "error": 0,
    "errors": []
   },
   {
    "part": 3,
-   "ok": 3,
+   "ok": 0,
    "miss": 8,
    "error": 0,
    "errors": []
@@ -825,35 +782,35 @@
   },
   {
    "part": 5,
-   "ok": 1,
+   "ok": 0,
    "miss": 7,
    "error": 0,
    "errors": []
   },
   {
    "part": 6,
-   "ok": 6,
+   "ok": 0,
    "miss": 4,
    "error": 0,
    "errors": []
   },
   {
    "part": 7,
-   "ok": 3,
+   "ok": 0,
    "miss": 9,
    "error": 0,
    "errors": []
   },
   {
    "part": 8,
-   "ok": 2,
+   "ok": 0,
    "miss": 8,
    "error": 0,
    "errors": []
   },
   {
    "part": 9,
-   "ok": 9,
+   "ok": 0,
    "miss": 8,
    "error": 0,
    "errors": []
