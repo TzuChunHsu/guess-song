@@ -654,7 +654,7 @@ Kiss Goodbye|王力宏|2006
 幸福了 然後呢/幸福了然後呢|A-Lin|2014
 其實都沒有|楊宗緯|2015
 任意門|五月天|2016
-生存以上生活以下|五月天|2016|hit,lang-x
+生存以上生活以下|五月天|2016|lang-x
 派對動物|五月天|2016|hit,party
 年輪說|楊丞琳|2016|sad
 連名帶姓|張惠妹|2017|hit,ktv,ktv100
@@ -849,7 +849,7 @@ Angel|李聖傑|2006|x
 第一天|孫燕姿|2004|hit,x
 完美的一天|孫燕姿|2005|hit,x
 當冬夜漸暖|孫燕姿|2002|hit,x
-隱形人|孫燕姿|2003|hit,x
+隱形人|孫燕姿|2003|x
 是時候|孫燕姿|2011|x
 絲路|梁靜茹|2005|hit,x
 美麗人生|梁靜茹|2004|x
@@ -862,7 +862,7 @@ Angel|李聖傑|2006|x
 竹林深處|王力宏|2004|x
 不可能錯過你|王力宏|1998|x
 再見|鄧紫棋|2015|grad,hit,x
-新的心跳|鄧紫棋|2015|hit,x
+新的心跳|鄧紫棋|2015|x
 桃花諾|鄧紫棋|2017|hit,ost,x|古裝劇:上古情歌
 差不多姑娘|鄧紫棋|2019|hit,x
 Walk on Water|鄧紫棋|2019|x
@@ -882,7 +882,7 @@ GLORIA|鄧紫棋|2022|x
 方圓幾里|薛之謙|2013|hit,sad,x
 其實|薛之謙|2013|hit,x
 有沒有|薛之謙|2013|x
-一半|薛之謙|2016|hit,x
+一半|薛之謙|2016|x
 初學者|薛之謙|2016|x
 我好像在哪見過你|薛之謙|2016|hit,ost,x|電影:精靈王座
 下雨了|薛之謙|2016|x
@@ -969,11 +969,11 @@ In Your Eyes|楊丞琳、羅志祥|2009|ost,x|偶像劇:海派甜心
 青春鬥|楊丞琳|2010|ost,x|偶像劇:海派甜心
 想幸福的人|楊丞琳|2011|hit,x
 失憶的金魚|楊丞琳|2014
-點水|楊丞琳|2014|hit,x
+點水|楊丞琳|2014|x
 我想愛|楊丞琳|2014|x
 背影|林宥嘉|2007|ost,daily-2026-12-15|偶像劇:鬥牛，要不要
-眼色|林宥嘉|2008|hit,x
-伯樂|林宥嘉|2008|hit,x
+眼色|林宥嘉|2008|x
+伯樂|林宥嘉|2008|x
 你是我的眼|林宥嘉|2009
 心酸|林宥嘉|2009|hit,x
 勉強幸福|林宥嘉|2012|hit,x
@@ -1455,7 +1455,7 @@ Last Order|陳奕迅|2003|x
 Baby Song|陳奕迅|2011|x
 陰天快樂|陳奕迅|2014|hit,x
 可以了|陳奕迅|2014|hit,x
-娛樂天空|陳奕迅|2014|hit,x
+娛樂天空|陳奕迅|2014|x
 披風|陳奕迅|2017|x
 誰來剪月光|陳奕迅|2017|x
 床上的黑洞|陳奕迅|2017|x
@@ -1901,7 +1901,7 @@ So Crazy|李玟|2001|x
 生活|五月天|1999|x
 愛情的模樣|五月天|1999|hit,x
 嘿!我要走了|五月天|1999|x
-透露|五月天|1999|hit,x
+透露|五月天|1999|x
 終結孤單|五月天|2000|hit,x
 明白|五月天|2000|x
 羅密歐與茱麗葉|五月天|2000|x
@@ -1912,7 +1912,7 @@ So Crazy|李玟|2001|x
 彩虹|五月天|2001|x
 純真|五月天|2001|hit,x
 輕功|五月天|2003|x
-恆星的恆心|五月天|2003|hit,x
+恆星的恆心|五月天|2003|x
 雌雄同體|五月天|2003|x
 阿姆斯壯|五月天|2003|x
 而我知道|五月天|2003|hit,x
@@ -3402,7 +3402,7 @@ Typa Girl|BLACKPINK|2022|hit,x
 Ready for Love|BLACKPINK|2022|x
 Ice Cream|BLACKPINK、Selena Gomez|2020|hit,x
 You&I/너랑 나|IU|2011|lang-x
-Hold My Hand/내 손을 잡아|IU|2011|hit,ost,x|韓劇:最佳愛情
+Hold My Hand/내 손을 잡아|IU|2011|ost,x|韓劇:最佳愛情
 The Red Shoes/분홍신|IU|2013|x
 Friday/금요일에 만나요|IU|2014|hit,x
 Meaning of You/너의 의미|IU|2014|hit,x
@@ -4302,10 +4302,10 @@ Shall We Talk|陳奕迅|2001
 風再起時|張國榮|1989
 這些年來|張國榮|1989|x
 紅|張國榮|1996|hit,x
-側面|張國榮|1996|hit,x
+側面|張國榮|1996|x
 陪你倒數|張國榮|1999|hit,x
 左右手|張國榮|1999|hit,x
-大熱|張國榮|2000|hit,x
+大熱|張國榮|2000|x
 再見理想|Beyond|1986|hit,x
 舊日的足跡|Beyond|1987|hit,x
 午夜怨曲|Beyond|1988|hit,x
@@ -4315,7 +4315,7 @@ Shall We Talk|陳奕迅|2001
 誰伴我闖蕩|Beyond|1990|hit
 Amani|Beyond|1991
 長城|Beyond|1992|hit,lang-x
-不可一世|Beyond|1992|hit,x
+不可一世|Beyond|1992|x
 我是憤怒|Beyond|1993|hit,x
 滄海一聲笑|許冠傑|1990|ost|電影:笑傲江湖
 萬里長城永不倒|葉振棠|1981|ost|港劇:大俠霍元甲
@@ -5872,7 +5872,7 @@ Ladies First|鄭秀文|2000|deep,x
 拼命無恙|林家謙|2020
 時光倒流一句話|林家謙|2020
 難道喜歡處女座|林家謙|2021|deep,x
-萬一你是個好人|林家謙|2020|deep,hit,x
+萬一你是個好人|林家謙|2020|deep,x
 夏之風物詩|林家謙|2022|deep,hit,x
 記得|林家謙|2022|deep,x
 特倫斯夢遊仙境|林家謙|2020|deep,x
@@ -9524,7 +9524,7 @@ High High High|張惠妹|1998|party,x
 我的地盤|周杰倫|2004|party,x
 嘻唰唰|花兒樂隊|2005|party,x
 小雞小雞|王蓉|2014|party,x
-時間都去哪兒了|王錚亮|2014|x
+時間都去哪兒了|王錚亮|2014|ost,x|電影:私人訂製
 我們都是好孩子|王箏|2006|grad,x
 老男孩|筷子兄弟|2010|grad,x
 睡在我上鋪的兄弟|老狼|1994|grad,x
@@ -10053,7 +10053,7 @@ Row row row your boat|品冠|2019|deep,x
 恍然大悟|品冠|1999|deep,x
 別在傷口灑鹽|張惠妹|1999|daily-2026-12-25
 勇敢|張惠妹|2003|daily-2026-12-25
-身後|張惠妹|2017|deep,hit,x
+身後|張惠妹|2017|deep,x
 火|張惠妹|2004|daily-2026-12-25
 緩緩|張惠妹|2020|deep,x
 不情之請|張惠妹|2026|deep,x
@@ -10804,7 +10804,7 @@ A.I. 愛|王力宏|2017|deep,x
 裂心|王力宏|2015|daily-2026-12-25
 親愛的|王力宏|2017|deep,x
 安全感|王力宏|2001|deep,x
-春雨裡洗過的太陽|王力宏|2008|deep,hit,x
+春雨裡洗過的太陽|王力宏|2008|deep,x
 七十億分之一|王力宏|2015|deep,x
 美|王力宏|2010|deep,x
 伯牙絕弦|王力宏|2010|daily-2026-12-25
@@ -11804,10 +11804,10 @@ Save Me|Remy Zero|2001|ost,x|影集:超人前傳
 All For Us|Labrinth、Zendaya|2019|ost,x|影集:高校十八禁
 Long Long Time|Linda Ronstadt|1970|ost,x|影集:最後生還者
 I'm Always Here|Jimi Jamison|1989|ost,x|影集:海灘遊俠
-Ma Meilleure Ennemie|Stromae、Pomme|2024|anime,x|動畫:英雄聯盟：雙城之戰
-The Line|Twenty One Pilots|2024|anime,x|動畫:英雄聯盟：雙城之戰
-Paint The Town Blue|Ashnikko|2024|anime,x|動畫:英雄聯盟：雙城之戰
-To Ashes and Blood|Woodkid|2024|anime,x|動畫:英雄聯盟：雙城之戰
+Ma Meilleure Ennemie|Stromae、Pomme|2024|anime,game,x|動畫:英雄聯盟：雙城之戰
+The Line|Twenty One Pilots|2024|anime,game,x|動畫:英雄聯盟：雙城之戰
+Paint The Town Blue|Ashnikko|2024|anime,game,x|動畫:英雄聯盟：雙城之戰
+To Ashes and Blood|Woodkid|2024|anime,game,x|動畫:英雄聯盟：雙城之戰
 Jingle Bell Rock|Bobby Helms|1957|xmas
 Rockin' Around the Christmas Tree|Brenda Lee|1958|xmas
 Feliz Navidad|José Feliciano|1970|xmas

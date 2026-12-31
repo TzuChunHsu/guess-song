@@ -1388,7 +1388,7 @@ const BANK = BANK_RAW.split('\n').map((line, id) => {
   const voices = new Set(artists.map(x => ({ m: 'm', M: 'm', f: 'f', F: 'f' })[VOICE[x]] || 'x'));
   const v = voices.size === 1 ? [...voices][0] : 'x';                     // a duet of a man and a woman counts as mixed
   const group = artists.length === 1 && /^[MF]$/.test(VOICE[artists[0]] || '');                  // a boy band or girl group
-  // x: songs kept for a theme or a singer's own category (deep cuts, niche anime and rap); they never come up in the language categories
+  // x: songs kept for a theme or a singer's own category (deep cuts, niche anime and rap); in the language categories only when also marked hit
   return { id, title: titles[0], titles, track, work, score, keys: [...new Set(titles.map(norm))], artists, artist: artists.join('、'), akeys, year: +y, cat: cat || 'zh', v, tags, kids: tags.includes('kids'),
     extra: tags.includes('x'), group, anyArtist };
 });
@@ -2061,6 +2061,7 @@ const CATS = [['zh', '華語'], ['tw', '台語'], ['yue', '粵語'], ['en', '西
 const hasTag = (s, t) => s.tags.includes(t);
 const fromKind = (s, ...kinds) => !!s.work && kinds.includes(s.work.kind);
 const isMain = s => !s.kids && !s.extra;
+// what 依語言 asks: hit wins over x / deep / lang-x, so a well-known song from an album list or an anime still comes up
 const isLanguageHit = s => !s.kids && !s.score && (hasTag(s, 'hit') || (isMain(s) && !hasTag(s, 'lang-x')));
 const LANGUAGE_HITS = BANK.filter(isLanguageHit);
 const optionFallback = game => game.sel.by === 'lang' && !game.sel.ask && !game.daily ? LANGUAGE_HITS : BANK;
