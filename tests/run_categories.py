@@ -185,6 +185,14 @@ with sync_playwright() as p:
     pg.click("#chips-cat .more-btn")
     check("home: 更多歌手 shows all singers in the current group", pg.locator("#chips-cat button[data-singer]").count() == sum("zh" in g for g in d["singerGroups"].values()))
     check("home: 依歌手 starts with nothing picked", pg.locator("#chips-cat button[data-singer].on").count() == 0 and "還沒選歌手" in pg.inner_text("#pick-sum"))
+    phone = pg.viewport_size; pg.set_viewport_size({"width": 1440, "height": 860}); pg.wait_for_timeout(200)
+    zh, seen, pages = [n for n, g in d["singerGroups"].items() if "zh" in g], [], 1
+    while True:
+        seen += pg.eval_on_selector_all("#chips-cat button[data-singer]", "e => e.map(x => x.dataset.singer)")
+        if pg.locator('#chips-cat [data-page="1"]').is_disabled(): break
+        pg.click('#chips-cat [data-page="1"]'); pages += 1
+    check("home on a computer: every Mandarin singer within a few pages", sorted(seen) == sorted(zh) and pages == -(-len(zh) // 48), (pages, len(seen), len(zh)))
+    pg.set_viewport_size(phone); pg.wait_for_timeout(200)
     pg.click('#chips-cat button[data-singer-region="tw"]')
     check("home: Taiwanese singers listed separately", pg.locator('#chips-cat button[data-singer="許富凱"]').is_visible() and not pg.locator('#chips-cat button[data-singer="Adele"]').count())
     for query, artist in [("Crowd Lu", "盧廣仲"), ("831", "八三夭"), ("盧廣仲", "盧廣仲"), ("stray kids", "Stray Kids"), ("coco", "李玟"), ("elva", "蕭亞軒"), ("Phil Chang", "張宇"), ("Sam Lee", "李聖傑")]:

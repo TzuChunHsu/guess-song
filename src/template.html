@@ -867,9 +867,8 @@ body.tv-host .support-mini{display:none}
  #grp-free:has(#grp-n[hidden]){display:block}
  #grp-free .seg button{padding:8px 2px}
  #grp-free .seg small{font-size:11px}
- #chips-cat .page-nav{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:var(--muted)}
- #chips-cat .page-nav button{padding:6px 14px}
- #chips-cat .page-nav button::before{content:none}
+ #chips-cat .page-nav{margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:var(--muted)}
+ #chips-cat .page-nav button:not(:disabled){color:var(--gold)}
  #chips-cat .page-nav button:disabled{opacity:.35}
  #home .home-b{align-self:end}
 }
@@ -2138,6 +2137,7 @@ const SINGERS = (() => {
     .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
+const SINGER_PAGE = 48;                 // on a computer: one page holds every language but Mandarin
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: ['zh', 'tw'], stageStart: 1,
   by: 'lang', themes: [THEMES[0][0]], singers: [], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
 if (!['choice', 'type', 'work'].includes(settings.answer)) settings.answer = 'choice';
@@ -2449,14 +2449,15 @@ function renderPick(){
       const groups = SINGER_GROUPS.filter(([key]) => SINGERS.some(([, , langs]) => langs.includes(key)));
       singerRegion ||= SINGERS.find(([a]) => a === settings.singers[0])?.[2][0] || groups[0][0];
       const list = SINGERS.filter(([, , langs]) => langs.includes(singerRegion));
-      const pages = Math.ceil(list.length / SINGER_SHOW);
+      const pages = Math.ceil(list.length / SINGER_PAGE);
       singerPage = Math.min(singerPage, pages - 1);
-      const shown = widePicker.matches ? list.slice(singerPage * SINGER_SHOW, (singerPage + 1) * SINGER_SHOW) : singersAll ? list : list.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
+      const shown = widePicker.matches ? list.slice(singerPage * SINGER_PAGE, (singerPage + 1) * SINGER_PAGE) : singersAll ? list : list.filter(([a], i) => i < SINGER_SHOW || settings.singers.includes(a));
       html = '<div class="singer-regions" role="group" aria-label="歌手分類">' + groups.map(([key, label]) => {
         const on = key === singerRegion;
         return `<button data-singer-region="${key}" class="${on ? 'on' : ''}" aria-pressed="${on}">${label}</button>`;
-      }).join('') + '</div>' + shown.map(singerChip).join('')
-        + (widePicker.matches && pages > 1 ? `<div class="page-nav"><button data-page="-1" ${singerPage === 0 ? 'disabled' : ''}>上一頁</button><span aria-live="polite">${singerPage+1} / ${pages}</span><button data-page="1" ${singerPage+1 === pages ? 'disabled' : ''}>下一頁</button></div>` : list.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : '更多歌手'}</button>` : '');
+      }).join('')
+        + (widePicker.matches && pages > 1 ? `<div class="page-nav"><button data-page="-1" ${singerPage === 0 ? 'disabled' : ''}>上一頁</button><span aria-live="polite">${singerPage+1} / ${pages}</span><button data-page="1" ${singerPage+1 === pages ? 'disabled' : ''}>下一頁</button></div>` : '') + '</div>' + shown.map(singerChip).join('')
+        + (!widePicker.matches && list.length > SINGER_SHOW ? `<button class="more-btn" data-more="1">${singersAll ? '收起' : '更多歌手'}</button>` : '');
     }
   }
   else html = CATS.map(([k, name]) => chip('cat', k, name, count({ by: 'lang', cats: [k] }), settings.cats.includes(k))).join('');
