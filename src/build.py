@@ -159,6 +159,7 @@ ALIASES = {
     "IZ*ONE": ["아이즈원"], "STAYC": ["스테이씨"], "NMIXX": ["엔믹스"], "BABYMONSTER": ["베이비몬스터"], "SISTAR": ["씨스타"],
     "INFINITE": ["인피니트"], "BTOB": ["비투비"], "PENTAGON": ["펜타곤"], "WINNER": ["위너"],
     "KISS OF LIFE": ["키스오브라이프"], "j-hope": ["제이홉"],
+    "PLAVE": ["플레이브", "プレイブ"], "TWS": ["투어스"], "MONSTA X": ["몬스타엑스"], "GOT7": ["갓세븐"], "TREASURE": ["트레저"], "Perfume": [],
     "BOYNEXTDOOR": ["보이넥스트도어"], "Hearts2Hearts": ["하츠투하츠"], "KiiiKiii": ["키키"], "AKMU": ["악뮤", "樂童音樂家"],
     "Lee Hyori": ["이효리", "李孝利"], "Brave Girls": ["브레이브걸스"], "OH MY GIRL": ["오마이걸"], "I.O.I": ["아이오아이"], "SHAUN": ["숀"],
     "袁詠琳": ["Cindy Yen"], "鍾鎮濤": ["Kenny Bee"], "王彩樺": [],

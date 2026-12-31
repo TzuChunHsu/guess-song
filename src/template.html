@@ -2092,7 +2092,7 @@ const THEMES = [
   ['jp-film', '日本動畫電影', '你的名字、神隱少女、鬼滅之刃無限列車篇', 'jp', s => s.cat === 'jp' && !s.score && fromKind(s, '動畫電影')],
   ['jp-drama', '日劇・日影主題曲', '〈Lemon〉〈First Love〉', 'jp', s => fromKind(s, '日劇', '電影') && !s.score && s.cat === 'jp'],
   ['jp-band', '日本樂團', 'Mr.Children、髭男dism、King Gnu', 'jp', s => hasTag(s, 'rock') && s.cat === 'jp'],
-  ['kr-boy', 'K-pop 男團', 'EXO、SEVENTEEN、BTS、Stray Kids', 'kr', s => s.group && s.v === 'm' && s.cat === 'kr'],
+  ['kr-boy', 'K-pop 男團', 'EXO、SEVENTEEN、Stray Kids、PLAVE', 'kr', s => s.group && s.v === 'm' && s.cat === 'kr'],
   ['kr-girl', 'K-pop 女團', 'aespa、BLACKPINK、TWICE、IVE', 'kr', s => s.group && s.v === 'f' && s.cat === 'kr'],
   ['kr-ost', '韓劇 OST', '太陽的後裔、鬼怪、梨泰院Class', 'kr', s => fromKind(s, '韓劇') && s.cat === 'kr'],
   ['disney', '迪士尼・動畫電影', '冰雪奇緣、獅子王、阿拉丁', 'en', s => fromKind(s, '動畫電影') && !s.score && s.cat === 'en'],

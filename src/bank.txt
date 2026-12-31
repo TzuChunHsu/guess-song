@@ -12091,3 +12091,610 @@ BABY|YOASOBI|2026|deep,x
 オリオン/Orion|YOASOBI|2026|deep,x
 咲き誇れ/Sakihokore|YOASOBI|2026|deep,x
 KILLA|YOASOBI|2026|deep,x
+@kr
+Wait for you/기다릴게|PLAVE|2023|x
+Pixel world|PLAVE|2023|x
+Why?/왜요 왜요 왜?|PLAVE|2023|x
+The 6th Summer/여섯 번째 여름|PLAVE|2023|x
+I Just Love Ya|PLAVE|2023|deep,x
+Dear. PLLI|PLAVE|2023|deep,x
+Merry PLLIstmas|PLAVE|2023|x,xmas
+Watch Me Woo!|PLAVE|2024|deep,x
+WAY 4 LUV|PLAVE|2024
+Virtual Idol/버추얼 아이돌|PLAVE|2024|deep,x
+From|PLAVE|2024|deep,x
+Our Movie/우리 영화|PLAVE|2024|deep,x
+Pump Up The Volume!|PLAVE|2024|x
+What If/달랐을까|PLAVE|2024|deep,x
+We don't stop/멈추지 않아|PLAVE|2024|deep,x
+Chroma Drift|PLAVE|2025|x
+Dash|PLAVE|2025
+RIZZ|PLAVE|2025|x
+Island|PLAVE|2025|deep,x
+12:32 (A to T)|PLAVE|2025|deep,x
+Hide and Seek/숨바꼭질/かくれんぼ|PLAVE|2025|x
+BBUU!|PLAVE|2025|x
+Bongsoong-a/봉숭아|PLAVE|2025|deep,x
+Borrow your night/이 밤을 빌려 말해요|PLAVE|2025|deep,x
+HMPH!/흥흥흥|PLAVE|2026|x
+Blossom Parade/꽃송이들의 퍼레이드|PLAVE|2026|deep,x
+Born Savage|PLAVE|2026|x
+Lunar Hearts|PLAVE|2026|deep,x
+Think I Am/그런 것 같아|PLAVE|2026|deep,x
+Love Is Enough/괜찮아 사랑이니까|PLAVE|2026|deep,x
+Heart Stage|PLAVE|2026|deep,x
+GGUN/꾼|PLAVE|2026|deep,x
+Sweet Rain/푸른 하늘에 단비|PLAVE|2026|deep,x
+Star Trace|PLAVE|2026|x
+The Answer Is Yes|PLAVE|2026|deep,x
+Rewind|PLAVE|2026|deep,x
+Lowkey|PLAVE、RIIZE|2026|x
+Plot Twist/첫 만남은 계획대로 되지 않아|TWS|2024
+If I'm S, Can You Be My N?/내가 S면 넌 나의 N이 되어줘|TWS|2024|x
+Last Festival/마지막 축제|TWS|2024|x
+Countdown!/마음 따라 뛰는 건 멋지지 않아?|TWS|2025|x
+OVERDRIVE|TWS|2025|x
+Head Shoulders Knees Toes|TWS|2025|x
+You, You|TWS|2026|x
+Call My Name|TWS|2026|deep,x
+Nice to see you again/はじめまして/다시 만난 오늘|TWS|2025|deep,x
+Soda Soda|TWS|2026|deep,x
+Brand New Day|TWS|2025|deep,x
+BLOOM|TWS|2025|deep,x
+N.O.S.A|TWS|2025|deep,x
+Oh Mymy:7s|TWS|2024|deep,x
+unplugged boy|TWS|2024|deep,x
+first hooky|TWS|2024|deep,x
+BFF|TWS|2024|deep,x
+hey! hey!|TWS|2024|deep,x
+YOU+ME=7942/너+나=7942|TWS|2024|deep,x
+Double Take|TWS|2024|deep,x
+Keep On/내가 태양이라면|TWS|2024|deep,x
+Fire Confetti|TWS|2024|deep,x
+Highlight/너의 이름|TWS|2024|deep,x
+Comma,/점 대신 쉼표를 그려|TWS|2024|deep,x
+All the Possibilities/너의 모든 가능성이 되어 줄게|TWS|2026|deep,x
+Fire Truck/소방차|NCT 127|2016|x
+Limitless/무한적아|NCT 127|2017|x
+TOUCH|NCT 127|2018|x
+Chain|NCT 127|2018|deep,x
+Regular|NCT 127|2018
+Simon Says|NCT 127|2018|x
+Wakey-Wakey|NCT 127|2019|deep,x
+Superhuman|NCT 127|2019|x
+Highway to Heaven|NCT 127|2019|x
+Punch|NCT 127|2020|x
+Love Me Now/메아리|NCT 127|2020|deep,x
+Love Song/우산|NCT 127|2020|deep,x
+Favorite (Vampire)|NCT 127|2021|x
+Lemonade|NCT 127|2021|deep,x
+2 Baddies|NCT 127|2022|x
+Faster|NCT 127|2022|deep,x
+Designer|NCT 127|2022|deep,x
+Gold Dust/윤슬|NCT 127|2022|deep,x
+Ay-Yo|NCT 127|2023|x
+Fact Check|NCT 127|2023|x
+Be There For Me|NCT 127|2023|x
+Angel Eyes|NCT 127|2023|deep,x
+Walk/삐그덕|NCT 127|2024|x
+SO BAD|STAYC|2020|x
+LOVE FOOL/사랑은 원래 이렇게 아픈 건가요|STAYC|2021|deep,x
+SO WHAT|STAYC|2021|deep,x
+I'LL BE THERE|STAYC|2021|deep,x
+SLOW DOWN|STAYC|2021|deep,x
+SAME SAME|STAYC|2022|deep,x
+247|STAYC|2022|deep,x
+YOUNG LUV|STAYC|2022|deep,x
+BUTTERFLY|STAYC|2022|deep,x
+Beautiful Monster|STAYC|2022|x
+I LIKE IT|STAYC|2022|deep,x
+LOVE|STAYC|2022|deep,x
+Poppy|STAYC|2022|x
+Bubble|STAYC|2023
+Not Like You|STAYC|2023|deep,x
+I Wanna Do|STAYC|2023|deep,x
+Be Mine|STAYC|2023|deep,x
+Cheeky Icy Thang|STAYC|2024|x
+1 Thing|STAYC|2024|deep,x
+GPT|STAYC|2024|x
+BEBE|STAYC|2025|x
+I WANT IT|STAYC|2025|x
+Trespass/무단침입|MONSTA X|2015|x
+Rush/신속히|MONSTA X|2015|deep,x
+HERO|MONSTA X|2015|x
+All In/걸어|MONSTA X|2016|x
+Fighter|MONSTA X|2016|x
+Beautiful/아름다워|MONSTA X|2017|x
+Shine Forever|MONSTA X|2017|x
+DRAMARAMA|MONSTA X|2017
+Jealousy|MONSTA X|2018|x
+Shoot Out|MONSTA X|2018
+Alligator|MONSTA X|2019|x
+FIND YOU|MONSTA X|2019|deep,x
+FOLLOW|MONSTA X|2019|x
+WHO DO U LOVE?|MONSTA X|2019|deep,x
+SOMEONE'S SOMEONE|MONSTA X|2019|deep,x
+MIDDLE OF THE NIGHT|MONSTA X|2019|deep,x
+FANTASIA|MONSTA X|2020|x
+Love Killa|MONSTA X|2020
+You Can't Hold My Heart|MONSTA X|2020|deep,x
+GAMBLER|MONSTA X|2021|x
+Rush Hour|MONSTA X|2021|x
+One Day|MONSTA X|2021|deep,x
+You Problem|MONSTA X|2021|deep,x
+LOVE|MONSTA X|2022|x
+Beautiful Liar|MONSTA X|2023|x
+Do What I Want|MONSTA X|2025|deep,x
+N the Front|MONSTA X|2025|x
+Girls Girls Girls|GOT7|2014|x
+A|GOT7|2014|x
+Stop Stop It/하지하지마|GOT7|2014|deep,x
+Just Right/딱 좋아|GOT7|2015
+If You Do/니가 하면|GOT7|2015|x
+Confession Song/고백송|GOT7|2015|deep,x
+Fly|GOT7|2016|x
+Hard Carry/하드캐리|GOT7|2016|x
+Never Ever|GOT7|2017
+You Are|GOT7|2017|x
+Teenager|GOT7|2017|deep,x
+Look|GOT7|2018|x
+Lullaby|GOT7|2018|x
+Thank You/고마워|GOT7|2018|deep,x
+Miracle|GOT7|2018|deep,x
+ECLIPSE|GOT7|2019|x
+You Calling My Name/니가 부르는 나의 이름|GOT7|2019|x
+NOT BY THE MOON|GOT7|2020|x
+Breath/넌 날 숨 쉬게 해|GOT7|2020|deep,x
+LAST PIECE|GOT7|2020|deep,x
+Encore|GOT7|2021|deep,x
+NANANA|GOT7|2022|x
+PYTHON|GOT7|2025|x
+BOY|TREASURE|2020|x
+COME TO ME/들어와|TREASURE|2020|deep,x
+I LOVE YOU/사랑해|TREASURE|2020|x
+B.L.T|TREASURE|2020|deep,x
+MMM/음|TREASURE|2020|x
+ORANGE/오렌지|TREASURE|2020|deep,x
+MY TREASURE|TREASURE|2021|x
+SLOWMOTION|TREASURE|2021|deep,x
+BEAUTIFUL|TREASURE|2021|deep,x
+JIKJIN/직진|TREASURE|2022
+DARARI/다라리|TREASURE|2022|x
+HOLD IT IN/묻어둔다|TREASURE|2022|deep,x
+HELLO|TREASURE|2022|x
+CLAP!|TREASURE|2022|deep,x
+VolKno|TREASURE|2022|deep,x
+MOVE|TREASURE|2023|x
+BONA BONA|TREASURE|2023|x
+G.O.A.T|TREASURE|2023|deep,x
+LAST NIGHT|TREASURE|2024|x
+KING KONG|TREASURE|2024|x
+YELLOW|TREASURE|2025|x
+SARURU|TREASURE|2025|deep,x
+PARADISE|TREASURE|2025|x
+NOW FOREVER|TREASURE|2025|deep,x
+Cookie|NewJeans|2022|x
+Hurt|NewJeans|2022|x
+Zero|NewJeans|2023|x
+New Jeans|NewJeans|2023|x
+Get Up|NewJeans|2023|deep,x
+ASAP|NewJeans|2023|deep,x
+Our Night is more beautiful than your day/우리의 밤은 당신의 낮보다 아름답다|NewJeans|2023|deep,x
+Beautiful Restriction/아름다운 구속|NewJeans|2023|deep,x
+Right Now|NewJeans|2024|x
+@jp
+Flame|PLAVE、milet|2026|x
+ダイヤモンド|BUMP OF CHICKEN|2000|deep,x
+K|BUMP OF CHICKEN|2000|deep,x
+ハルジオン|BUMP OF CHICKEN|2001|x
+スノースマイル|BUMP OF CHICKEN|2002|x
+ロストマン|BUMP OF CHICKEN|2003|deep,x
+sailing day|BUMP OF CHICKEN|2003|x
+アルエ|BUMP OF CHICKEN|2004|deep,x
+オンリー ロンリー グローリー|BUMP OF CHICKEN|2004|deep,x
+車輪の唄|BUMP OF CHICKEN|2004|x
+プラネタリウム|BUMP OF CHICKEN|2005|x
+supernova|BUMP OF CHICKEN|2005|deep,x
+カルマ|BUMP OF CHICKEN|2005|x
+涙のふるさと|BUMP OF CHICKEN|2006|deep,x
+花の名|BUMP OF CHICKEN|2007|x
+メーデー|BUMP OF CHICKEN|2007|deep,x
+R.I.P.|BUMP OF CHICKEN|2009|deep,x
+HAPPY|BUMP OF CHICKEN|2010|deep,x
+魔法の料理 〜君から君へ〜|BUMP OF CHICKEN|2010|deep,x
+友達の唄|BUMP OF CHICKEN|2011|deep,x
+ray|BUMP OF CHICKEN|2014|x
+Hello,world!|BUMP OF CHICKEN|2015|anime,x|動畫:血界戰線
+アンサー|BUMP OF CHICKEN|2016|anime,deep,x|動畫:3月的獅子
+話がしたいよ|BUMP OF CHICKEN|2018|deep,x
+Aurora|BUMP OF CHICKEN|2019|x
+アカシア/Acacia|BUMP OF CHICKEN|2020|x
+なないろ|BUMP OF CHICKEN|2021|x
+東京フラッシュ/Tokyo Flash|Vaundy|2019
+不可幸力|Vaundy|2020
+僕は今日も|Vaundy|2020|x
+life hack|Vaundy|2020|deep,x
+napori|Vaundy|2020|deep,x
+世界の秘密|Vaundy|2020|deep,x
+灯火|Vaundy|2020|x
+融解sink|Vaundy|2021|x
+しわあわせ|Vaundy|2021|x
+花占い|Vaundy|2021|x
+Tokimeki|Vaundy|2021|deep,x
+泣き地蔵|Vaundy|2021|deep,x
+裸の勇者|Vaundy|2022|anime,x|動畫:國王排名
+恋風邪にのせて|Vaundy|2022
+mabataki|Vaundy|2022|deep,x
+瞳惚れ|Vaundy|2022|x
+忘れ物|Vaundy|2022|deep,x
+置き手紙|Vaundy|2022|deep,x
+まぶた|Vaundy|2023|deep,x
+そんなbitterな話|Vaundy|2023|deep,x
+ZERO|Vaundy|2023|deep,x
+常熱|Vaundy|2023|deep,x
+タイムパラドックス|Vaundy|2024|x
+ホムンクルス|Vaundy|2024|x
+Gift|Vaundy|2024|deep,x
+風神|Vaundy|2024|x
+走れSAKAMOTO|Vaundy|2025|anime,x|動畫:坂本日常
+秒針を噛む|ずっと真夜中でいいのに。|2018
+脳裏上のクラッカー|ずっと真夜中でいいのに。|2018|x
+ヒューマノイド|ずっと真夜中でいいのに。|2018|x
+眩しいDNAだけ|ずっと真夜中でいいのに。|2019|x
+正義|ずっと真夜中でいいのに。|2019|x
+蹴っ飛ばした毛布|ずっと真夜中でいいのに。|2019|deep,x
+勘冴えて悔しいわ|ずっと真夜中でいいのに。|2019|x
+こんなこと騒動|ずっと真夜中でいいのに。|2019|deep,x
+ハゼ馳せる果てるまで|ずっと真夜中でいいのに。|2019|deep,x
+居眠り遠征隊|ずっと真夜中でいいのに。|2019|deep,x
+お勉強しといてよ|ずっと真夜中でいいのに。|2020|x
+MILABO|ずっと真夜中でいいのに。|2020|x
+暗く黒く|ずっと真夜中でいいのに。|2020|x
+勘ぐれい|ずっと真夜中でいいのに。|2020|deep,x
+正しくなれない|ずっと真夜中でいいのに。|2020|deep,x
+低血ボルト|ずっと真夜中でいいのに。|2020|deep,x
+あいつら全員同窓会|ずっと真夜中でいいのに。|2021
+ばかじゃないのに|ずっと真夜中でいいのに。|2021|deep,x
+猫リセット|ずっと真夜中でいいのに。|2021|x
+胸の煙|ずっと真夜中でいいのに。|2021|deep,x
+ミラーチューン|ずっと真夜中でいいのに。|2022|x
+消えてしまいそうです|ずっと真夜中でいいのに。|2022|x
+夏枯れ|ずっと真夜中でいいのに。|2022|deep,x
+残機|ずっと真夜中でいいのに。|2022|anime,x|動畫:鏈鋸人
+綺羅キラー|ずっと真夜中でいいのに。|2022|x
+袖のキルト|ずっと真夜中でいいのに。|2022|deep,x
+不法侵入|ずっと真夜中でいいのに。|2023|deep,x
+花一匁|ずっと真夜中でいいのに。|2023|deep,x
+嘘じゃない|ずっと真夜中でいいのに。|2024|x
+クズリ念|ずっと真夜中でいいのに。|2024|deep,x
+太陽のKomachi Angel|B'z|1990|x
+LADY NAVIGATION|B'z|1991|x
+ALONE|B'z|1991|deep,x
+BLOWIN'|B'z|1992|x
+ZERO|B'z|1992|deep,x
+愛のままにわがままに 僕は君だけを傷つけない|B'z|1993
+裸足の女神|B'z|1993|x
+MOTEL|B'z|1994|deep,x
+LOVE PHANTOM|B'z|1995
+ねがい|B'z|1995|x
+ミエナイチカラ 〜INVISIBLE ONE〜|B'z|1996|anime,x|動畫:靈異教師神眉
+Real Thing Shakes|B'z|1996|deep,x
+Calling|B'z|1997|deep,x
+HOME|B'z|1998|deep,x
+さまよえる蒼い弾丸|B'z|1998|deep,x
+ギリギリchop|B'z|1999|anime,x|動畫:名偵探柯南
+juice|B'z|2000|deep,x
+熱き鼓動の果て|B'z|2002|deep,x
+BANZAI|B'z|2004|deep,x
+OCEAN|B'z|2005|x
+衝動|B'z|2006|anime,x|動畫:名偵探柯南
+SPLASH!|B'z|2006|deep,x
+さよなら傷だらけの日々よ|B'z|2011|deep,x
+RED|B'z|2015|deep,x
+イルミネーション|B'z|2024|deep,x
+花火|aiko|1999|x
+カブトムシ|aiko|1999
+桜の時|aiko|2000|x
+ボーイフレンド|aiko|2000
+初恋|aiko|2001|x
+ロージー|aiko|2001|deep,x
+おやすみなさい|aiko|2001|deep,x
+あなたと握手|aiko|2002|deep,x
+今度までには|aiko|2002|deep,x
+アンドロメダ|aiko|2003|x
+えりあし|aiko|2003|x
+かばん|aiko|2004|deep,x
+花風|aiko|2004|deep,x
+三国駅|aiko|2005|x
+スター|aiko|2005|deep,x
+キラキラ|aiko|2005|x
+雲は白リンゴは赤|aiko|2006|deep,x
+シアワセ|aiko|2007|deep,x
+星のない世界|aiko|2007|deep,x
+横顔|aiko|2007|deep,x
+二人|aiko|2008|deep,x
+milk|aiko|2009|deep,x
+戻れない明日|aiko|2010|deep,x
+向かい合わせ|aiko|2010|deep,x
+もっと|aiko|2016|x
+ストロー|aiko|2018|x
+青空|aiko|2020|deep,x
+食べた愛|aiko|2021|deep,x
+果てしない二人|aiko|2022|deep,x
+feel my soul|YUI|2005|x
+Tomorrow's way|YUI|2005|deep,x
+LIFE|YUI|2005|anime,x|動畫:BLEACH 死神
+TOKYO|YUI|2006|x
+Good-bye days|YUI|2006
+I remember you|YUI|2006|deep,x
+CHE.R.RY|YUI|2007
+My Generation|YUI|2007|x
+Understand|YUI|2007|deep,x
+LOVE & TRUTH|YUI|2007|deep,x
+Namidairo|YUI|2008|deep,x
+SUMMER SONG|YUI|2008|x
+Laugh away|YUI|2008|deep,x
+It's all right|YUI|2009|deep,x
+GLORIA|YUI|2010|x
+to Mother|YUI|2010|deep,x
+Rain|YUI|2010|deep,x
+It's My Life|YUI|2011|deep,x
+Your Heaven|YUI|2011|deep,x
+HELLO 〜Paradise Kiss〜|YUI|2011|x
+Green a.live|YUI|2011|deep,x
+fight|YUI|2012|deep,x
+アポロ|ポルノグラフィティ|1999
+ヒトリノ夜|ポルノグラフィティ|1999|anime,x|動畫:麻辣教師GTO
+ミュージック・アワー|ポルノグラフィティ|2000|x
+サウダージ|ポルノグラフィティ|2000
+サボテン|ポルノグラフィティ|2000|x
+アゲハ蝶|ポルノグラフィティ|2001
+ヴォイス|ポルノグラフィティ|2001|deep,x
+幸せについて本気出して考えてみた|ポルノグラフィティ|2002|deep,x
+Mugen|ポルノグラフィティ|2002|deep,x
+渦|ポルノグラフィティ|2003|deep,x
+音のない森|ポルノグラフィティ|2003|deep,x
+愛が呼ぶほうへ|ポルノグラフィティ|2003|x
+ラック|ポルノグラフィティ|2003|deep,x
+シスター|ポルノグラフィティ|2004|deep,x
+黄昏ロマンス|ポルノグラフィティ|2004|x
+ネオメロドラマティック|ポルノグラフィティ|2005|x
+ジョバイロ|ポルノグラフィティ|2005|deep,x
+ハネウマライダー|ポルノグラフィティ|2006|x
+Winding Road|ポルノグラフィティ|2006|deep,x
+リンク|ポルノグラフィティ|2007|deep,x
+あなたがここにいたら|ポルノグラフィティ|2007|deep,x
+痛い立ち位置|ポルノグラフィティ|2008|deep,x
+今宵、月が見えずとも|ポルノグラフィティ|2008|x
+アニマロッサ|ポルノグラフィティ|2009|anime,x|動畫:BLEACH 死神
+オー!リバル|ポルノグラフィティ|2015|x
+Blurry Eyes|L'Arc~en~Ciel|1994|x
+Vivid Colors|L'Arc~en~Ciel|1995|deep,x
+夏の憂鬱|L'Arc~en~Ciel|1995|deep,x
+風にきえないで|L'Arc~en~Ciel|1996|deep,x
+flower|L'Arc~en~Ciel|1996|x
+Lies and Truth|L'Arc~en~Ciel|1996|deep,x
+虹|L'Arc~en~Ciel|1997|x
+winter fall|L'Arc~en~Ciel|1998|x
+DIVE TO BLUE|L'Arc~en~Ciel|1998|x
+HONEY|L'Arc~en~Ciel|1998
+花葬|L'Arc~en~Ciel|1998|x
+浸食 〜lose control〜|L'Arc~en~Ciel|1998|deep,x
+snow drop|L'Arc~en~Ciel|1998|deep,x
+HEAVEN'S DRIVE|L'Arc~en~Ciel|1999|x
+Pieces|L'Arc~en~Ciel|1999|x
+Driver's High|L'Arc~en~Ciel|1999|anime|動畫:麻辣教師GTO
+NEO UNIVERSE|L'Arc~en~Ciel|2000|x
+STAY AWAY|L'Arc~en~Ciel|2000|x
+Spirit dreams inside|L'Arc~en~Ciel|2001|deep,x
+瞳の住人|L'Arc~en~Ciel|2004|x
+叙情詩|L'Arc~en~Ciel|2005|deep,x
+Link|L'Arc~en~Ciel|2005|x
+MY HEART DRAWS A DREAM|L'Arc~en~Ciel|2007|x
+DAYBREAK'S BELL|L'Arc~en~Ciel|2007|anime,x|動畫:機動戰士鋼彈00
+NEXUS 4|L'Arc~en~Ciel|2008|deep,x
+BLESS|L'Arc~en~Ciel|2010|deep,x
+GOOD LUCK MY WAY|L'Arc~en~Ciel|2011|deep,x
+CHASE|L'Arc~en~Ciel|2011|deep,x
+三日月サンセット|サカナクション|2007|deep,x
+セントレイ|サカナクション|2008|deep,x
+サンプル|サカナクション|2008|deep,x
+ナイトフィッシングイズグッド|サカナクション|2008|deep,x
+ネイティブダンサー|サカナクション|2009|x
+アルクアラウンド|サカナクション|2010|x
+アイデンティティ|サカナクション|2010|x
+目が明く藍色|サカナクション|2010|deep,x
+ルーキー|サカナクション|2011|x
+『バッハの旋律を夜に聴いたせいです。』|サカナクション|2011|x
+エンドレス|サカナクション|2011|deep,x
+僕と花|サカナクション|2012|deep,x
+夜の踊り子|サカナクション|2012|x
+ミュージック|サカナクション|2013|x
+グッドバイ|サカナクション|2014|x
+ユリイカ|サカナクション|2014|deep,x
+さよならはエモーション|サカナクション|2014|deep,x
+多分、風。|サカナクション|2016|x
+忘れられないの|サカナクション|2019
+モス|サカナクション|2019|deep,x
+ショック!|サカナクション|2021|x
+プラトー|サカナクション|2021|deep,x
+月の椀|サカナクション|2021|deep,x
+またね|緑黄色社会|2017|deep,x
+始まりの歌|緑黄色社会|2018|deep,x
+あのころ見た光|緑黄色社会|2018|deep,x
+sabotage|緑黄色社会|2019|x
+想い人|緑黄色社会|2019|deep,x
+Mela!|緑黄色社会|2020
+Shout Baby|緑黄色社会|2020|anime,x|動畫:我的英雄學院
+たとえたとえ|緑黄色社会|2021|deep,x
+LITMUS|緑黄色社会|2021|deep,x
+結証|緑黄色社会|2021|deep,x
+Landscape|緑黄色社会|2021|deep,x
+アーユーレディー|緑黄色社会|2021|deep,x
+ずっとずっとずっと|緑黄色社会|2021|deep,x
+キャラクター|緑黄色社会|2022|x
+陽はまた昇るから|緑黄色社会|2022|x
+ミチヲユケ|緑黄色社会|2022|deep,x
+これからのこと、それからのこと|緑黄色社会|2022|deep,x
+ピンクブルー|緑黄色社会|2023|deep,x
+サマータイムシンデレラ|緑黄色社会|2023
+恥ずかしいか青春は|緑黄色社会|2024|deep,x
+マジックアワー|緑黄色社会|2024|deep,x
+PLAYER 1|緑黄色社会|2024|deep,x
+くだらないの中に|星野源|2011|x
+フィルム|星野源|2012|deep,x
+夢の外へ|星野源|2012|deep,x
+知らない|星野源|2012|deep,x
+化物|星野源|2013|deep,x
+地獄でなぜ悪い|星野源|2013|x
+桜の森|星野源|2014|deep,x
+Crazy Crazy|星野源|2014|x
+SUN|星野源|2015
+時よ|星野源|2015|deep,x
+Week End|星野源|2015|deep,x
+Family Song|星野源|2017|x
+ドラえもん|星野源|2018
+アイデア|星野源|2018|x
+Pop Virus|星野源|2018|x
+Same Thing|星野源|2019|deep,x
+うちで踊ろう|星野源|2020|x
+創造|星野源|2021|x
+不思議|星野源|2021|x
+Cube|星野源|2021|deep,x
+異世界混合大舞踏会|星野源|2022|deep,x
+生命体|星野源|2023|deep,x
+光の跡|星野源|2023|deep,x
+Eureka|星野源|2025|deep,x
+CHANCE!|UVERworld|2005|deep,x
+SHAMROCK|UVERworld|2006|deep,x
+Colors of the Heart|UVERworld|2006|anime,x|動畫:BLOOD+
+君の好きなうた|UVERworld|2006|x
+endscape|UVERworld|2007|deep,x
+浮世CROSSING|UVERworld|2007|deep,x
+シャカビーチ 〜Laka Laka La〜|UVERworld|2007|deep,x
+激動|UVERworld|2008|deep,x
+恋いしくて|UVERworld|2008|deep,x
+哀しみはきっと|UVERworld|2009|deep,x
+GOLD|UVERworld|2010|deep,x
+クオリア|UVERworld|2010|deep,x
+CORE PRIDE|UVERworld|2011|anime|動畫:青之驅魔師
+MONDO PIECE|UVERworld|2011|deep,x
+7日目の決意|UVERworld|2012|deep,x
+THE OVER|UVERworld|2012|deep,x
+REVERSI|UVERworld|2012|deep,x
+Fight For Liberty|UVERworld|2013|deep,x
+ナノ・セカンド|UVERworld|2013|deep,x
+7th Trigger|UVERworld|2014|deep,x
+僕の言葉ではない これは僕達の言葉|UVERworld|2015|deep,x
+I LOVE THE WORLD|UVERworld|2015|deep,x
+一滴の影響|UVERworld|2017|deep,x
+AVALANCHE|UVERworld|2021|deep,x
+PHOENIX|UVERworld|2024|deep,x
+未来の破片|ASIAN KUNG-FU GENERATION|2003|x
+君という花|ASIAN KUNG-FU GENERATION|2003|x
+サイレン|ASIAN KUNG-FU GENERATION|2004|deep,x
+ループ&ループ|ASIAN KUNG-FU GENERATION|2004|x
+君の街まで|ASIAN KUNG-FU GENERATION|2004|deep,x
+Re:Re:|ASIAN KUNG-FU GENERATION|2004|x
+ブルートレイン|ASIAN KUNG-FU GENERATION|2005|deep,x
+ワールドアパート|ASIAN KUNG-FU GENERATION|2006|deep,x
+或る街の群青|ASIAN KUNG-FU GENERATION|2006|deep,x
+転がる岩、君に朝が降る|ASIAN KUNG-FU GENERATION|2008|x
+藤沢ルーザー|ASIAN KUNG-FU GENERATION|2008|deep,x
+新世紀のラブソング|ASIAN KUNG-FU GENERATION|2009|deep,x
+ソラニン|ASIAN KUNG-FU GENERATION|2010|x
+マーチングバンド|ASIAN KUNG-FU GENERATION|2010|deep,x
+迷子犬と雨のビート|ASIAN KUNG-FU GENERATION|2010|x
+踵で愛を打ち鳴らせ|ASIAN KUNG-FU GENERATION|2012|deep,x
+それでは、また明日|ASIAN KUNG-FU GENERATION|2012|deep,x
+今を生きて|ASIAN KUNG-FU GENERATION|2013|deep,x
+Easter|ASIAN KUNG-FU GENERATION|2015|deep,x
+Right Now|ASIAN KUNG-FU GENERATION|2015|deep,x
+ブラッドサーキュレーター|ASIAN KUNG-FU GENERATION|2016|anime,x|動畫:火影忍者疾風傳
+荒野を歩け|ASIAN KUNG-FU GENERATION|2017|x
+解放区|ASIAN KUNG-FU GENERATION|2019|deep,x
+Dororo|ASIAN KUNG-FU GENERATION|2019|anime,deep,x|動畫:多羅羅
+触れたい 確かめたい|ASIAN KUNG-FU GENERATION|2020|deep,x
+ナンセンス文学|Eve|2017|x
+ドラマツルギー|Eve|2017
+お気に召すまま|Eve|2017|x
+あの娘シークレット|Eve|2017|deep,x
+デーモンダンストーキョー|Eve|2017|deep,x
+アウトサイダー|Eve|2018|x
+トーキョーゲットー|Eve|2018|x
+ラストダンス|Eve|2018|deep,x
+僕らまだアンダーグラウンド|Eve|2019|x
+レーゾンデートル|Eve|2019|x
+心予報|Eve|2019
+白銀|Eve|2020|deep,x
+いのちの食べ方|Eve|2020|x
+蒼のワルツ|Eve|2020|x
+心海|Eve|2021|deep,x
+暴徒|Eve|2021|deep,x
+群青讃歌|Eve|2021|deep,x
+遊遊冥冥|Eve|2021|deep,x
+ファイトソング|Eve|2022|anime,x|動畫:鏈鋸人
+ぼくらの|Eve|2023|deep,x
+逃避行|Eve|2023|deep,x
+黄金の日々|Eve|2023|deep,x
+虎狼来|Eve|2023|deep,x
+インソムニア|Eve|2023|deep,x
+コンピューターシティ|Perfume|2006|deep,x
+エレクトロ・ワールド|Perfume|2006|x
+ポリリズム|Perfume|2007
+チョコレイト・ディスコ|Perfume|2007
+Baby cruising Love|Perfume|2008|x
+マカロニ|Perfume|2008|deep,x
+love the world|Perfume|2008|deep,x
+Dream Fighter|Perfume|2008|x
+ワンルーム・ディスコ|Perfume|2009|x
+NIGHT FLIGHT|Perfume|2009|deep,x
+ナチュラルに恋して|Perfume|2010|x
+不自然なガール|Perfume|2010|deep,x
+VOICE|Perfume|2010|deep,x
+ねぇ|Perfume|2010|deep,x
+レーザービーム|Perfume|2011|x
+微かなカオリ|Perfume|2011|deep,x
+GLITTER|Perfume|2011|deep,x
+スパイス|Perfume|2011|deep,x
+Spring of Life|Perfume|2012|x
+Spending all my time|Perfume|2012|x
+未来のミュージアム|Perfume|2013|deep,x
+Magic of Love|Perfume|2013|deep,x
+1mm|Perfume|2013|deep,x
+Cling Cling|Perfume|2014|deep,x
+Pick Me Up|Perfume|2015|deep,x
+STAR TRAIN|Perfume|2015|x
+FLASH|Perfume|2016|x
+TOKYO GIRL|Perfume|2017|x
+If you wanna|Perfume|2017|deep,x
+無限未来|Perfume|2018|deep,x
+Time Warp|Perfume|2020|deep,x
+ポリゴンウェイヴ|Perfume|2021|deep,x
+RAIN|GLAY|1994|deep,x
+真夏の扉|GLAY|1994|deep,x
+Freeze My Love|GLAY|1995|deep,x
+生きてく強さ|GLAY|1995|deep,x
+ずっと2人で…|GLAY|1995|x
+Yes, Summerdays|GLAY|1995|deep,x
+グロリアス|GLAY|1996|x
+BELOVED|GLAY|1996|x
+a Boy 〜ずっと忘れない〜|GLAY|1996|deep,x
+春を愛する人|GLAY|1996|deep,x
+口唇|GLAY|1997|x
+HOWEVER|GLAY|1997
+誘惑|GLAY|1998
+SOUL LOVE|GLAY|1998|x
+BE WITH YOU|GLAY|1998|x
+サバイバル|GLAY|1999|x
+ここではない、どこかへ|GLAY|1999|x
+SPECIAL THANKS|GLAY|2000|deep,x
+とまどい|GLAY|2000|deep,x
+MERMAID|GLAY|2000|deep,x
+GLOBAL COMMUNICATION|GLAY|2001|deep,x
+STAY TUNED|GLAY|2001|deep,x
+ひとひらの自由|GLAY|2001|deep,x
+Way of Difference|GLAY|2002|x
+また ここであいましょう|GLAY|2002|deep,x
+いつか|GLAY|2002|deep,x
+逢いたい気持ち|GLAY|2002|deep,x

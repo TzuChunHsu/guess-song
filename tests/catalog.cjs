@@ -31,3 +31,6 @@ assert(yoasobi.length>=37);
 assert.equal(new Set(yoasobi.map(s=>s.key)).size,yoasobi.length);
 assert(yoasobi.every(s=>s.artists.includes('YOASOBI')));
 console.log('YOASOBI',yoasobi.length);
+// asked for by a supporter: PLAVE as a singer of its own; and Korean groups and Japanese singers filled up to a full category
+assert(poolSel({by:'singer',singers:['PLAVE']},1990,2100).length>=38);
+for(const a of ['PLAVE','TWS','NCT 127','STAYC','MONSTA X','GOT7','TREASURE','NewJeans','BUMP OF CHICKEN','Vaundy','ずっと真夜中でいいのに。',"B'z",'aiko','YUI','ポルノグラフィティ',"L'Arc~en~Ciel",'サカナクション','緑黄色社会','星野源','UVERworld','ASIAN KUNG-FU GENERATION','Eve','Perfume','GLAY'])assert(SINGERS.some(([name])=>name===a),a);
