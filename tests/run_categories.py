@@ -193,7 +193,7 @@ with sync_playwright() as p:
         seen += pg.eval_on_selector_all("#chips-cat button[data-singer]", "e => e.map(x => x.dataset.singer)")
         if pg.locator('#chips-cat [data-page="1"]').is_disabled(): break
         pg.click('#chips-cat [data-page="1"]'); pages += 1
-    check("home on a computer: every Mandarin singer within a few pages", sorted(seen) == sorted(zh) and pages == -(-len(zh) // 48), (pages, len(seen), len(zh)))
+    check("home on a computer: every Mandarin singer within a few pages", sorted(seen) == sorted(zh) and pages == -(-len(zh) // 56), (pages, len(seen), len(zh)))
     pg.set_viewport_size(phone); pg.wait_for_timeout(200)
     pg.click('#chips-cat button[data-singer-region="tw"]')
     check("home: Taiwanese singers listed separately", pg.locator('#chips-cat button[data-singer="許富凱"]').is_visible() and not pg.locator('#chips-cat button[data-singer="Adele"]').count())

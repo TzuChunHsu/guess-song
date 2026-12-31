@@ -2138,7 +2138,7 @@ const SINGERS = (() => {
     .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
 })();
 const SINGER_SHOW = 12;                 // the rest sit behind 「更多歌手」
-const SINGER_PAGE = 48;                 // on a computer: one page holds every language but Mandarin
+const SINGER_PAGE = 56;                 // on a computer: one page holds every language but Mandarin
 const settings = Object.assign({ mode: 'classic', diff: 'normal', nopt: 9, y0: Y_DEF, y1: MAXY, clip: 'random', tlimit: 20, cats: ['zh', 'tw'], stageStart: 1,
   by: 'lang', themes: [THEMES[0][0]], singers: [], answer: 'choice', mpm: 'online', hostPlays: true }, store.get('settings', {}));
 if (!['choice', 'type', 'work'].includes(settings.answer)) settings.answer = 'choice';
