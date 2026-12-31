@@ -100,7 +100,7 @@ ALIASES = {
     "李千娜": ["Lee Chien-Na", "李千那"], "玖壹壹": ["Nine One One", "911"], "許富凱": ["Hsu Fu-Kai"], "盧廣仲": ["Crowd Lu"],
     "曾瑋中": ["Tseng Wei-Chung"], "邱軍": ["Chiu Chun"], "黃奇斌": ["Huang Chi-Pin", "阿斌"],
     "伍思凱": ["Sky Wu"], "南拳媽媽": ["Nan Quan Mama"], "吳克群": ["Kenji Wu"], "吳宗憲": ["Jacky Wu"],
-    "張國榮": ["Leslie Cheung"], "張棟樑": ["Nicholas Teo"], "張艾嘉": ["Sylvia Chang"], "彭佳慧": ["Julia Peng"],
+    "張國榮": ["Leslie Cheung"], "張棟樑": ["Nicholas Teo", "Nicholas 張棟樑"], "張艾嘉": ["Sylvia Chang"], "彭佳慧": ["Julia Peng"],
     "徐懷鈺": ["Yuki Hsu"], "方大同": ["Khalil Fong"], "曹格": ["Gary Chaw"], "李健": ["Li Jian"],
     "林志炫": ["Terry Lin"], "梁詠琪": ["Gigi Leung"], "梅艷芳": ["Anita Mui"], "無印良品": ["Michael & Victor"],
     "熱狗": ["MC HotDog", "MC Hot Dog"], "胡夏": ["Hu Xia"], "范逸臣": ["Van Fan"], "草東沒有派對": ["No Party For Cao Dong"],
@@ -178,7 +178,7 @@ ALIASES = {
     "韋禮安": ["WeiBird"], "YOYO家族藝人": ["YOYO家族", "YOYO Family"], "朱主愛": [], "湯寶如": [], "陳柏霖": ["Bolin Chen"], "Auliʻi Cravalho": ["Auli'i Cravalho"], "大杉久美子": ["Kumiko Osugi"], "井上あずみ": ["Azumi Inoue"], "木村弓": ["Yumi Kimura"],
     "つじあやの": ["Ayano Tsuji"], "岩崎良美": ["Yoshimi Iwasaki"], "高橋洋樹": ["Hiroki Takahashi"], "田村直美": ["Naomi Tamura"],
     "光GENJI": ["Hikaru Genji"], "ドリーミング": ["Dreaming"], "クリスタルキング": ["Crystal King"], "B.B.クィーンズ": ["B.B.Queens"],
-    "Agust D": ["SUGA", "어거스트 디"], "Jay Park": ["박재범", "朴宰範"], "Epik High": ["에픽하이"], "DAY6": ["데이식스"], "優客李林": ["Ukulele"], "F4": [], "Tank": [], "A-Lin": [],
+    "Agust D": ["SUGA", "어거스트 디"], "Jay Park": ["박재범", "朴宰範"], "Epik High": ["에픽하이"], "DAY6": ["데이식스"], "優客李林": ["Ukulele"], "F4": [], "Tank": ["TANK 呂建忠", "呂建忠", "呂建中"], "A-Lin": [],
     "Baek Yerin": ["Yerin Baek"],
     "Kim Bum Soo": ["金范秀"],
     "Sung Si Kyung": ["成始璄"],
@@ -275,7 +275,7 @@ Major_Lazer DJ_Snake Swedish_House_Mafia Clean_Bandit Lost_Frequencies Darude Ei
 VARIANTS = {"裏": "里", "祕": "秘", "癡": "痴", "姊": "姐", "爲": "为", "綫": "线", "峯": "峰",
             "衆": "众", "啓": "启", "羣": "群", "臺": "台", "眞": "真", "歎": "叹", "迴": "回",
             "粧": "妆", "孃": "娘", "着": "着", "週": "周", "游": "游", "麽": "么",
-            "妳": "你", "唸": "念", "範": "范", "矸": "干"}
+            "妳": "你", "唸": "念", "範": "范", "矸": "干", "褔": "福", "埸": "场"}
 
 
 def main(template, bank_path, out):
